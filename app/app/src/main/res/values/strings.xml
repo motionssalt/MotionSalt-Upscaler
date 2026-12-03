@@ -141,4 +141,25 @@
     <string name="about_project">A MOTIONSALT project by Victor.</string>
     <string name="about_model">Upscaling model: a rebuild of Proteus V3 (V15.5) by legend2008 on Hugging Face. All credit for the model design goes to the original author.</string>
     <string name="about_license">Free and open source. See the LICENSE file in the repository.</string>
+    <!-- Setup -->
+    <string name="setup_title">Setup</string>
+    <string name="setup_hero_idle">Not started</string>
+    <string name="setup_hero_running">Setting up your GPU</string>
+    <string name="setup_hero_done">Your GPU is ready</string>
+    <string name="setup_hero_failed">Setup needs attention</string>
+    <string name="setup_step_of">Step %1$d of %2$d · %3$s</string>
+    <string name="setup_latest">Latest activity</string>
+    <string name="open_full_log">Open full log</string>
+    <string name="setup_start">Start setup</string>
+    <string name="setup_starting">Starting</string>
+    <string name="setup_retry_step">Retry step</string>
+    <string name="setup_retry_all">Retry from start</string>
+    <string name="setup_last_output">Last output</string>
+    <string name="step_skipped">Skipped</string>
+    <string name="step_took">took %1$ss</string>
+    <string name="sub_done">Done</string>
+    <string name="sub_running">Running</string>
+    <string name="sub_skipped">Skipped</string>
+    <string name="sub_failed">Failed</string>
+    <string name="sub_pending">Waiting</string>
 </resources>

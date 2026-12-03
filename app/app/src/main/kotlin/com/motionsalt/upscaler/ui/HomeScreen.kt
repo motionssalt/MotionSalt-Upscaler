@@ -5,6 +5,7 @@ import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.horizontalScroll
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.rounded.AddCircle
 import androidx.compose.material.icons.rounded.CheckCircle
 import androidx.compose.material.icons.rounded.MoreVert
 import androidx.compose.material.icons.rounded.Warning
@@ -72,7 +73,7 @@ fun HomeScreen(
                         HeroKind.Connecting -> Unit
                         HeroKind.FinishSetup -> MsButton(stringResource(R.string.finish_setup), onSetup, Modifier.fillMaxWidth(), large = true)
                         HeroKind.SettingUp -> MsButton(stringResource(R.string.view_setup), onSetup, Modifier.fillMaxWidth(), large = true)
-                        HeroKind.Ready -> MsButton(stringResource(R.string.nav_new_job), onNewJob, Modifier.fillMaxWidth(), icon = androidx.compose.material.icons.Icons.Rounded.AddCircle, large = true)
+                        HeroKind.Ready -> MsButton(stringResource(R.string.nav_new_job), onNewJob, Modifier.fillMaxWidth(), icon = Icons.Rounded.AddCircle, large = true)
                         HeroKind.Working -> MsButton(stringResource(R.string.view_job), { s.activeJob?.let { onJob(it.id) } }, Modifier.fillMaxWidth(), large = true)
                     }
                 }
