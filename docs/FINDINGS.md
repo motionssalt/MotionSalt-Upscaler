@@ -85,3 +85,6 @@ Never delete or rewrite old entries; a wrong finding gets a new entry saying so.
 
 ## 2026-12-03T20:26:52Z P7 initial CI failure
 - Run 47195816921 stopped before Gradle: `sdkmanager: command not found` (exit 127). Add the Android SDK setup action before platform installation.
+
+## 2026-12-03T20:28:09Z P7 SDK setup correction
+- Run 47196039451 located cmdline-tools 16.0, but the third-party action requested obsolete package `tools`; it is no longer published. Invoke the runner bundled SDK manager by absolute path, and install only the requested platform and build tools.
