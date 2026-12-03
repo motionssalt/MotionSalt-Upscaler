@@ -133,3 +133,9 @@ Never delete or rewrite old entries; a wrong finding gets a new entry saying so.
 ## 2026-12-03 Toolchain spike (branch wip/ui)
 - Run 47210012906 failed at configuration: Maven Central answered HTTP 429 (rate limit) for kotlin-stdlib:2.4.0. AGP 9.4.1 pulls Kotlin 2.4.0 as its built-in Kotlin, so the Kotlin jvm and compose plugins were bumped from 2.2.10 to 2.4.0 to match. 429 is transient: re-run.
 - Branch strategy: work on wip/ui, dispatch android-build-release on that ref (signing and release steps only run on main). Logs: ci-logs/logs/android-wip-ui.txt.
+
+## 2026-12-03 Toolchain verified (run 47210804897, branch wip/ui, commit 7aecbe6)
+- WORKING COMBINATION: AGP 9.4.1 + Gradle 9.7.1 + Kotlin plugins 2.4.0 (AGP 9.4.1 built-in Kotlin is 2.4.0) + compileSdk 37.1 (`compileSdk { version = release(37) { minorApiLevel = 1 } }`, sdkmanager `platforms;android-37.1` + `build-tools;37.0.0`) + Compose BOM 2026.11.01 + material3 1.5.0 + activity-compose 1.13.0 + lifecycle 2.11.1 + core-ktx 1.19.1 + media3 1.11.1. Old UI compiled unchanged; only warnings were stateless Slider deprecations (confirms the stateful Slider migration).
+- Maven Central returned 429 to the runner in runs 47210012906 and 47210233680. Fix that worked: Google mirror `https://maven-central.storage-download.googleapis.com/maven2/` first in settings.gradle.kts (must be repeated inside pluginManagement; a top-level val is not visible there), plus a 3x retry loop in the workflow when the log contains "Too Many Requests".
+- raw.githubusercontent.com is CDN-cached ~5 min; read ci-logs through the contents API (`Accept: application/vnd.github.raw+json`).
+- Next: delete old UI, build new foundation on wip/ui, merge to main only when Actions are green.
