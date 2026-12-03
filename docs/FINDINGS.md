@@ -57,3 +57,7 @@ Never delete or rewrite old entries; a wrong finding gets a new entry saying so.
 
 ## 2026-12-03T20:15:20Z P1 verified; P2 intent
 - Actions run 47191769245 succeeded. Both legacy files match the tagged versions. GitHub public and authenticated API requests returned HTTP 200. Implement P2 with a mocked tunnel integration test before proceeding.
+
+## 2026-12-03T20:17:00Z P2 smoke test and P3 preparation
+- 55 local tests passed including real loopback API, pairing-card QR, and fake cloudflared process parsing and cleanup. Cloudflare release 2026.3.0 exists. Fresh Colab cold-start time and Android deep-link handling are unverified. GitHub Actions: run 47194217355.
+- Hugging Face dataset API reports public and ungated. Use anonymous access with a fallback to cold pip installs; do not copy the legacy token.

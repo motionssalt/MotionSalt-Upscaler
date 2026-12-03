@@ -21,7 +21,7 @@
       "id": "P2",
       "title": "Tunnel and the new connect notebook",
       "status": "in_progress",
-      "notes": "Implementing one-cell bootstrap, tunnel lifecycle, and pairing card."
+      "notes": "Notebook, pairing card and managed tunnel pushed at 04028df; 55 local tests pass; Actions run 47194217355 pending, physical Colab timing deferred to P12."
     },
     {
       "id": "P3",
@@ -101,7 +101,7 @@
       "id": "P2",
       "title": "Tunnel and the new connect notebook",
       "status": "in_progress",
-      "notes": "Implementing one-cell bootstrap, tunnel lifecycle, and pairing card."
+      "notes": "Notebook, pairing card and managed tunnel pushed at 04028df; 55 local tests pass; Actions run 47194217355 pending, physical Colab timing deferred to P12."
     },
     {
       "id": "P3",
@@ -172,7 +172,8 @@
   ],
   "decisions": [
     "Legacy BUILD_STATE.json (a different, older project state) was archived with git mv to docs/legacy/BUILD_STATE.legacy.json so the new BUILD_STATE.json for Upscaler v2 can live at the root as the prompt requires.",
-    "docs/BUILD_PROMPT.md is a copy of the prompt with the GitHub PAT redacted (repo is public; secrets must never be committed)."
+    "docs/BUILD_PROMPT.md is a copy of the prompt with the GitHub PAT redacted (repo is public; secrets must never be committed).",
+    "Use anonymous Hugging Face cache access: dataset metadata confirms it is public and ungated; do not propagate embedded legacy credentials."
   ],
   "known_issues": [],
   "deployment": {
@@ -185,6 +186,6 @@
       "ANDROID_KEY_PASSWORD"
     ]
   },
-  "last_updated": "2026-12-03T20:15:20+00:00",
+  "last_updated": "2026-12-03T20:17:00+00:00",
   "last_session_note": "Resumed from existing main; verified P1 CI remotely."
 }
