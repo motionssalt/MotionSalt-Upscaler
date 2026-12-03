@@ -10,15 +10,6 @@ import android.os.Build
 import android.os.IBinder
 import android.os.PowerManager
 import android.provider.Settings
-import androidx.activity.compose.rememberLauncherForActivityResult
-import androidx.activity.result.contract.ActivityResultContracts
-import androidx.compose.foundation.layout.*
-import androidx.compose.material3.*
-import androidx.compose.runtime.*
-import androidx.compose.ui.Modifier
-import androidx.compose.ui.graphics.Color
-import androidx.compose.ui.platform.LocalContext
-import androidx.compose.ui.unit.dp
 import androidx.core.content.ContextCompat
 import com.motionsalt.core.Pairing
 import com.motionsalt.core.Protocol
@@ -100,33 +91,3 @@ class Monitor: Service() {
     }
 }
 
-@Composable
-fun BackgroundSettings(){
-    val ctx=LocalContext.current
-    val prefs=remember{ctx.getSharedPreferences("msu_private",0)}
-    val pm=ctx.getSystemService(PowerManager::class.java)
-    var exempt by remember{mutableStateOf(pm.isIgnoringBatteryOptimizations(ctx.packageName))}
-    var notif by remember{mutableStateOf(Build.VERSION.SDK_INT<33||ContextCompat.checkSelfPermission(ctx,Manifest.permission.POST_NOTIFICATIONS)==PackageManager.PERMISSION_GRANTED)}
-    var first by remember{mutableStateOf(!prefs.getBoolean("permissions_explained",false))}
-    val notification=rememberLauncherForActivityResult(ActivityResultContracts.RequestPermission()){notif=it}
-    val battery=rememberLauncherForActivityResult(ActivityResultContracts.StartActivityForResult()){exempt=pm.isIgnoringBatteryOptimizations(ctx.packageName)}
-    fun allowBattery(){runCatching{battery.launch(Intent(Settings.ACTION_REQUEST_IGNORE_BATTERY_OPTIMIZATIONS,Uri.parse("package:${ctx.packageName}")))}
-        .onFailure{battery.launch(Intent(Settings.ACTION_IGNORE_BATTERY_OPTIMIZATION_SETTINGS))}}
-    if(first) AlertDialog(onDismissRequest={first=false;prefs.edit().putBoolean("permissions_explained",true).apply()},
-        title={Text("Background progress")},text={Text("Notifications show setup and job progress while you use another app. Battery settings can help Android keep the connection alive. Colab keeps processing even if Android closes the app.")},
-        confirmButton={TextButton(onClick={first=false;prefs.edit().putBoolean("permissions_explained",true).apply();if(Build.VERSION.SDK_INT>=33&&!notif)notification.launch(Manifest.permission.POST_NOTIFICATIONS)}){Text("Continue")}},
-        dismissButton={TextButton(onClick={first=false;prefs.edit().putBoolean("permissions_explained",true).apply()}){Text("Not now")}})
-    Text("Background monitoring",style=MaterialTheme.typography.titleMedium)
-    if(!notif&&Build.VERSION.SDK_INT>=33){Text("Allow notifications to see job progress away from the app.");OutlinedButton(onClick={notification.launch(Manifest.permission.POST_NOTIFICATIONS)}){Text("Allow notifications")}}
-    Text(if(exempt)"Battery restriction exemption enabled" else "Battery optimisation may interrupt progress alerts",color=if(exempt)MaterialTheme.colorScheme.primary else Color(0xFFB87313))
-    if(!exempt){Text("Allow unrestricted background use if notifications stop when the screen is off.");OutlinedButton(onClick={allowBattery()}){Text("Allow background activity")}}
-    val vendor=Build.MANUFACTURER.lowercase()
-    Text(when{
-        vendor.contains("samsung")->"Samsung: Battery > Background usage limits > Never auto sleeping apps."
-        vendor.contains("xiaomi")->"Xiaomi: turn on Autostart and choose No restrictions under Battery saver."
-        vendor.contains("tecno")||vendor.contains("infinix")->"HiOS / XOS: allow Auto-start in Phone Master and lock MotionSalt in Recents."
-        vendor.contains("huawei")->"Huawei: Battery > App launch > Manage manually; allow background activity."
-        vendor.contains("oppo")||vendor.contains("vivo")->"Allow Auto launch in App management and lock MotionSalt in Recents."
-        else->"If your phone still closes MotionSalt, allow autostart and lock it in Recents if those options are available."
-    },style=MaterialTheme.typography.bodySmall)
-}
