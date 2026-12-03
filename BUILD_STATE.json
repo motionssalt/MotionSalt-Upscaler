@@ -56,26 +56,26 @@
     {
       "id": "P8",
       "title": "App: Setup and Logs screens",
-      "status": "pending",
-      "notes": ""
+      "status": "in_progress",
+      "notes": "Setup status, SQLite log storage, filtered lazy log pane, WS and REST catch-up; Android CI and on-device smoothness still unverified."
     },
     {
       "id": "P9",
       "title": "App: New job, Preview, Settings",
-      "status": "pending",
-      "notes": ""
+      "status": "in_progress",
+      "notes": "Source picker, timestamp frame scrubber, comparison preview, schema-driven controls and preset CRUD; Android CI and UI checks pending."
     },
     {
       "id": "P10",
       "title": "App: Job screen, foreground service, notification, permissions",
-      "status": "pending",
-      "notes": ""
+      "status": "in_progress",
+      "notes": "Foreground notifier, watchdog/job progress, permissions and session reattach implemented; physical device/background tests pending."
     },
     {
       "id": "P11",
       "title": "App: Result player, downloads, history",
-      "status": "pending",
-      "notes": ""
+      "status": "in_progress",
+      "notes": "Media3, result history, resume validation, document tree/MediaStore and temp-link UI implemented; Android CI and device tests pending."
     },
     {
       "id": "P12",
@@ -136,26 +136,26 @@
     {
       "id": "P8",
       "title": "App: Setup and Logs screens",
-      "status": "pending",
-      "notes": ""
+      "status": "in_progress",
+      "notes": "Setup status, SQLite log storage, filtered lazy log pane, WS and REST catch-up; Android CI and on-device smoothness still unverified."
     },
     {
       "id": "P9",
       "title": "App: New job, Preview, Settings",
-      "status": "pending",
-      "notes": ""
+      "status": "in_progress",
+      "notes": "Source picker, timestamp frame scrubber, comparison preview, schema-driven controls and preset CRUD; Android CI and UI checks pending."
     },
     {
       "id": "P10",
       "title": "App: Job screen, foreground service, notification, permissions",
-      "status": "pending",
-      "notes": ""
+      "status": "in_progress",
+      "notes": "Foreground notifier, watchdog/job progress, permissions and session reattach implemented; physical device/background tests pending."
     },
     {
       "id": "P11",
       "title": "App: Result player, downloads, history",
-      "status": "pending",
-      "notes": ""
+      "status": "in_progress",
+      "notes": "Media3, result history, resume validation, document tree/MediaStore and temp-link UI implemented; Android CI and device tests pending."
     },
     {
       "id": "P12",
@@ -168,7 +168,8 @@
     "P1 backend core: API.md contract, token-gated FastAPI, event bus (ring+JSONL+seq), WS/REST log replay, heartbeat <=5s, watchdog, shared connection code + vectors, schema (53 pytest tests)"
   ],
   "next_steps": [
-    "Verify P6 backend CI; implement Kotlin Android Gradle/CI foundation and keep release unsigned until stable signing secrets are installed."
+    "Verify both Android and backend GitHub Actions; fix compilation before marking Android phases done.",
+    "Finish P12 self-test and verify on a real T4 and Android device."
   ],
   "decisions": [
     "Legacy BUILD_STATE.json (a different, older project state) was archived with git mv to docs/legacy/BUILD_STATE.legacy.json so the new BUILD_STATE.json for Upscaler v2 can live at the root as the prompt requires.",
@@ -189,6 +190,6 @@
       "ANDROID_KEY_PASSWORD"
     ]
   },
-  "last_updated": "2026-12-03T20:26:51+00:00",
-  "last_session_note": "P6 backend job workflows are implemented and locally tested, no Android APK exists yet."
+  "last_updated": "2026-12-03T20:30:45+00:00",
+  "last_session_note": "Integrated Android screens are committed together for CI because navigation and services share application lifecycle state."
 }

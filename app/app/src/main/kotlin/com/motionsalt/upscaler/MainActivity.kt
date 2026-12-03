@@ -33,7 +33,8 @@ class MainActivity : ComponentActivity() {
     override fun onCreate(state: Bundle?) {
         super.onCreate(state)
         enableEdgeToEdge()
-        intent.dataString?.let(model::connect)
+        val incoming=intent.dataString
+        if(incoming!=null)model.connect(incoming) else if(model.pairing==null)model.reconnect()
         setContent { MotionSalt(model) }
     }
     override fun onNewIntent(intent: Intent) {
@@ -86,12 +87,29 @@ private fun MotionSalt(model: SessionModel) {
         Surface(Modifier.fillMaxSize()) { Column(Modifier.safeDrawingPadding().padding(20.dp).verticalScroll(rememberScrollState()), verticalArrangement=Arrangement.spacedBy(12.dp)) {
             Text("MotionSalt Upscaler",style=MaterialTheme.typography.headlineMedium)
             val pair=model.pairing
-            if(pair==null) Connect(model) else SessionHome(model)
+            if(pair==null) Connect(model) else {
+                SessionHome(model)
+                val appContext=LocalContext.current.applicationContext
+                val store=remember(appContext){SessionLogs(appContext)}
+                val ctx=LocalContext.current
+                val prefs=remember{ctx.getSharedPreferences("msu_private",0)}
+                var selected by remember(pair.id){mutableStateOf(prefs.getString("job:"+pair.id,null))}
+                var page by remember(pair.id){mutableStateOf(if(model.health?.isNull("active_job")==false) "Jobs" else "Setup") }
+                var latest by remember(pair.id){mutableStateOf<String?>(null)}
+                LaunchedEffect(pair.id,page){if(page!="Setup")collectSession(pair,store){batch->withContext(Dispatchers.Main){batch.lastOrNull{it.kind!="heartbeat"}?.let{latest=it.message}}}}
+                Row(horizontalArrangement=Arrangement.spacedBy(8.dp)){for(label in listOf("Setup","New job","Jobs")) FilterChip(page==label,{page=label},{Text(label)})}
+                when(page){
+                    "New job"-> NewJob(pair){id->selected=id;prefs.edit().putString("job:"+pair.id,id).apply();Monitor.start(ctx);page="Jobs"}
+                    "Jobs"-> JobsPane(pair,selected,{id->selected=id;prefs.edit().putString("job:"+pair.id,id).apply()},model.health,latest)
+                    else-> SetupAndLogs(pair,store)
+                }
+            }
             HorizontalDivider()
             Text("Appearance",style=MaterialTheme.typography.titleMedium)
             Row(horizontalArrangement=Arrangement.spacedBy(8.dp)) { listOf("Dark","Light","System").forEach { label ->
                 FilterChip(selected=model.theme==label,onClick={model.selectTheme(label)},label={Text(label)})
             } }
+            BackgroundSettings()
             Text("Version ${BuildConfig.VERSION_NAME}",style=MaterialTheme.typography.bodySmall)
         } }
     }

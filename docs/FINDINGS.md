@@ -91,3 +91,6 @@ Never delete or rewrite old entries; a wrong finding gets a new entry saying so.
 
 ## 2026-12-03T20:29:09Z P7 Android platform availability
 - Run 47196267018 confirmed the SDK CLI works but Google repository returned `Failed to find package platforms;android-37`. CI tries 37 and validates android.jar; it falls back to 36 if unavailable. Document effective SDK per release rather than claiming 37 from the source default.
+
+## 2026-12-03T20:30:45Z P8–P11 Android integration
+- Added setup, logs/SQLite catch-up, schema-based settings, public-source and before/after preview, job watchdog, dataSync foreground monitor, Media3 playback, persisted SAF or MediaStore destination, validated Range resume, history and opt-in share. All still require CI/build and physical device verification. JVM coverage includes protocol, 50,000 log events, schema conditions and byte-for-byte range append; it does not prove real-device scrolling performance.
