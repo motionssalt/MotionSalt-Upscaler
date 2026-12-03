@@ -161,3 +161,7 @@ Never delete or rewrite old entries; a wrong finding gets a new entry saying so.
 
 ## 2026-12-03T23:46:07Z — Navigation wiring
 - Shell now consumes safe-drawing insets and opens the existing SetupScreen from Home. AppViewModel persists destination and route IDs via SavedStateHandle; back gestures mutate the stack only on completion. Latest commit needs a fresh Android CI run; the screenshot harness dispatch for the preceding commit is run 47230256752.
+
+## 2026-12-03T23:47:09Z — Regression run and recording dependency
+- Backend suite: 63 passed locally, including bounded preview response compatibility. A clean environment required installing requirements-dev plus opencv-python-headless. This does not verify Android rendering or the exact on-device failure.
+- Roborazzi 1.80.0 module metadata places the SemanticsNodeInteraction overload in the base `roborazzi` artifact. `roborazzi-compose` only provides it at runtime; use the base artifact directly for this test.
