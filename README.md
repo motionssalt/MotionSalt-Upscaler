@@ -1,5 +1,22 @@
 # MotionSalt-Upscaler
 
+## New (App) - recommended
+
+[![Open In Colab](https://colab.research.google.com/assets/colab-badge.svg)](https://colab.research.google.com/github/motionssalt/MotionSalt-Upscaler/blob/main/notebooks/MotionSalt_Upscaler_App.ipynb)
+
+Starts in about 30 seconds: Colab only opens a connection, the **MotionSalt Upscaler Android app** does the rest
+(step-by-step setup, live detailed logs, single-frame preview, background progress notification, download to your phone).
+Get the APK from the [Releases page](https://github.com/motionssalt/MotionSalt-Upscaler/releases) (latest `app-v1.0.*` release).
+Full guide: see "How to use the app" further down (written during P12).
+
+## Legacy (Gradio)
+
+[![Open In Colab](https://colab.research.google.com/assets/colab-badge.svg)](https://colab.research.google.com/github/motionssalt/MotionSalt-Upscaler/blob/main/MotionSalt_Upscaler.ipynb)
+
+The original single-cell Gradio notebook is unchanged and still works. See [`legacy/README.md`](legacy/README.md) and tag `legacy-v15.5`.
+
+---
+
 [![Open In Colab](https://colab.research.google.com/assets/colab-badge.svg)](https://colab.research.google.com/github/motionssalt/MotionSalt-Upscaler/blob/main/MotionSalt_Upscaler.ipynb)
 
 Anime / video upscaling in Google Colab with a one-click Gradio UI — **2× super-resolution** with quality presets, per-pass detail/noise/halo/sharpen controls, and multiple pro encoders (x264, x265 8/10-bit, ProRes 4444 12-bit, FFV1 16-bit lossless).

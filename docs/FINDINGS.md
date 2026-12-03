@@ -1,0 +1,47 @@
+# FINDINGS (append-only, timestamped)
+
+Never delete or rewrite old entries; a wrong finding gets a new entry saying so.
+
+## 2026-12-03T19:57:52Z  P0 - how repo access works (WORKING METHOD)
+- Sandbox can reach github.com / api.github.com / raw.githubusercontent.com (allow-listed). PyPI and npm also reachable. dl.google.com, maven and services.gradle.org are NOT reachable from the builder sandbox, so every Android build must run on GitHub Actions.
+- `GET /repos/motionssalt/MotionSalt-Upscaler` with the PAT -> 200, permissions admin/push true. `GET /actions/secrets/public-key` -> 200 (PAT can manage Actions secrets).
+- git over HTTPS works with the PAT passed via `GIT_CONFIG_COUNT/KEY_0=http.extraheader` env vars (Basic x-access-token:PAT). Nothing is written to the remote URL or git config. Plain `git push` with a credential helper that prints the token did NOT work (git asked for a username) - use the extraheader method.
+- Tag `legacy-v15.5` created (annotated) on main commit 707638065769fa40d7126298df981d626cc2c76c and pushed.
+- The only existing release is `v15.5-weights` (5 assets). No earlier app release exists, so there are no earlier signing keys to compare.
+
+## 2026-12-03T19:57:52Z  P0 - legacy locations (exact)
+- Legacy notebook path: `MotionSalt_Upscaler.ipynb` (repo root; do not move). It has 3 cells: markdown title, ONE code cell ("MotionSalt Upscaler - Setup + UI"), markdown how-to. Colab badge in README already points to `/blob/main/MotionSalt_Upscaler.ipynb`.
+- Root `proteus_core.py` (1208 lines) is FROZEN. sha256 at start: `5a155fc8bea8b2335a8ca96a6d52592ef589dcc85c893ac485ad93e47c63df58`. A CI check (backend-tests.yml) verifies this hash on every run.
+- The old root BUILD_STATE.json belonged to the legacy project; archived to `docs/legacy/BUILD_STATE.legacy.json`.
+- Legacy HF pip-cache details: dataset `motionssalt/proteus-v3-pip-cache`, prefix `kzm_cache_v4`, read-only token assembled from two string halves inside the legacy cell (reused by the same two-part assembly in backend code; never printed or documented).
+
+## 2026-12-03T19:57:52Z  P0 - engine entry points (proteus_core.py)
+- `MotionSaltUpscaler.__init__(...)` parses settings AND loads the model immediately (`_load_model`): chooses .trt candidates under /content/models, falls back to ONNX (no CUDA / TRT failure), smoke-tests TRT on zeros.
+- `run(output_dir, progress_cb)` -> `_run_impl`; always `cleanup()` in finally (pops CUDA context). `release_cuda_context()` module-level, also atexit.
+- Presets: V1 (1 pass), V2 / V3 (2 pass) override sliders and force scale 2. Custom: multipass flag -> PASS_COUNT 2; pass2 sliders default to pass1 values unless custom_pass2 given.
+- Single-frame pipeline is `process_frame(rgb48_uint16)`: for the FIRST frame (prev_lr is None) it runs IMAGE_PASSES (3, images) or VIDEO_FIRST_PASSES (3, video) refinement passes plus the final pass (4 model runs per tile); later frames run 1 pass with temporal state (prev_lr/prev_hr).
+- Image input path (`_run_impl`): read_image_16bit -> optional downscale to MAX_IMAGE_INPUT_DIM -> process_frame; multipass: pass1 -> resize back to input dims -> pass2.
+- Video: `process_video_pass` = ffprobe -> encoder spawn (NVENC via ffmpeg stdin pipe) -> warmup of PREFLIGHT=10 frames -> main loop (ffmpeg rawvideo rgb48le reader). Multipass: pass 1 writes FFV1 16-bit .mkv, `lossless_resize_video` re-encodes it to Input_Video_Resolution, pass 2 encodes the final file, `remux_audio` muxes audio.
+- Numerics that must not change: tiling (576x672, overlap 192), feather masks, INJECT_OVERLAY channels 3..8, temporal state, encoder command lines.
+
+## 2026-12-03T19:57:52Z  P0 - EVERY QUIET SPOT in legacy core / notebook (section 3.6)
+1. `lossless_resize_video()` - `subprocess.run(capture_output=True, timeout=7200)` re-encodes the whole FFV1 16-bit pass-1 intermediate. **This is the main ~15 minute silent gap between pass 1 and pass 2.** Output captured, nothing printed.
+2. `process_video_pass()` finally-block: after the last frame, `enc_proc.wait(timeout=120)` flushes/finalises the encoder silently (FFV1 16-bit finalisation of a long clip can take a long time).
+3. `setup_encoder()`: `time.sleep(2)` + stderr collected into a list (`enc_errors`) and never forwarded; encoder spawn is not logged.
+4. `FFmpegRGB48Reader`: stderr drained into a list, never logged; reader spawn/seek not logged.
+5. Warmup: `PREFLIGHT=10` frames processed with only a tqdm bar (stderr of a hidden worker thread); first frame costs 4 model runs per tile and is silent.
+6. `process_frame()` first-frame path (3 refinement passes + final) and `run_model_tiles()` tile loop: no logging at all; a 4K frame is many tiles.
+7. `progress_cb` fires on EVERY frame (spammy, no throttle) and only carries "Pass X frame i/N"; nothing at stage boundaries between passes.
+8. `remux_audio()` and `encode_from_saved_frames()`: `subprocess.run(capture_output=True)` (remux timeout 300, saved-frames encode timeout 7200) - silent; Save_Frames=ON also writes a 16-bit PNG per frame via cv2.imwrite with no logging.
+9. `get_media_info()` ffprobe (timeout 30) silent; `has_audio()` ffprobe silent.
+10. `_load_model()`: TRT deserialize + smoke inference silent apart from two log lines; the ONNX fallback session creation can take a long time on CPU.
+11. Notebook: pip groups stream output, but `snapshot_download` of the pip cache (4-5 GB) and the first `import tensorrt` only print a heartbeat every 15 s; the notebook UI (Gradio) only shows the last 400 log lines and nothing during the post-job temp upload (`_upload_temp_host`, up to 600 s per host) which ran AUTOMATICALLY after every job.
+- NOTE (correction to the prompt's guess): the legacy core does NOT reload the model between passes; the model is loaded once in __init__. So "between-pass" silence is the lossless resize (#1) plus preflight warmup (#5) plus first-frame cost (#6).
+
+## 2026-12-03T19:57:52Z  P0 - how a one-frame preview can be done
+- Extract the chosen frame with `ffmpeg -ss t -i src -frames:v 1 -pix_fmt rgb48le -f image2pipe/png` (or rawvideo) -> numpy uint16 (H,W,3). Resize to the same Input_Video_Resolution short side the real run would use (compute_resize_dimensions), then call the same `process_frame` with the resolved slider dict (fresh prev_lr/prev_hr = None, exactly like the first frame of a real run). For 2-pass settings: pass1 -> resize to input dims -> pass2 (mirrors the image path / the lossless-resize step). Output resize (Output_Video_Resize) is applied last with Lanczos like the video path. Encoder/quality/image-format settings cannot be shown in a still; the preview result flags them as "encoder-only".
+- Implemented in the instrumented copy as `preview_frame()` without altering the existing methods.
+
+## 2026-12-03T19:57:52Z  P0 - decisions
+- Package layout: backend python package `backend/msu`, engine under `backend/engine`, shared schema in `backend/engine/schema.py`.
+- Android uses a Gradle project at `app/` with a pure-JVM module `core` (protocol, parsing, log store, range-download logic, presets - unit-tested) and the Compose `app` module. Gradle is run on Actions with `gradle/actions/setup-gradle` (no wrapper jar needed because services.gradle.org is unreachable from the sandbox).
