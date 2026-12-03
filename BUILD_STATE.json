@@ -216,8 +216,8 @@
       {
         "id": "U2",
         "title": "Design document (gate)",
-        "status": "pending",
-        "notes": ""
+        "status": "done",
+        "notes": "docs/UI_DESIGN.md pushed with tokens, components, nav, 12 screens with states/microcopy, loading catalogue, notifications, log viewer, Colab card, quality bar. Wireframes are ASCII inline (docs/ui/wireframes reserved)."
       },
       {
         "id": "U3",
@@ -276,13 +276,17 @@
     ],
     "decisions": [
       "Autonomous run: no questions to Victor; decisions logged here and in docs/FINDINGS.md.",
-      "PAT is read only from the environment via GIT_ASKPASS; never written to files or remotes. docs/UI_REBUILD_PROMPT.md is a redacted copy."
+      "PAT is read only from the environment via GIT_ASKPASS; never written to files or remotes. docs/UI_REBUILD_PROMPT.md is a redacted copy.",
+      "Seed #1FA39A, default dark, dynamic colour off by default.",
+      "Session service uses specialUse FGS (no 6h timeout); downloads keep dataSync with onTimeout.",
+      "No Navigation library: sealed Route back stack.",
+      "Screenshots via Roborazzi/Robolectric on the JVM (to be confirmed at first CI run)."
     ],
     "known_issues": [],
     "next_steps": [
-      "U2 design doc (gate)"
+      "U3 foundation: new build config (BOM 2026.11.01, SDK 37.1), delete old UI, theme, components"
     ],
-    "last_updated": "2026-12-03T21:40:21Z",
+    "last_updated": "2026-12-03T21:42:51Z",
     "last_session_note": "U0 started."
   }
 }
