@@ -176,3 +176,9 @@ Never delete or rewrite old entries; a wrong finding gets a new entry saying so.
 ## 2026-12-03T23:52:18Z — U3 CI results
 - Run 47230570004 succeeded after the Roborazzi compile dependency fix. Latest run 47230694104 passed `:core:test`, `:app:testDebugUnitTest`, and `:app:assembleDebug`, and uploaded `ui-screens` artifact 15787275859 (84,079 bytes). The test exercised a representative component gallery in light/dark and 200% text and checked the enabled/disabled actions. It is not full per-component coverage or an end-to-end device launch; U3 remains in progress.
 - No release was published: neither verification nor the remaining feature screens are complete.
+
+## 2026-12-03T23:56:39+00:00 UI branch consolidation (branches wip/ui and wip-ui)
+- Situation: two UI branches existed. wip/ui = 22 commits ahead of main (head a8d3a422: U3 foundation, data layer, session service, shell, connect/onboarding/home/setup, backend bounded preview delivery, Android CI + Roborazzi green). wip-ui = 1 commit ahead of main (200062a7, "U3: delete old UI; new build config, resources, strings, theme tokens, typed models"), forked from the same base 8ab14ec6 and never built on.
+- Decision: wip/ui is the canonical UI branch. All UI rebuild work (U3-U11) is managed there and it will be merged into main once ui_round_1 is complete. Main intentionally keeps stale U3-U11 statuses until then; resume by checking out wip/ui and reading its BUILD_STATE.json.
+- wip-ui was NOT merged (it would duplicate and conflict with wip/ui's own theme, icons MsIcons.kt, and strings) and was deleted. Recovery if ever needed: git fetch origin 200062a7. Its only reusable asset is its larger strings.xml (357 lines vs 174), which may help as microcopy reference for U5-U11.
+- No workflow referenced either branch name (workflows trigger on main only), so deletion breaks nothing. Note: CI on wip/ui therefore runs only via workflow_dispatch or whatever trigger wip/ui's commits already use.

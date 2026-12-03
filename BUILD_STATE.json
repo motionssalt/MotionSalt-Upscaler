@@ -196,7 +196,7 @@
       "ANDROID_KEY_PASSWORD"
     ]
   },
-  "last_updated": "2026-12-03T20:37:41+00:00",
+  "last_updated": "2026-12-03T23:56:39+00:00",
   "last_session_note": "Verified signed prerelease and frozen legacy files. Manual hardware acceptance remains.",
   "ui_round_1": {
     "status": "in_progress",
@@ -280,14 +280,23 @@
       "Seed #1FA39A, default dark, dynamic colour off by default.",
       "Session service uses specialUse FGS (no 6h timeout); downloads keep dataSync with onTimeout.",
       "No Navigation library: sealed Route back stack.",
-      "Screenshots via Roborazzi/Robolectric on the JVM (to be confirmed at first CI run)."
+      "Screenshots via Roborazzi/Robolectric on the JVM (to be confirmed at first CI run).",
+      {
+        "date": "2026-12-03T23:56:39+00:00",
+        "decision": "wip/ui is the canonical UI branch; wip-ui (single commit 200062a7, deleted) is retired",
+        "reason": "wip/ui is 22 commits ahead (new theme, components, data layer, session service, shell, connect, onboarding, home, setup, CI/Roborazzi) and re-did U3 with its own architecture (MsIcons.kt, own Color/Type). wip-ui was an earlier alternative of U3 (50 XML icon drawables, Color.kt/Type.kt, 357-line strings.xml, Monitor.kt). Merging it would duplicate and conflict, so nothing was merged; the commit stays recoverable by sha: git fetch origin 200062a7"
+      }
     ],
     "known_issues": [],
     "next_steps": [
       "Complete U3 screenshot and launch coverage before accepting the foundation.",
       "U4–U11 remain unverified/incomplete; do not publish until all acceptance gates are met."
     ],
-    "last_updated": "2026-12-03T23:52:18Z",
-    "last_session_note": "Latest Android workflow run 47230694104 passed core and app JVM tests and debug assembly; ui-screens artifact 15787275859 is present. Backend: 63 local tests passed. U3 coverage is partial; no release published."
+    "last_updated": "2026-12-03T23:56:39+00:00",
+    "last_session_note": "wip/ui is the only UI branch. wip-ui was deleted.",
+    "ui_branch": {
+      "name": "wip/ui",
+      "status": "sole UI branch; merge into main when ui_round_1 is complete"
+    }
   }
 }
