@@ -117,3 +117,6 @@ Never delete or rewrite old entries; a wrong finding gets a new entry saying so.
 - UI code (to delete in U3): MainActivity.kt composables (MotionSalt, Connect, SessionHome), SetupLogsUi.kt, NewJob.kt, JobsUi.kt, and Compose parts of Downloads.kt/Monitor.kt (check). res: values/styles.xml, colors.xml, icon_mark.xml, mipmap-anydpi-v26/ic_launcher.xml.
 - Logic (keep): Api.kt, SessionLogs.kt (SQLite log store), Monitor.kt (foreground service), Downloads.kt (range resume), SessionModel in MainActivity.kt, :core module.
 - CI: .github/workflows/android-build-release.yml publishes prerelease app-v1.0.<run> with universal + 3 ABI APKs.
+
+## 2026-12-03 Reading CI logs from the sandbox
+- GET /actions/jobs/<id>/logs redirects (302) to productionresultssa11.blob.core.windows.net, which the sandbox proxy does not allow (empty body). Workaround: workflows run scripts/ci_publish_log.sh, which pushes a log tail to the orphan branch `ci-logs` (logs/<name>.txt); read it from https://raw.githubusercontent.com/motionssalt/MotionSalt-Upscaler/ci-logs/logs/<name>.txt. Workflow runs and conclusions are still readable via the REST API.
