@@ -24,7 +24,8 @@ class Context:
         if start_heartbeat:
             self.heartbeat.start()
         # filled in by later modules
-        self.setup = None
+        from .setup import SetupManager
+        self.setup = SetupManager(self)
         self.sources = None
         self.jobs = None
         self.previews = None
@@ -36,5 +37,8 @@ class Context:
         self.limits = {"max_queue": 3}
 
     def close(self):
-        self.heartbeat.stop()
+        if self.heartbeat.is_alive():
+            self.heartbeat.stop()
+            self.heartbeat.join(5)
+        self.setup.close()
         self.bus.close()

@@ -61,3 +61,9 @@ Never delete or rewrite old entries; a wrong finding gets a new entry saying so.
 ## 2026-12-03T20:17:00Z P2 smoke test and P3 preparation
 - 55 local tests passed including real loopback API, pairing-card QR, and fake cloudflared process parsing and cleanup. Cloudflare release 2026.3.0 exists. Fresh Colab cold-start time and Android deep-link handling are unverified. GitHub Actions: run 47194217355.
 - Hugging Face dataset API reports public and ungated. Use anonymous access with a fallback to cold pip installs; do not copy the legacy token.
+
+## 2026-12-03T20:18:15Z P2 CI passed; P3 implementation notes
+- Actions run 47194217355 succeeded. The notebook works with a real local API and a mocked tunnel.
+- P3 runs dependencies in child processes and skips GPU-only dependencies on CPU-only runtimes; legacy has a 2x ONNX asset but no 1x ONNX asset. A verbatim engine copy supplies the import check and is the starting point for P4.
+
+- Setup retry test confirmed ordering, a compiler-style child error excerpt, cache and warmup skips, heartbeat during a silent step, authenticated routes, and an idempotent second start. Fixed a race by publishing terminal setup state only after clearing activity.

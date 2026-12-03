@@ -3,7 +3,7 @@
   "repo": "motionssalt/MotionSalt-Upscaler",
   "goal": "Colab backend with fast tunnel connect + native Android app that runs setup, previews, upscaling, logging and downloads",
   "status": "in_progress",
-  "current_phase": "P2",
+  "current_phase": "P3",
   "phases": [
     {
       "id": "P0",
@@ -20,14 +20,14 @@
     {
       "id": "P2",
       "title": "Tunnel and the new connect notebook",
-      "status": "in_progress",
-      "notes": "Notebook, pairing card and managed tunnel pushed at 04028df; 55 local tests pass; Actions run 47194217355 pending, physical Colab timing deferred to P12."
+      "status": "done",
+      "notes": "55 tests passed locally and GitHub Actions run 47194217355 succeeded; real Colab timing and Android deep links are not yet measured."
     },
     {
       "id": "P3",
       "title": "Setup manager",
-      "status": "pending",
-      "notes": ""
+      "status": "in_progress",
+      "notes": "Setup routes and retryable manager implemented; all 56 local tests pass; awaiting GitHub Actions and real GPU validation."
     },
     {
       "id": "P4",
@@ -100,14 +100,14 @@
     {
       "id": "P2",
       "title": "Tunnel and the new connect notebook",
-      "status": "in_progress",
-      "notes": "Notebook, pairing card and managed tunnel pushed at 04028df; 55 local tests pass; Actions run 47194217355 pending, physical Colab timing deferred to P12."
+      "status": "done",
+      "notes": "55 tests passed locally and GitHub Actions run 47194217355 succeeded; real Colab timing and Android deep links are not yet measured."
     },
     {
       "id": "P3",
       "title": "Setup manager",
-      "status": "pending",
-      "notes": ""
+      "status": "in_progress",
+      "notes": "Setup routes and retryable manager implemented; all 56 local tests pass; awaiting GitHub Actions and real GPU validation."
     },
     {
       "id": "P4",
@@ -168,7 +168,7 @@
     "P1 backend core: API.md contract, token-gated FastAPI, event bus (ring+JSONL+seq), WS/REST log replay, heartbeat <=5s, watchdog, shared connection code + vectors, schema (53 pytest tests)"
   ],
   "next_steps": [
-    "Verify P2 notebook and then implement P3 setup manager."
+    "Verify setup workflow; then implement instrumented worker and preview."
   ],
   "decisions": [
     "Legacy BUILD_STATE.json (a different, older project state) was archived with git mv to docs/legacy/BUILD_STATE.legacy.json so the new BUILD_STATE.json for Upscaler v2 can live at the root as the prompt requires.",
@@ -186,6 +186,6 @@
       "ANDROID_KEY_PASSWORD"
     ]
   },
-  "last_updated": "2026-12-03T20:17:00+00:00",
+  "last_updated": "2026-12-03T20:18:36+00:00",
   "last_session_note": "Resumed from existing main; verified P1 CI remotely."
 }
