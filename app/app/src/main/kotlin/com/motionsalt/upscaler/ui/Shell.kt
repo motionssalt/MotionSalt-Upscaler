@@ -34,7 +34,7 @@ private val ITEMS = listOf(
 
 /** The one navigation structure: bottom bar on phones, rail from 600dp; pushed screens hide it. */
 @Composable
-fun Shell(vm: AppViewModel, s: SessionState, onExit: () -> Unit) {
+fun Shell(vm: AppViewModel, s: SessionState) {
     val wide = isWide()
     val haptic = rememberHaptics()
     val snack = LocalSnack.current

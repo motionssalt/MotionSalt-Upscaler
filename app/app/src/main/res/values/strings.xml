@@ -162,4 +162,13 @@
     <string name="sub_skipped">Skipped</string>
     <string name="sub_failed">Failed</string>
     <string name="sub_pending">Waiting</string>
+    <string name="a11y_loading">Loading</string>
+    <string name="a11y_status">Status: %1$s</string>
+    <string name="a11y_quiet">Quiet %1$d s</string>
+    <string name="a11y_back">Back</string>
+    <string name="a11y_copy">Copy</string>
+    <string name="a11y_expand">Expand</string>
+    <string name="a11y_collapse">Collapse</string>
+    <string name="a11y_expand_item">Expand %1$s</string>
+    <string name="a11y_collapse_item">Collapse %1$s</string>
 </resources>

@@ -165,3 +165,6 @@ Never delete or rewrite old entries; a wrong finding gets a new entry saying so.
 ## 2026-12-03T23:47:09Z — Regression run and recording dependency
 - Backend suite: 63 passed locally, including bounded preview response compatibility. A clean environment required installing requirements-dev plus opencv-python-headless. This does not verify Android rendering or the exact on-device failure.
 - Roborazzi 1.80.0 module metadata places the SemanticsNodeInteraction overload in the base `roborazzi` artifact. `roborazzi-compose` only provides it at runtime; use the base artifact directly for this test.
+
+## 2026-12-03T23:48:08Z — Foundation legibility
+- Localized content descriptions for component buttons, status, and expandable rows. Window icon contrast now follows the applied Compose theme, not merely the OS theme (the app default is dark even on a light OS).

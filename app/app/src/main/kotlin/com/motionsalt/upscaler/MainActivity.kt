@@ -7,6 +7,7 @@ import androidx.activity.ComponentActivity
 import androidx.activity.compose.setContent
 import androidx.activity.enableEdgeToEdge
 import androidx.activity.viewModels
+import androidx.core.view.WindowCompat
 import androidx.core.splashscreen.SplashScreen.Companion.installSplashScreen
 import com.motionsalt.upscaler.data.Phase
 import com.motionsalt.upscaler.data.SessionRepository
@@ -25,7 +26,12 @@ class MainActivity : ComponentActivity() {
         val incoming = intent?.dataString
         if (incoming != null) SessionRepository.connect(incoming, deepLink = true)
         else if (savedInstanceState == null) SessionRepository.restore()
-        setContent { AppRoot(vm) { finish() } }
+        setContent { AppRoot(vm) { lightBars ->
+            WindowCompat.getInsetsController(window, window.decorView).apply {
+                isAppearanceLightStatusBars = lightBars
+                isAppearanceLightNavigationBars = lightBars
+            }
+        } }
     }
 
     override fun onNewIntent(intent: Intent) {

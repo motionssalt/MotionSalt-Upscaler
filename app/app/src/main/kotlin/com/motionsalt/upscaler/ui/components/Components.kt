@@ -32,6 +32,8 @@ import androidx.compose.ui.graphics.Shape
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.hapticfeedback.HapticFeedbackType
 import androidx.compose.ui.platform.LocalHapticFeedback
+import androidx.compose.ui.res.stringResource
+import com.motionsalt.upscaler.R
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.heading
 import androidx.compose.ui.semantics.liveRegion
@@ -70,7 +72,8 @@ fun MsButton(
         if (loading || icon != null) Spacer(Modifier.width(8.dp))
         Text(label, style = if (large) MaterialTheme.typography.titleMedium else MaterialTheme.typography.labelLarge, maxLines = 2)
     }
-    val mod = modifier.then(size).semantics { if (loading) stateDescription = "Loading" }
+    val loadingLabel = stringResource(R.string.a11y_loading)
+    val mod = modifier.then(size).semantics { if (loading) stateDescription = loadingLabel }
     val pad = PaddingValues(horizontal = if (large) 28.dp else 20.dp, vertical = 8.dp)
     when (style) {
         BtnStyle.Filled -> Button(onClick, mod, active, contentPadding = pad,
@@ -115,7 +118,8 @@ fun StatusPill(label: String, tone: Tone, icon: ImageVector? = null, modifier: M
         Tone.Neutral -> MaterialTheme.colorScheme.surfaceContainerHighest to MaterialTheme.colorScheme.onSurfaceVariant
     }
     val glyph = icon ?: when (tone) { Tone.Success -> Icons.Rounded.CheckCircle; Tone.Warning -> Icons.Rounded.Warning; Tone.Error -> MsIcons.Error; Tone.Info -> Icons.Rounded.Info; Tone.Neutral -> Icons.Rounded.Refresh }
-    Row(modifier.clip(CircleShape).background(bg).padding(horizontal = 10.dp, vertical = 4.dp).semantics(mergeDescendants = true) { contentDescription = "Status: $label" },
+    val statusLabel = stringResource(R.string.a11y_status, label)
+    Row(modifier.clip(CircleShape).background(bg).padding(horizontal = 10.dp, vertical = 4.dp).semantics(mergeDescendants = true) { contentDescription = statusLabel },
         verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(6.dp)) {
         Icon(glyph, null, Modifier.size(16.dp), tint = fg)
         Text(label, color = fg, style = MaterialTheme.typography.labelMedium, maxLines = 1)
@@ -125,7 +129,7 @@ fun StatusPill(label: String, tone: Tone, icon: ImageVector? = null, modifier: M
 @Composable
 fun LivenessChip(liveness: Liveness, quietSeconds: Int? = null, modifier: Modifier = Modifier) {
     val tone = when (liveness) { Liveness.Live -> Tone.Success; Liveness.Quiet -> Tone.Info; Liveness.Stalled -> Tone.Warning; Liveness.Offline -> Tone.Error; Liveness.Idle -> Tone.Neutral }
-    val text = if (liveness == Liveness.Quiet && quietSeconds != null) "Quiet ${quietSeconds}s" else liveness.label
+    val text = if (liveness == Liveness.Quiet && quietSeconds != null) stringResource(R.string.a11y_quiet, quietSeconds) else liveness.label
     StatusPill(text, tone, modifier = modifier)
 }
 
@@ -180,8 +184,8 @@ fun StepperRow(title: String, state: String, subtitle: String?, percent: Int?, m
             Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(12.dp)) {
                 Box(Modifier.size(28.dp), contentAlignment = Alignment.Center) {
                     when (state) {
-                        "done", "skipped" -> Icon(Icons.Rounded.CheckCircle, "Done", tint = Ms.colors.success)
-                        "failed" -> Icon(MsIcons.Error, "Failed", tint = MaterialTheme.colorScheme.error)
+                        "done", "skipped" -> Icon(Icons.Rounded.CheckCircle, stringResource(R.string.sub_done), tint = Ms.colors.success)
+                        "failed" -> Icon(MsIcons.Error, stringResource(R.string.sub_failed), tint = MaterialTheme.colorScheme.error)
                         "running" -> CircularProgressIndicator(Modifier.size(22.dp), strokeWidth = 3.dp)
                         else -> Box(Modifier.size(18.dp).border(2.dp, MaterialTheme.colorScheme.outline, CircleShape))
                     }
@@ -191,7 +195,7 @@ fun StepperRow(title: String, state: String, subtitle: String?, percent: Int?, m
                     if (!subtitle.isNullOrBlank()) Text(subtitle, style = MaterialTheme.typography.bodySmall, color = if (error) onC else MaterialTheme.colorScheme.onSurfaceVariant, maxLines = 2, overflow = TextOverflow.Ellipsis)
                 }
                 if (percent != null && state == "running") Text("$percent%", style = MaterialTheme.typography.labelLarge)
-                if (sub != null) Icon(Icons.Rounded.KeyboardArrowDown, if (open) "Collapse" else "Expand", Modifier.rotate(if (open) 180f else 0f))
+                if (sub != null) Icon(Icons.Rounded.KeyboardArrowDown, stringResource(if (open) R.string.a11y_collapse else R.string.a11y_expand), Modifier.rotate(if (open) 180f else 0f))
             }
             if (state == "running" && percent != null) MsProgress(percent / 100f)
             AnimatedVisibility(open && sub != null) { Column(verticalArrangement = Arrangement.spacedBy(6.dp)) { sub?.invoke(this) } }
@@ -236,7 +240,7 @@ fun CodeChip(text: String, onCopy: () -> Unit, modifier: Modifier = Modifier) {
     Row(modifier.fillMaxWidth().clip(MaterialTheme.shapes.medium).background(MaterialTheme.colorScheme.surfaceContainerHigh).padding(start = 16.dp),
         verticalAlignment = Alignment.CenterVertically) {
         Text(shown, Modifier.weight(1f), style = MsMono, maxLines = 1)
-        MsIconButton(MsIcons.ContentCopy, "Copy", onCopy)
+        MsIconButton(MsIcons.ContentCopy, stringResource(R.string.a11y_copy), onCopy)
     }
 }
 
@@ -247,7 +251,7 @@ fun SettingGroup(title: String, modifier: Modifier = Modifier, initiallyOpen: Bo
         Column {
             Row(Modifier.fillMaxWidth().heightIn(min = 56.dp).clickable { open = !open }.padding(horizontal = 20.dp), verticalAlignment = Alignment.CenterVertically) {
                 Text(title, Modifier.weight(1f).semantics { heading() }, style = MaterialTheme.typography.titleMedium)
-                Icon(Icons.Rounded.KeyboardArrowDown, if (open) "Collapse $title" else "Expand $title", Modifier.rotate(if (open) 180f else 0f))
+                Icon(Icons.Rounded.KeyboardArrowDown, stringResource(if (open) R.string.a11y_collapse_item else R.string.a11y_expand_item, title), Modifier.rotate(if (open) 180f else 0f))
             }
             if (open) Column(Modifier.padding(start = 20.dp, end = 20.dp, bottom = 20.dp), verticalArrangement = Arrangement.spacedBy(16.dp), content = content)
         }
@@ -272,7 +276,7 @@ fun InfoRow(text: String, modifier: Modifier = Modifier, icon: ImageVector = Ico
 fun AppTopBar(title: String, modifier: Modifier = Modifier, subtitle: String? = null, onBack: (() -> Unit)? = null, actions: @Composable RowScope.() -> Unit = {}) {
     TopAppBar(
         title = { Column { Text(title, style = MaterialTheme.typography.titleLarge, maxLines = 1, overflow = TextOverflow.Ellipsis); if (subtitle != null) Text(subtitle, style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant, maxLines = 1) } },
-        modifier = modifier, navigationIcon = { if (onBack != null) MsIconButton(Icons.Rounded.ArrowBack, "Back", onBack) }, actions = actions,
+        modifier = modifier, navigationIcon = { if (onBack != null) MsIconButton(Icons.Rounded.ArrowBack, stringResource(R.string.a11y_back), onBack) }, actions = actions,
         colors = TopAppBarDefaults.topAppBarColors(containerColor = MaterialTheme.colorScheme.surface),
     )
 }
