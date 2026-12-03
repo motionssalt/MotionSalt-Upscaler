@@ -54,12 +54,17 @@ jobs:
           printf '%s' "$ANDROID_KEYSTORE_BASE64" | base64 --decode > "$MSU_STORE_FILE"
           gradle --no-daemon :app:assembleRelease
           ver="1.0.$GITHUB_RUN_NUMBER"
-          cp app/build/outputs/apk/release/app-release.apk "$RUNNER_TEMP/MotionSalt-Upscaler-$ver-universal.apk"
-          "$ANDROID_HOME/build-tools/36.0.0/apksigner" verify --print-certs "$RUNNER_TEMP/MotionSalt-Upscaler-$ver-universal.apk"
-          if unzip -Z1 "$RUNNER_TEMP/MotionSalt-Upscaler-$ver-universal.apk" | grep -q '^lib/'; then
-            echo 'Unexpected native code: configure and verify ABI split APKs before release.' >&2
-            exit 1
-          fi
+          apk_dir="app/build/outputs/apk/release"
+          for abi in universal arm64-v8a armeabi-v7a x86_64; do
+            output=$(jq -r --arg abi "$abi" '.elements[] | select(if $abi=="universal" then (.filters|length)==0 else any(.filters[]; .filterType=="ABI" and .value==$abi) end) | .outputFile' "$apk_dir/output-metadata.json")
+            test -n "$output"
+            asset="$RUNNER_TEMP/MotionSalt-Upscaler-$ver-$abi.apk"
+            cp "$apk_dir/$output" "$asset"
+            "$ANDROID_HOME/build-tools/36.0.0/apksigner" verify --print-certs "$asset"
+            if [ "$abi" != universal ]; then
+              unzip -Z1 "$asset" | awk -v abi="$abi" '/^lib\// && /\.so$/ {split($0,a,"/"); if(a[2]!=abi) exit 1; found=1} END {if(!found) exit 1}'
+            fi
+          done
       - name: Publish immutable development release
         if: github.ref == 'refs/heads/main' && github.event_name != 'pull_request'
         env:
@@ -70,4 +75,4 @@ jobs:
             echo "Release $tag already exists; not modifying it."
             exit 0
           fi
-          gh release create "$tag" "$RUNNER_TEMP/MotionSalt-Upscaler-1.0.$GITHUB_RUN_NUMBER-universal.apk" --target "$GITHUB_SHA" --prerelease --title "MotionSalt Upscaler 1.0.$GITHUB_RUN_NUMBER" --notes 'Development build. Check BUILD_STATE.json for implementation and verification status. Universal APK: no bundled native libraries.'
+          gh release create "$tag" "$RUNNER_TEMP"/MotionSalt-Upscaler-1.0."$GITHUB_RUN_NUMBER"-*.apk --target "$GITHUB_SHA" --prerelease --title "MotionSalt Upscaler 1.0.$GITHUB_RUN_NUMBER" --notes 'Development build. Check BUILD_STATE.json for implementation and verification status. Universal plus arm64-v8a, armeabi-v7a, and x86_64 APKs.'

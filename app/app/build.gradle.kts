@@ -13,6 +13,14 @@ android {
         versionCode = build
         versionName = "1.0.$build"
     }
+    splits {
+        abi {
+            isEnable = true
+            reset()
+            include("arm64-v8a", "armeabi-v7a", "x86_64")
+            isUniversalApk = true
+        }
+    }
     signingConfigs {
         if (System.getenv("MSU_STORE_FILE") != null) create("ci") {
             storeFile = file(System.getenv("MSU_STORE_FILE"))

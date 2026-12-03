@@ -98,3 +98,6 @@ Never delete or rewrite old entries; a wrong finding gets a new entry saying so.
 ## 2026-12-03T20:32:59Z P12 self-test and handoff
 - Added an on-demand synthetic two-second clip test, GPU/weights/FFmpeg/disk checks, actual engine-load, preview, full clip and gap report; CI test supplies fake engine and checks route/sequence on a real synthetic file. Added novice README and architecture docs. 62 local tests pass.
 - Backend CI saw a slow apt step; use pre-installed ffmpeg/ffprobe when available and bounded apt retries otherwise.
+
+## 2026-12-03T20:33:35Z P7 release ABI correction
+- Run 47196441197 passed JVM/debug and built a signed APK; apksigner reported the expected stable certificate. Publication guard detected actual bundled native libraries from app dependencies. Replaced the universal-only assumption with Gradle ABI splits and appends the universal build. Workflow reads Gradle metadata, checks all four signatures and split ABI contents, and never replaces an earlier asset.

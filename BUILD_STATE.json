@@ -177,7 +177,8 @@
     "Use anonymous Hugging Face cache access: dataset metadata confirms it is public and ungated; do not propagate embedded legacy credentials.",
     "Direct input requests pin vetted public IPs per redirect and require supported file demuxers; use canonical YouTube/Vimeo video identifiers for yt-dlp.",
     "Pause is unsupported because process group suspension can stall CUDA and FFmpeg pipelines; API returns 501 and advertises pause=false.",
-    "minSdk 26 for Android 8+ reach and platform Base64/adaptive icon support; target SDK 37."
+    "minSdk 26 for Android 8+ reach and platform Base64/adaptive icon support; target SDK 37.",
+    "APK inspection found bundled native libraries; publish universal plus arm64-v8a, armeabi-v7a and x86_64. Prefer SDK 37 when runner package exists; verified fallback to SDK 36."
   ],
   "known_issues": [
     "Live Colab T4, tunnel cold-start timing, Android notifications and resumed writes on physical storage providers cannot be verified from the CPU sandbox."
@@ -192,6 +193,6 @@
       "ANDROID_KEY_PASSWORD"
     ]
   },
-  "last_updated": "2026-12-03T20:32:59+00:00",
+  "last_updated": "2026-12-03T20:33:35+00:00",
   "last_session_note": "Integrated Android screens are committed together for CI because navigation and services share application lifecycle state."
 }
