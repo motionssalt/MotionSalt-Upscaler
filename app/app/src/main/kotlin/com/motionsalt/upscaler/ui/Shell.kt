@@ -1,0 +1,78 @@
+package com.motionsalt.upscaler.ui
+
+import androidx.activity.compose.BackHandler
+import androidx.compose.animation.AnimatedContent
+import androidx.compose.animation.fadeIn
+import androidx.compose.animation.fadeOut
+import androidx.compose.animation.togetherWith
+import androidx.compose.foundation.layout.*
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.rounded.AddCircle
+import androidx.compose.material.icons.rounded.Home
+import androidx.compose.material.icons.rounded.Settings
+import androidx.compose.material3.*
+import androidx.compose.runtime.*
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.graphics.vector.ImageVector
+import androidx.compose.ui.hapticfeedback.HapticFeedbackType
+import androidx.compose.ui.res.stringResource
+import com.motionsalt.upscaler.R
+import com.motionsalt.upscaler.data.SessionRepository
+import com.motionsalt.upscaler.data.SessionState
+import com.motionsalt.upscaler.ui.components.*
+
+private class NavItem(val dest: Dest, val label: Int, val icon: ImageVector)
+
+private val ITEMS = listOf(
+    NavItem(Dest.Home, R.string.nav_home, Icons.Rounded.Home),
+    NavItem(Dest.NewJob, R.string.nav_new_job, Icons.Rounded.AddCircle),
+    NavItem(Dest.Jobs, R.string.nav_jobs, MsIcons.History),
+    NavItem(Dest.Logs, R.string.nav_logs, MsIcons.Terminal),
+    NavItem(Dest.Settings, R.string.nav_settings, Icons.Rounded.Settings),
+)
+
+/** The one navigation structure: bottom bar on phones, rail from 600dp; pushed screens hide it. */
+@Composable
+fun Shell(vm: AppViewModel, s: SessionState, onExit: () -> Unit) {
+    val wide = isWide()
+    val haptic = rememberHaptics()
+    val snack = LocalSnack.current
+    var disconnecting by remember { mutableStateOf(false) }
+    val top = vm.top
+    BackHandler(enabled = vm.stack.isNotEmpty() || vm.dest != Dest.Home) { vm.back() }
+    val select: (Dest) -> Unit = { haptic(HapticFeedbackType.ContextClick); vm.go(it) }
+    Scaffold(
+        snackbarHost = { SnackbarHost(snack) }, containerColor = MaterialTheme.colorScheme.surface, contentWindowInsets = WindowInsets(0),
+        bottomBar = {
+            if (!wide && top == null) NavigationBar(containerColor = MaterialTheme.colorScheme.surfaceContainer) {
+                ITEMS.forEach { i -> NavigationBarItem(vm.dest == i.dest, { select(i.dest) }, { Icon(i.icon, null) }, label = { Text(stringResource(i.label)) }, alwaysShowLabel = true) }
+            }
+        },
+    ) { pad ->
+        Row(Modifier.fillMaxSize().padding(bottom = pad.calculateBottomPadding())) {
+            if (wide && top == null) NavigationRail(containerColor = MaterialTheme.colorScheme.surfaceContainer) {
+                ITEMS.forEach { i -> NavigationRailItem(vm.dest == i.dest, { select(i.dest) }, { Icon(i.icon, null) }, label = { Text(stringResource(i.label)) }, alwaysShowLabel = true) }
+            }
+            Box(Modifier.weight(1f).fillMaxHeight()) {
+                AnimatedContent(targetState = top ?: vm.dest, transitionSpec = { fadeIn() togetherWith fadeOut() }, label = "screen") { target ->
+                    Screens(vm, s, target) { disconnecting = true }
+                }
+            }
+        }
+    }
+    if (disconnecting) DisconnectSheet { disconnecting = false }
+}
+
+@Composable
+private fun Screens(vm: AppViewModel, s: SessionState, target: Any, askDisconnect: () -> Unit) {
+    when (target) {
+        Dest.Home -> HomeScreen(s, { vm.push(Push.Setup) }, { vm.go(Dest.NewJob) }, { vm.go(Dest.Logs) }, { vm.push(Push.SelfTest) }, { vm.push(Push.JobDetail(it)) }, askDisconnect)
+        Dest.Settings -> SettingsScreen(vm, s, { vm.push(Push.SelfTest) }, askDisconnect)
+        else -> ComingSoon(target.toString())
+    }
+}
+
+@Composable
+fun ComingSoon(name: String) {
+    Column(Modifier.fillMaxSize()) { AppTopBar(name); StateBlock(MsIcons.Timer, name, "Not built yet in this branch.") }
+}

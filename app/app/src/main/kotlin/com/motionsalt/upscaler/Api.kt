@@ -30,13 +30,14 @@ object Api {
                         403, 404, 502, 503, 504, 530 -> "Colab session unavailable. Rerun the notebook cell and reconnect."
                         else -> "Server request failed (HTTP ${res.code})."
                     }
-                    throw ApiFailure(runCatching{JSONObject(body).getJSONObject("error").getString("message")}.getOrDefault(fallback))
+                    throw ApiFailure(runCatching{JSONObject(body).getJSONObject("error").getString("message")}.getOrDefault(fallback),res.code)
                 }
                 if(body.isBlank()) JSONObject() else JSONObject(body)
             }
         } catch (e: IOException) {
-            throw ApiFailure("Could not reach Colab. Check your internet connection and that the cell is running.")
+            throw ApiFailure("Could not reach Colab. Check your internet connection and that the cell is running.",offline=true)
         }
     }
 }
-class ApiFailure(message: String): RuntimeException(message)
+/** [http] is the status code when the server answered; [offline] means the request never reached it. */
+class ApiFailure(message: String, val http: Int? = null, val offline: Boolean = false): RuntimeException(message)

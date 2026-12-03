@@ -1,23 +1,36 @@
 package com.motionsalt.upscaler
 
+import android.content.Intent
 import android.os.Bundle
+import android.os.SystemClock
 import androidx.activity.ComponentActivity
 import androidx.activity.compose.setContent
 import androidx.activity.enableEdgeToEdge
-import androidx.compose.foundation.layout.*
-import androidx.compose.material3.*
-import androidx.compose.runtime.*
-import androidx.compose.ui.Modifier
-import androidx.compose.ui.unit.dp
-import com.motionsalt.upscaler.ui.components.*
-import com.motionsalt.upscaler.ui.theme.MsTheme
+import androidx.activity.viewModels
+import androidx.core.splashscreen.SplashScreen.Companion.installSplashScreen
+import com.motionsalt.upscaler.data.Phase
+import com.motionsalt.upscaler.data.SessionRepository
+import com.motionsalt.upscaler.ui.AppRoot
+import com.motionsalt.upscaler.ui.AppViewModel
 
 class MainActivity : ComponentActivity() {
+    private val vm: AppViewModel by viewModels()
     override fun onCreate(savedInstanceState: Bundle?) {
+        val started = SystemClock.uptimeMillis()
+        installSplashScreen().setKeepOnScreenCondition {
+            SessionRepository.prefs.sessionActive && SessionRepository.state.value.phase == Phase.None && SystemClock.uptimeMillis() - started < 1200
+        }
         super.onCreate(savedInstanceState)
         enableEdgeToEdge()
-        setContent { MsTheme { Surface(Modifier.fillMaxSize()) { Column(Modifier.safeDrawingPadding().padding(16.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {
-            MsProgress(0.4f); MsProgress(null); MsLoading(); MsButton("Probe", {}, loading = true, loadingText = "Loading")
-        } } } }
+        val incoming = intent?.dataString
+        if (incoming != null) SessionRepository.connect(incoming, deepLink = true)
+        else if (savedInstanceState == null) SessionRepository.restore()
+        setContent { AppRoot(vm) { finish() } }
+    }
+
+    override fun onNewIntent(intent: Intent) {
+        super.onNewIntent(intent)
+        setIntent(intent)
+        intent.dataString?.let { SessionRepository.connect(it, deepLink = true) }
     }
 }

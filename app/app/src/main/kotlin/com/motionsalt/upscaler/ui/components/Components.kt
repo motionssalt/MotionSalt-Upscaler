@@ -307,3 +307,10 @@ fun MsSegmented(options: List<String>, selected: String, onSelect: (String) -> U
         }
     }
 }
+
+@Composable
+fun BrandMark(size: Int = 40, modifier: Modifier = Modifier) {
+    Box(modifier.size(size.dp).clip(RoundedCornerShape((size * 0.3f).dp)).background(MaterialTheme.colorScheme.primaryContainer), contentAlignment = Alignment.Center) {
+        Icon(MsIcons.Brand, null, Modifier.size((size * 0.62f).dp), tint = MaterialTheme.colorScheme.onPrimaryContainer)
+    }
+}
