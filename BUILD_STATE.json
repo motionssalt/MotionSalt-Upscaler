@@ -222,8 +222,8 @@
       {
         "id": "U3",
         "title": "Foundation: design system in code",
-        "status": "pending",
-        "notes": ""
+        "status": "in_progress",
+        "notes": "Started on wip/ui: old UI files SetupLogsUi/NewJob/JobsUi deleted; MainActivity and Monitor UI parts being replaced."
       },
       {
         "id": "U4",
@@ -284,9 +284,9 @@
     ],
     "known_issues": [],
     "next_steps": [
-      "U3 foundation: new build config (BOM 2026.11.01, SDK 37.1), delete old UI, theme, components"
+      "Finish U3: theme, components, navigation shell, icons, tests; then U4"
     ],
-    "last_updated": "2026-12-03T21:42:51Z",
-    "last_session_note": "U0 started."
+    "last_updated": "2026-12-03T22:00:48Z",
+    "last_session_note": "U3 in progress on wip/ui (toolchain already verified in run 47210804897)."
   }
 }

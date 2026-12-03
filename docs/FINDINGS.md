@@ -139,3 +139,8 @@ Never delete or rewrite old entries; a wrong finding gets a new entry saying so.
 - Maven Central returned 429 to the runner in runs 47210012906 and 47210233680. Fix that worked: Google mirror `https://maven-central.storage-download.googleapis.com/maven2/` first in settings.gradle.kts (must be repeated inside pluginManagement; a top-level val is not visible there), plus a 3x retry loop in the workflow when the log contains "Too Many Requests".
 - raw.githubusercontent.com is CDN-cached ~5 min; read ci-logs through the contents API (`Accept: application/vnd.github.raw+json`).
 - Next: delete old UI, build new foundation on wip/ui, merge to main only when Actions are green.
+
+## 2026-12-03 U3 start (branch wip/ui)
+- Deleted old Compose screens SetupLogsUi.kt, NewJob.kt, JobsUi.kt. MainActivity composables and Monitor's BackgroundSettings composable are replaced in the next commits. Logic kept: Api.kt, SessionLogs.kt, Downloads.kt, :core.
+- Decision: icons come from androidx.compose.material:material-icons-core (official, small, has Rounded set) plus hand-written ImageVectors for icons it lacks (content_copy, download, pause, stop, open_in_new, content_paste, qr_code_scanner, history, tune, logout, filter_list, terminal, folder, bolt, memory, link, movie, timer, compare, image, error, arrow_downward). Reason: material-icons-extended adds several MB of classes with minify disabled.
+- Decision: shared process-wide SessionRepository (poll loop + StateFlow snapshot) owned by the foreground SessionService lifecycle; UI and notification both read it. Pure mapping NotificationModel.from(snapshot) lives in :core for JVM tests.
