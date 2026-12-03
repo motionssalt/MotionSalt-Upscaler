@@ -1,0 +1,24 @@
+name: sdk-probe
+on: workflow_dispatch
+permissions:
+  contents: read
+jobs:
+  probe:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    steps:
+      - name: List Android platforms and fetch Maven metadata for this project's dependencies
+        run: |
+          sdk=$(find "$ANDROID_HOME/cmdline-tools" -maxdepth 3 -name sdkmanager -type f | sort -V | tail -1)
+          "$sdk" --list 2>/dev/null | grep -E 'platforms;android-3[5-9]|build-tools;3[6-9]' || true
+          for u in \
+            https://dl.google.com/android/maven2/androidx/compose/compose-bom/maven-metadata.xml \
+            https://dl.google.com/android/maven2/androidx/compose/material3/material3/maven-metadata.xml \
+            https://dl.google.com/android/maven2/androidx/activity/activity-compose/maven-metadata.xml \
+            https://dl.google.com/android/maven2/androidx/media3/media3-exoplayer/maven-metadata.xml \
+            https://dl.google.com/android/maven2/androidx/lifecycle/lifecycle-viewmodel-compose/maven-metadata.xml \
+            https://dl.google.com/android/maven2/androidx/navigation3/navigation3-ui/maven-metadata.xml \
+            https://dl.google.com/android/maven2/androidx/core/core-splashscreen/maven-metadata.xml \
+            https://dl.google.com/android/maven2/androidx/core/core-ktx/maven-metadata.xml; do
+            echo "== $u"; curl -fsS "$u" | grep -E '<(latest|release)>|<version>' | tail -6 || echo "fetch failed"
+          done
