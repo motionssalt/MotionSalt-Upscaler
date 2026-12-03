@@ -1,20 +1,38 @@
-# MotionSalt-Upscaler
+# MotionSalt Upscaler
 
-## New (App) - recommended
+## How to use the Android app
+
 [![Open the app notebook in Colab](https://colab.research.google.com/assets/colab-badge.svg)](https://colab.research.google.com/github/motionssalt/MotionSalt-Upscaler/blob/main/notebooks/MotionSalt_Upscaler_App.ipynb)
 
-[![Open In Colab](https://colab.research.google.com/assets/colab-badge.svg)](https://colab.research.google.com/github/motionssalt/MotionSalt-Upscaler/blob/main/notebooks/MotionSalt_Upscaler_App.ipynb)
+This is the Android-controlled replacement for the Gradio interface. The app connects to your own Colab runtime; it does not upscale on the phone. See [GitHub Releases](https://github.com/motionssalt/MotionSalt-Upscaler/releases) for a signed `app-v1.0.*` APK when available. App builds labeled **prerelease** have not completed physical-device and GPU verification. The `v15.5-weights` release is not an app.
 
-Starts in about 30 seconds: Colab only opens a connection, the **MotionSalt Upscaler Android app** does the rest
-(step-by-step setup, live detailed logs, single-frame preview, background progress notification, download to your phone).
-Get the APK from the [Releases page](https://github.com/motionssalt/MotionSalt-Upscaler/releases) (latest `app-v1.0.*` release).
-Full guide: see "How to use the app" further down (written during P12).
+1. Install the universal APK on Android 8 or later. Android may ask you to allow installs from the browser you used. Open **MotionSalt Upscaler** and tap **Go to Colab**.
+2. Sign in to Google, then choose **Runtime → Change runtime type → T4 GPU → Save**. Tap the single cell's Run button. The cell starts the API and tunnel, then shows a pairing card. The connection target is about 30 seconds; fresh-runtime timing is not yet verified.
+3. Tap **Continue to App**. If the browser blocks it, copy the complete `MSU1.` code, return to the app, tap **Paste**, then **Connect**. You can also scan the QR code with the app. Treat the code like a password. Leave the Colab cell running.
+4. In **Setup**, tap **Start setup**. This is the slow part: it prepares packages and downloads the models. Use **Logs** to see progress and **Retry this step** if a step fails. For the first T4 run, tap **Run Colab self-test** after setup succeeds.
+5. In **New job**, paste a public image/video URL. For Drive, share the file as **Anyone with the link**. Tap **Load source**, then choose a frame and tap **Preview**. Drag the comparison slider; use two fingers to zoom. Choose your settings and tap **Start job**.
+6. In **Jobs**, open the completed result and tap **Download**. Choose a folder on Android 8/9; on Android 10+ the default is `Downloads/MotionSalt`. The app can resume a partial transfer while the same Colab session and output are still available. If you need a browser-accessible URL, tap **Create temp link** and confirm. That deliberately sends the result to a third-party file host; anyone with the URL can access it until expiry.
+
+| Problem | What to do |
+|---|---|
+| No GPU | Switch the Colab runtime to T4 and rerun the cell. Free Colab may not allocate a GPU. CPU processing is much slower and the included CPU-compatible weights are 2× only. |
+| Continue to App does not open | Paste the complete `MSU1.` code, or scan the QR code on another screen. |
+| Drive link is private or returns HTML | Set the specific file to Anyone with the link, not a Drive folder; then load the link again. |
+| Hosted download fails | Use a direct public file link or public Drive copy. Hosted sites can impose rate, region, or bot restrictions. |
+| Connection ended | Start a new Colab session and pair again. Jobs and unsaved files from a terminated runtime may be lost. |
+| Notification stops | Allow notifications and see the manufacturer-specific battery guidance in the app. Closing the app does not cancel the remote job. |
+| Result will not play in the app | Download it. Some phone codecs cannot play FFV1 or ProRes. |
+| Temporary upload failed | Use **Download** while the runtime is alive; the app never uploads a result automatically. |
+
+Colab free-tier GPU allocation, idle timeouts, runtime length, and network throughput are not guaranteed. Use an interactive session for your own jobs, not as a persistent service or public file host. The notebook’s loopback health check monitors the server; it does not bypass Colab limits. Review the [Colab FAQ and usage restrictions](https://research.google.com/colaboratory/faq.html), including restrictions on how the free tier is used. Do not rely on Colab storage as your only copy.
+
+See [Architecture](docs/ARCHITECTURE.md), [API contract](docs/API.md), and [build history](https://github.com/motionssalt/MotionSalt-Upscaler/actions).
 
 ## Legacy (Gradio)
 
 [![Open In Colab](https://colab.research.google.com/assets/colab-badge.svg)](https://colab.research.google.com/github/motionssalt/MotionSalt-Upscaler/blob/main/MotionSalt_Upscaler.ipynb)
 
-The original single-cell Gradio notebook is unchanged and still works. See [`legacy/README.md`](legacy/README.md) and tag `legacy-v15.5`.
+The original single-cell Gradio notebook and engine are unchanged. See [`legacy/README.md`](legacy/README.md) and tag `legacy-v15.5`.
 
 ---
 

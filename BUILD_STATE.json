@@ -80,8 +80,8 @@
     {
       "id": "P12",
       "title": "Self-test, docs, end-to-end verification, release",
-      "status": "pending",
-      "notes": ""
+      "status": "in_progress",
+      "notes": "Self-test endpoints/UI, clean-up endpoints, beginner guide and architecture implemented; all 62 local tests pass with mocked engine. A physical Colab T4 and phone test remain outstanding."
     }
   ],
   "queue": [
@@ -160,8 +160,8 @@
     {
       "id": "P12",
       "title": "Self-test, docs, end-to-end verification, release",
-      "status": "pending",
-      "notes": ""
+      "status": "in_progress",
+      "notes": "Self-test endpoints/UI, clean-up endpoints, beginner guide and architecture implemented; all 62 local tests pass with mocked engine. A physical Colab T4 and phone test remain outstanding."
     }
   ],
   "completed": [
@@ -179,7 +179,9 @@
     "Pause is unsupported because process group suspension can stall CUDA and FFmpeg pipelines; API returns 501 and advertises pause=false.",
     "minSdk 26 for Android 8+ reach and platform Base64/adaptive icon support; target SDK 37."
   ],
-  "known_issues": [],
+  "known_issues": [
+    "Live Colab T4, tunnel cold-start timing, Android notifications and resumed writes on physical storage providers cannot be verified from the CPU sandbox."
+  ],
   "deployment": {
     "urls": [],
     "release_tag": "",
@@ -190,6 +192,6 @@
       "ANDROID_KEY_PASSWORD"
     ]
   },
-  "last_updated": "2026-12-03T20:30:45+00:00",
+  "last_updated": "2026-12-03T20:32:59+00:00",
   "last_session_note": "Integrated Android screens are committed together for CI because navigation and services share application lifecycle state."
 }

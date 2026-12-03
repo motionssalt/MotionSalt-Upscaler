@@ -33,7 +33,8 @@ class Context:
         self.previews = None
         from .worker import EngineWorker
         self.engine = EngineWorker(self)
-        self.selftest = None
+        from .selftest import SelfTest
+        self.selftest = SelfTest(self)
         self.shutdown_cb = None
         self.features = {"pause": False, "temp_link": True, "upload": False,
                          "preview": True, "selftest": True}

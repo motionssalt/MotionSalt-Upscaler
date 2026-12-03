@@ -89,6 +89,7 @@ private fun MotionSalt(model: SessionModel) {
             val pair=model.pairing
             if(pair==null) Connect(model) else {
                 SessionHome(model)
+                SelfTestPane(pair)
                 val appContext=LocalContext.current.applicationContext
                 val store=remember(appContext){SessionLogs(appContext)}
                 val ctx=LocalContext.current

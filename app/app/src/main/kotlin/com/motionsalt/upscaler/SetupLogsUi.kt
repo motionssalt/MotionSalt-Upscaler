@@ -137,3 +137,22 @@ private fun LogPane(id:String,store:SessionLogs,tick:Long,beat:LogEvent?) {
     }
     if(notice.isNotBlank()) Text(notice,style=MaterialTheme.typography.bodySmall)
 }
+
+@Composable
+fun SelfTestPane(pair:Pairing) {
+    var test by remember(pair.id){mutableStateOf<JSONObject?>(null)}
+    var notice by remember(pair.id){mutableStateOf("")}
+    val scope=rememberCoroutineScope()
+    LaunchedEffect(pair.id){while(isActive){
+        try {test=Api.call(pair,"/selftest")}catch(e:CancellationException){throw e}catch(_:Exception){}
+        delay(2100)
+    }}
+    OutlinedButton(enabled=test?.optString("state")!="running",onClick={scope.launch{
+        try{test=Api.call(pair,"/selftest","POST");notice=""}catch(e:CancellationException){throw e}catch(e:Exception){notice=e.message.orEmpty()}
+    }}){Text("Run Colab self-test")}
+    if(notice.isNotBlank())Text(notice,color=MaterialTheme.colorScheme.error)
+    test?.let{r->
+        if(r.optString("state")!="idle")Text(r.optString("summary").ifBlank{"Self-test: ${r.optString("state")}"})
+        r.optJSONArray("checks")?.rows()?.forEach{c->Text("${c.optString("title")} — ${c.optString("state")}: ${c.optString("message")}",style=MaterialTheme.typography.bodySmall)}
+    }
+}

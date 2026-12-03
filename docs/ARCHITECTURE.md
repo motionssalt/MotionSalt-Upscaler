@@ -1,0 +1,19 @@
+# MotionSalt Upscaler v2 architecture
+
+## Connection and trust boundaries
+
+`notebooks/MotionSalt_Upscaler_App.ipynb` loads the backend at a Git ref and starts an Uvicorn server bound to loopback. A Cloudflare Quick Tunnel (or optional ngrok) fronts it. The card carries the origin, a random bearer token and session ID. The Android app verifies the session/API version, requires HTTPS, and sends the token in an HTTP Authorization header. Browser output may block navigation, so the code and QR are always shown. Never share notebook output containing the card. Every API call is scoped to the local Colab session. No upload endpoint exists.
+
+The API imports no heavy inference dependencies. The setup manager probes and installs packages in subprocesses, warms the public cache when possible, verifies FFmpeg, and stages weights via atomic renames. The separate model process exchanges JSONL with the supervisor. Stdout from native libraries is isolated from protocol data. Cancellation kills the whole worker process group. An app disconnect only affects the client, not the job. Pause is deliberately unsupported.
+
+## Media and events
+
+Public HTTP(S) direct inputs resolve each redirect to a checked public IP and pin the connection; Drive IDs are normalized. YouTube and Vimeo use canonical video identifiers through yt-dlp. FFprobe and FFmpeg inspect local media, and a single model worker serves GPU previews and jobs. The job queue and files are scoped to the live runtime. Output uses Range, ETag, and HEAD. Temporary sharing is separate and only sends files to an external host by explicit authenticated request.
+
+The event bus writes sequenced JSONL and keeps a memory window. Android saves replay cursors implicitly via its session/sequence SQLite key, requests WebSocket replay, and falls back to REST. Heartbeats and watchdog metrics distinguish quiet phases from an apparent stall. Worker instrumentation labels pass boundaries, FFV1 resize, encoder finalization and muxing separately.
+
+## Android and verification
+
+Kotlin/Compose separates common protocol/schema/range helpers into a JVM test module. Media3 streams over the authenticated output route. Downloads keep a private partial file and use HTTP Range and size validation, then copy to a SAF directory or MediaStore. No broad storage permission is requested. Foreground dataSync services monitor remote tasks or transfer files and handle system timeouts. Android may stop foreground services; a remote job can still run and be reattached while the Colab runtime is live.
+
+CPU tests cover an HTTP fixture, real FFmpeg frame extraction and fake process/job coverage. A live T4 test is explicitly separate: run setup, then **Run Colab self-test** to generate a two-second clip, check model loading, produce a comparison preview, run the pipeline and report quiet gaps. Also check device notifications, kill/reopen, SAF/MediaStore, and interrupted transfer on a physical phone. A successful CPU run alone is not end-to-end verification.

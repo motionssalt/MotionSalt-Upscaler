@@ -94,3 +94,7 @@ Never delete or rewrite old entries; a wrong finding gets a new entry saying so.
 
 ## 2026-12-03T20:30:45Z P8–P11 Android integration
 - Added setup, logs/SQLite catch-up, schema-based settings, public-source and before/after preview, job watchdog, dataSync foreground monitor, Media3 playback, persisted SAF or MediaStore destination, validated Range resume, history and opt-in share. All still require CI/build and physical device verification. JVM coverage includes protocol, 50,000 log events, schema conditions and byte-for-byte range append; it does not prove real-device scrolling performance.
+
+## 2026-12-03T20:32:59Z P12 self-test and handoff
+- Added an on-demand synthetic two-second clip test, GPU/weights/FFmpeg/disk checks, actual engine-load, preview, full clip and gap report; CI test supplies fake engine and checks route/sequence on a real synthetic file. Added novice README and architecture docs. 62 local tests pass.
+- Backend CI saw a slow apt step; use pre-installed ffmpeg/ffprobe when available and bounded apt retries otherwise.
