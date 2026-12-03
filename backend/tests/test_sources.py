@@ -77,13 +77,22 @@ def test_download_frames_preview_and_error(source_api):
     ctx.setup.state='done'
     def fake(_id,payload):
         assert payload['t']==.5 and payload['params']['scale']=='1x'
+        import numpy as np, cv2
+        big=(np.random.RandomState(1).rand(1080,1920,3)*65535).astype('uint16')
         for k in ('before','after'):
-            Path(payload[k]).write_bytes(b'fake png')
-        return {'width':128,'height':96}
+            assert cv2.imwrite(payload[k],big)
+        return {'width':1920,'height':1080}
     ctx.engine.run=fake
     p=api.post(url+'/preview',json={'t':.5,'params':{'scale':'1x'}}).json()
     assert await_state(api,'/api/v1/previews/'+p['id'])['state']=='done'
     assert api.get('/api/v1/previews/'+p['id']+'/before').headers['content-type']=='image/png'
+    # regression (invisible preview): server-side 8-bit, bounded-size delivery for phones
+    from io import BytesIO
+    from PIL import Image
+    small=api.get('/api/v1/previews/'+p['id']+'/image',params={'w':640,'fmt':'jpeg'})
+    assert small.status_code==200 and small.headers['content-type']=='image/jpeg' and len(small.content)<len(api.get('/api/v1/previews/'+p['id']+'/image').content)
+    img=Image.open(BytesIO(small.content)); assert img.size==(640,360) and img.mode=='RGB'
+    assert api.get('/api/v1/previews/'+p['id']+'/image',params={'fmt':'bmp'}).status_code==422
     for link,message in [('https://example.com/private.html','not a direct media'),('https://drive.google.com/file/d/ABC/view','Anyone with the link')]:
         item=api.post('/api/v1/sources',json={'url':link}).json()
         assert message in await_state(api,'/api/v1/sources/'+item['id'])['error']['message']

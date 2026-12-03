@@ -69,7 +69,7 @@ One event bus carries everything. Event object:
 ### Preview (one frame, same pipeline and settings as the real run)
 - `POST /sources/{id}/preview` `{"t": <seconds>, "params": <Params>}` -> 202 `Preview`. Needs setup done.
 - `GET /previews/{pid}` -> `Preview = {id, source_id, t, state:"queued|running|done|failed", error, timings:{extract_s,infer_s,total_s}, width,height, in_width,in_height, notes:["Encoder, quality and image format only affect the final encode and cannot be shown in a still frame."], created_at}`.
-- `GET /previews/{pid}/image` -> `image/png` (upscaled); `GET /previews/{pid}/before` -> `image/png` (the input frame at the same pre-resize size, before upscaling).
+- `GET /previews/{pid}/image` -> `image/png` (upscaled); `GET /previews/{pid}/before` -> `image/png` (the input frame at the same pre-resize size, before upscaling). Both PNGs are 16-bit at full size. Optional, backward-compatible query: `?w=<max width 1..4096>` (area-resized) and `?fmt=png|jpeg`; if either is present the server returns an 8-bit RGB image (the phone app always uses `w=1600&fmt=jpeg`). Without them the file is served unchanged.
 
 ### Jobs (one running at a time + small pending queue, max_queue=3)
 - `POST /jobs` `{"source_id": "...", "params": <Params>}` -> 202 `Job`. 409 `busy` when the queue is full, `not_ready` when setup is incomplete, 422 `invalid_params`.

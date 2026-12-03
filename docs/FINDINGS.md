@@ -151,3 +151,6 @@ Never delete or rewrite old entries; a wrong finding gets a new entry saying so.
 
 ## 2026-12-03 U3 compile fixes (branch wip/ui)
 - Run 47220208852 (log read via a ci-logs commit whose message names the run id; two concurrent runs overwrite `logs/android-wip-ui.txt`, so never dispatch two runs at once): after adding the missing `Ms` import the next error was `Platform declaration clash setDynamic(Z)V` in AppViewModel: `var dynamic ... private set` generates a setter with the same JVM name as `fun setDynamic`. Fix: rename the function `selectDynamic`. Rule: never name a function `setX` next to a `var x` with a private setter.
+
+## 2026-12-03 U6 backend part of the preview fix (done, 63 backend tests pass)
+- `GET /previews/{pid}/image|before` accept `?w=<1..4096>&fmt=png|jpeg`; any option returns 8-bit RGB via Pillow (already installed for qrcode). Without options the 16-bit file is served unchanged so old apps keep working. Regression test builds a real 1920x1080 16-bit PNG with cv2, asserts the jpeg is 640x360 RGB and smaller, and `fmt=bmp` is 422.
