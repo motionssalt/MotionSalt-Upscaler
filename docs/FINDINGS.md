@@ -109,3 +109,11 @@ Never delete or rewrite old entries; a wrong finding gets a new entry saying so.
 - Run 47197240932 passed Android JVM tests, debug and signed builds, checked matching certificate on four distinct APKs and published app-v1.0.7. GitHub Release API confirmed nonempty universal, arm64-v8a, armeabi-v7a and x86_64 assets.
 - Latest telemetry change: 63 backend tests passed locally. GitHub backend run 47197135205 green; follow-up run 47197663440: completed	success. Android follow-up 47197664024: in_progress	.
 - Remaining work is explicitly listed in BUILD_STATE.json: real T4 self-test and cold-start measurement, physical Android pairing/notification/history/reconnect and storage-provider transfer/resume. Legacy notebook and engine were byte-identical to legacy-v15.5.
+
+## 2026-12-03 UI round 1, U0 inventory
+- GitHub access verified: GET /repos/motionssalt/MotionSalt-Upscaler returned 200 with the PAT supplied through GIT_ASKPASS (never stored in a remote URL or file). Method: git over HTTPS + GIT_ASKPASS script reading $GH_TOKEN; curl to REST API with Authorization header.
+- host-frontend/index.html already exists; left untouched.
+- App layout: app/ (Gradle 9.1.1 AGP plugin, Kotlin 2.2.10, compose plugin), modules :core (pure Kotlin: Protocol, Settings, LogEvent, RangeResume + tests) and :app (package com.motionsalt.upscaler). Compose BOM 2025.08.00, material3 from BOM, activity-compose 1.10.1, lifecycle 2.9.2, okhttp 4.12.0, media3 1.7.1, play-services-code-scanner 16.1.0. minSdk 26, target/compile SDK 37 with CI fallback to 36 (MSU_ANDROID_SDK).
+- UI code (to delete in U3): MainActivity.kt composables (MotionSalt, Connect, SessionHome), SetupLogsUi.kt, NewJob.kt, JobsUi.kt, and Compose parts of Downloads.kt/Monitor.kt (check). res: values/styles.xml, colors.xml, icon_mark.xml, mipmap-anydpi-v26/ic_launcher.xml.
+- Logic (keep): Api.kt, SessionLogs.kt (SQLite log store), Monitor.kt (foreground service), Downloads.kt (range resume), SessionModel in MainActivity.kt, :core module.
+- CI: .github/workflows/android-build-release.yml publishes prerelease app-v1.0.<run> with universal + 3 ABI APKs.

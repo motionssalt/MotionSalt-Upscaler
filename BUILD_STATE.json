@@ -197,5 +197,93 @@
     ]
   },
   "last_updated": "2026-12-03T20:37:41+00:00",
-  "last_session_note": "Verified signed prerelease and frozen legacy files. Manual hardware acceptance remains."
+  "last_session_note": "Verified signed prerelease and frozen legacy files. Manual hardware acceptance remains.",
+  "ui_round_1": {
+    "status": "in_progress",
+    "queue": [
+      {
+        "id": "U0",
+        "title": "Preparation",
+        "status": "done",
+        "notes": "ui_round_1 section, redacted prompt copy and UI-vs-logic inventory pushed (see FINDINGS)."
+      },
+      {
+        "id": "U1",
+        "title": "Research",
+        "status": "pending",
+        "notes": ""
+      },
+      {
+        "id": "U2",
+        "title": "Design document (gate)",
+        "status": "pending",
+        "notes": ""
+      },
+      {
+        "id": "U3",
+        "title": "Foundation: design system in code",
+        "status": "pending",
+        "notes": ""
+      },
+      {
+        "id": "U4",
+        "title": "Connect, onboarding, session home",
+        "status": "pending",
+        "notes": ""
+      },
+      {
+        "id": "U5",
+        "title": "Setup screen",
+        "status": "pending",
+        "notes": ""
+      },
+      {
+        "id": "U6",
+        "title": "New job and Preview (bug fix)",
+        "status": "pending",
+        "notes": ""
+      },
+      {
+        "id": "U7",
+        "title": "Job screen and persistent notification (bug fix)",
+        "status": "pending",
+        "notes": ""
+      },
+      {
+        "id": "U8",
+        "title": "Logs",
+        "status": "pending",
+        "notes": ""
+      },
+      {
+        "id": "U9",
+        "title": "Result, downloads, temp link, history, settings, About",
+        "status": "pending",
+        "notes": ""
+      },
+      {
+        "id": "U10",
+        "title": "Colab connect card",
+        "status": "pending",
+        "notes": ""
+      },
+      {
+        "id": "U11",
+        "title": "Polish, verification, release",
+        "status": "pending",
+        "notes": ""
+      }
+    ],
+    "decisions": [
+      "Autonomous run: no questions to Victor; decisions logged here and in docs/FINDINGS.md.",
+      "PAT is read only from the environment via GIT_ASKPASS; never written to files or remotes. docs/UI_REBUILD_PROMPT.md is a redacted copy."
+    ],
+    "known_issues": [],
+    "next_steps": [
+      "U1 research",
+      "U2 design doc before any UI code"
+    ],
+    "last_updated": "2026-12-03T21:37:05Z",
+    "last_session_note": "U0 started."
+  }
 }
