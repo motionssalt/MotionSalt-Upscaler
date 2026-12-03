@@ -82,3 +82,6 @@ Never delete or rewrite old entries; a wrong finding gets a new entry saying so.
 ## 2026-12-03T20:25:37Z P7 CI and stable signing intent
 - Generated and installed a single PKCS12 release keystore as GitHub Actions secrets. The GitHub CLI encrypts each value client-side using the repo public key (libsodium sealed box); verified secret names only. Certificate SHA-256: b80aedd1413f8675be84b3c76d78cb7f93207585df98a21dcc7215d4923e7029. No earlier APK release was present.
 - Android minSdk 26 for Android 8+ reach and the Base64/adaptive-icon APIs; target API 37. Universal APK only because no native libraries are bundled. CI refuses to silently publish a universal-only build if native libraries are later added. Development prereleases are intentionally labeled until the workflow is complete.
+
+## 2026-12-03T20:26:52Z P7 initial CI failure
+- Run 47195816921 stopped before Gradle: `sdkmanager: command not found` (exit 127). Add the Android SDK setup action before platform installation.

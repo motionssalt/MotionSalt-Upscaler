@@ -38,8 +38,8 @@
     {
       "id": "P5",
       "title": "Sources and previews",
-      "status": "in_progress",
-      "notes": "60 local tests pass, including loopback media and fake previews; CI pending."
+      "status": "done",
+      "notes": "60 local tests and GitHub Actions run 47195205268 passed; external hosted fetch not live tested."
     },
     {
       "id": "P6",
@@ -118,8 +118,8 @@
     {
       "id": "P5",
       "title": "Sources and previews",
-      "status": "in_progress",
-      "notes": "60 local tests pass, including loopback media and fake previews; CI pending."
+      "status": "done",
+      "notes": "60 local tests and GitHub Actions run 47195205268 passed; external hosted fetch not live tested."
     },
     {
       "id": "P6",
@@ -189,6 +189,6 @@
       "ANDROID_KEY_PASSWORD"
     ]
   },
-  "last_updated": "2026-12-03T20:25:37+00:00",
+  "last_updated": "2026-12-03T20:26:51+00:00",
   "last_session_note": "P6 backend job workflows are implemented and locally tested, no Android APK exists yet."
 }
