@@ -26,7 +26,14 @@ jobs:
           sdk=$(find "$ANDROID_HOME/cmdline-tools" -maxdepth 3 -name sdkmanager -type f | sort -V | tail -1)
           test -x "$sdk"
           "$sdk" --licenses < <(yes) >/dev/null
-          "$sdk" "platforms;android-37" "build-tools;36.0.0"
+          if "$sdk" "platforms;android-37"; then
+            test -f "$ANDROID_HOME/platforms/android-37/android.jar" && echo MSU_ANDROID_SDK=37 >> "$GITHUB_ENV" || echo MSU_ANDROID_SDK=36 >> "$GITHUB_ENV"
+          else
+            echo "::warning::Android SDK 37 unavailable on runner; using stable SDK 36 for this build."
+            echo MSU_ANDROID_SDK=36 >> "$GITHUB_ENV"
+          fi
+          "$sdk" "platforms;android-36" "build-tools;36.0.0"
+          test -f "$ANDROID_HOME/platforms/android-36/android.jar"
       - name: JVM protocol tests and debug build
         working-directory: app
         run: gradle --no-daemon :core:test :app:assembleDebug

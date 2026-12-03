@@ -88,3 +88,6 @@ Never delete or rewrite old entries; a wrong finding gets a new entry saying so.
 
 ## 2026-12-03T20:28:09Z P7 SDK setup correction
 - Run 47196039451 located cmdline-tools 16.0, but the third-party action requested obsolete package `tools`; it is no longer published. Invoke the runner bundled SDK manager by absolute path, and install only the requested platform and build tools.
+
+## 2026-12-03T20:29:09Z P7 Android platform availability
+- Run 47196267018 confirmed the SDK CLI works but Google repository returned `Failed to find package platforms;android-37`. CI tries 37 and validates android.jar; it falls back to 36 if unavailable. Document effective SDK per release rather than claiming 37 from the source default.

@@ -5,11 +5,11 @@ plugins {
 val build = (System.getenv("GITHUB_RUN_NUMBER") ?: "1").toInt()
 android {
     namespace = "com.motionsalt.upscaler"
-    compileSdk = 37
+    compileSdk = (System.getenv("MSU_ANDROID_SDK") ?: "37").toInt()
     defaultConfig {
         applicationId = "com.motionsalt.upscaler"
         minSdk = 26
-        targetSdk = 37
+        targetSdk = (System.getenv("MSU_ANDROID_SDK") ?: "37").toInt()
         versionCode = build
         versionName = "1.0.$build"
     }
