@@ -1,14 +1,19 @@
 name: sdk-probe
 on: workflow_dispatch
 permissions:
-  contents: read
+  contents: write
 jobs:
   probe:
     runs-on: ubuntu-24.04
     timeout-minutes: 10
     steps:
+      - uses: actions/checkout@v4
       - name: List Android platforms and fetch Maven metadata for this project's dependencies
+        env:
+          GITHUB_TOKEN: ${{ github.token }}
         run: |
+          set +e
+          exec > >(tee /tmp/probe.txt) 2>&1
           sdk=$(find "$ANDROID_HOME/cmdline-tools" -maxdepth 3 -name sdkmanager -type f | sort -V | tail -1)
           "$sdk" --list 2>/dev/null | grep -E 'platforms;android-3[5-9]|build-tools;3[6-9]' || true
           for u in \
@@ -22,3 +27,5 @@ jobs:
             https://dl.google.com/android/maven2/androidx/core/core-ktx/maven-metadata.xml; do
             echo "== $u"; curl -fsS "$u" | grep -E '<(latest|release)>|<version>' | tail -6 || echo "fetch failed"
           done
+          sleep 1
+          scripts/ci_publish_log.sh sdk-probe /tmp/probe.txt
