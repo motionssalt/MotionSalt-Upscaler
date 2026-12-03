@@ -54,3 +54,13 @@ dependencies {
     implementation("androidx.media3:media3-datasource-okhttp:1.11.1")
     implementation("com.google.android.gms:play-services-code-scanner:16.1.0")
 }
+
+android.testOptions.unitTests.isIncludeAndroidResources = true
+dependencies {
+    testImplementation(platform("androidx.compose:compose-bom:2026.11.01"))
+    testImplementation("junit:junit:4.13.2")
+    testImplementation("org.robolectric:robolectric:4.18.1")
+    testImplementation("androidx.compose.ui:ui-test-junit4")
+    testImplementation("io.github.takahirom.roborazzi:roborazzi-compose:1.80.0")
+    debugImplementation("androidx.compose.ui:ui-test-manifest")
+}

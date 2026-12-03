@@ -154,3 +154,7 @@ Never delete or rewrite old entries; a wrong finding gets a new entry saying so.
 
 ## 2026-12-03 U6 backend part of the preview fix (done, 63 backend tests pass)
 - `GET /previews/{pid}/image|before` accept `?w=<1..4096>&fmt=png|jpeg`; any option returns 8-bit RGB via Pillow (already installed for qrcode). Without options the 16-bit file is served unchanged so old apps keep working. Regression test builds a real 1920x1080 16-bit PNG with cv2, asserts the jpeg is 640x360 RGB and smaller, and `fmt=bmp` is 422.
+
+## 2026-12-03T23:45:29Z — U3 resumed on `wip/ui`
+- Found two existing WIP branches. Continued `wip/ui` at `67a055f`, which includes the active app shell and preview API work; `wip-ui` is an earlier parallel foundation attempt. Main and existing releases remain unchanged. Authenticated repository metadata returned HTTP 200.
+- Last Android success before these changes: run 47220891886 at `5acd31f`; it predates the screenshot harness. Added test-only Compose UI, Robolectric 4.18.1 and Roborazzi Compose 1.80.0 dependencies, native light/dark captures, and artifact publishing. Render results pending.

@@ -1,0 +1,66 @@
+package com.motionsalt.upscaler.ui
+
+import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.verticalScroll
+import androidx.compose.foundation.layout.*
+import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.Surface
+import androidx.compose.material3.Text
+import androidx.compose.runtime.*
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.test.*
+import androidx.compose.ui.test.junit4.createComposeRule
+import androidx.compose.ui.unit.dp
+import com.github.takahirom.roborazzi.captureRoboImage
+import com.motionsalt.upscaler.ui.components.*
+import com.motionsalt.upscaler.ui.theme.MsTheme
+import com.motionsalt.upscaler.ui.theme.ThemeChoice
+import org.junit.Rule
+import org.junit.Test
+import org.junit.runner.RunWith
+import org.robolectric.RobolectricTestRunner
+import org.robolectric.annotation.Config
+import org.robolectric.annotation.GraphicsMode
+import java.io.File
+
+@RunWith(RobolectricTestRunner::class)
+@GraphicsMode(GraphicsMode.Mode.NATIVE)
+@Config(sdk = [35], qualifiers = "w390dp-h844dp-mdpi", application = android.app.Application::class)
+class FoundationScreenshotTest {
+    @get:Rule val compose = createComposeRule()
+
+    @Test fun dark() = render(ThemeChoice.Dark)
+    @Test fun light() = render(ThemeChoice.Light)
+
+    private fun render(theme: ThemeChoice) {
+        var taps = 0
+        compose.setContent {
+            MsTheme(theme) {
+                Surface(color = MaterialTheme.colorScheme.surface) {
+                    Column(Modifier.fillMaxSize().verticalScroll(rememberScrollState()).padding(16.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {
+                        HeroCard {
+                            BrandMark()
+                            CardTitle("Studio components")
+                            StatusPill("Ready", Tone.Success)
+                            MsProgress(.62f, paused = true)
+                            MsButton("Render frame", { taps++ }, Modifier.fillMaxWidth())
+                            MsButton("Retry", { taps++ }, Modifier.fillMaxWidth(), loading = true, loadingText = "Rendering preview")
+                        }
+                        StepperRow("Download weights", "running", "Getting model files", 62)
+                        StatTile(MsIcons.Bolt, "62%", "GPU load")
+                        SkeletonCard()
+                        InfoRow("Waiting for a session", tone = Tone.Warning)
+                        StateBlock(MsIcons.Timer, "No jobs yet", "Your finished videos will appear here.")
+                    }
+                }
+            }
+        }
+        compose.onNodeWithText("Render frame").assertIsEnabled().performClick()
+        compose.runOnIdle { check(taps == 1) }
+        compose.onNodeWithText("Rendering preview").assertIsNotEnabled()
+        val folder = File("build/outputs/ui-screens").apply { mkdirs() }
+        val screenshot = File(folder, "foundation-${theme.name.lowercase()}.png")
+        compose.onRoot().captureRoboImage(screenshot.path)
+        check(screenshot.length() > 1000) { "Screenshot missing or empty" }
+    }
+}

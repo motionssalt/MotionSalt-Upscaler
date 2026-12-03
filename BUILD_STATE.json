@@ -223,7 +223,7 @@
         "id": "U3",
         "title": "Foundation: design system in code",
         "status": "in_progress",
-        "notes": "Started on wip/ui: old UI files SetupLogsUi/NewJob/JobsUi deleted; MainActivity and Monitor UI parts being replaced."
+        "notes": "Existing wip/ui implementation resumed. Added Compose/Robolectric test dependencies, native light/dark foundation captures and CI artifact upload; verification pending."
       },
       {
         "id": "U4",
@@ -284,9 +284,9 @@
     ],
     "known_issues": [],
     "next_steps": [
-      "Finish U3: theme, components, navigation shell, icons, tests; then U4"
+      "Verify foundation screenshots in Actions and complete route/back handling before accepting U3."
     ],
-    "last_updated": "2026-12-03T22:00:48Z",
-    "last_session_note": "U3 in progress on wip/ui (toolchain already verified in run 47210804897)."
+    "last_updated": "2026-12-03T23:45:29Z",
+    "last_session_note": "Continuing U3 on wip/ui; main unchanged."
   }
 }
