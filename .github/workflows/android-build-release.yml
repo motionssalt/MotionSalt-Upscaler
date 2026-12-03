@@ -42,7 +42,7 @@ jobs:
             echo "Maven rate limit (429), retrying in 60 s (attempt $attempt)"; sleep 60
           done
           cd ..
-          scripts/ci_publish_log.sh "android-$(echo "$GITHUB_REF_NAME" | tr '/' '-')" "$RUNNER_TEMP/build.log" || true
+          scripts/ci_publish_log.sh "android-$GITHUB_RUN_ID-$GITHUB_RUN_ATTEMPT" "$RUNNER_TEMP/build.log" || true
           exit $status
       - uses: actions/upload-artifact@v4
         if: always()
