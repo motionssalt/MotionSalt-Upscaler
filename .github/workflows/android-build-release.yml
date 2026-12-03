@@ -35,7 +35,12 @@ jobs:
         run: |
           set -o pipefail
           status=0
-          gradle --no-daemon --console=plain :core:test :app:testDebugUnitTest :app:assembleDebug 2>&1 | tee "$RUNNER_TEMP/build.log" || status=$?
+          for attempt in 1 2 3; do
+            status=0
+            gradle --no-daemon --console=plain :core:test :app:testDebugUnitTest :app:assembleDebug 2>&1 | tee "$RUNNER_TEMP/build.log" || status=$?
+            if [ "$status" = 0 ] || ! grep -q "Too Many Requests" "$RUNNER_TEMP/build.log"; then break; fi
+            echo "Maven rate limit (429), retrying in 60 s (attempt $attempt)"; sleep 60
+          done
           cd ..
           scripts/ci_publish_log.sh "android-$(echo "$GITHUB_REF_NAME" | tr '/' '-')" "$RUNNER_TEMP/build.log" || true
           exit $status
