@@ -223,7 +223,7 @@
         "id": "U3",
         "title": "Foundation: design system in code",
         "status": "in_progress",
-        "notes": "Existing wip/ui implementation resumed. Added Compose/Robolectric test dependencies, native light/dark foundation captures and CI artifact upload; verification pending."
+        "notes": "Existing wip/ui implementation resumed. Added Compose/Robolectric test dependencies, native light/dark foundation captures and CI artifact upload; verification pending. Added saved-state destination/stack, predictive back gesture completion, and safe-drawing insets; test evidence pending."
       },
       {
         "id": "U4",
@@ -235,7 +235,7 @@
         "id": "U5",
         "title": "Setup screen",
         "status": "pending",
-        "notes": ""
+        "notes": "Existing setup screen wired into Shell; acceptance tests still pending."
       },
       {
         "id": "U6",
@@ -286,7 +286,7 @@
     "next_steps": [
       "Verify foundation screenshots in Actions and complete route/back handling before accepting U3."
     ],
-    "last_updated": "2026-12-03T23:45:29Z",
-    "last_session_note": "Continuing U3 on wip/ui; main unchanged."
+    "last_updated": "2026-12-03T23:46:07Z",
+    "last_session_note": "U3 screenshot harness pushed (run 47230256752); saved-state navigation and insets added, setup route wired but not yet verified."
   }
 }

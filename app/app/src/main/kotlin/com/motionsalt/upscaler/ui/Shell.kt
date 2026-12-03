@@ -1,6 +1,6 @@
 package com.motionsalt.upscaler.ui
 
-import androidx.activity.compose.BackHandler
+import androidx.activity.compose.PredictiveBackHandler
 import androidx.compose.animation.AnimatedContent
 import androidx.compose.animation.fadeIn
 import androidx.compose.animation.fadeOut
@@ -20,6 +20,7 @@ import com.motionsalt.upscaler.R
 import com.motionsalt.upscaler.data.SessionRepository
 import com.motionsalt.upscaler.data.SessionState
 import com.motionsalt.upscaler.ui.components.*
+import kotlinx.coroutines.flow.collect
 
 private class NavItem(val dest: Dest, val label: Int, val icon: ImageVector)
 
@@ -39,17 +40,20 @@ fun Shell(vm: AppViewModel, s: SessionState, onExit: () -> Unit) {
     val snack = LocalSnack.current
     var disconnecting by remember { mutableStateOf(false) }
     val top = vm.top
-    BackHandler(enabled = vm.stack.isNotEmpty() || vm.dest != Dest.Home) { vm.back() }
+    PredictiveBackHandler(enabled = top != null || vm.dest != Dest.Home) { gesture ->
+        gesture.collect { }
+        vm.back()
+    }
     val select: (Dest) -> Unit = { haptic(HapticFeedbackType.ContextClick); vm.go(it) }
     Scaffold(
-        snackbarHost = { SnackbarHost(snack) }, containerColor = MaterialTheme.colorScheme.surface, contentWindowInsets = WindowInsets(0),
+        snackbarHost = { SnackbarHost(snack) }, containerColor = MaterialTheme.colorScheme.surface, contentWindowInsets = WindowInsets.safeDrawing,
         bottomBar = {
             if (!wide && top == null) NavigationBar(containerColor = MaterialTheme.colorScheme.surfaceContainer) {
                 ITEMS.forEach { i -> NavigationBarItem(vm.dest == i.dest, { select(i.dest) }, { Icon(i.icon, null) }, label = { Text(stringResource(i.label)) }, alwaysShowLabel = true) }
             }
         },
     ) { pad ->
-        Row(Modifier.fillMaxSize().padding(bottom = pad.calculateBottomPadding())) {
+        Row(Modifier.fillMaxSize().padding(pad).consumeWindowInsets(pad)) {
             if (wide && top == null) NavigationRail(containerColor = MaterialTheme.colorScheme.surfaceContainer) {
                 ITEMS.forEach { i -> NavigationRailItem(vm.dest == i.dest, { select(i.dest) }, { Icon(i.icon, null) }, label = { Text(stringResource(i.label)) }, alwaysShowLabel = true) }
             }
@@ -68,6 +72,7 @@ private fun Screens(vm: AppViewModel, s: SessionState, target: Any, askDisconnec
     when (target) {
         Dest.Home -> HomeScreen(s, { vm.push(Push.Setup) }, { vm.go(Dest.NewJob) }, { vm.go(Dest.Logs) }, { vm.push(Push.SelfTest) }, { vm.push(Push.JobDetail(it)) }, askDisconnect)
         Dest.Settings -> SettingsScreen(vm, s, { vm.push(Push.SelfTest) }, askDisconnect)
+        Push.Setup -> SetupScreen(s, { vm.back() }, { vm.go(Dest.Logs) }, { vm.go(Dest.NewJob) })
         else -> ComingSoon(target.toString())
     }
 }

@@ -56,6 +56,9 @@ dependencies {
 }
 
 android.testOptions.unitTests.isIncludeAndroidResources = true
+android.testOptions.unitTests.all {
+    it.systemProperty("roborazzi.test.record", "true")
+}
 dependencies {
     testImplementation(platform("androidx.compose:compose-bom:2026.11.01"))
     testImplementation("junit:junit:4.13.2")

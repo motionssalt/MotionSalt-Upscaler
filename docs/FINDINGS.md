@@ -158,3 +158,6 @@ Never delete or rewrite old entries; a wrong finding gets a new entry saying so.
 ## 2026-12-03T23:45:29Z — U3 resumed on `wip/ui`
 - Found two existing WIP branches. Continued `wip/ui` at `67a055f`, which includes the active app shell and preview API work; `wip-ui` is an earlier parallel foundation attempt. Main and existing releases remain unchanged. Authenticated repository metadata returned HTTP 200.
 - Last Android success before these changes: run 47220891886 at `5acd31f`; it predates the screenshot harness. Added test-only Compose UI, Robolectric 4.18.1 and Roborazzi Compose 1.80.0 dependencies, native light/dark captures, and artifact publishing. Render results pending.
+
+## 2026-12-03T23:46:07Z — Navigation wiring
+- Shell now consumes safe-drawing insets and opens the existing SetupScreen from Home. AppViewModel persists destination and route IDs via SavedStateHandle; back gestures mutate the stack only on completion. Latest commit needs a fresh Android CI run; the screenshot harness dispatch for the preceding commit is run 47230256752.

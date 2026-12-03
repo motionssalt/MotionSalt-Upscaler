@@ -6,6 +6,7 @@ import androidx.compose.runtime.mutableStateListOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.setValue
 import androidx.lifecycle.AndroidViewModel
+import androidx.lifecycle.SavedStateHandle
 import com.motionsalt.upscaler.data.SessionRepository
 import com.motionsalt.upscaler.ui.theme.ThemeChoice
 
@@ -20,25 +21,46 @@ sealed interface Push {
 }
 
 /** One navigator: a top-level destination plus a back stack of pushed screens. Back pops pushes, then returns to Home, then exits. */
-class AppViewModel(app: Application) : AndroidViewModel(app) {
+class AppViewModel(app: Application, private val savedState: SavedStateHandle) : AndroidViewModel(app) {
     private val prefs get() = SessionRepository.prefs
     var theme by mutableStateOf(prefs.theme); private set
     var dynamic by mutableStateOf(prefs.dynamicColor); private set
     var onboarded by mutableStateOf(prefs.onboarded); private set
-    var dest by mutableStateOf(Dest.Home); private set
-    val stack = mutableStateListOf<Push>()
+    var dest by mutableStateOf(savedState.get<String>("destination")?.let { value -> Dest.entries.firstOrNull { it.name == value } } ?: Dest.Home); private set
+    private val stack = mutableStateListOf<Push>().apply {
+        addAll(savedState.get<ArrayList<String>>("routes").orEmpty().mapNotNull(::decodeRoute))
+    }
     val top: Push? get() = stack.lastOrNull()
 
     fun selectTheme(t: ThemeChoice) { theme = t; prefs.theme = t }
     fun selectDynamic(on: Boolean) { dynamic = on; prefs.dynamicColor = on }
     fun finishOnboarding() { onboarded = true; prefs.onboarded = true }
-    fun go(d: Dest) { stack.clear(); dest = d }
-    fun push(p: Push) { if (top != p) stack.add(p) }
+    fun go(d: Dest) { stack.clear(); dest = d; saveNavigation() }
+    fun push(p: Push) { if (top != p) { stack.add(p); saveNavigation() } }
     /** True when the back press was consumed inside the app. */
     fun back(): Boolean = when {
-        stack.isNotEmpty() -> { stack.removeAt(stack.lastIndex); true }
-        dest != Dest.Home -> { dest = Dest.Home; true }
+        stack.isNotEmpty() -> { stack.removeAt(stack.lastIndex); saveNavigation(); true }
+        dest != Dest.Home -> { go(Dest.Home); true }
         else -> false
     }
-    fun reset() { stack.clear(); dest = Dest.Home }
+    fun reset() = go(Dest.Home)
+    private fun saveNavigation() {
+        savedState["destination"] = dest.name
+        savedState["routes"] = ArrayList(stack.map { route ->
+            when (route) {
+                Push.Setup -> "setup"
+                Push.SelfTest -> "selftest"
+                is Push.JobDetail -> "job:${route.id}"
+                is Push.Result -> "result:${route.id}"
+            }
+        })
+    }
+
+    private fun decodeRoute(value: String): Push? = when {
+        value == "setup" -> Push.Setup
+        value == "selftest" -> Push.SelfTest
+        value.startsWith("job:") -> Push.JobDetail(value.removePrefix("job:"))
+        value.startsWith("result:") -> Push.Result(value.removePrefix("result:"))
+        else -> null
+    }
 }
