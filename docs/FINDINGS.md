@@ -75,3 +75,6 @@ Never delete or rewrite old entries; a wrong finding gets a new entry saying so.
 ## 2026-12-03T20:22:11Z P5 sources and previews
 - Local integration tests exercise real FFmpeg against a two-second clip served by a loopback HTTP fixture, JPEGs at three timestamps, auth/ready gating for fake engine previews, and Drive and HTML errors. 60 tests passed. Hosted extraction is implemented for canonical YouTube/Vimeo IDs, not tested against live sites; setup provides yt-dlp.
 - Direct inputs check each redirect against public IP policy and pin its address; input demuxer allowlist excludes streaming playlists. Source status stores only the origin, not signed query strings.
+
+## 2026-12-03T20:23:44Z P6 job lifecycle, Range output and opt-in shares
+- 61 local tests pass; fake workflow verifies active job cancellation, FIFO queue, log catch-up, GET and HEAD output, byte-for-byte Range resume and 416, and share upload progress, fallback, reuse and both-host failure. No automatic upload. Real GPU/media encodes and real temporary-host behavior remain unverified. Pause is 501 by design, not advertised.

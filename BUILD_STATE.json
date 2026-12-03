@@ -3,7 +3,7 @@
   "repo": "motionssalt/MotionSalt-Upscaler",
   "goal": "Colab backend with fast tunnel connect + native Android app that runs setup, previews, upscaling, logging and downloads",
   "status": "in_progress",
-  "current_phase": "P5",
+  "current_phase": "P6",
   "phases": [
     {
       "id": "P0",
@@ -44,8 +44,8 @@
     {
       "id": "P6",
       "title": "Jobs and outputs",
-      "status": "pending",
-      "notes": ""
+      "status": "in_progress",
+      "notes": "61 backend tests pass locally covering fake end-to-end job, cancellation, resume ranges and temp share fallback; awaiting Actions."
     },
     {
       "id": "P7",
@@ -124,8 +124,8 @@
     {
       "id": "P6",
       "title": "Jobs and outputs",
-      "status": "pending",
-      "notes": ""
+      "status": "in_progress",
+      "notes": "61 backend tests pass locally covering fake end-to-end job, cancellation, resume ranges and temp share fallback; awaiting Actions."
     },
     {
       "id": "P7",
@@ -168,13 +168,14 @@
     "P1 backend core: API.md contract, token-gated FastAPI, event bus (ring+JSONL+seq), WS/REST log replay, heartbeat <=5s, watchdog, shared connection code + vectors, schema (53 pytest tests)"
   ],
   "next_steps": [
-    "Verify P5 CI, then integrate the job queue, range outputs and temporary links."
+    "Verify P6 backend CI; implement Kotlin Android Gradle/CI foundation and keep release unsigned until stable signing secrets are installed."
   ],
   "decisions": [
     "Legacy BUILD_STATE.json (a different, older project state) was archived with git mv to docs/legacy/BUILD_STATE.legacy.json so the new BUILD_STATE.json for Upscaler v2 can live at the root as the prompt requires.",
     "docs/BUILD_PROMPT.md is a copy of the prompt with the GitHub PAT redacted (repo is public; secrets must never be committed).",
     "Use anonymous Hugging Face cache access: dataset metadata confirms it is public and ungated; do not propagate embedded legacy credentials.",
-    "Direct input requests pin vetted public IPs per redirect and require supported file demuxers; use canonical YouTube/Vimeo video identifiers for yt-dlp."
+    "Direct input requests pin vetted public IPs per redirect and require supported file demuxers; use canonical YouTube/Vimeo video identifiers for yt-dlp.",
+    "Pause is unsupported because process group suspension can stall CUDA and FFmpeg pipelines; API returns 501 and advertises pause=false."
   ],
   "known_issues": [],
   "deployment": {
@@ -187,6 +188,6 @@
       "ANDROID_KEY_PASSWORD"
     ]
   },
-  "last_updated": "2026-12-03T20:22:11+00:00",
-  "last_session_note": "P5 source and preview API work pushed; job API and Android are not yet implemented."
+  "last_updated": "2026-12-03T20:23:44+00:00",
+  "last_session_note": "P6 backend job workflows are implemented and locally tested, no Android APK exists yet."
 }
