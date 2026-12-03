@@ -20,44 +20,50 @@ Daemon will be stopped at the end of the build
 > Task :app:generateDebugResources
 > Task :app:packageDebugResources
 > Task :app:processDebugNavigationResources
+> Task :app:javaPreCompileDebug
+> Task :app:parseDebugLocalResources
+> Task :app:checkDebugAarMetadata
+> Task :app:mapDebugSourceSetPaths
+> Task :app:generateDebugRFile
+> Task :app:compileDebugNavigationResources
 > Task :core:compileKotlin
 > Task :core:compileJava NO-SOURCE
 > Task :core:classes UP-TO-DATE
 > Task :core:jar
-> Task :app:parseDebugLocalResources
-> Task :app:javaPreCompileDebug
-> Task :app:generateDebugRFile
-> Task :app:checkDebugAarMetadata
+> Task :app:mergeDebugResources
 > Task :core:compileTestKotlin
 > Task :core:compileTestJava NO-SOURCE
 > Task :core:testClasses UP-TO-DATE
 > Task :core:test
-> Task :app:mapDebugSourceSetPaths
-> Task :app:compileDebugNavigationResources
 > Task :app:createDebugCompatibleScreenManifests
 > Task :app:extractDeepLinksDebug
 > Task :app:processDebugMainManifest
 > Task :app:processDebugManifest
 > Task :app:preDebugUnitTestBuild UP-TO-DATE
-> Task :app:javaPreCompileDebugUnitTest
 > Task :app:mergeDebugNativeDebugMetadata NO-SOURCE
 > Task :app:generateDebugAssets UP-TO-DATE
-> Task :app:mergeDebugResources
+> Task :app:javaPreCompileDebugUnitTest
 > Task :app:mergeDebugAssets
 > Task :app:compressDebugAssets
 > Task :app:generateDebugGlobalSynthetics
-> Task :app:processDebugManifestForPackage
+> Task :app:desugarDebugFileDependencies
+> Task :app:mergeDebugJniLibFolders
 > Task :app:checkDebugDuplicateClasses
+> Task :app:processDebugManifestForPackage
+> Task :app:mergeDebugNativeLibs
+> Task :app:processDebugResources
 
 > Task :app:compileDebugKotlin
-e: file:///home/runner/work/MotionSalt-Upscaler/MotionSalt-Upscaler/app/app/src/main/kotlin/com/motionsalt/upscaler/ui/SetupScreen.kt:69:116 Unresolved reference 'Ms'.
-e: file:///home/runner/work/MotionSalt-Upscaler/MotionSalt-Upscaler/app/app/src/main/kotlin/com/motionsalt/upscaler/ui/SetupScreen.kt:70:111 Unresolved reference 'Ms'.
+e: file:///home/runner/work/MotionSalt-Upscaler/MotionSalt-Upscaler/app/app/src/main/kotlin/com/motionsalt/upscaler/ui/AppViewModel.kt:26:56 Platform declaration clash: The following declarations have the same JVM signature (setDynamic(Z)V):
+    fun `<set-dynamic>`(`<set-?>`: Boolean): Unit defined in com.motionsalt.upscaler.ui.AppViewModel
+    fun setDynamic(on: Boolean): Unit defined in com.motionsalt.upscaler.ui.AppViewModel
+e: file:///home/runner/work/MotionSalt-Upscaler/MotionSalt-Upscaler/app/app/src/main/kotlin/com/motionsalt/upscaler/ui/AppViewModel.kt:33:5 Platform declaration clash: The following declarations have the same JVM signature (setDynamic(Z)V):
+    fun `<set-dynamic>`(`<set-?>`: Boolean): Unit defined in com.motionsalt.upscaler.ui.AppViewModel
+    fun setDynamic(on: Boolean): Unit defined in com.motionsalt.upscaler.ui.AppViewModel
 
-> Task :app:desugarDebugFileDependencies
 > Task :app:compileDebugKotlin FAILED
-> Task :app:processDebugResources
 > Task :app:mergeExtDexDebug
-gradle/actions: Writing build results to /home/runner/work/_temp/.gradle-actions/build-results/__run_2-1796337112713.json
+gradle/actions: Writing build results to /home/runner/work/_temp/.gradle-actions/build-results/__run_2-1796337796914.json
 
 [Incubating] Problems report is available at: file:///home/runner/work/MotionSalt-Upscaler/MotionSalt-Upscaler/app/build/reports/problems/problems-report.html
 
@@ -74,5 +80,5 @@ Execution failed for task ':app:compileDebugKotlin' (registered by plugin 'com.a
 > Run with --scan to get full insights from a Build Scan (powered by Develocity).
 > Get more help at https://help.gradle.org.
 
-BUILD FAILED in 1m 56s
-29 actionable tasks: 29 executed
+BUILD FAILED in 2m 24s
+31 actionable tasks: 31 executed
