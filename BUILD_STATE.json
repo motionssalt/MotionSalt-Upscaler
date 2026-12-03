@@ -210,8 +210,8 @@
       {
         "id": "U1",
         "title": "Research",
-        "status": "pending",
-        "notes": ""
+        "status": "done",
+        "notes": "docs/UI_RESEARCH.md pushed: 14 topics, verified sources for M3E stability, SDK/BOM, FGS timeouts; remaining items marked [M]/unverified with an Adopt/Reject table."
       },
       {
         "id": "U2",
@@ -280,10 +280,9 @@
     ],
     "known_issues": [],
     "next_steps": [
-      "U1 research",
-      "U2 design doc before any UI code"
+      "U2 design doc (gate)"
     ],
-    "last_updated": "2026-12-03T21:37:05Z",
+    "last_updated": "2026-12-03T21:40:21Z",
     "last_session_note": "U0 started."
   }
 }
