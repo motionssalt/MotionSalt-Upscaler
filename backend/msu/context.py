@@ -26,7 +26,8 @@ class Context:
         # filled in by later modules
         from .setup import SetupManager
         self.setup = SetupManager(self)
-        self.sources = None
+        from .sources import MediaStore
+        self.sources = MediaStore(self)
         self.jobs = None
         self.previews = None
         from .worker import EngineWorker
@@ -42,5 +43,6 @@ class Context:
             self.heartbeat.stop()
             self.heartbeat.join(5)
         self.setup.close()
+        self.sources.close()
         self.engine.close()
         self.bus.close()

@@ -71,3 +71,7 @@ Never delete or rewrite old entries; a wrong finding gets a new entry saying so.
 ## 2026-12-03T20:20:15Z P4 worker and instrumentation
 - Worker starts one fresh process group per request. Native CUDA stdout shares stderr, separate from JSONL; cancellation kills and reaps the group. Tests cover fake crash, wrong-owner rejection, cancel, and restart as well as pass-stage and progress events.
 - Added observational FFmpeg options (-progress pipe:1 -nostats), stage boundaries, stderr forwarding, throttled tile/frame logs and 16-bit preview. Diff review found no change to tiling, pixel math or codec recipes; AST checks compare ten math functions against the frozen original. All 58 local tests passed. No claim of measured numerical parity on T4.
+
+## 2026-12-03T20:22:11Z P5 sources and previews
+- Local integration tests exercise real FFmpeg against a two-second clip served by a loopback HTTP fixture, JPEGs at three timestamps, auth/ready gating for fake engine previews, and Drive and HTML errors. 60 tests passed. Hosted extraction is implemented for canonical YouTube/Vimeo IDs, not tested against live sites; setup provides yt-dlp.
+- Direct inputs check each redirect against public IP policy and pin its address; input demuxer allowlist excludes streaming playlists. Source status stores only the origin, not signed query strings.

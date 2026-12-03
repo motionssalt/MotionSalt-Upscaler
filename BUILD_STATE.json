@@ -3,7 +3,7 @@
   "repo": "motionssalt/MotionSalt-Upscaler",
   "goal": "Colab backend with fast tunnel connect + native Android app that runs setup, previews, upscaling, logging and downloads",
   "status": "in_progress",
-  "current_phase": "P4",
+  "current_phase": "P5",
   "phases": [
     {
       "id": "P0",
@@ -32,14 +32,14 @@
     {
       "id": "P4",
       "title": "Engine worker and instrumented engine (no silent gaps)",
-      "status": "in_progress",
-      "notes": "Worker, instrumentation and preview primitive pass 58 local tests; CI and a GPU run still to be verified."
+      "status": "done",
+      "notes": "58 tests passed locally and Actions passed for worker commit: 47194857986\tsuccess; T4 inference remains unverified."
     },
     {
       "id": "P5",
       "title": "Sources and previews",
-      "status": "pending",
-      "notes": ""
+      "status": "in_progress",
+      "notes": "60 local tests pass, including loopback media and fake previews; CI pending."
     },
     {
       "id": "P6",
@@ -112,14 +112,14 @@
     {
       "id": "P4",
       "title": "Engine worker and instrumented engine (no silent gaps)",
-      "status": "in_progress",
-      "notes": "Worker, instrumentation and preview primitive pass 58 local tests; CI and a GPU run still to be verified."
+      "status": "done",
+      "notes": "58 tests passed locally and Actions passed for worker commit: 47194857986\tsuccess; T4 inference remains unverified."
     },
     {
       "id": "P5",
       "title": "Sources and previews",
-      "status": "pending",
-      "notes": ""
+      "status": "in_progress",
+      "notes": "60 local tests pass, including loopback media and fake previews; CI pending."
     },
     {
       "id": "P6",
@@ -168,12 +168,13 @@
     "P1 backend core: API.md contract, token-gated FastAPI, event bus (ring+JSONL+seq), WS/REST log replay, heartbeat <=5s, watchdog, shared connection code + vectors, schema (53 pytest tests)"
   ],
   "next_steps": [
-    "Verify P4 Actions; then implement authenticated sources and previews."
+    "Verify P5 CI, then integrate the job queue, range outputs and temporary links."
   ],
   "decisions": [
     "Legacy BUILD_STATE.json (a different, older project state) was archived with git mv to docs/legacy/BUILD_STATE.legacy.json so the new BUILD_STATE.json for Upscaler v2 can live at the root as the prompt requires.",
     "docs/BUILD_PROMPT.md is a copy of the prompt with the GitHub PAT redacted (repo is public; secrets must never be committed).",
-    "Use anonymous Hugging Face cache access: dataset metadata confirms it is public and ungated; do not propagate embedded legacy credentials."
+    "Use anonymous Hugging Face cache access: dataset metadata confirms it is public and ungated; do not propagate embedded legacy credentials.",
+    "Direct input requests pin vetted public IPs per redirect and require supported file demuxers; use canonical YouTube/Vimeo video identifiers for yt-dlp."
   ],
   "known_issues": [],
   "deployment": {
@@ -186,6 +187,6 @@
       "ANDROID_KEY_PASSWORD"
     ]
   },
-  "last_updated": "2026-12-03T20:20:15+00:00",
-  "last_session_note": "P4 worker, instrumentation, and single-frame primitive implemented; source and preview API integration is P5."
+  "last_updated": "2026-12-03T20:22:11+00:00",
+  "last_session_note": "P5 source and preview API work pushed; job API and Android are not yet implemented."
 }
