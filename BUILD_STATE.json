@@ -3,7 +3,7 @@
   "repo": "motionssalt/MotionSalt-Upscaler",
   "goal": "Colab backend with fast tunnel connect + native Android app that runs setup, previews, upscaling, logging and downloads",
   "status": "in_progress",
-  "current_phase": "P1",
+  "current_phase": "P2",
   "phases": [
     {
       "id": "P0",
@@ -14,14 +14,14 @@
     {
       "id": "P1",
       "title": "API contract, server skeleton, event bus, logger, heartbeat",
-      "status": "in_progress",
-      "notes": ""
+      "status": "done",
+      "notes": "GitHub Actions run 47191769245 completed successfully for 157d7a9; legacy notebook and engine unchanged versus legacy-v15.5."
     },
     {
       "id": "P2",
       "title": "Tunnel and the new connect notebook",
-      "status": "pending",
-      "notes": ""
+      "status": "in_progress",
+      "notes": "Implementing one-cell bootstrap, tunnel lifecycle, and pairing card."
     },
     {
       "id": "P3",
@@ -94,14 +94,14 @@
     {
       "id": "P1",
       "title": "API contract, server skeleton, event bus, logger, heartbeat",
-      "status": "in_progress",
-      "notes": ""
+      "status": "done",
+      "notes": "GitHub Actions run 47191769245 completed successfully for 157d7a9; legacy notebook and engine unchanged versus legacy-v15.5."
     },
     {
       "id": "P2",
       "title": "Tunnel and the new connect notebook",
-      "status": "pending",
-      "notes": ""
+      "status": "in_progress",
+      "notes": "Implementing one-cell bootstrap, tunnel lifecycle, and pairing card."
     },
     {
       "id": "P3",
@@ -168,8 +168,7 @@
     "P1 backend core: API.md contract, token-gated FastAPI, event bus (ring+JSONL+seq), WS/REST log replay, heartbeat <=5s, watchdog, shared connection code + vectors, schema (53 pytest tests)"
   ],
   "next_steps": [
-    "P0: finish scaffold, push",
-    "P1: docs/API.md first, then server + event bus + tests"
+    "Verify P2 notebook and then implement P3 setup manager."
   ],
   "decisions": [
     "Legacy BUILD_STATE.json (a different, older project state) was archived with git mv to docs/legacy/BUILD_STATE.legacy.json so the new BUILD_STATE.json for Upscaler v2 can live at the root as the prompt requires.",
@@ -186,6 +185,6 @@
       "ANDROID_KEY_PASSWORD"
     ]
   },
-  "last_updated": "2026-12-03T20:03:23+00:00",
-  "last_session_note": "P1 code done locally; pushing and waiting for Actions run on backend-tests to confirm green."
+  "last_updated": "2026-12-03T20:15:20+00:00",
+  "last_session_note": "Resumed from existing main; verified P1 CI remotely."
 }

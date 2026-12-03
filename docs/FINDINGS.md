@@ -54,3 +54,6 @@ Never delete or rewrite old entries; a wrong finding gets a new entry saying so.
 - Lenient connection-code extraction order: raw text, percent-decoded, whitespace-stripped (stripping first glued trailing words onto the base64 and broke "code embedded in a sentence").
 - Access log is disabled in uvicorn because the WS token travels in the query string and must never be logged. Event bus also scrubs the session token from every message.
 - Test vectors for the Android parser: backend/tests/vectors/connection_codes.json.
+
+## 2026-12-03T20:15:20Z P1 verified; P2 intent
+- Actions run 47191769245 succeeded. Both legacy files match the tagged versions. GitHub public and authenticated API requests returned HTTP 200. Implement P2 with a mocked tunnel integration test before proceeding.
