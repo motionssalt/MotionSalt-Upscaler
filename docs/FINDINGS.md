@@ -45,3 +45,12 @@ Never delete or rewrite old entries; a wrong finding gets a new entry saying so.
 ## 2026-12-03T19:57:52Z  P0 - decisions
 - Package layout: backend python package `backend/msu`, engine under `backend/engine`, shared schema in `backend/engine/schema.py`.
 - Android uses a Gradle project at `app/` with a pure-JVM module `core` (protocol, parsing, log store, range-download logic, presets - unit-tested) and the Compose `app` module. Gradle is run on Actions with `gradle/actions/setup-gradle` (no wrapper jar needed because services.gradle.org is unreachable from the sandbox).
+
+## 2026-12-03T20:03:23Z  P1 - implemented and verified locally
+- Files: backend/msu/{connection,events,probes,activity,auth,errors,context,server,launcher}.py, backend/engine/schema.py, backend/run_server.py, tests in backend/tests (53 tests pass locally in ~14 s).
+- Gotcha (fixed): a Thread subclass must not name an attribute `_stop` (shadows Thread._stop and breaks join()). Heartbeat uses `_halt`.
+- Gotcha: Starlette cannot deliver a custom close code if you close BEFORE accept; the WS handler accepts first, then closes with 4401. Verified against real uvicorn + the `websockets` client (close code 4401).
+- Gotcha: WS auth prefers the Authorization header over `?token=`; tests that want a bad WS token must blank the default header.
+- Lenient connection-code extraction order: raw text, percent-decoded, whitespace-stripped (stripping first glued trailing words onto the base64 and broke "code embedded in a sentence").
+- Access log is disabled in uvicorn because the WS token travels in the query string and must never be logged. Event bus also scrubs the session token from every message.
+- Test vectors for the Android parser: backend/tests/vectors/connection_codes.json.

@@ -1,0 +1,30 @@
+name: backend-tests
+on:
+  push:
+    branches: [main]
+    paths: ['backend/**', 'notebooks/**', 'docs/API.md', '.github/workflows/backend-tests.yml', 'proteus_core.py', 'scripts/**']
+  pull_request:
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  test:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 25
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - name: Legacy core must stay byte-identical
+        run: |
+          echo "5a155fc8bea8b2335a8ca96a6d52592ef589dcc85c893ac485ad93e47c63df58  proteus_core.py" | sha256sum -c -
+      - name: Legacy notebook must still exist at its original path
+        run: test -f MotionSalt_Upscaler.ipynb
+      - name: Install ffmpeg
+        run: sudo apt-get update -qq && sudo apt-get install -y -qq ffmpeg
+      - name: Install deps
+        run: pip install -r backend/requirements-dev.txt
+      - name: Run tests
+        working-directory: backend
+        run: python -m pytest -v --maxfail=5

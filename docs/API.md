@@ -1,0 +1,107 @@
+# MotionSalt Upscaler backend API (v1)
+
+`api_version` = **1.0.0**, `min_app_version` = **1.0.0**. Semantic versions on both sides. All endpoints live under `/api/v1`.
+This document is the contract the Android app is built against. If code and this file disagree, fix the code or update this file in the same commit.
+
+## 1. Connection
+
+The Colab cell prints a **connection code**: `MSU1.` + base64url (no padding) of compact JSON
+`{"v":1,"url":"https://<random>.trycloudflare.com","token":"<24+ byte urlsafe token>","id":"<session id>"}`.
+Deep link: `motionsalt-upscaler://connect?code=<code>`. Parsers must accept: the bare code, the deep link, a pasted
+`intent://connect?code=...#Intent;scheme=motionsalt-upscaler;...;end` string, surrounding whitespace/newlines/quotes and trailing punctuation.
+Shared test vectors: `backend/tests/vectors/connection_codes.json` (also copied into the Android `core` test resources).
+
+## 2. Auth
+
+Every request needs `Authorization: Bearer <token>` **or** `X-Upscaler-Token: <token>`. WebSocket also accepts `?token=<token>`.
+Constant-time compare. Missing/wrong token: HTTP **401** (WebSocket close code **4401**). No CORS headers are sent. The token is never logged.
+There is **no upload endpoint**: the backend only ever downloads from a public link given by the user.
+
+## 3. Errors
+
+Non-2xx responses carry `{"error": {"code": "snake_case", "message": "human readable", "detail": <optional>}}`.
+Common codes: `unauthorized` (401), `not_found` (404), `bad_request` / `invalid_params` (400/422, `detail` = list of `{key,message}`),
+`busy` (409, queue full or setup running), `not_ready` (409, setup/engine not ready), `unsupported` (501), `range_not_satisfiable` (416).
+
+## 4. Events (the logger)
+
+One event bus carries everything. Event object:
+
+```json
+{"seq": 123, "ts": 1760000000.123, "level": "info", "source": "setup", "stage": "weights",
+ "kind": "log", "message": "text", "data": {}, "progress": {"stage_id": "weights", "pct": 41.5, "current": 123, "total": 456, "rate": 1.2e7, "eta": 30}}
+```
+
+- `seq`: monotonic integer starting at 1 per session. `ts`: unix seconds (float).
+- `level`: `debug|info|warn|error|success`. `source`: `system|setup|pip|download|engine|ffmpeg|gpu|app`.
+- `kind`: `log` (default), `heartbeat`, `watchdog`, `state`, `progress`. `data`/`progress` optional.
+- **Heartbeat** (`kind=heartbeat`, level `debug`, source `system`): emitted every ~3-5 s while anything is active. `data`:
+  `{stage, task, elapsed_s, since_output_s, worker_alive, watchdog, gpu:{name,util,mem_used_mb,mem_total_mb,temp_c}, cpu_pct, ram_used_mb, ram_total_mb, disk_free_gb, ffmpeg:{frame,fps,speed,out_time,size}}`.
+  **Rule: during an active job there are never more than ~5 s without an app-visible event.**
+- **Watchdog** (`kind=watchdog`): emitted when the state changes. `data.state` = `working | quiet | stalled | dead`.
+  `working`: output or activity in the last 45 s. `quiet`: no output for >45 s but GPU/CPU busy (engine is working). `stalled`: no output, no GPU/CPU activity for >=180 s while the process is alive. `dead`: worker process gone.
+- **State** (`kind=state`): `data` = `{"entity":"setup|job|source|preview|templink","id":..,"state":..}` on every state change.
+- REST: `GET /logs?after=<seq>&limit=<n, default 500, max 5000>&wait=<0..25 seconds>` -> `{"events":[...], "last_seq":N, "has_more":bool, "session_id":"..."}`.
+  With `wait>0` it long-polls until a new event arrives (the fallback when WebSockets are blocked).
+- WebSocket `WS /stream?after=<seq>&token=<token>`: first message `{"kind":"hello","last_seq":N,"session_id":"..."}` (no seq), then every event with `seq > after` in order (replay), then live events. The server sends `{"kind":"ping","ts":...}` after 15 s of silence (keeps tunnels from idling out) and uvicorn sends protocol pings every 20 s. Clients ignore `kind=ping`. The app stores the highest `seq` seen and reconnects with `after=<that seq>`.
+- Ring buffer: >= 20,000 events in memory and every event appended to `/content/logs/session-<id>.jsonl` (replay beyond the ring reads that file).
+
+## 5. Endpoints
+
+### Health and capabilities
+- `GET /health` -> `{api_version, min_app_version, session_id, uptime_s, server_time, gpu:{available,name,mem_total_mb,mem_used_mb,util,temp_c}|null, setup:{state,percent,current_step}, engine:{state:"unloaded|loading|ready|failed", mode:"tensorrt|onnx|fake|null", message}, active_job:<job id|null>, queue_length:int, disk_free_gb, watchdog:"idle|working|quiet|stalled|dead", last_seq}`
+- `GET /capabilities` -> schema driven settings (see section 6) + `{api_version,min_app_version,features:{pause:bool,temp_link:true,upload:false,preview:true,selftest:true}, limits:{max_queue:int}}`
+
+### Setup
+- `POST /setup/start` `{"warmup": true}` -> 202 + setup status. 409 `busy` if already running; no-op returning status when already done.
+- `GET /setup/status` -> `{state:"idle|running|done|failed", percent, current_step, started_at, finished_at, steps:[Step]}`;
+  `Step = {id,title,state:"pending|running|done|failed|skipped", percent, message, bytes, total_bytes, speed_bps, started_at, took_s, sub:[{id,title,state,percent,message,took_s}], error:{message,log_excerpt:[...]}|null}`.
+  Step ids in order: `gpu_check`, `pip_cache`, `dependencies` (sub: `numpy`,`opencv`,`tensorrt_cu12`,`tensorrt`,`onnxruntime_gpu`,`utilities`,`pycuda`), `ffmpeg`, `weights`, `engine_load`, `warmup`.
+- `POST /setup/retry` `{"step":"<optional step id>"}` -> 202. Resumes from the failed step (or the named one).
+
+### Sources (public links only)
+- `POST /sources` `{"url": "..."}` -> 202 `Source`. Drive links are converted, direct links streamed, hosted pages use yt-dlp.
+- `GET /sources` -> `{sources:[Source]}`; `GET /sources/{id}` -> `Source`; `DELETE /sources/{id}`.
+- `Source = {id, url, state:"queued|downloading|probing|ready|failed", progress:{bytes,total,pct,speed_bps,eta_s}, error:{code,message}|null, filename, meta:{kind:"video|image", width,height,fps,duration_s,codec,size_bytes,has_audio,nb_frames}|null, created_at}`.
+- `GET /sources/{id}/frame?t=<seconds>&w=<max width, default 960>` -> `image/jpeg` (ffmpeg extraction; images ignore `t`).
+- `GET /sources/{id}/thumbnail` -> first-frame JPEG.
+
+### Preview (one frame, same pipeline and settings as the real run)
+- `POST /sources/{id}/preview` `{"t": <seconds>, "params": <Params>}` -> 202 `Preview`. Needs setup done.
+- `GET /previews/{pid}` -> `Preview = {id, source_id, t, state:"queued|running|done|failed", error, timings:{extract_s,infer_s,total_s}, width,height, in_width,in_height, notes:["Encoder, quality and image format only affect the final encode and cannot be shown in a still frame."], created_at}`.
+- `GET /previews/{pid}/image` -> `image/png` (upscaled); `GET /previews/{pid}/before` -> `image/png` (the input frame at the same pre-resize size, before upscaling).
+
+### Jobs (one running at a time + small pending queue, max_queue=3)
+- `POST /jobs` `{"source_id": "...", "params": <Params>}` -> 202 `Job`. 409 `busy` when the queue is full, `not_ready` when setup is incomplete, 422 `invalid_params`.
+- `GET /jobs` -> `{jobs:[Job]}` (newest first, includes finished); `GET /jobs/{id}` -> `Job`; `DELETE /jobs/{id}` deletes the output + record (not allowed while running).
+- `POST /jobs/{id}/cancel`, `/pause`, `/resume` -> `Job`. Pause uses SIGSTOP/SIGCONT on the worker process group; `features.pause=false` and 501 `unsupported` if unreliable.
+- `Job = {id, source_id, state:"queued|running|paused|completed|failed|cancelled", params, created_at, started_at, finished_at, queue_position, stage:{id,title,index,total}|null, stages:[{id,title,state,pct,took_s}], progress:{pct,frame,frames,fps,eta_s,elapsed_s}, watchdog:{state,since_output_s}, error:{code,message}|null, output:{filename,size_bytes,kind:"video|image",mime}|null}`.
+- `GET /jobs/{id}/output` -> the file (`FileResponse`) **with HTTP Range support** (`Accept-Ranges: bytes`, 206 + `Content-Range`, 416 when unsatisfiable, `ETag`/`Last-Modified` stable for resume). `HEAD` works.
+- `GET /jobs/{id}/thumbnail` -> JPEG of the output (video: a frame; image: a downscale).
+
+### Temp link (optional, only on demand: nothing is uploaded unless this is called)
+- `POST /jobs/{id}/temp-link` `{"force": false}` -> 202 `TempLink`. Reuses a ready, unexpired link unless `force=true`.
+- `GET /jobs/{id}/temp-link` -> `TempLink = {state:"idle|uploading|ready|failed", host:"litterbox|tmpfiles"|null, progress:{bytes,total,pct,speed_bps}, url:string|null, expires_in:string|null, expires_at:number|null, error:string|null, task_id}`.
+- Hosts: litterbox.catbox.moe (72h) first, tmpfiles.org (~60 min, `/dl/` rewrite) as fallback. Every step goes to the log; heartbeat applies.
+
+### Logs
+- `GET /logs`, `WS /stream`: see section 4.
+
+### Maintenance
+- `DELETE /storage` `{"sources":true,"outputs":false}` clean old sources/outputs; `GET /storage` -> `{disk_free_gb, sources_mb, outputs_mb, low_disk:bool}`.
+- `POST /shutdown` -> 202, stops the server and the Colab cell.
+- `POST /selftest` -> 202 starts the self-test; `GET /selftest` -> `{state:"idle|running|done|failed", started_at, checks:[{id,title,state:"pending|running|pass|fail|skip", message, took_s}], timings:{...}, quiet_gaps:[{from_seq,to_seq,gap_s}], summary}`.
+
+## 6. Capabilities schema and Params
+
+`/capabilities` returns `{ "groups":[{id,title}], "controls":[Control], "presets":[Preset], ... }`.
+`Control = {key, type:"choice|slider|toggle", label, group, default, options:[..] (choice), min,max,step (slider), help, applies_to:"video|image|both", preview:"yes|no|encoder_only", enabled_when:Cond|null, visible_when:Cond|null}`.
+`Cond = {"key":"quality_preset","equals":"Custom"}` or `{"all":[Cond,...]}`.
+`Preset = {name, passes, scale, pass1:{7 keys}, pass2:{7 keys}|null}` (built-in presets override the sliders).
+`Params` is a flat object with exactly the control keys (missing keys take defaults; unknown keys -> 422):
+`scale, quality_preset, speed_up, anti_alias_deblur, reduce_noise, recover_details, dehalo, sharpen, revert_compression, recover_original, multipass, p2_anti_alias_deblur, p2_reduce_noise, p2_recover_details, p2_dehalo, p2_sharpen, p2_revert_compression, p2_recover_original, input_video_resolution, input_image_resolution, output_video_resize, image_format, encoder, save_frames, quality`.
+All settings are defined once in `backend/engine/schema.py`. Pass 2 sliders are visible only when `quality_preset == "Custom"` and `multipass == true`.
+
+## 7. Compatibility
+
+The app reads `/health.api_version` and `min_app_version`. If the app version < `min_app_version` it shows "update the app"; if `api_version` major differs from the app's supported major it shows "re-run the notebook / update the app".

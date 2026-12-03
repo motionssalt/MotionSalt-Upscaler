@@ -1,0 +1,167 @@
+"""Central event bus: ring buffer + JSONL file + monotonic seq + async waiters."""
+import asyncio
+import json
+import os
+import threading
+import time
+
+LEVELS = ("debug", "info", "warn", "error", "success")
+SOURCES = ("system", "setup", "pip", "download", "engine", "ffmpeg", "gpu", "app")
+OUTPUT_KINDS = ("log", "progress")  # kinds that count as "real output" for the watchdog
+
+
+class EventBus:
+    def __init__(self, session_id, log_dir=None, ring_size=20000):
+        self.session_id = session_id
+        self._lock = threading.RLock()
+        self._buf = []
+        self._first_seq = 1
+        self._seq = 0
+        self._ring = max(100, int(ring_size))
+        self._waiters = []
+        self._secrets = set()
+        self.last_output_ts = time.time()
+        self.last_output_seq = 0
+        self.path = None
+        self._fh = None
+        if log_dir:
+            os.makedirs(log_dir, exist_ok=True)
+            self.path = os.path.join(log_dir, f"session-{session_id}.jsonl")
+            self._fh = open(self.path, "a", encoding="utf-8")
+
+    # ---- secrets never reach logs
+    def add_secret(self, s):
+        if s and len(s) >= 6:
+            self._secrets.add(s)
+
+    def _scrub(self, text):
+        for s in self._secrets:
+            if s in text:
+                text = text.replace(s, "***")
+        return text
+
+    @property
+    def last_seq(self):
+        return self._seq
+
+    def emit(self, level="info", source="system", stage="", message="", data=None,
+             progress=None, kind="log"):
+        if level not in LEVELS:
+            level = "info"
+        with self._lock:
+            self._seq += 1
+            ev = {"seq": self._seq, "ts": round(time.time(), 3), "level": level,
+                  "source": source, "stage": stage or "", "kind": kind,
+                  "message": self._scrub(str(message))}
+            if data is not None:
+                ev["data"] = data
+            if progress is not None:
+                ev["progress"] = progress
+            self._buf.append(ev)
+            if len(self._buf) > self._ring + self._ring // 4:
+                drop = len(self._buf) - self._ring
+                del self._buf[:drop]
+                self._first_seq += drop
+            if kind in OUTPUT_KINDS:
+                self.last_output_ts = ev["ts"]
+                self.last_output_seq = ev["seq"]
+            if self._fh:
+                try:
+                    self._fh.write(json.dumps(ev, ensure_ascii=False) + "\n")
+                    self._fh.flush()
+                except Exception:  # noqa: BLE001
+                    pass
+            waiters = list(self._waiters)
+        for loop, evt in waiters:
+            try:
+                loop.call_soon_threadsafe(evt.set)
+            except RuntimeError:
+                pass
+        return ev
+
+    def touch_output(self):
+        """Record external activity (e.g. ffmpeg progress line) as real output."""
+        self.last_output_ts = time.time()
+
+    # convenience
+    def info(self, source, stage, message, **kw):
+        return self.emit("info", source, stage, message, **kw)
+
+    def warn(self, source, stage, message, **kw):
+        return self.emit("warn", source, stage, message, **kw)
+
+    def error(self, source, stage, message, **kw):
+        return self.emit("error", source, stage, message, **kw)
+
+    def success(self, source, stage, message, **kw):
+        return self.emit("success", source, stage, message, **kw)
+
+    def state(self, entity, id_, state, message="", **extra):
+        data = {"entity": entity, "id": id_, "state": state}
+        data.update(extra)
+        return self.emit("info", "system", entity, message or f"{entity} {id_}: {state}",
+                         data=data, kind="state")
+
+    def since(self, after, limit=1000):
+        after = max(0, int(after))
+        limit = max(1, int(limit))
+        with self._lock:
+            first = self._first_seq
+            if after + 1 >= first:
+                i = after + 1 - first
+                return list(self._buf[i:i + limit])
+            buf_copy = list(self._buf)
+        out = []
+        if self.path and os.path.exists(self.path):
+            try:
+                if self._fh:
+                    self._fh.flush()
+                with open(self.path, "r", encoding="utf-8") as f:
+                    for line in f:
+                        try:
+                            ev = json.loads(line)
+                        except ValueError:
+                            continue
+                        if ev["seq"] > after and ev["seq"] < first:
+                            out.append(ev)
+                            if len(out) >= limit:
+                                return out
+            except OSError:
+                pass
+        out.extend(buf_copy[:max(0, limit - len(out))])
+        return out
+
+    def wait_blocking(self, after, timeout):
+        end = time.time() + timeout
+        while time.time() < end:
+            if self._seq > after:
+                return True
+            time.sleep(0.05)
+        return self._seq > after
+
+    async def wait_new(self, after, timeout):
+        loop = asyncio.get_running_loop()
+        evt = asyncio.Event()
+        with self._lock:
+            if self._seq > after:
+                return True
+            self._waiters.append((loop, evt))
+        try:
+            await asyncio.wait_for(evt.wait(), timeout)
+            return True
+        except asyncio.TimeoutError:
+            return False
+        finally:
+            with self._lock:
+                try:
+                    self._waiters.remove((loop, evt))
+                except ValueError:
+                    pass
+
+    def close(self):
+        if self._fh:
+            try:
+                self._fh.close()
+            except Exception:  # noqa: BLE001
+                pass
+            self._fh = None

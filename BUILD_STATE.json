@@ -164,7 +164,9 @@
       "notes": ""
     }
   ],
-  "completed": [],
+  "completed": [
+    "P1 backend core: API.md contract, token-gated FastAPI, event bus (ring+JSONL+seq), WS/REST log replay, heartbeat <=5s, watchdog, shared connection code + vectors, schema (53 pytest tests)"
+  ],
   "next_steps": [
     "P0: finish scaffold, push",
     "P1: docs/API.md first, then server + event bus + tests"
@@ -184,6 +186,6 @@
       "ANDROID_KEY_PASSWORD"
     ]
   },
-  "last_updated": "2026-12-03T19:58:06+00:00",
-  "last_session_note": "P0 in progress: tag legacy-v15.5 pushed; scaffolding."
+  "last_updated": "2026-12-03T20:03:23+00:00",
+  "last_session_note": "P1 code done locally; pushing and waiting for Actions run on backend-tests to confirm green."
 }
