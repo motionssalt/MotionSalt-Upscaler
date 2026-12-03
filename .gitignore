@@ -5,3 +5,11 @@ weights/
 *.trt
 *.onnx
 .DS_Store
+
+# Android local state and signing
+.gradle/
+**/build/
+local.properties
+*.jks
+*.p12
+*.keystore

@@ -1,0 +1,62 @@
+name: android-build-release
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  android:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 30
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '17'
+      - uses: gradle/actions/setup-gradle@v4
+        with:
+          gradle-version: '9.3.1'
+      - name: Install Android SDK
+        run: sdkmanager 'platforms;android-37' 'build-tools;36.0.0'
+      - name: JVM protocol tests and debug build
+        working-directory: app
+        run: gradle --no-daemon :core:test :app:assembleDebug
+      - name: Signed APK
+        if: github.ref == 'refs/heads/main' && github.event_name != 'pull_request'
+        working-directory: app
+        env:
+          ANDROID_KEYSTORE_BASE64: ${{ secrets.ANDROID_KEYSTORE_BASE64 }}
+          ANDROID_KEYSTORE_PASSWORD: ${{ secrets.ANDROID_KEYSTORE_PASSWORD }}
+          ANDROID_KEY_ALIAS: ${{ secrets.ANDROID_KEY_ALIAS }}
+          ANDROID_KEY_PASSWORD: ${{ secrets.ANDROID_KEY_PASSWORD }}
+        run: |
+          set -euo pipefail
+          test -n "$ANDROID_KEYSTORE_BASE64" && test -n "$ANDROID_KEYSTORE_PASSWORD" && test -n "$ANDROID_KEY_ALIAS" && test -n "$ANDROID_KEY_PASSWORD"
+          umask 077
+          export MSU_STORE_FILE="$RUNNER_TEMP/motionsalt-release.p12"
+          trap 'rm -f "$MSU_STORE_FILE"' EXIT
+          printf '%s' "$ANDROID_KEYSTORE_BASE64" | base64 --decode > "$MSU_STORE_FILE"
+          gradle --no-daemon :app:assembleRelease
+          ver="1.0.$GITHUB_RUN_NUMBER"
+          cp app/build/outputs/apk/release/app-release.apk "$RUNNER_TEMP/MotionSalt-Upscaler-$ver-universal.apk"
+          "$ANDROID_HOME/build-tools/36.0.0/apksigner" verify --print-certs "$RUNNER_TEMP/MotionSalt-Upscaler-$ver-universal.apk"
+          if unzip -Z1 "$RUNNER_TEMP/MotionSalt-Upscaler-$ver-universal.apk" | grep -q '^lib/'; then
+            echo 'Unexpected native code: configure and verify ABI split APKs before release.' >&2
+            exit 1
+          fi
+      - name: Publish immutable development release
+        if: github.ref == 'refs/heads/main' && github.event_name != 'pull_request'
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          tag="app-v1.0.$GITHUB_RUN_NUMBER"
+          if gh release view "$tag" >/dev/null 2>&1; then
+            echo "Release $tag already exists; not modifying it."
+            exit 0
+          fi
+          gh release create "$tag" "$RUNNER_TEMP/MotionSalt-Upscaler-1.0.$GITHUB_RUN_NUMBER-universal.apk" --target "$GITHUB_SHA" --prerelease --title "MotionSalt Upscaler 1.0.$GITHUB_RUN_NUMBER" --notes 'Development build. Check BUILD_STATE.json for implementation and verification status. Universal APK: no bundled native libraries.'

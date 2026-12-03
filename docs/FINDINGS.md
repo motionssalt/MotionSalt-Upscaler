@@ -78,3 +78,7 @@ Never delete or rewrite old entries; a wrong finding gets a new entry saying so.
 
 ## 2026-12-03T20:23:44Z P6 job lifecycle, Range output and opt-in shares
 - 61 local tests pass; fake workflow verifies active job cancellation, FIFO queue, log catch-up, GET and HEAD output, byte-for-byte Range resume and 416, and share upload progress, fallback, reuse and both-host failure. No automatic upload. Real GPU/media encodes and real temporary-host behavior remain unverified. Pause is 501 by design, not advertised.
+
+## 2026-12-03T20:25:37Z P7 CI and stable signing intent
+- Generated and installed a single PKCS12 release keystore as GitHub Actions secrets. The GitHub CLI encrypts each value client-side using the repo public key (libsodium sealed box); verified secret names only. Certificate SHA-256: b80aedd1413f8675be84b3c76d78cb7f93207585df98a21dcc7215d4923e7029. No earlier APK release was present.
+- Android minSdk 26 for Android 8+ reach and the Base64/adaptive-icon APIs; target API 37. Universal APK only because no native libraries are bundled. CI refuses to silently publish a universal-only build if native libraries are later added. Development prereleases are intentionally labeled until the workflow is complete.

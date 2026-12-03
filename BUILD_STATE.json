@@ -3,7 +3,7 @@
   "repo": "motionssalt/MotionSalt-Upscaler",
   "goal": "Colab backend with fast tunnel connect + native Android app that runs setup, previews, upscaling, logging and downloads",
   "status": "in_progress",
-  "current_phase": "P6",
+  "current_phase": "P7",
   "phases": [
     {
       "id": "P0",
@@ -50,8 +50,8 @@
     {
       "id": "P7",
       "title": "Android foundation (+ signing/versioning/release workflow)",
-      "status": "pending",
-      "notes": ""
+      "status": "in_progress",
+      "notes": "Android pairing foundation and signed-release workflow committed; stable signing secrets provisioned, CI build not yet verified."
     },
     {
       "id": "P8",
@@ -130,8 +130,8 @@
     {
       "id": "P7",
       "title": "Android foundation (+ signing/versioning/release workflow)",
-      "status": "pending",
-      "notes": ""
+      "status": "in_progress",
+      "notes": "Android pairing foundation and signed-release workflow committed; stable signing secrets provisioned, CI build not yet verified."
     },
     {
       "id": "P8",
@@ -175,7 +175,8 @@
     "docs/BUILD_PROMPT.md is a copy of the prompt with the GitHub PAT redacted (repo is public; secrets must never be committed).",
     "Use anonymous Hugging Face cache access: dataset metadata confirms it is public and ungated; do not propagate embedded legacy credentials.",
     "Direct input requests pin vetted public IPs per redirect and require supported file demuxers; use canonical YouTube/Vimeo video identifiers for yt-dlp.",
-    "Pause is unsupported because process group suspension can stall CUDA and FFmpeg pipelines; API returns 501 and advertises pause=false."
+    "Pause is unsupported because process group suspension can stall CUDA and FFmpeg pipelines; API returns 501 and advertises pause=false.",
+    "minSdk 26 for Android 8+ reach and platform Base64/adaptive icon support; target SDK 37."
   ],
   "known_issues": [],
   "deployment": {
@@ -188,6 +189,6 @@
       "ANDROID_KEY_PASSWORD"
     ]
   },
-  "last_updated": "2026-12-03T20:23:44+00:00",
+  "last_updated": "2026-12-03T20:25:37+00:00",
   "last_session_note": "P6 backend job workflows are implemented and locally tested, no Android APK exists yet."
 }
