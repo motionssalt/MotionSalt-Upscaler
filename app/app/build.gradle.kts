@@ -58,6 +58,7 @@ dependencies {
 android.testOptions.unitTests.isIncludeAndroidResources = true
 android.testOptions.unitTests.all {
     it.systemProperty("roborazzi.test.record", "true")
+    it.systemProperty("robolectric.dependency.repo.url", "https://maven-central.storage-download.googleapis.com/maven2/")
 }
 dependencies {
     testImplementation(platform("androidx.compose:compose-bom:2026.11.01"))

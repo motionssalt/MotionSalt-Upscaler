@@ -8,6 +8,9 @@ import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.runtime.*
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.platform.LocalDensity
+import androidx.compose.ui.platform.testTag
+import androidx.compose.ui.unit.Density
 import androidx.compose.ui.test.*
 import androidx.compose.ui.test.junit4.createComposeRule
 import androidx.compose.ui.unit.dp
@@ -31,13 +34,16 @@ class FoundationScreenshotTest {
 
     @Test fun dark() = render(ThemeChoice.Dark)
     @Test fun light() = render(ThemeChoice.Light)
+    @Test fun largeText() = render(ThemeChoice.Dark, 2f)
 
-    private fun render(theme: ThemeChoice) {
+    private fun render(theme: ThemeChoice, fontScale: Float = 1f) {
         var taps = 0
         compose.setContent {
+            val density = LocalDensity.current.density
+            CompositionLocalProvider(LocalDensity provides Density(density, fontScale)) {
             MsTheme(theme) {
                 Surface(color = MaterialTheme.colorScheme.surface) {
-                    Column(Modifier.fillMaxSize().verticalScroll(rememberScrollState()).padding(16.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {
+                    Column(Modifier.fillMaxSize().testTag("foundation").verticalScroll(rememberScrollState()).padding(16.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {
                         HeroCard {
                             BrandMark()
                             CardTitle("Studio components")
@@ -55,12 +61,14 @@ class FoundationScreenshotTest {
                 }
             }
         }
-        compose.onNodeWithText("Render frame").assertIsEnabled().performClick()
+            }
+        compose.onNodeWithText("Render frame").performScrollTo().assertIsEnabled().performClick()
         compose.runOnIdle { check(taps == 1) }
-        compose.onNodeWithText("Rendering preview").assertIsNotEnabled()
+        compose.onNodeWithText("Rendering preview").performScrollTo().assertIsNotEnabled()
+        compose.onNodeWithTag("foundation").performTouchInput { swipeDown() }
         val folder = File("build/outputs/ui-screens").apply { mkdirs() }
-        val screenshot = File(folder, "foundation-${theme.name.lowercase()}.png")
-        compose.onRoot().captureRoboImage(screenshot.path)
+        val screenshot = File(folder, "foundation-${theme.name.lowercase()}-font-${fontScale}.png")
+        compose.onRoot().captureRoboImage(screenshot)
         check(screenshot.length() > 1000) { "Screenshot missing or empty" }
     }
 }
