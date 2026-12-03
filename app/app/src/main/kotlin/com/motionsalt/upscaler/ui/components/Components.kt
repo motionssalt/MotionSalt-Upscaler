@@ -134,7 +134,7 @@ fun LivenessChip(liveness: Liveness, quietSeconds: Int? = null, modifier: Modifi
 fun MsProgress(progress: Float?, modifier: Modifier = Modifier, paused: Boolean = false, color: Color = MaterialTheme.colorScheme.primary) {
     val track = MaterialTheme.colorScheme.surfaceContainerHighest
     val flat = paused
-    if (progress == null) LinearWavyProgressIndicator(modifier = modifier.fillMaxWidth(), color = color, trackColor = track, amplitude = { if (flat) 0f else 1f })
+    if (progress == null) LinearWavyProgressIndicator(modifier = modifier.fillMaxWidth(), color = color, trackColor = track, amplitude = if (flat) 0f else 1f)
     else LinearWavyProgressIndicator(progress = { progress.coerceIn(0f, 1f) }, modifier = modifier.fillMaxWidth(), color = color, trackColor = track, amplitude = { if (flat) 0f else 1f })
 }
 
@@ -175,8 +175,7 @@ fun StepperRow(title: String, state: String, subtitle: String?, percent: Int?, m
     var open by remember { mutableStateOf(false) }
     val container = if (error) MaterialTheme.colorScheme.errorContainer else MaterialTheme.colorScheme.surfaceContainer
     val onC = if (error) MaterialTheme.colorScheme.onErrorContainer else MaterialTheme.colorScheme.onSurface
-    Surface(modifier.fillMaxWidth().animateContentSize(), shape = MaterialTheme.shapes.large, color = container, contentColor = onC,
-        onClick = { if (sub != null) open = !open }, enabled = sub != null) {
+    Surface(onClick = { if (sub != null) open = !open }, modifier = modifier.fillMaxWidth().animateContentSize(), enabled = sub != null, shape = MaterialTheme.shapes.large, color = container, contentColor = onC) {
         Column(Modifier.padding(horizontal = 16.dp, vertical = 14.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
             Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(12.dp)) {
                 Box(Modifier.size(28.dp), contentAlignment = Alignment.Center) {
