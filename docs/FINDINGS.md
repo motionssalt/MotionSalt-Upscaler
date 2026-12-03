@@ -104,3 +104,8 @@ Never delete or rewrite old entries; a wrong finding gets a new entry saying so.
 
 ## 2026-12-03T20:35:58Z Telemetry timing
 - A synchronous nvidia-smi timeout could add up to four seconds to a heartbeat cycle and serialize async health calls. Sample GPU telemetry off the request/heartbeat path. The new blocked-probe regression test and all 63 local tests passed. Previous end-to-end mocked backend Actions run 47197135205 was green.
+
+## 2026-12-03T20:37:41Z Verified signed prerelease and remaining acceptance checks
+- Run 47197240932 passed Android JVM tests, debug and signed builds, checked matching certificate on four distinct APKs and published app-v1.0.7. GitHub Release API confirmed nonempty universal, arm64-v8a, armeabi-v7a and x86_64 assets.
+- Latest telemetry change: 63 backend tests passed locally. GitHub backend run 47197135205 green; follow-up run 47197663440: completed	success. Android follow-up 47197664024: in_progress	.
+- Remaining work is explicitly listed in BUILD_STATE.json: real T4 self-test and cold-start measurement, physical Android pairing/notification/history/reconnect and storage-provider transfer/resume. Legacy notebook and engine were byte-identical to legacy-v15.5.

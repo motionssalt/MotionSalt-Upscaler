@@ -2,8 +2,8 @@
   "project": "MotionSalt Upscaler v2",
   "repo": "motionssalt/MotionSalt-Upscaler",
   "goal": "Colab backend with fast tunnel connect + native Android app that runs setup, previews, upscaling, logging and downloads",
-  "status": "in_progress",
-  "current_phase": "P7",
+  "status": "blocked",
+  "current_phase": "P12",
   "phases": [
     {
       "id": "P0",
@@ -50,38 +50,38 @@
     {
       "id": "P7",
       "title": "Android foundation (+ signing/versioning/release workflow)",
-      "status": "in_progress",
-      "notes": "Android pairing foundation and signed-release workflow committed; stable signing secrets provisioned, CI build not yet verified."
+      "status": "done",
+      "notes": "Android Actions run 47197240932 passed tests, debug, signed release and published universal plus three ABI assets. Android SDK 37 not available on runner; used 36."
     },
     {
       "id": "P8",
       "title": "App: Setup and Logs screens",
-      "status": "in_progress",
-      "notes": "Setup status, SQLite log storage, filtered lazy log pane, WS and REST catch-up; Android CI and on-device smoothness still unverified."
+      "status": "blocked",
+      "notes": "Setup/logs implemented and release/JVM log parser checks green; 50,000-line UI smoothness and replay/SQLite verification require runtime instrumentation or a physical phone; not measured here."
     },
     {
       "id": "P9",
       "title": "App: New job, Preview, Settings",
-      "status": "in_progress",
-      "notes": "Source picker, timestamp frame scrubber, comparison preview, schema-driven controls and preset CRUD; Android CI and UI checks pending."
+      "status": "blocked",
+      "notes": "Settings, presets, preview and new-job screens built; JVM conditions/preset overlay green, but Compose/device interactions and actual preview parity have not been verified."
     },
     {
       "id": "P10",
       "title": "App: Job screen, foreground service, notification, permissions",
-      "status": "in_progress",
-      "notes": "Foreground notifier, watchdog/job progress, permissions and session reattach implemented; physical device/background tests pending."
+      "status": "blocked",
+      "notes": "Foreground services and reconnect built; validating Android notifications, process-kill reattach, timeouts and manufacturer-specific behavior needs a real device."
     },
     {
       "id": "P11",
       "title": "App: Result player, downloads, history",
-      "status": "in_progress",
-      "notes": "Media3, result history, resume validation, document tree/MediaStore and temp-link UI implemented; Android CI and device tests pending."
+      "status": "blocked",
+      "notes": "Media3/SAF/MediaStore and partial downloads built; synthetic byte resume checks green, but interrupted download and provider write verification remain untested on Android."
     },
     {
       "id": "P12",
       "title": "Self-test, docs, end-to-end verification, release",
-      "status": "in_progress",
-      "notes": "Self-test endpoints/UI, clean-up endpoints, beginner guide and architecture implemented; all 62 local tests pass with mocked engine. A physical Colab T4 and phone test remain outstanding."
+      "status": "blocked",
+      "notes": "Signed prerelease exists and mocked backend/Android CI passed. No Colab T4 runtime or physical Android phone is available in this environment to measure cold-start, real inference, background behavior, and end-to-end device transfer."
     }
   ],
   "queue": [
@@ -130,46 +130,46 @@
     {
       "id": "P7",
       "title": "Android foundation (+ signing/versioning/release workflow)",
-      "status": "in_progress",
-      "notes": "Android pairing foundation and signed-release workflow committed; stable signing secrets provisioned, CI build not yet verified."
+      "status": "done",
+      "notes": "Android Actions run 47197240932 passed tests, debug, signed release and published universal plus three ABI assets. Android SDK 37 not available on runner; used 36."
     },
     {
       "id": "P8",
       "title": "App: Setup and Logs screens",
-      "status": "in_progress",
-      "notes": "Setup status, SQLite log storage, filtered lazy log pane, WS and REST catch-up; Android CI and on-device smoothness still unverified."
+      "status": "blocked",
+      "notes": "Setup/logs implemented and release/JVM log parser checks green; 50,000-line UI smoothness and replay/SQLite verification require runtime instrumentation or a physical phone; not measured here."
     },
     {
       "id": "P9",
       "title": "App: New job, Preview, Settings",
-      "status": "in_progress",
-      "notes": "Source picker, timestamp frame scrubber, comparison preview, schema-driven controls and preset CRUD; Android CI and UI checks pending."
+      "status": "blocked",
+      "notes": "Settings, presets, preview and new-job screens built; JVM conditions/preset overlay green, but Compose/device interactions and actual preview parity have not been verified."
     },
     {
       "id": "P10",
       "title": "App: Job screen, foreground service, notification, permissions",
-      "status": "in_progress",
-      "notes": "Foreground notifier, watchdog/job progress, permissions and session reattach implemented; physical device/background tests pending."
+      "status": "blocked",
+      "notes": "Foreground services and reconnect built; validating Android notifications, process-kill reattach, timeouts and manufacturer-specific behavior needs a real device."
     },
     {
       "id": "P11",
       "title": "App: Result player, downloads, history",
-      "status": "in_progress",
-      "notes": "Media3, result history, resume validation, document tree/MediaStore and temp-link UI implemented; Android CI and device tests pending."
+      "status": "blocked",
+      "notes": "Media3/SAF/MediaStore and partial downloads built; synthetic byte resume checks green, but interrupted download and provider write verification remain untested on Android."
     },
     {
       "id": "P12",
       "title": "Self-test, docs, end-to-end verification, release",
-      "status": "in_progress",
-      "notes": "Self-test endpoints/UI, clean-up endpoints, beginner guide and architecture implemented; all 62 local tests pass with mocked engine. A physical Colab T4 and phone test remain outstanding."
+      "status": "blocked",
+      "notes": "Signed prerelease exists and mocked backend/Android CI passed. No Colab T4 runtime or physical Android phone is available in this environment to measure cold-start, real inference, background behavior, and end-to-end device transfer."
     }
   ],
   "completed": [
     "P1 backend core: API.md contract, token-gated FastAPI, event bus (ring+JSONL+seq), WS/REST log replay, heartbeat <=5s, watchdog, shared connection code + vectors, schema (53 pytest tests)"
   ],
   "next_steps": [
-    "Verify both Android and backend GitHub Actions; fix compilation before marking Android phases done.",
-    "Finish P12 self-test and verify on a real T4 and Android device."
+    "Install the verified universal APK, open a fresh Colab T4 runtime, time pairing, complete setup and tap Run Colab self-test.",
+    "On the phone verify preview, real multipass encode, notifications, reattach and interrupted download using SAF or MediaStore; retain signed prerelease label until verified."
   ],
   "decisions": [
     "Legacy BUILD_STATE.json (a different, older project state) was archived with git mv to docs/legacy/BUILD_STATE.legacy.json so the new BUILD_STATE.json for Upscaler v2 can live at the root as the prompt requires.",
@@ -184,8 +184,11 @@
     "Live Colab T4, tunnel cold-start timing, Android notifications and resumed writes on physical storage providers cannot be verified from the CPU sandbox."
   ],
   "deployment": {
-    "urls": [],
-    "release_tag": "",
+    "urls": [
+      "https://github.com/motionssalt/MotionSalt-Upscaler/releases/tag/app-v1.0.7",
+      "https://colab.research.google.com/github/motionssalt/MotionSalt-Upscaler/blob/main/notebooks/MotionSalt_Upscaler_App.ipynb"
+    ],
+    "release_tag": "app-v1.0.7",
     "secrets_expected": [
       "ANDROID_KEYSTORE_BASE64",
       "ANDROID_KEYSTORE_PASSWORD",
@@ -193,6 +196,6 @@
       "ANDROID_KEY_PASSWORD"
     ]
   },
-  "last_updated": "2026-12-03T20:35:58+00:00",
-  "last_session_note": "Integrated Android screens are committed together for CI because navigation and services share application lifecycle state."
+  "last_updated": "2026-12-03T20:37:41+00:00",
+  "last_session_note": "Verified signed prerelease and frozen legacy files. Manual hardware acceptance remains."
 }
