@@ -23,6 +23,7 @@ import com.motionsalt.upscaler.R
 import com.motionsalt.upscaler.data.SessionRepository
 import com.motionsalt.upscaler.data.SessionState
 import com.motionsalt.upscaler.ui.components.*
+import com.motionsalt.upscaler.ui.theme.Ms
 import com.motionsalt.upscaler.ui.theme.MsMono
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.launch
