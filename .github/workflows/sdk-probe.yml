@@ -17,15 +17,16 @@ jobs:
           sdk=$(find "$ANDROID_HOME/cmdline-tools" -maxdepth 3 -name sdkmanager -type f | sort -V | tail -1)
           "$sdk" --list 2>/dev/null | grep -E 'platforms;android-3[5-9]|build-tools;3[6-9]' || true
           for u in \
-            https://dl.google.com/android/maven2/androidx/compose/compose-bom/maven-metadata.xml \
-            https://dl.google.com/android/maven2/androidx/compose/material3/material3/maven-metadata.xml \
-            https://dl.google.com/android/maven2/androidx/activity/activity-compose/maven-metadata.xml \
-            https://dl.google.com/android/maven2/androidx/media3/media3-exoplayer/maven-metadata.xml \
+            https://dl.google.com/android/maven2/com/android/tools/build/gradle/maven-metadata.xml \
+            https://repo1.maven.org/maven2/io/github/takahirom/roborazzi/roborazzi/maven-metadata.xml \
+            https://repo1.maven.org/maven2/org/robolectric/robolectric/maven-metadata.xml \
             https://dl.google.com/android/maven2/androidx/lifecycle/lifecycle-viewmodel-compose/maven-metadata.xml \
-            https://dl.google.com/android/maven2/androidx/navigation3/navigation3-ui/maven-metadata.xml \
-            https://dl.google.com/android/maven2/androidx/core/core-splashscreen/maven-metadata.xml \
-            https://dl.google.com/android/maven2/androidx/core/core-ktx/maven-metadata.xml; do
-            echo "== $u"; curl -fsS "$u" | grep -E '<(latest|release)>|<version>' | tail -6 || echo "fetch failed"
+            https://dl.google.com/android/maven2/androidx/media3/media3-ui/maven-metadata.xml \
+            https://dl.google.com/android/maven2/androidx/compose/ui/ui-test-junit4/maven-metadata.xml \
+            https://repo1.maven.org/maven2/org/jetbrains/kotlin/kotlin-stdlib/maven-metadata.xml \
+            https://repo1.maven.org/maven2/org/jetbrains/kotlinx/kotlinx-coroutines-core/maven-metadata.xml; do
+            echo "== $u"; curl -fsS "$u" | grep -E '<version>' | grep -vE 'alpha|beta|rc|SNAPSHOT|dev|M[0-9]' | tail -4 || echo "fetch failed"
+            curl -fsS "$u" | grep -E '<latest>|<release>' || true
           done
           sleep 1
           scripts/ci_publish_log.sh sdk-probe /tmp/probe.txt
