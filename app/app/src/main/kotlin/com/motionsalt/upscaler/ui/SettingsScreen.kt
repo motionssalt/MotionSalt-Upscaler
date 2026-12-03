@@ -49,7 +49,7 @@ fun SettingsScreen(vm: AppViewModel, s: SessionState, onSelfTest: () -> Unit, on
                             Text(stringResource(R.string.set_dynamic), style = MaterialTheme.typography.bodyLarge)
                             Text(stringResource(R.string.set_dynamic_hint), style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
                         }
-                        Switch(vm.dynamic, vm::setDynamic)
+                        Switch(vm.dynamic, vm::selectDynamic)
                     }
                 }
                 MsCard {

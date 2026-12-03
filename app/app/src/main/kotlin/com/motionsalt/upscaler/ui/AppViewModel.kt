@@ -30,7 +30,7 @@ class AppViewModel(app: Application) : AndroidViewModel(app) {
     val top: Push? get() = stack.lastOrNull()
 
     fun selectTheme(t: ThemeChoice) { theme = t; prefs.theme = t }
-    fun setDynamic(on: Boolean) { dynamic = on; prefs.dynamicColor = on }
+    fun selectDynamic(on: Boolean) { dynamic = on; prefs.dynamicColor = on }
     fun finishOnboarding() { onboarded = true; prefs.onboarded = true }
     fun go(d: Dest) { stack.clear(); dest = d }
     fun push(p: Push) { if (top != p) stack.add(p) }
