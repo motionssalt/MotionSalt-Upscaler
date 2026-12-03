@@ -196,7 +196,7 @@
       "ANDROID_KEY_PASSWORD"
     ]
   },
-  "last_updated": "2026-12-03T20:37:41+00:00",
+  "last_updated": "2026-12-03T23:56:39+00:00",
   "last_session_note": "Verified signed prerelease and frozen legacy files. Manual hardware acceptance remains.",
   "ui_round_1": {
     "status": "in_progress",
@@ -280,13 +280,24 @@
       "Seed #1FA39A, default dark, dynamic colour off by default.",
       "Session service uses specialUse FGS (no 6h timeout); downloads keep dataSync with onTimeout.",
       "No Navigation library: sealed Route back stack.",
-      "Screenshots via Roborazzi/Robolectric on the JVM (to be confirmed at first CI run)."
+      "Screenshots via Roborazzi/Robolectric on the JVM (to be confirmed at first CI run).",
+      {
+        "date": "2026-12-03T23:56:39+00:00",
+        "decision": "wip/ui is the canonical UI branch; wip-ui (single commit 200062a7, deleted) is retired",
+        "reason": "wip/ui is 22 commits ahead (new theme, components, data layer, session service, shell, connect, onboarding, home, setup, CI/Roborazzi) and re-did U3 with its own architecture (MsIcons.kt, own Color/Type). wip-ui was an earlier alternative of U3 (50 XML icon drawables, Color.kt/Type.kt, 357-line strings.xml, Monitor.kt). Merging it would duplicate and conflict, so nothing was merged; the commit stays recoverable by sha: git fetch origin 200062a7"
+      }
     ],
     "known_issues": [],
     "next_steps": [
       "U3 foundation: new build config (BOM 2026.11.01, SDK 37.1), delete old UI, theme, components"
     ],
-    "last_updated": "2026-12-03T21:42:51Z",
-    "last_session_note": "U0 started."
+    "last_updated": "2026-12-03T23:56:39+00:00",
+    "last_session_note": "UI work is managed on branch wip/ui (22+ commits ahead of main at 2026-12-03). Main's U3-U11 statuses are intentionally not updated until the merge.",
+    "ui_branch": {
+      "name": "wip/ui",
+      "status": "active; all UI rebuild work (U3 onward) happens there",
+      "merge_plan": "merge wip/ui into main when ui_round_1 is complete (U11 done, Actions green, Release published); until then do NOT build UI on main",
+      "how_to_resume": "git checkout wip/ui, then read ITS BUILD_STATE.json and docs/FINDINGS.md; the U3-U11 statuses on main are stale on purpose"
+    }
   }
 }
