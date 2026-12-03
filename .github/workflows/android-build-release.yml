@@ -20,23 +20,25 @@ jobs:
           java-version: '17'
       - uses: gradle/actions/setup-gradle@v4
         with:
-          gradle-version: '9.3.1'
+          gradle-version: '9.7.1'
       - name: Install Android SDK
         run: |
           sdk=$(find "$ANDROID_HOME/cmdline-tools" -maxdepth 3 -name sdkmanager -type f | sort -V | tail -1)
           test -x "$sdk"
           "$sdk" --licenses < <(yes) >/dev/null
-          if "$sdk" "platforms;android-37"; then
-            test -f "$ANDROID_HOME/platforms/android-37/android.jar" && echo MSU_ANDROID_SDK=37 >> "$GITHUB_ENV" || echo MSU_ANDROID_SDK=36 >> "$GITHUB_ENV"
-          else
-            echo "::warning::Android SDK 37 unavailable on runner; using stable SDK 36 for this build."
-            echo MSU_ANDROID_SDK=36 >> "$GITHUB_ENV"
-          fi
-          "$sdk" "platforms;android-36" "build-tools;36.0.0"
-          test -f "$ANDROID_HOME/platforms/android-36/android.jar"
-      - name: JVM protocol tests and debug build
+          "$sdk" "platforms;android-37.1" "build-tools;37.0.0"
+          test -f "$ANDROID_HOME/platforms/android-37.1/android.jar"
+      - name: JVM tests and debug build
         working-directory: app
-        run: gradle --no-daemon :core:test :app:assembleDebug
+        env:
+          GITHUB_TOKEN: ${{ github.token }}
+        run: |
+          set -o pipefail
+          status=0
+          gradle --no-daemon --console=plain :core:test :app:testDebugUnitTest :app:assembleDebug 2>&1 | tee "$RUNNER_TEMP/build.log" || status=$?
+          cd ..
+          scripts/ci_publish_log.sh "android-$(echo "$GITHUB_REF_NAME" | tr '/' '-')" "$RUNNER_TEMP/build.log" || true
+          exit $status
       - name: Signed APK
         if: github.ref == 'refs/heads/main' && github.event_name != 'pull_request'
         working-directory: app
@@ -60,7 +62,7 @@ jobs:
             test -n "$output"
             asset="$RUNNER_TEMP/MotionSalt-Upscaler-$ver-$abi.apk"
             cp "$apk_dir/$output" "$asset"
-            "$ANDROID_HOME/build-tools/36.0.0/apksigner" verify --print-certs "$asset"
+            "$ANDROID_HOME/build-tools/37.0.0/apksigner" verify --print-certs "$asset"
             if [ "$abi" != universal ]; then
               unzip -Z1 "$asset" | awk -v abi="$abi" '/^lib\// && /\.so$/ {split($0,a,"/"); if(a[2]!=abi) exit 1; found=1} END {if(!found) exit 1}'
             fi
