@@ -19,20 +19,20 @@ Daemon will be stopped at the end of the build
 > Task :app:generateDebugBuildConfig
 > Task :app:generateDebugResources
 > Task :app:packageDebugResources
-> Task :core:compileKotlin
 > Task :app:processDebugNavigationResources
+> Task :core:compileKotlin
 > Task :core:compileJava NO-SOURCE
 > Task :core:classes UP-TO-DATE
 > Task :core:jar
-> Task :app:javaPreCompileDebug
-> Task :core:compileTestKotlin
 > Task :app:parseDebugLocalResources
+> Task :app:javaPreCompileDebug
+> Task :app:generateDebugRFile
+> Task :app:checkDebugAarMetadata
+> Task :core:compileTestKotlin
 > Task :core:compileTestJava NO-SOURCE
 > Task :core:testClasses UP-TO-DATE
-> Task :app:checkDebugAarMetadata
 > Task :core:test
 > Task :app:mapDebugSourceSetPaths
-> Task :app:generateDebugRFile
 > Task :app:compileDebugNavigationResources
 > Task :app:createDebugCompatibleScreenManifests
 > Task :app:extractDeepLinksDebug
@@ -48,16 +48,16 @@ Daemon will be stopped at the end of the build
 > Task :app:generateDebugGlobalSynthetics
 > Task :app:processDebugManifestForPackage
 > Task :app:checkDebugDuplicateClasses
-> Task :app:desugarDebugFileDependencies
-> Task :app:processDebugResources
 
 > Task :app:compileDebugKotlin
-e: file:///home/runner/work/MotionSalt-Upscaler/MotionSalt-Upscaler/app/app/src/main/kotlin/com/motionsalt/upscaler/ui/ConnectScreen.kt:44:17 Unresolved reference 'rememberSaveable'.
-e: file:///home/runner/work/MotionSalt-Upscaler/MotionSalt-Upscaler/app/app/src/main/kotlin/com/motionsalt/upscaler/ui/HomeScreen.kt:75:178 Unresolved reference 'AddCircle'.
+e: file:///home/runner/work/MotionSalt-Upscaler/MotionSalt-Upscaler/app/app/src/main/kotlin/com/motionsalt/upscaler/ui/SetupScreen.kt:69:116 Unresolved reference 'Ms'.
+e: file:///home/runner/work/MotionSalt-Upscaler/MotionSalt-Upscaler/app/app/src/main/kotlin/com/motionsalt/upscaler/ui/SetupScreen.kt:70:111 Unresolved reference 'Ms'.
 
+> Task :app:desugarDebugFileDependencies
 > Task :app:compileDebugKotlin FAILED
+> Task :app:processDebugResources
 > Task :app:mergeExtDexDebug
-gradle/actions: Writing build results to /home/runner/work/_temp/.gradle-actions/build-results/__run_2-1796336896548.json
+gradle/actions: Writing build results to /home/runner/work/_temp/.gradle-actions/build-results/__run_2-1796337112713.json
 
 [Incubating] Problems report is available at: file:///home/runner/work/MotionSalt-Upscaler/MotionSalt-Upscaler/app/build/reports/problems/problems-report.html
 
@@ -74,5 +74,5 @@ Execution failed for task ':app:compileDebugKotlin' (registered by plugin 'com.a
 > Run with --scan to get full insights from a Build Scan (powered by Develocity).
 > Get more help at https://help.gradle.org.
 
-BUILD FAILED in 2m 11s
+BUILD FAILED in 1m 56s
 29 actionable tasks: 29 executed
