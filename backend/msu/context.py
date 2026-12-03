@@ -29,7 +29,8 @@ class Context:
         self.sources = None
         self.jobs = None
         self.previews = None
-        self.engine = None
+        from .worker import EngineWorker
+        self.engine = EngineWorker(self)
         self.selftest = None
         self.shutdown_cb = None
         self.features = {"pause": False, "temp_link": True, "upload": False,
@@ -41,4 +42,5 @@ class Context:
             self.heartbeat.stop()
             self.heartbeat.join(5)
         self.setup.close()
+        self.engine.close()
         self.bus.close()

@@ -67,3 +67,7 @@ Never delete or rewrite old entries; a wrong finding gets a new entry saying so.
 - P3 runs dependencies in child processes and skips GPU-only dependencies on CPU-only runtimes; legacy has a 2x ONNX asset but no 1x ONNX asset. A verbatim engine copy supplies the import check and is the starting point for P4.
 
 - Setup retry test confirmed ordering, a compiler-style child error excerpt, cache and warmup skips, heartbeat during a silent step, authenticated routes, and an idempotent second start. Fixed a race by publishing terminal setup state only after clearing activity.
+
+## 2026-12-03T20:20:15Z P4 worker and instrumentation
+- Worker starts one fresh process group per request. Native CUDA stdout shares stderr, separate from JSONL; cancellation kills and reaps the group. Tests cover fake crash, wrong-owner rejection, cancel, and restart as well as pass-stage and progress events.
+- Added observational FFmpeg options (-progress pipe:1 -nostats), stage boundaries, stderr forwarding, throttled tile/frame logs and 16-bit preview. Diff review found no change to tiling, pixel math or codec recipes; AST checks compare ten math functions against the frozen original. All 58 local tests passed. No claim of measured numerical parity on T4.

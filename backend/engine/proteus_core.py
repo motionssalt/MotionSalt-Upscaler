@@ -272,6 +272,7 @@ class MotionSaltUpscaler:
                     self.MODEL_IS_ONNX = True
                     break
 
+        self.log("Stage: Loading model")
         self.log(f"Loading model: {os.path.basename(self.MODEL_PATH)}")
         self.log(f"Runtime GPU: {gpu_summary()}")
 
@@ -517,6 +518,7 @@ class MotionSaltUpscaler:
                     h, w = img.shape[:2]
                     return w, h, 1.0, 1
                 raise RuntimeError(f"Failed to read image dimensions for {path}: {e}")
+        self.log("Probing video dimensions and duration")
         r = subprocess.run(['ffprobe', '-v', 'error', '-select_streams', 'v:0',
                             '-show_entries', 'stream=width,height,r_frame_rate,nb_frames,duration:stream_tags=rotate:format=duration',
                             '-of', 'json', path], capture_output=True, text=True, timeout=30)
@@ -658,8 +660,12 @@ class MotionSaltUpscaler:
         poh, pow_ = ph * SCALE, pw * SCALE
         obuf = np.zeros((poh, pow_, 3), dtype=np.float32)
         wbuf = np.zeros((poh, pow_), dtype=np.float32)
+        last_tile_log = time.monotonic()
         for ty in range(nh):
             for tx in range(nw):
+                if time.monotonic() - last_tile_log >= 2:
+                    self.log(f"Inference tiles: {ty*nw+tx+1}/{nh*nw}")
+                    last_tile_log = time.monotonic()
                 y0, x0 = yp[ty], xp[tx]
                 t_curr = lr_curr_p[y0:y0 + tile_h, x0:x0 + tile_w]
                 t_params = params_p[y0:y0 + tile_h, x0:x0 + tile_w]
@@ -704,6 +710,7 @@ class MotionSaltUpscaler:
             packed_hr = self.pixel_shuffle_down(hr_simple, self.SCALE)
             n_passes = self.IMAGE_PASSES if self.IS_IMAGE_INPUT else self.VIDEO_FIRST_PASSES
             for p in range(n_passes):
+                self.log(f"First-frame refinement {p+1}/{n_passes}")
                 hr_pass = self.run_model_tiles(lr_curr, params, lr_prev, packed_hr,
                                                self.TILE_H, self.TILE_W, self.OVERLAP)
                 hr_pass = np.clip(hr_pass, 0, 1)
@@ -728,7 +735,8 @@ class MotionSaltUpscaler:
 
     # ------------------------------------------------------------------ ffmpeg I/O
     class FFmpegRGB48Reader:
-        def __init__(self, path, orig_w, orig_h, out_w, out_h, fps=25.0, seek_frame=0):
+        def __init__(self, path, orig_w, orig_h, out_w, out_h, fps=25.0, seek_frame=0, log=lambda _: None):
+            log(f"FFmpeg reader starting at frame {seek_frame}")
             self.w, self.h = out_w, out_h
             self.frame_bytes = out_w * out_h * 6
             cmd = ['ffmpeg', '-v', 'error']
@@ -744,6 +752,7 @@ class MotionSaltUpscaler:
             def _drain():
                 for line in self.proc.stderr:
                     self._stderr_lines.append(line)
+                    log("ffmpeg: " + line.decode("utf-8", "replace").strip())
             threading.Thread(target=_drain, daemon=True).start()
 
         def read(self):
@@ -835,11 +844,16 @@ class MotionSaltUpscaler:
                 enc_cmd.extend(['-c:a', 'copy'])
             enc_cmd.extend(['-movflags', MOVFLAGS, out_temp_path])
 
-        enc_proc = subprocess.Popen(enc_cmd, stdin=subprocess.PIPE, stderr=subprocess.PIPE, bufsize=0)
+        self.log(f"Starting FFmpeg encoder: {encoder}")
+        enc_cmd[1:1] = ['-progress', 'pipe:1', '-nostats']
+        enc_proc = subprocess.Popen(enc_cmd, stdin=subprocess.PIPE, stdout=subprocess.PIPE, stderr=subprocess.PIPE, bufsize=0)
+        threading.Thread(target=self._ffmpeg_progress, args=(enc_proc.stdout,), daemon=True).start()
         enc_errors = []
         def _read_enc_stderr():
             for line in enc_proc.stderr:
                 enc_errors.append(line.decode('utf-8', errors='ignore'))
+                self.log('ffmpeg: ' + enc_errors[-1].strip())
+                del enc_errors[:-50]
         threading.Thread(target=_read_enc_stderr, daemon=True).start()
         time.sleep(2)
         if enc_proc.poll() is not None:
@@ -879,6 +893,8 @@ class MotionSaltUpscaler:
         if audio_source_path is None:
             audio_source_path = input_path
         iw, ih, fps, tf = self.get_media_info(input_path)
+        pass_started = time.monotonic()
+        self.log(f"Stage: {pass_name} of {self.PASS_COUNT} started")
         self.log(f"\n===== {pass_name} =====")
         self.log(f"Input: {input_path}  {iw}x{ih}  {fps:.2f}fps  frames={tf}")
         pw, ph = self.compute_resize_dimensions(iw, ih, self.MAX_INPUT_HEIGHT) if apply_input_resize else (iw, ih)
@@ -889,11 +905,13 @@ class MotionSaltUpscaler:
         else:
             out_w, out_h = ai_out_w, ai_out_h
         self.log(f"Pipeline: {pw}x{ph} -> AI {self.SCALE}x -> {out_w}x{out_h}")
+        self.log("Probing source audio")
         iha = self.has_audio(audio_source_path)
 
         FD = '/content/upscaled_frames'
         use_save_frames = (self.Save_Frames == "ON") and is_final_pass
         if use_save_frames:
+            self.log("Saving individual 16-bit PNG frames")
             shutil.rmtree(FD, ignore_errors=True)
             os.makedirs(FD)
 
@@ -904,7 +922,7 @@ class MotionSaltUpscaler:
 
         if preflight and self.PREFLIGHT > 0:
             self.log("Engine warmup...")
-            pre_reader = self.FFmpegRGB48Reader(input_path, iw, ih, pw, ph, fps, 0)
+            pre_reader = self.FFmpegRGB48Reader(input_path, iw, ih, pw, ph, fps, 0, log=self.log)
             wf = []
             for _ in range(self.PREFLIGHT):
                 f = pre_reader.read()
@@ -928,8 +946,9 @@ class MotionSaltUpscaler:
             self.prev_lr = None
             self.prev_hr = None
 
-        reader = self.FFmpegRGB48Reader(input_path, iw, ih, pw, ph, fps, seek_frame=0)
+        reader = self.FFmpegRGB48Reader(input_path, iw, ih, pw, ph, fps, seek_frame=0, log=self.log)
         fi = 0
+        last_progress = 0.0
         st0 = time.time()
         stopped = False
         _pbar = None
@@ -967,8 +986,9 @@ class MotionSaltUpscaler:
                 msg = (f"{pass_name} frame {fi}/{tf} ({fi/tf*100:.1f}%) "
                        f"{time.time()-t0:.2f}s/f ETA {eta/60:.1f}m") if tf else \
                       f"{pass_name} frame {fi} {time.time()-t0:.2f}s/f"
-                if progress_cb:
+                if progress_cb and (time.monotonic()-last_progress >= 1.8 or fi == tf):
                     progress_cb(msg)
+                    last_progress = time.monotonic()
                 if _pbar is not None:
                     # _pbar.total is None when the bar was created with tf=None
                     # (container without a stored frame count). tf gets backfilled
@@ -992,15 +1012,19 @@ class MotionSaltUpscaler:
                     except Exception:
                         pass
                 try:
+                    self.log("FFmpeg encoder finalising")
                     ret = enc_proc.wait(timeout=120)
+                    self.log(f"FFmpeg encoder exited with status {ret}")
                     if ret != 0:
                         self.log(f"Encoder warning (exit {ret}): {''.join(enc_errors[-10:])[-400:]}")
                 except subprocess.TimeoutExpired:
                     enc_proc.kill()
                     enc_proc.wait()
+        self.log(f"{pass_name} complete in {time.monotonic()-pass_started:.1f}s")
         return fi, fps, tf, stopped, out_w, out_h
 
     def lossless_resize_video(self, input_path, output_path, target_resolution):
+        self.log("Stage: Between-pass lossless resize")
         iw, ih, fps, tf = self.get_media_info(input_path)
         target_short = self._INPUT_RES_MAP.get(target_resolution, 99999)
         new_w, new_h = self.compute_resize_dimensions(iw, ih, target_short)
@@ -1010,7 +1034,7 @@ class MotionSaltUpscaler:
                '-c:v', 'ffv1', '-level', '3', '-coder', '1', '-context', '1',
                '-g', '300', '-slices', '16', '-slicecrc', '1', '-pix_fmt', 'rgb48le',
                '-an', output_path]
-        r = subprocess.run(cmd, capture_output=True, text=True, timeout=7200)
+        r = self._observe_ffmpeg(cmd, timeout=7200)
         if r.returncode != 0:
             raise RuntimeError(f"Lossless resize failed: {r.stderr[-400:]}")
 
@@ -1023,6 +1047,8 @@ class MotionSaltUpscaler:
         return '.mp4'
 
     def remux_audio(self, temp_path, final_path, audio_source_path):
+        self.log("Stage: Finalising output (muxing audio)")
+        self.log("Probing source audio")
         iha = self.has_audio(audio_source_path)
         cmd = ['ffmpeg', '-y', '-i', temp_path]
         if iha:
@@ -1031,13 +1057,15 @@ class MotionSaltUpscaler:
         if iha:
             cmd.extend(['-c:a', 'copy', '-map', '1:a:0'])
         cmd.extend(['-map_metadata', '0', '-movflags', 'use_metadata_tags', final_path])
-        r = subprocess.run(cmd, capture_output=True, text=True, timeout=300)
+        r = self._observe_ffmpeg(cmd, timeout=300)
         if r.returncode != 0:
             self.log(f"Audio remux warning: {r.stderr[-300:]}")
 
     def encode_from_saved_frames(self, FD, fi, fps, out_temp_path, encoder, quality, input_path):
+        self.log("Stage: Encoding saved frames")
         self.log(f"Encoding from saved frames ({fi} frames, {fps:.2f} fps)...")
         vd = fi / fps if fps > 0 else 0
+        self.log("Probing source audio")
         iha = self.has_audio(input_path)
         base = ['ffmpeg', '-y', '-framerate', str(fps), '-i', os.path.join(FD, 'f%06d.png'),
                 '-i', input_path, '-map', '0:v:0']
@@ -1072,7 +1100,7 @@ class MotionSaltUpscaler:
             if iha:
                 cmd.extend(['-map', '1:a:0', '-c:a', 'copy'])
             cmd.extend(['-movflags', self.MOVFLAGS, '-t', str(vd), '-map_metadata', '0', out_temp_path])
-        r = subprocess.run(cmd, capture_output=True, text=True, timeout=7200)
+        r = self._observe_ffmpeg(cmd, timeout=7200)
         if r.returncode != 0:
             raise RuntimeError(f"FFmpeg encode from saved frames failed: {r.stderr[-400:]}")
 
@@ -1206,3 +1234,77 @@ class MotionSaltUpscaler:
                     pass
         self.log(f"Done: {OUT} ({os.path.getsize(OUT)/1048576:.1f} MB)")
         return OUT
+
+    def _ffmpeg_progress(self, pipe):
+        fields = {}
+        accept = {'frame', 'fps', 'speed', 'out_time', 'total_size', 'progress'}
+        for raw in iter(pipe.readline, b''):
+            key, sep, value = raw.decode('utf-8', 'replace').strip().partition('=')
+            if sep and key in accept:
+                fields[key] = value
+                if key == 'progress':
+                    self.log('ffmpeg progress: ' + json.dumps(fields, separators=(',', ':')))
+                    fields = {}
+
+    def _observe_ffmpeg(self, args, timeout):
+        from collections import deque
+        tail = deque(maxlen=30)
+        with subprocess.Popen(args[:1] + ['-progress','pipe:1','-nostats'] + args[1:],
+                              stdout=subprocess.PIPE, stderr=subprocess.PIPE, stdin=subprocess.DEVNULL) as proc:
+            def drain():
+                for raw in iter(proc.stderr.readline, b''):
+                    line = raw.decode('utf-8', 'replace')
+                    tail.append(line)
+                    self.log('ffmpeg: ' + line.strip())
+            threads = [threading.Thread(target=drain, daemon=True),
+                       threading.Thread(target=self._ffmpeg_progress, args=(proc.stdout,), daemon=True)]
+            for t in threads:
+                t.start()
+            try:
+                proc.wait(timeout=timeout)
+            except subprocess.TimeoutExpired:
+                proc.kill()
+                proc.wait()
+                raise
+            finally:
+                for t in threads:
+                    t.join(2)
+            return subprocess.CompletedProcess(args, proc.returncode, '', ''.join(tail))
+
+    def preview_frame(self, timestamp, before_path, after_path):
+        iw, ih, _, _ = self.get_media_info(self.INPUT_PATH)
+        rw, rh = self.compute_resize_dimensions(iw, ih, self.MAX_IMAGE_INPUT_DIM if self.IS_IMAGE_INPUT else self.MAX_INPUT_HEIGHT)
+        self.log('Stage: Extracting preview frame')
+        start = time.monotonic()
+        if self.IS_IMAGE_INPUT:
+            frame, _ = self.read_image_16bit(self.INPUT_PATH)
+            if (rw, rh) != (iw, ih):
+                frame = self.resize_frame_16bit(frame, rw, rh)
+        else:
+            filters = ['-vf', f'scale={rw}:{rh}:flags=lanczos'] if (rw,rh) != (iw,ih) else []
+            proc = subprocess.run(['ffmpeg','-v','error','-ss',str(timestamp),'-i',self.INPUT_PATH,*filters,
+                                   '-sws_flags',self.SWS_FLAGS,'-frames:v','1','-pix_fmt','rgb48le','-f','rawvideo','-'],
+                                  capture_output=True, timeout=60, check=True)
+            if len(proc.stdout) != rw*rh*6:
+                raise RuntimeError('No frame found at that timestamp')
+            frame = np.frombuffer(proc.stdout, dtype='<u2').reshape(rh,rw,3).copy()
+        extract_s = time.monotonic()-start
+        start_infer = time.monotonic()
+        self.log(f'Stage: Preview pass 1 of {self.PASS_COUNT}')
+        self.set_pass_params(self.PASS1_SLIDERS)
+        self.prev_lr = self.prev_hr = None
+        result = self.process_frame(frame)
+        if self.PASS_COUNT == 2:
+            self.log('Stage: Preview pass 2 of 2')
+            self.set_pass_params(self.PASS2_SLIDERS)
+            self.prev_lr = self.prev_hr = None
+            result = self.process_frame(self.resize_frame_16bit(result, rw, rh))
+        if not self.IS_IMAGE_INPUT and self.OUTPUT_TARGET_SHORT_SIDE > 0:
+            w, h = self.compute_resize_dimensions(result.shape[1], result.shape[0], self.OUTPUT_TARGET_SHORT_SIDE)
+            if (w, h) != (result.shape[1], result.shape[0]):
+                result = self.resize_frame_16bit(result, w, h)
+        for path, img in [(before_path, frame), (after_path, result)]:
+            if not cv2.imwrite(path, cv2.cvtColor(img, cv2.COLOR_RGB2BGR)):
+                raise RuntimeError('Could not write preview PNG')
+        return dict(width=result.shape[1], height=result.shape[0], in_width=rw, in_height=rh,
+                    timings=dict(extract_s=extract_s, infer_s=time.monotonic()-start_infer, total_s=time.monotonic()-start))

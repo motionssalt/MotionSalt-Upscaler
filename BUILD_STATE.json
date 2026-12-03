@@ -3,7 +3,7 @@
   "repo": "motionssalt/MotionSalt-Upscaler",
   "goal": "Colab backend with fast tunnel connect + native Android app that runs setup, previews, upscaling, logging and downloads",
   "status": "in_progress",
-  "current_phase": "P3",
+  "current_phase": "P4",
   "phases": [
     {
       "id": "P0",
@@ -26,14 +26,14 @@
     {
       "id": "P3",
       "title": "Setup manager",
-      "status": "in_progress",
-      "notes": "Setup routes and retryable manager implemented; all 56 local tests pass; awaiting GitHub Actions and real GPU validation."
+      "status": "done",
+      "notes": "56 local tests passed; backend Actions run 47194560835 succeeded. Actual T4 installation remains to be verified by P12."
     },
     {
       "id": "P4",
       "title": "Engine worker and instrumented engine (no silent gaps)",
-      "status": "pending",
-      "notes": ""
+      "status": "in_progress",
+      "notes": "Worker, instrumentation and preview primitive pass 58 local tests; CI and a GPU run still to be verified."
     },
     {
       "id": "P5",
@@ -106,14 +106,14 @@
     {
       "id": "P3",
       "title": "Setup manager",
-      "status": "in_progress",
-      "notes": "Setup routes and retryable manager implemented; all 56 local tests pass; awaiting GitHub Actions and real GPU validation."
+      "status": "done",
+      "notes": "56 local tests passed; backend Actions run 47194560835 succeeded. Actual T4 installation remains to be verified by P12."
     },
     {
       "id": "P4",
       "title": "Engine worker and instrumented engine (no silent gaps)",
-      "status": "pending",
-      "notes": ""
+      "status": "in_progress",
+      "notes": "Worker, instrumentation and preview primitive pass 58 local tests; CI and a GPU run still to be verified."
     },
     {
       "id": "P5",
@@ -168,7 +168,7 @@
     "P1 backend core: API.md contract, token-gated FastAPI, event bus (ring+JSONL+seq), WS/REST log replay, heartbeat <=5s, watchdog, shared connection code + vectors, schema (53 pytest tests)"
   ],
   "next_steps": [
-    "Verify setup workflow; then implement instrumented worker and preview."
+    "Verify P4 Actions; then implement authenticated sources and previews."
   ],
   "decisions": [
     "Legacy BUILD_STATE.json (a different, older project state) was archived with git mv to docs/legacy/BUILD_STATE.legacy.json so the new BUILD_STATE.json for Upscaler v2 can live at the root as the prompt requires.",
@@ -186,6 +186,6 @@
       "ANDROID_KEY_PASSWORD"
     ]
   },
-  "last_updated": "2026-12-03T20:18:36+00:00",
-  "last_session_note": "Resumed from existing main; verified P1 CI remotely."
+  "last_updated": "2026-12-03T20:20:15+00:00",
+  "last_session_note": "P4 worker, instrumentation, and single-frame primitive implemented; source and preview API integration is P5."
 }
