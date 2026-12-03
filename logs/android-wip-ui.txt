@@ -11,20 +11,23 @@ For more details see https://docs.gradle.org/9.7.1/release-notes.html
 
 To honour the JVM settings for this build a single-use Daemon process will be forked. For more on this, please refer to https://docs.gradle.org/9.7.1/userguide/gradle_daemon.html#sec:disabling_the_daemon in the Gradle documentation.
 Daemon will be stopped at the end of the build 
-gradle/actions: Writing build results to /home/runner/work/_temp/.gradle-actions/build-results/__run_2-1796334352896.json
+gradle/actions: Writing build results to /home/runner/work/_temp/.gradle-actions/build-results/__run_2-1796334428903.json
 
 FAILURE: Build failed with an exception.
 
+* Where:
+Build file '/home/runner/work/MotionSalt-Upscaler/MotionSalt-Upscaler/app/build.gradle.kts' line: 1
+
 * What went wrong:
-A problem occurred configuring root project 'MotionSalt Upscaler'.
-> Could not resolve all artifacts for configuration 'classpath'.
-   > Could not resolve org.jetbrains.kotlin:kotlin-stdlib:2.4.0.
-     Required by:
-         buildscript of root project 'MotionSalt Upscaler'
-      > Could not resolve org.jetbrains.kotlin:kotlin-stdlib:2.4.0.
-         > Could not get resource 'https://repo.maven.apache.org/maven2/org/jetbrains/kotlin/kotlin-stdlib/2.4.0/kotlin-stdlib-2.4.0.pom'.
-            > Could not GET 'https://repo.maven.apache.org/maven2/org/jetbrains/kotlin/kotlin-stdlib/2.4.0/kotlin-stdlib-2.4.0.pom'. Received status code 429 from server: Too Many Requests
-> There are 11 more failures with identical causes.
+Plugin [id: 'org.jetbrains.kotlin.jvm', version: '2.4.0', apply: false] was not found in any of the following sources:
+
+- Gradle Core Plugins (plugin is not in 'org.gradle' namespace)
+- Included Builds (No included builds contain this plugin)
+- Plugin Repositories (could not resolve plugin artifact 'org.jetbrains.kotlin.jvm:org.jetbrains.kotlin.jvm.gradle.plugin:2.4.0')
+  Searched in the following repositories:
+    Google
+    MavenRepo
+    Gradle Central Plugin Repository
 
 * Try:
 > Run with --stacktrace option to get the stack trace.
