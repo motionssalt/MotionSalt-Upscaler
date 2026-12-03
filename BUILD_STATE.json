@@ -44,8 +44,8 @@
     {
       "id": "P6",
       "title": "Jobs and outputs",
-      "status": "in_progress",
-      "notes": "61 backend tests pass locally covering fake end-to-end job, cancellation, resume ranges and temp share fallback; awaiting Actions."
+      "status": "done",
+      "notes": "Job lifecycle and Range/temp-host mocks pass; final backend Actions 47197135205 succeeded with 62 tests, including P6 coverage."
     },
     {
       "id": "P7",
@@ -124,8 +124,8 @@
     {
       "id": "P6",
       "title": "Jobs and outputs",
-      "status": "in_progress",
-      "notes": "61 backend tests pass locally covering fake end-to-end job, cancellation, resume ranges and temp share fallback; awaiting Actions."
+      "status": "done",
+      "notes": "Job lifecycle and Range/temp-host mocks pass; final backend Actions 47197135205 succeeded with 62 tests, including P6 coverage."
     },
     {
       "id": "P7",
@@ -193,6 +193,6 @@
       "ANDROID_KEY_PASSWORD"
     ]
   },
-  "last_updated": "2026-12-03T20:33:35+00:00",
+  "last_updated": "2026-12-03T20:35:58+00:00",
   "last_session_note": "Integrated Android screens are committed together for CI because navigation and services share application lifecycle state."
 }

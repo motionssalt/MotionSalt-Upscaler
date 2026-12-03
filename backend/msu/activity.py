@@ -2,7 +2,7 @@
 import threading
 import time
 
-DEFAULT_INTERVAL = 4.0
+DEFAULT_INTERVAL = 3.5
 QUIET_AFTER = 45.0
 STALL_AFTER = 180.0
 GPU_BUSY_PCT = 5.0
@@ -89,7 +89,7 @@ class Heartbeat(threading.Thread):
     def beat(self):
         now = time.time()
         tasks = self.activity.snapshot()
-        gpu = self.probes.gpu()
+        gpu = getattr(self.probes, "cached_gpu", self.probes.gpu)()
         alive = True
         pid = None
         for t in tasks:

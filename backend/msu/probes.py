@@ -2,6 +2,7 @@
 import os
 import shutil
 import subprocess
+import threading
 import time
 
 
@@ -10,6 +11,29 @@ class Probes:
         self.disk_path = disk_path if os.path.isdir(disk_path) else "/"
         self._cpu_prev = None
         self._proc_prev = {}
+        self._gpu_lock = threading.Lock()
+        self._gpu_pending = False
+        self._gpu_value = None
+        self._gpu_checked = 0.0
+
+    def cached_gpu(self):
+        # nvidia-smi is a subprocess and may take its full timeout on a stuck
+        # driver. It must never delay event emission or the async API loop.
+        with self._gpu_lock:
+            if not self._gpu_pending and time.monotonic()-self._gpu_checked >= 2:
+                self._gpu_pending = True
+                threading.Thread(target=self._refresh_gpu, daemon=True, name='msu-gpu-probe').start()
+            return self._gpu_value
+
+    def _refresh_gpu(self):
+        try:
+            value=self.gpu()
+        except Exception:
+            value=None
+        with self._gpu_lock:
+            self._gpu_value=value
+            self._gpu_checked=time.monotonic()
+            self._gpu_pending=False
 
     def gpu(self):
         try:

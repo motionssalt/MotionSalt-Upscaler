@@ -23,14 +23,12 @@ class Context:
         self.heartbeat = Heartbeat(self.bus, self.activity, self.probes, interval=heartbeat_interval)
         if start_heartbeat:
             self.heartbeat.start()
-        # filled in by later modules
         from .setup import SetupManager
         self.setup = SetupManager(self)
         from .sources import MediaStore
         self.sources = MediaStore(self)
         from .jobs import Jobs
         self.jobs = Jobs(self)
-        self.previews = None
         from .worker import EngineWorker
         self.engine = EngineWorker(self)
         from .selftest import SelfTest

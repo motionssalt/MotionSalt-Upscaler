@@ -101,3 +101,6 @@ Never delete or rewrite old entries; a wrong finding gets a new entry saying so.
 
 ## 2026-12-03T20:33:35Z P7 release ABI correction
 - Run 47196441197 passed JVM/debug and built a signed APK; apksigner reported the expected stable certificate. Publication guard detected actual bundled native libraries from app dependencies. Replaced the universal-only assumption with Gradle ABI splits and appends the universal build. Workflow reads Gradle metadata, checks all four signatures and split ABI contents, and never replaces an earlier asset.
+
+## 2026-12-03T20:35:58Z Telemetry timing
+- A synchronous nvidia-smi timeout could add up to four seconds to a heartbeat cycle and serialize async health calls. Sample GPU telemetry off the request/heartbeat path. The new blocked-probe regression test and all 63 local tests passed. Previous end-to-end mocked backend Actions run 47197135205 was green.

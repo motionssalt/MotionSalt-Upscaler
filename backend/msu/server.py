@@ -46,7 +46,7 @@ def create_app(ctx):
 
     @api.get("/health")
     async def health():
-        gpu = ctx.probes.gpu()
+        gpu = getattr(ctx.probes, "cached_gpu", ctx.probes.gpu)()
         setup = ctx.setup.status() if ctx.setup else {"state": "idle", "percent": 0, "current_step": None}
         engine = ctx.engine.status() if ctx.engine else {"state": "unloaded", "mode": None, "message": ""}
         jobs = ctx.jobs

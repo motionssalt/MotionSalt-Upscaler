@@ -75,3 +75,30 @@ def test_health_reports_watchdog_and_gpu(client, ctx):
     assert h["gpu"]["name"] == "Fake T4" and h["session_id"] == "sess1"
     for k in ("setup", "engine", "active_job", "queue_length", "disk_free_gb", "uptime_s", "last_seq"):
         assert k in h
+
+
+def test_slow_gpu_probe_does_not_block_heartbeat():
+    import threading
+    from msu.probes import Probes
+    gate=threading.Event()
+    began=threading.Event()
+    def slow():
+        began.set()
+        gate.wait(3)
+        return {'util':1}
+    probes=Probes()
+    probes.gpu=slow
+    bus, activity=EventBus('s'), Activity()
+    activity.begin('task')
+    heartbeat=Heartbeat(bus,activity,probes,interval=.1)
+    heartbeat.start()
+    try:
+        assert began.wait(1)
+        deadline=time.monotonic()+1
+        while len([e for e in bus.since(0) if e['kind']=='heartbeat'])<2 and time.monotonic()<deadline:
+            time.sleep(.02)
+        assert len([e for e in bus.since(0) if e['kind']=='heartbeat'])>=2
+    finally:
+        gate.set()
+        heartbeat.stop()
+        heartbeat.join(2)
