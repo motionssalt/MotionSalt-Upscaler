@@ -129,3 +129,7 @@ Never delete or rewrite old entries; a wrong finding gets a new entry saying so.
 - Maven latest seen: activity-compose 1.13.0, media3-exoplayer 1.11.1 (1.12.0-rc01 exists), lifecycle-viewmodel-compose 2.12.0-alpha (stable line is 2.11.x - check), navigation3-ui 1.3.0-alpha (check stable).
 - Foreground service: Android 15+ dataSync/mediaProcessing FGS may run 6h per 24h in the background, then Service.onTimeout(int,int) must call stopSelf within seconds, else a fatal RemoteServiceException; the timer resets when the user brings the app to the foreground. Source: developer.android.com/develop/background-work/services/fgs/timeout. Decision: session service uses foregroundServiceType=specialUse (no timeout; app is sideloaded, not on Play) with the PROPERTY_SPECIAL_USE_FGS_SUBTYPE declaration; the download service keeps dataSync and implements onTimeout.
 - Sandbox cannot read Actions log blobs; see the CI log entry above.
+
+## 2026-12-03 Toolchain spike (branch wip/ui)
+- Run 47210012906 failed at configuration: Maven Central answered HTTP 429 (rate limit) for kotlin-stdlib:2.4.0. AGP 9.4.1 pulls Kotlin 2.4.0 as its built-in Kotlin, so the Kotlin jvm and compose plugins were bumped from 2.2.10 to 2.4.0 to match. 429 is transient: re-run.
+- Branch strategy: work on wip/ui, dispatch android-build-release on that ref (signing and release steps only run on main). Logs: ci-logs/logs/android-wip-ui.txt.
