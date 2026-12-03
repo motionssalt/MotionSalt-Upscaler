@@ -223,7 +223,7 @@
         "id": "U3",
         "title": "Foundation: design system in code",
         "status": "in_progress",
-        "notes": "Existing wip/ui implementation resumed. Added Compose/Robolectric test dependencies, native light/dark foundation captures and CI artifact upload; verification pending. Added saved-state destination/stack, predictive back gesture completion, and safe-drawing insets; test evidence pending."
+        "notes": "Existing wip/ui implementation resumed. Added Compose/Robolectric test dependencies, native light/dark foundation captures and CI artifact upload; verification pending. Added saved-state destination/stack, predictive back gesture completion, and safe-drawing insets; test evidence pending. CI run 47230256752 caught unresolved screenshot extension, corrected dependency in dbd08b5; latest run 47230694104 pending. U3 is not accepted yet."
       },
       {
         "id": "U4",
@@ -284,9 +284,10 @@
     ],
     "known_issues": [],
     "next_steps": [
-      "Verify foundation screenshots in Actions and complete route/back handling before accepting U3."
+      "Inspect Android workflow run 47230694104 and its per-run logs; fix failures, confirm screenshot artifacts and close U3 before U4 acceptance.",
+      "U4–U11 still require coverage/implementation; do not merge or publish until all gates are met."
     ],
-    "last_updated": "2026-12-03T23:46:07Z",
-    "last_session_note": "U3 screenshot harness pushed (run 47230256752); saved-state navigation and insets added, setup route wired but not yet verified."
+    "last_updated": "2026-12-03T23:48:43Z",
+    "last_session_note": "U3 changes are pushed to wip/ui. Run 47230256752 failed to compile screenshot capture with roborazzi-compose alone; direct base artifact is in the next runs. Current build 47230694104. 63 backend tests pass locally. No release published."
   }
 }

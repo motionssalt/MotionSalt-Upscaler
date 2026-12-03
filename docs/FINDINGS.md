@@ -168,3 +168,7 @@ Never delete or rewrite old entries; a wrong finding gets a new entry saying so.
 
 ## 2026-12-03T23:48:08Z — Foundation legibility
 - Localized content descriptions for component buttons, status, and expandable rows. Window icon contrast now follows the applied Compose theme, not merely the OS theme (the app default is dark even on a light OS).
+
+## 2026-12-03T23:48:43Z — U3 verification checkpoint
+- Run 47230256752 failed in `:app:compileDebugUnitTestKotlin`: `SemanticsNodeInteraction.captureRoboImage` was unavailable on the compile classpath when only `roborazzi-compose` was declared. Corrected in `dbd08b5` by using `roborazzi` directly. Run 47230570004 verifies that change along with navigation; 47230694104 includes the latest localization, theme-aware bars and large-text capture. Build logs now carry the run ID and attempt in their filename.
+- `git diff origin/main -- MotionSalt_Upscaler.ipynb proteus_core.py host-frontend` was empty. There is no signed UI rebuild release. Remaining work is in BUILD_STATE.json; an Android build or screenshot result is not assumed from a queued run.
