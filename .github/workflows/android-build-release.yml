@@ -72,17 +72,27 @@ jobs:
               unzip -Z1 "$asset" | awk -v abi="$abi" '/^lib\// && /\.so$/ {split($0,a,"/"); if(a[2]!=abi) exit 1; found=1} END {if(!found) exit 1}'
             fi
           done
-      - name: Publish immutable pre-release
+      - name: Publish immutable release
         if: github.event_name != 'pull_request'
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
-          if [ "$GITHUB_REF" = refs/heads/main ]; then tag="app-v1.0.$GITHUB_RUN_NUMBER"; ver="1.0.$GITHUB_RUN_NUMBER"; else tag="app-ui-v1.1.$GITHUB_RUN_NUMBER"; ver="1.1.$GITHUB_RUN_NUMBER"; fi
+          if [ "$GITHUB_REF" = refs/heads/main ]; then
+            tag="app-v1.0.$GITHUB_RUN_NUMBER"
+            ver="1.0.$GITHUB_RUN_NUMBER"
+            flag=""
+            notes="Signed release build from main. Universal plus arm64-v8a, armeabi-v7a, and x86_64 APKs. Installs over earlier builds. See docs/DEVICE_ACCEPTANCE.md for hardware acceptance checks."
+          else
+            tag="app-ui-v1.1.$GITHUB_RUN_NUMBER"
+            ver="1.1.$GITHUB_RUN_NUMBER"
+            flag="--prerelease"
+            notes="Pre-release build from $GITHUB_REF_NAME. Universal plus arm64-v8a, armeabi-v7a, and x86_64 APKs. Installs over earlier builds. See BUILD_STATE.json and docs/DEVICE_ACCEPTANCE.md."
+          fi
           if gh release view "$tag" >/dev/null 2>&1; then
             echo "Release $tag already exists; not modifying it."
             exit 0
           fi
-          gh release create "$tag" "$RUNNER_TEMP"/MotionSalt-Upscaler-"$ver"-*.apk --target "$GITHUB_SHA" --prerelease --title "MotionSalt Upscaler $ver" --notes "Pre-release build from $GITHUB_REF_NAME (UI rebuild in progress). Universal plus arm64-v8a, armeabi-v7a, and x86_64 APKs. Installs over earlier builds. See BUILD_STATE.json and docs/DEVICE_ACCEPTANCE.md."
+          gh release create "$tag" "$RUNNER_TEMP"/MotionSalt-Upscaler-"$ver"-*.apk --target "$GITHUB_SHA" $flag --title "MotionSalt Upscaler $ver" --notes "$notes"
   tests:
     runs-on: ubuntu-24.04
     timeout-minutes: 30

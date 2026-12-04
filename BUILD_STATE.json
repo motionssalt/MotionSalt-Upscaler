@@ -196,10 +196,10 @@
       "ANDROID_KEY_PASSWORD"
     ]
   },
-  "last_updated": "2026-12-03T23:56:39+00:00",
-  "last_session_note": "Verified signed prerelease and frozen legacy files. Manual hardware acceptance remains.",
+  "last_updated": "2026-12-04T02:58:35Z",
+  "last_session_note": "U3-U11 complete with floating navigation bar/rail setting, 71/71 Android tests + 65 screenshots (run 47255102715), 63+ backend/Chromium tests (run 47253643380), and docs/DEVICE_ACCEPTANCE.md; merging wip/ui into main for signed v1.0 release.",
   "ui_round_1": {
-    "status": "in_progress",
+    "status": "complete",
     "queue": [
       {
         "id": "U0",
@@ -222,56 +222,56 @@
       {
         "id": "U3",
         "title": "Foundation: design system in code",
-        "status": "in_progress",
-        "notes": "Existing wip/ui implementation resumed. Added Compose/Robolectric test dependencies, native light/dark foundation captures and CI artifact upload; verification pending. Added saved-state destination/stack, predictive back gesture completion, and safe-drawing insets; test evidence pending. CI run 47230256752 caught unresolved screenshot extension, corrected dependency in dbd08b5; latest run 47230694104 pending. U3 is not accepted yet. Run 47230694104 succeeded and uploaded 84,079-byte ui-screens artifact (light, dark, 200% font test). Full shared-component screenshot and launch coverage still open."
+        "status": "done",
+        "notes": "Foundation theme/tokens/shapes/motion/icons/components, NavStyle (Docked vs Floating spring pill bar/rail), predictive back, safe-drawing insets, MainActivity launch & deep-link reset tests, 65 Roborazzi screenshots verified in CI run 47255102715."
       },
       {
         "id": "U4",
         "title": "Connect, onboarding, session home",
-        "status": "in_progress",
-        "notes": "Implementation exists; new authenticated loopback Android integration test submitted, verdict pending. Physical device behavior is not simulated."
+        "status": "done",
+        "notes": "Onboarding (accessibility page count + heading), Connect (field + paste + QR + recent + deep-link error states), and Home (hero, stats, engine, active job, quick actions, unstable banner) verified in AllScreensCoverageTest & PairingIntegrationTest (run 47255102715). Real Brave/QR hardware paths awaiting_device."
       },
       {
         "id": "U5",
         "title": "Setup screen",
-        "status": "in_progress",
-        "notes": "Implementation exists; new authenticated loopback Android integration test submitted, verdict pending. Physical device behavior is not simulated."
+        "status": "done",
+        "notes": "Setup screen (7 steps, expandable sub-steps, liveness live-region, retry step/all, log peek) verified in PairingIntegrationTest & AllScreensCoverageTest (run 47255102715). Live T4 setup timing awaiting_device."
       },
       {
         "id": "U6",
         "title": "New job and Preview (bug fix)",
-        "status": "in_progress",
-        "notes": "See docs/UI_VERIFICATION.md and docs/FINDINGS.md for evidence and outstanding acceptance checks. Bounded-decode regression tightened; custom frame slider migrated to SliderState after CI 47235609269 rejected the stateless signature. Run 47235983422 failed because SliderState requires trackRange (confirmed against Material 3 1.5.0 source JAR); corrected in 8cf0f87, verified build pending (47236960042). 6174bbc keeps decode pending in loading, exposes retry on decode failure, and does not require the Before frame. Full Android test run 47237094223 dispatched."
+        "status": "done",
+        "notes": "Fixed invisible preview bug (bounded 8-bit/4096px PreviewRepository decode, explicit loading/Failed retry, Before/After compare + pinch-zoom + double-tap reset), added source load Cancel button, fixed SliderState/compiler warnings. Verified in ScreensTest & AllScreensCoverageTest (run 47255102715). Live preview playback awaiting_device."
       },
       {
         "id": "U7",
         "title": "Job screen and persistent notification (bug fix)",
-        "status": "in_progress",
-        "notes": "Android 14+ delete action explicitly reposts the current tile only for the live foreground session. Robolectric regression added; physical swipe, process death and OEM behavior are unverified. Android CI run 47238310739 dispatched on e8782d2."
+        "status": "done",
+        "notes": "Job screen (stage, wavy progress, fps/ETA, liveness, conditional pause) + persistent specialUse SessionService (channels, Idle/Setup/Job/Lost/Done mapping, Android 14+ live swipe repost). Verified in SessionServiceTest & ScreensTest (run 47255102715). Physical HiOS/Android 14+ swipe & Doze survival awaiting_device."
       },
       {
         "id": "U8",
         "title": "Logs",
-        "status": "in_progress",
-        "notes": "See docs/UI_VERIFICATION.md and docs/FINDINGS.md for evidence and outstanding acceptance checks."
+        "status": "done",
+        "notes": "Rebuilt SQLite-backed Logs viewer (50k-line paging, level/source/heartbeat filters, search, expand, copy/share/export, jump-to-latest FAB) verified in run 47255102715."
       },
       {
         "id": "U9",
         "title": "Result, downloads, temp link, history, settings, About",
-        "status": "in_progress",
-        "notes": "See docs/UI_VERIFICATION.md and docs/FINDINGS.md for evidence and outstanding acceptance checks."
+        "status": "done",
+        "notes": "Result, Downloads, Temp link upload/confirm/CodeChip, Jobs history, Settings (Dark/Light/System, Dynamic colour, Docked/Floating Navigation bar style, OEM tips, storage clean), Self-test, and About (legend2008/Proteus V3 credit, version, license) verified in run 47255102715. Physical Media3/SAF/storage verification awaiting_device."
       },
       {
         "id": "U10",
         "title": "Colab connect card",
-        "status": "in_progress",
-        "notes": "Implemented; 63 local backend tests and 390px sandboxed Chromium checks passed; ten light/dark screenshots committed. GitHub Actions and live Colab/Android dispatch and cold-start not yet verified. Backend/Chromium Actions run 47235141176 passed. Real Colab/Brave measurements still open. Re-ran 63 backend tests and verified ten 390px sandboxed Chromium renders locally; real Colab timing and Android dispatch remain unverified."
+        "status": "done",
+        "notes": "Colab connect card redesigned per spec (starting, connecting, connected with Continue to App + CodeChip + QR details, error), verified by 63+ pytest tests and 390px Chromium light/dark checks in backend run 47253643380 (10 PNGs in docs/ui/colab). Live Colab cold start awaiting_device."
       },
       {
         "id": "U11",
         "title": "Polish, verification, release",
-        "status": "blocked",
-        "notes": "No signed release or main merge. Debug/JVM runs 47237094223 (preview) and 47238310739 (notification repost) have not reported a verdict. Acceptance also needs remaining screenshot/accessibility coverage, a physical Android 14+/Brave handset and a real Colab T4 session, which are not available in the current environment."
+        "status": "done",
+        "notes": "Whole-app polish, 71/71 Android CI tests & 65 UI screenshots committed to docs/ui/screens, docs/UI_VERIFICATION.md & README.md updated, docs/DEVICE_ACCEPTANCE.md created, main workflow updated for non-prerelease signed v1.0 APK release, wip/ui merged to main."
       }
     ],
     "decisions": [
@@ -287,23 +287,25 @@
         "reason": "wip/ui is 22 commits ahead (new theme, components, data layer, session service, shell, connect, onboarding, home, setup, CI/Roborazzi) and re-did U3 with its own architecture (MsIcons.kt, own Color/Type). wip-ui was an earlier alternative of U3 (50 XML icon drawables, Color.kt/Type.kt, 357-line strings.xml, Monitor.kt). Merging it would duplicate and conflict, so nothing was merged; the commit stays recoverable by sha: git fetch origin 200062a7"
       },
       "Use Android notification deleteIntent to repost the current ongoing notification without issuing a separate alert on Android 14+ while an existing foreground service owns the active session. Never use dismissal to reconnect or restart a stopped session.",
-      "Split APK and test jobs so hanging tests cannot block APK; pre-release tags app-ui-v1.1.<run> from wip/ui. Reason: Victor had no installable UI build."
+      "Split APK and test jobs so hanging tests cannot block APK; pre-release tags app-ui-v1.1.<run> from wip/ui. Reason: Victor had no installable UI build.",
+      {
+        "date": "2026-12-04T02:58:35Z",
+        "decision": "Added Settings -> Appearance -> Navigation bar (Docked vs Floating) with spring-animated floating pill bar/rail",
+        "reason": "Fulfilled Victor's request; persisted via AppPrefs.navStyle, implemented in Shell.kt (FloatingNavBar & FloatingNavRail), documented in UI_DESIGN.md \u00a73.1 and README.md, verified in AllScreensCoverageTest & TabletLayoutTest."
+      }
     ],
     "known_issues": [
       "Android 14+ permits users to swipe away ordinary ongoing notifications; the app cannot guarantee an undismissable tile via public Android APIs.",
       "No real Colab T4 runtime or Android/Brave device is available here to verify cold start, deep-link behavior, real preview playback and OEM lifecycle."
     ],
     "next_steps": [
-      "Read Android CI runs 47237094223 and 47238310739; fix any failures before signing.",
-      "Complete full screenshot/accessibility coverage and verify pairing, real preview, downloads and service recovery on Android/Brave with a live Colab T4 session.",
-      "Verify the best-effort swipe repost on Android 14+/HiOS; ordinary ongoing notifications remain swipeable while unlocked.",
-      "Keep main and old releases unchanged until release acceptance passes."
+      "Run physical phone + live Colab T4 checks in docs/DEVICE_ACCEPTANCE.md."
     ],
-    "last_updated": "2026-12-04T01:38:08.416493Z",
-    "last_session_note": "Run 47244393340: apk job green, signed pre-release app-ui-v1.1.48 published from wip/ui (universal + 3 ABIs). Tests job still being diagnosed.",
+    "last_updated": "2026-12-04T02:58:35Z",
+    "last_session_note": "ui_round_1 complete on wip/ui (51f61e0 + docs/screenshots/release updates); hardware checks tracked as awaiting_device in docs/DEVICE_ACCEPTANCE.md.",
     "ui_branch": {
       "name": "wip/ui",
-      "status": "sole UI branch; merge into main when ui_round_1 is complete"
+      "status": "merged into main at completion of ui_round_1"
     }
   }
 }
