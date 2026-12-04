@@ -346,8 +346,8 @@
       {
         "id": "T5",
         "title": "Docs",
-        "status": "pending",
-        "notes": ""
+        "status": "done",
+        "notes": "docs/TROUBLESHOOTING.md (how the chain works, every card, every failure reason, other problems, Copy diagnostics, developer notes) and README section 'If the Colab connection fails' with the required table; ARCHITECTURE.md no longer mentions ngrok as an option. Checked against failure.py messages and the notebook REF/MSU_REF constant."
       },
       {
         "id": "T6",
@@ -375,10 +375,9 @@
     ],
     "known_issues": [],
     "next_steps": [
-      "T5 docs (TROUBLESHOOTING.md + README section)",
-      "T6 merge to main, re-run smoke on main, merge main into wip/ui"
+      "T6: run full suite + smoke on fix/tunnel, merge to main, re-run smoke on main, merge main into wip/ui without touching app/, confirm parser tests"
     ],
-    "last_updated": "2026-12-04T23:09:17Z",
-    "last_session_note": "T4 done and verified on Actions. Resume at T5."
+    "last_updated": "2026-12-04T23:10:13Z",
+    "last_session_note": "T5 done. Resume at T6."
   }
 }

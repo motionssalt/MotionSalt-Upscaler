@@ -375,3 +375,5 @@ Never delete or rewrite old entries; a wrong finding gets a new entry saying so.
 - backend-tests run 47443506022 GREEN on fix/tunnel (145 pytest + Chromium card render of 10 states x light/dark, no overflow, contrast >= 4.5, copy buttons). Next: publish the PNGs to ci-logs (commit message containing [shots]) and commit them into docs/ui/colab.
 
 ## 2026-12-04T23:09:17Z T4 DONE: card + notebook verified on Actions (run 47443506022 green); 22 screenshots in docs/ui/colab. Resume at T5.
+
+## 2026-12-04T23:10:13Z T5 DONE: docs/TROUBLESHOOTING.md + README section + ARCHITECTURE wording. Next: T6 (final smoke on fix/tunnel, merge to main, smoke on main, merge into wip/ui).
