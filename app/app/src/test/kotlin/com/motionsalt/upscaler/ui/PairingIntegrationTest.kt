@@ -58,8 +58,22 @@ class PairingIntegrationTest {
         val contexts = shadowOf(app)
         fun label(id: Int) = compose.activity.getString(id)
         fun node(id: Int) = compose.onNodeWithText(label(id))
-        fun waitFor(id: Int) = compose.waitUntil(12_000) { compose.onAllNodesWithText(label(id)).fetchSemanticsNodes().isNotEmpty() }
+        val steps = File("build/outputs/ui-screens/steps.log").also { it.parentFile?.mkdirs(); it.writeText("") }
+        fun step(text: String) { steps.appendText("${System.currentTimeMillis() % 1_000_000} $text\n") }
+        // Infinite animations (wavy progress, shimmer) never go idle, so drive the clock by hand.
+        compose.mainClock.autoAdvance = false
+        fun waitFor(id: Int) {
+            step("waitFor ${label(id)}")
+            val end = System.currentTimeMillis() + 20_000
+            while (compose.onAllNodesWithText(label(id)).fetchSemanticsNodes().isEmpty()) {
+                check(System.currentTimeMillis() < end) { "Timed out waiting for '${label(id)}'" }
+                compose.mainClock.advanceTimeBy(100)
+                Thread.sleep(20)
+            }
+            step("found ${label(id)}")
+        }
         fun shot(name: String) {
+            step("shot $name")
             val target = File("build/outputs/ui-screens/$name.png")
             target.parentFile?.mkdirs()
             compose.onRoot().captureRoboImage(target)
