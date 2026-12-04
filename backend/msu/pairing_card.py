@@ -3,8 +3,6 @@ import base64
 import html
 import io
 
-import qrcode
-
 from .connection import decode_code, deep_link, intent_link
 
 STEPS = ('Install API dependencies', 'Fetch backend', 'Start server', 'Open secure tunnel')
@@ -98,6 +96,8 @@ def stopped_card():
 
 
 def pairing_card(code, provider=None, notice=None):
+    import qrcode  # imported late so the other cards work before the packages are installed
+
     decode_code(code)
     img = io.BytesIO()
     qrcode.make(deep_link(code)).save(img, format='PNG')

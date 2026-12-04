@@ -133,7 +133,7 @@ def run(binary=None, *, content_dir="/content", log_dir="/content/logs", display
             def code_for(t):
                 return encode_code(t.url, ctx.token, ctx.session_id)
 
-            show(cards.pairing_card(code_for(tunnel), tunnel.label))
+            show(cards.pairing_card(code_for(tunnel), tunnel.label, notice=note))
             if not wait:
                 stack.callback(lambda: tunnel.close())
                 return
@@ -145,9 +145,8 @@ def run(binary=None, *, content_dir="/content", log_dir="/content/logs", display
 
             def on_reconnected(t):
                 log(f"Reconnected via {t.label}")
-                show(cards.pairing_card(
-                    code_for(t), t.label,
-                    notice=f"Reconnected through {t.label}. The old code no longer works: scan or paste this new code."))
+                again = f"Reconnected through {t.label}. The old code no longer works: scan or paste this new code."
+                show(cards.pairing_card(code_for(t), t.label, notice=again + (" " + note if note else "")))
 
             def on_failed(exc):
                 what, why, todo = failure.lost_explanation()
