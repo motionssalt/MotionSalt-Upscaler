@@ -73,6 +73,15 @@ Use `MaterialTheme.motionScheme` (expressive): spatial specs for size/position/s
 ## 3. Navigation
 Structure: `Onboarding` (first run only) -> `Connect` (no session) -> `Shell` (session active) with five destinations: **Home**, **New job**, **Jobs**, **Logs**, **Settings**. Compact: bottom `ShortNavigationBar`-style bar (5 items, labels always shown, 80dp). Medium and up: navigation rail with the same five. One row only; no tab chips anywhere. Setup is a full-width card on Home and a full screen `Setup` pushed from Home (back returns). `Job detail` and `Result` are pushed screens from Jobs/New job. Disconnect is in Settings and in the Home overflow; confirmation is a modal bottom sheet. Back behaviour: pushed screens pop with predictive back; on a top-level destination back goes to Home, then exits. State holder: one `AppNavigator` (sealed `Route` back stack in a ViewModel, saved with `SavedStateHandle`). The session-ended state replaces the Shell content with the `SessionEnded` screen and keeps the bar hidden.
 
+### 3.1 Navigation bar style option (Docked vs Floating)
+- **Setting**: `Settings` -> `Appearance` -> `Navigation bar` (`Docked` | `Floating`), persisted in `AppPrefs.navStyle` (default `Docked`).
+- **Docked** (default): standard Material 3 `NavigationBar` on compact (`< 600dp`) and `NavigationRail` on expanded (`>= 600dp`).
+- **Floating** (fluidly animated floating pill bar):
+  - Compact (`< 600dp`): detached `64dp`-high capsule (`RoundedCornerShape(32.dp)`, `surfaceContainerHigh`, `shadowElevation = 8.dp`, `1dp` `outlineVariant` hairline border at 35% alpha) inset `16dp` horizontally and `10dp` above `navigationBars` insets.
+  - Active indicator: a `secondaryContainer` capsule (`RoundedCornerShape(28.dp)`) glides between tab slots using expressive spring physics (`Spring.DampingRatioLowBouncy`, `Spring.StiffnessMediumLow`) while the active icon scales to `1.12x` and icon/label colors cross-fade (`onSecondaryContainer` vs `onSurfaceVariant`).
+  - Expanded (`>= 600dp`): detached vertical `FloatingNavRail` (`RoundedCornerShape(28.dp)`) with a vertically gliding spring pill indicator.
+  - Accessibility & 200% font scale: `Role.Tab` selectable semantics, `48dp+` touch targets, single-line ellipsised labels (`maxLines = 1`) so tabs never wrap or clip the capsule.
+
 ## 4. Loading and progress system (no async action shows nothing)
 
 | Situation | Treatment |

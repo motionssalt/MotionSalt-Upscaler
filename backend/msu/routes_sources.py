@@ -12,6 +12,26 @@ class PreviewInput(BaseModel):
     params: dict = Field(default_factory=dict)
 
 
+def _preview_response(ctx,pid,before,w,fmt):
+    """Preview PNGs are 16-bit at the upscaled size (4K class). Without options the file is served unchanged (old apps).
+    With `w` (max width) and/or `fmt` the server returns an 8-bit, area-resized image the phone can always decode."""
+    path=ctx.sources.preview_path(pid,before)
+    if not w and not fmt:
+        return FileResponse(path,media_type='image/png')
+    import io
+    from PIL import Image
+    with Image.open(path) as im:
+        im=im.convert('RGB')
+        if w and im.width>w:
+            im=im.resize((w,max(1,round(im.height*w/im.width))),Image.LANCZOS)
+        buf=io.BytesIO()
+        if fmt=='jpeg':
+            im.save(buf,'JPEG',quality=90); mime='image/jpeg'
+        else:
+            im.save(buf,'PNG'); mime='image/png'
+    return Response(buf.getvalue(),media_type=mime)
+
+
 def build_router(ctx, require_auth):
     router=APIRouter(prefix='/api/v1',dependencies=[Depends(require_auth)])
     @router.post('/sources', status_code=202)
@@ -39,9 +59,9 @@ def build_router(ctx, require_auth):
     def preview_status(pid: str):
         return ctx.sources.preview(pid)
     @router.get('/previews/{pid}/image')
-    def preview_img(pid: str):
-        return FileResponse(ctx.sources.preview_path(pid),media_type='image/png')
+    def preview_img(pid: str,w: int=Query(0,ge=0,le=4096),fmt: str=Query('',pattern='^(png|jpeg)?$')):
+        return _preview_response(ctx,pid,False,w,fmt)
     @router.get('/previews/{pid}/before')
-    def preview_before(pid: str):
-        return FileResponse(ctx.sources.preview_path(pid,True),media_type='image/png')
+    def preview_before(pid: str,w: int=Query(0,ge=0,le=4096),fmt: str=Query('',pattern='^(png|jpeg)?$')):
+        return _preview_response(ctx,pid,True,w,fmt)
     return router

@@ -12,6 +12,17 @@ import okhttp3.RequestBody.Companion.toRequestBody
 import org.json.JSONObject
 
 object Api {
+    /** Raw bytes (preview frames). Errors carry the same safe messages as [call]. */
+    suspend fun bytes(pair: Pairing, path: String): ByteArray = withContext(Dispatchers.IO) {
+        try {
+            http.newCall(request(pair, path).build()).execute().use { res ->
+                if (!res.isSuccessful) throw ApiFailure("Image request failed (HTTP ${res.code}).", res.code)
+                res.body?.bytes() ?: ByteArray(0)
+            }
+        } catch (e: IOException) {
+            throw ApiFailure("Could not reach Colab. Check your internet connection and that the cell is running.", offline = true)
+        }
+    }
     val http=OkHttpClient.Builder().followRedirects(false).followSslRedirects(false)
         .connectTimeout(12, TimeUnit.SECONDS).readTimeout(34, TimeUnit.SECONDS).build()
     fun request(pair: Pairing,path: String): Request.Builder = Request.Builder()
@@ -30,13 +41,20 @@ object Api {
                         403, 404, 502, 503, 504, 530 -> "Colab session unavailable. Rerun the notebook cell and reconnect."
                         else -> "Server request failed (HTTP ${res.code})."
                     }
-                    throw ApiFailure(runCatching{JSONObject(body).getJSONObject("error").getString("message")}.getOrDefault(fallback))
+                    throw ApiFailure(runCatching{JSONObject(body).getJSONObject("error").getString("message")}.getOrDefault(fallback),res.code)
                 }
                 if(body.isBlank()) JSONObject() else JSONObject(body)
             }
         } catch (e: IOException) {
-            throw ApiFailure("Could not reach Colab. Check your internet connection and that the cell is running.")
+            throw ApiFailure("Could not reach Colab. Check your internet connection and that the cell is running.",offline=true)
         }
     }
 }
-class ApiFailure(message: String): RuntimeException(message)
+/** [http] is the status code when the server answered; [offline] means the request never reached it. */
+class ApiFailure(message: String, val http: Int? = null, val offline: Boolean = false): RuntimeException(message)
+
+/** [Backend] over the paired session, used by the shared core flows. */
+class AppBackend(private val pair: Pairing) : com.motionsalt.core.Backend {
+    override suspend fun json(path: String, method: String, body: JSONObject?) = Api.call(pair, path, method, body)
+    override suspend fun bytes(path: String) = Api.bytes(pair, path)
+}

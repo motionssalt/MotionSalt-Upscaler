@@ -24,7 +24,16 @@ jobs:
       - name: Install ffmpeg
         run: command -v ffmpeg && command -v ffprobe || (sudo apt-get -o Acquire::Retries=2 -o Acquire::http::Timeout=15 update -qq && sudo apt-get install -y -qq ffmpeg)
       - name: Install deps
-        run: pip install -r backend/requirements-dev.txt
+        run: pip install -r backend/requirements-dev.txt ipython opencv-python-headless playwright==1.58.0
       - name: Run tests
         working-directory: backend
         run: python -m pytest -v --maxfail=5
+      - name: Verify Colab card in Chromium
+        run: |
+          python -m playwright install chromium
+          python scripts/verify_colab_card.py "$RUNNER_TEMP/colab-card"
+      - uses: actions/upload-artifact@v4
+        with:
+          name: colab-card
+          path: ${{ runner.temp }}/colab-card/
+          if-no-files-found: error

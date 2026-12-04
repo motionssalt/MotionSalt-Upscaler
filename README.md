@@ -10,7 +10,7 @@ This is the Android-controlled replacement for the Gradio interface. The app con
 2. Sign in to Google, then choose **Runtime → Change runtime type → T4 GPU → Save**. Tap the single cell's Run button. The cell starts the API and tunnel, then shows a pairing card. The connection target is about 30 seconds; fresh-runtime timing is not yet verified.
 3. Tap **Continue to App**. If the browser blocks it, copy the complete `MSU1.` code, return to the app, tap **Paste**, then **Connect**. You can also scan the QR code with the app. Treat the code like a password. Leave the Colab cell running.
 4. In **Setup**, tap **Start setup**. This is the slow part: it prepares packages and downloads the models. Use **Logs** to see progress and **Retry this step** if a step fails. For the first T4 run, tap **Run Colab self-test** after setup succeeds.
-5. In **New job**, paste a public image/video URL. For Drive, share the file as **Anyone with the link**. Tap **Load source**, then choose a frame and tap **Preview**. Drag the comparison slider; use two fingers to zoom. Choose your settings and tap **Start job**.
+5. In **New job**, paste a public image/video URL. For Drive, share the file as **Anyone with the link**. Tap **Load source**, then choose a frame and tap **Preview**. Drag the comparison slider; use two fingers to zoom (double-tap to reset). Choose your settings and tap **Start job**.
 6. In **Jobs**, open the completed result and tap **Download**. Choose a folder on Android 8/9; on Android 10+ the default is `Downloads/MotionSalt`. The app can resume a partial transfer while the same Colab session and output are still available. If you need a browser-accessible URL, tap **Create temp link** and confirm. That deliberately sends the result to a third-party file host; anyone with the URL can access it until expiry.
 
 | Problem | What to do |
@@ -20,13 +20,19 @@ This is the Android-controlled replacement for the Gradio interface. The app con
 | Drive link is private or returns HTML | Set the specific file to Anyone with the link, not a Drive folder; then load the link again. |
 | Hosted download fails | Use a direct public file link or public Drive copy. Hosted sites can impose rate, region, or bot restrictions. |
 | Connection ended | Start a new Colab session and pair again. Jobs and unsaved files from a terminated runtime may be lost. |
-| Notification stops | Allow notifications and see the manufacturer-specific battery guidance in the app. Closing the app does not cancel the remote job. |
+| Notification stops | Allow notifications and see the manufacturer-specific battery guidance in the app. On Android 14+, a swipe can dismiss the session notification; the app attempts to repost it while the session is active. Use **Disconnect** to stop monitoring. Closing the app does not cancel the remote job. |
 | Result will not play in the app | Download it. Some phone codecs cannot play FFV1 or ProRes. |
 | Temporary upload failed | Use **Download** while the runtime is alive; the app never uploads a result automatically. |
 
 Colab free-tier GPU allocation, idle timeouts, runtime length, and network throughput are not guaranteed. Use an interactive session for your own jobs, not as a persistent service or public file host. The notebook’s loopback health check monitors the server; it does not bypass Colab limits. Review the [Colab FAQ and usage restrictions](https://research.google.com/colaboratory/faq.html), including restrictions on how the free tier is used. Do not rely on Colab storage as your only copy.
 
 See [Architecture](docs/ARCHITECTURE.md), [API contract](docs/API.md), and [build history](https://github.com/motionssalt/MotionSalt-Upscaler/actions).
+
+7. In **Settings → Appearance**, pick **Dark / Light / System**, toggle **Dynamic colour** (Android 12+), and switch **Navigation bar** between **Docked** and the spring-animated **Floating** pill bar (vertical floating rail on tablets/landscape).
+
+## App previews
+
+Representative JVM captures (all 65 renders in [`docs/ui/screens/`](docs/ui/screens)): [Connect](docs/ui/screens/connect-idle-dark.png), [Home](docs/ui/screens/home-ready-dark.png), [Floating pill bar](docs/ui/screens/shell-floating-dark.png), [Tablet floating rail](docs/ui/screens/home-tablet-floating-landscape.png), [Preview comparison](docs/ui/screens/newjob-preview-ready.png), [Job progress](docs/ui/screens/job-running.png), [Log viewer](docs/ui/screens/logs-50k.png), and [Settings & About](docs/ui/screens/settings-dark.png). See also the [Colab card captures](docs/ui/colab), [UI verification log](docs/UI_VERIFICATION.md), and [Physical device acceptance checklist](docs/DEVICE_ACCEPTANCE.md).
 
 ## Legacy (Gradio)
 

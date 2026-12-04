@@ -1,0 +1,28 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="logs_title">Logs</string>
+    <string name="logs_search">Search logs</string>
+    <string name="logs_level_all">All</string>
+    <string name="logs_level_info">Info</string>
+    <string name="logs_level_warn">Warnings</string>
+    <string name="logs_level_error">Errors</string>
+    <string name="logs_source_all">Any source</string>
+    <string name="logs_beats">Show heartbeats</string>
+    <string name="logs_beats_row">Heartbeat × %1$d</string>
+    <string name="logs_latest">Jump to latest</string>
+    <string name="logs_older_loading">Loading earlier lines…</string>
+    <string name="logs_empty_title">No log lines yet</string>
+    <string name="logs_empty_body">Lines appear here as soon as Colab reports something.</string>
+    <string name="logs_nomatch_title">Nothing matches</string>
+    <string name="logs_nomatch_body">Try a different search or clear the filters.</string>
+    <string name="logs_clear_filters">Clear filters</string>
+    <string name="logs_copy_visible">Copy visible lines</string>
+    <string name="logs_share">Share last lines</string>
+    <string name="logs_export">Export to a file</string>
+    <string name="logs_copied">Copied</string>
+    <string name="logs_exported">Log saved</string>
+    <string name="logs_export_failed">The log could not be saved.</string>
+    <string name="logs_count">%1$s lines</string>
+    <string name="logs_menu">Log actions</string>
+    <string name="logs_filters">Filters</string>
+</resources>

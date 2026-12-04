@@ -130,8 +130,176 @@ Never delete or rewrite old entries; a wrong finding gets a new entry saying so.
 - Foreground service: Android 15+ dataSync/mediaProcessing FGS may run 6h per 24h in the background, then Service.onTimeout(int,int) must call stopSelf within seconds, else a fatal RemoteServiceException; the timer resets when the user brings the app to the foreground. Source: developer.android.com/develop/background-work/services/fgs/timeout. Decision: session service uses foregroundServiceType=specialUse (no timeout; app is sideloaded, not on Play) with the PROPERTY_SPECIAL_USE_FGS_SUBTYPE declaration; the download service keeps dataSync and implements onTimeout.
 - Sandbox cannot read Actions log blobs; see the CI log entry above.
 
+## 2026-12-03 Toolchain spike (branch wip/ui)
+- Run 47210012906 failed at configuration: Maven Central answered HTTP 429 (rate limit) for kotlin-stdlib:2.4.0. AGP 9.4.1 pulls Kotlin 2.4.0 as its built-in Kotlin, so the Kotlin jvm and compose plugins were bumped from 2.2.10 to 2.4.0 to match. 429 is transient: re-run.
+- Branch strategy: work on wip/ui, dispatch android-build-release on that ref (signing and release steps only run on main). Logs: ci-logs/logs/android-wip-ui.txt.
+
+## 2026-12-03 Toolchain verified (run 47210804897, branch wip/ui, commit 7aecbe6)
+- WORKING COMBINATION: AGP 9.4.1 + Gradle 9.7.1 + Kotlin plugins 2.4.0 (AGP 9.4.1 built-in Kotlin is 2.4.0) + compileSdk 37.1 (`compileSdk { version = release(37) { minorApiLevel = 1 } }`, sdkmanager `platforms;android-37.1` + `build-tools;37.0.0`) + Compose BOM 2026.11.01 + material3 1.5.0 + activity-compose 1.13.0 + lifecycle 2.11.1 + core-ktx 1.19.1 + media3 1.11.1. Old UI compiled unchanged; only warnings were stateless Slider deprecations (confirms the stateful Slider migration).
+- Maven Central returned 429 to the runner in runs 47210012906 and 47210233680. Fix that worked: Google mirror `https://maven-central.storage-download.googleapis.com/maven2/` first in settings.gradle.kts (must be repeated inside pluginManagement; a top-level val is not visible there), plus a 3x retry loop in the workflow when the log contains "Too Many Requests".
+- raw.githubusercontent.com is CDN-cached ~5 min; read ci-logs through the contents API (`Accept: application/vnd.github.raw+json`).
+- Next: delete old UI, build new foundation on wip/ui, merge to main only when Actions are green.
+
+## 2026-12-03 U3 start (branch wip/ui)
+- Deleted old Compose screens SetupLogsUi.kt, NewJob.kt, JobsUi.kt. MainActivity composables and Monitor's BackgroundSettings composable are replaced in the next commits. Logic kept: Api.kt, SessionLogs.kt, Downloads.kt, :core.
+- Decision: icons come from androidx.compose.material:material-icons-core (official, small, has Rounded set) plus hand-written ImageVectors for icons it lacks (content_copy, download, pause, stop, open_in_new, content_paste, qr_code_scanner, history, tune, logout, filter_list, terminal, folder, bolt, memory, link, movie, timer, compare, image, error, arrow_downward). Reason: material-icons-extended adds several MB of classes with minify disabled.
+- Decision: shared process-wide SessionRepository (poll loop + StateFlow snapshot) owned by the foreground SessionService lifecycle; UI and notification both read it. Pure mapping NotificationModel.from(snapshot) lives in :core for JVM tests.
+
+## 2026-12-03 U6 preview bug: ROOT CAUSE (from backend source, not a guess)
+- backend/engine/proteus_core.py `preview_frame` writes before/after with `cv2.imwrite(..., uint16 BGR)`: both preview PNGs are **16-bit RGB at the upscaled resolution** (4K-class). The old app decoded them with an unbounded `BitmapFactory.decodeStream` inside `runCatching{...}.getOrNull()`, which swallows OutOfMemoryError and decode failures, so the UI showed nothing and no error. Also no loading state existed and the Compare composable returned early when the `before` bitmap was null.
+- Fix plan: (1) backward-compatible backend option `?w=<max width>&fmt=jpeg|png` on `/previews/{pid}/image|before` (8-bit, area-resized, server side); (2) app PreviewRepository with typed errors, bounded `inSampleSize` decode as a fallback for old notebooks, retries, visible loading/error states; (3) regression tests with a fake backend serving a 16-bit-like large PNG.
+
+## 2026-12-03 U3 compile fixes (branch wip/ui)
+- Run 47220208852 (log read via a ci-logs commit whose message names the run id; two concurrent runs overwrite `logs/android-wip-ui.txt`, so never dispatch two runs at once): after adding the missing `Ms` import the next error was `Platform declaration clash setDynamic(Z)V` in AppViewModel: `var dynamic ... private set` generates a setter with the same JVM name as `fun setDynamic`. Fix: rename the function `selectDynamic`. Rule: never name a function `setX` next to a `var x` with a private setter.
+
+## 2026-12-03 U6 backend part of the preview fix (done, 63 backend tests pass)
+- `GET /previews/{pid}/image|before` accept `?w=<1..4096>&fmt=png|jpeg`; any option returns 8-bit RGB via Pillow (already installed for qrcode). Without options the 16-bit file is served unchanged so old apps keep working. Regression test builds a real 1920x1080 16-bit PNG with cv2, asserts the jpeg is 640x360 RGB and smaller, and `fmt=bmp` is 422.
+
+## 2026-12-03T23:45:29Z — U3 resumed on `wip/ui`
+- Found two existing WIP branches. Continued `wip/ui` at `67a055f`, which includes the active app shell and preview API work; `wip-ui` is an earlier parallel foundation attempt. Main and existing releases remain unchanged. Authenticated repository metadata returned HTTP 200.
+- Last Android success before these changes: run 47220891886 at `5acd31f`; it predates the screenshot harness. Added test-only Compose UI, Robolectric 4.18.1 and Roborazzi Compose 1.80.0 dependencies, native light/dark captures, and artifact publishing. Render results pending.
+
+## 2026-12-03T23:46:07Z — Navigation wiring
+- Shell now consumes safe-drawing insets and opens the existing SetupScreen from Home. AppViewModel persists destination and route IDs via SavedStateHandle; back gestures mutate the stack only on completion. Latest commit needs a fresh Android CI run; the screenshot harness dispatch for the preceding commit is run 47230256752.
+
+## 2026-12-03T23:47:09Z — Regression run and recording dependency
+- Backend suite: 63 passed locally, including bounded preview response compatibility. A clean environment required installing requirements-dev plus opencv-python-headless. This does not verify Android rendering or the exact on-device failure.
+- Roborazzi 1.80.0 module metadata places the SemanticsNodeInteraction overload in the base `roborazzi` artifact. `roborazzi-compose` only provides it at runtime; use the base artifact directly for this test.
+
+## 2026-12-03T23:48:08Z — Foundation legibility
+- Localized content descriptions for component buttons, status, and expandable rows. Window icon contrast now follows the applied Compose theme, not merely the OS theme (the app default is dark even on a light OS).
+
+## 2026-12-03T23:48:43Z — U3 verification checkpoint
+- Run 47230256752 failed in `:app:compileDebugUnitTestKotlin`: `SemanticsNodeInteraction.captureRoboImage` was unavailable on the compile classpath when only `roborazzi-compose` was declared. Corrected in `dbd08b5` by using `roborazzi` directly. Run 47230570004 verifies that change along with navigation; 47230694104 includes the latest localization, theme-aware bars and large-text capture. Build logs now carry the run ID and attempt in their filename.
+- `git diff origin/main -- MotionSalt_Upscaler.ipynb proteus_core.py host-frontend` was empty. There is no signed UI rebuild release. Remaining work is in BUILD_STATE.json; an Android build or screenshot result is not assumed from a queued run.
+
+## 2026-12-03T23:52:18Z — U3 CI results
+- Run 47230570004 succeeded after the Roborazzi compile dependency fix. Latest run 47230694104 passed `:core:test`, `:app:testDebugUnitTest`, and `:app:assembleDebug`, and uploaded `ui-screens` artifact 15787275859 (84,079 bytes). The test exercised a representative component gallery in light/dark and 200% text and checked the enabled/disabled actions. It is not full per-component coverage or an end-to-end device launch; U3 remains in progress.
+- No release was published: neither verification nor the remaining feature screens are complete.
+
 ## 2026-12-03T23:56:39+00:00 UI branch consolidation (branches wip/ui and wip-ui)
 - Situation: two UI branches existed. wip/ui = 22 commits ahead of main (head a8d3a422: U3 foundation, data layer, session service, shell, connect/onboarding/home/setup, backend bounded preview delivery, Android CI + Roborazzi green). wip-ui = 1 commit ahead of main (200062a7, "U3: delete old UI; new build config, resources, strings, theme tokens, typed models"), forked from the same base 8ab14ec6 and never built on.
 - Decision: wip/ui is the canonical UI branch. All UI rebuild work (U3-U11) is managed there and it will be merged into main once ui_round_1 is complete. Main intentionally keeps stale U3-U11 statuses until then; resume by checking out wip/ui and reading its BUILD_STATE.json.
 - wip-ui was NOT merged (it would duplicate and conflict with wip/ui's own theme, icons MsIcons.kt, and strings) and was deleted. Recovery if ever needed: git fetch origin 200062a7. Its only reusable asset is its larger strings.xml (357 lines vs 174), which may help as microcopy reference for U5-U11.
 - No workflow referenced either branch name (workflows trigger on main only), so deletion breaks nothing. Note: CI on wip/ui therefore runs only via workflow_dispatch or whatever trigger wip/ui's commits already use.
+
+## 2026-12-04T00:04:10Z U6-U9 first compile (run 47232593484 on f1d95c6)
+- Only error: `clipRect` is `androidx.compose.ui.graphics.drawscope.clipRect`, not `...graphics.clipRect`. Core tests (PreviewFlow) were not reached in that run because compileDebugKotlin failed first in the same gradle invocation; check the next run.
+- Added since: PreviewFlow + Backend interface (core), Workspace state holder, NewJobScreen, CompareView (before/after, pinch-zoom), JobScreen, ResultScreen (media3 streaming with Authorization header, Downloads service states, temp link card), JobsScreen, LogsScreen + core LogRows. Decision: log export uses the system file picker (CreateDocument) so no FileProvider is needed.
+
+## 2026-12-04 — U3 acceptance follow-up
+- At c807a16, verified GitHub repository access (HTTP 200) and resumed wip/ui without changing main. Expanded foundation light/dark and large-text gallery and added a MainActivity clean-launch assertion. CI verification is pending.
+
+## 2026-12-04 — Android regression checkpoint
+- Android run 47234246464 compiled and ran the suites but failed three assertions: `filtersSearchAndResumeFromSeq`, `jobRunning`, and `jobsListGroupsActiveAndFinished`. Search fixture seq 42 is a heartbeat; explicitly test inclusion and exclusion. Job screen can show the same percentage in hero and stage. The history assertion now scrolls its lazy list to the Finished heading. Follow-up CI required before acceptance.
+
+## 2026-12-04 — Colab pairing card verification
+- Redesigned the connected card with a full-width Android intent button, direct scheme fallback, a manual-select clipboard fallback, and secondary QR disclosure. No change to connection-code/QR payload or network services. Startup/tunnel/error replace the same notebook display slot; pure rendering lives in backend/msu/pairing_card.py, with a minimal bootstrap in the notebook for pre-import failures.
+- All 63 backend tests passed locally; notebook smoke used an actual local API and mocked tunnel. Playwright 1.58.0 passed 390px sandboxed iframe layout, contrast, button and QR dimensions, and clipboard outcomes. Ten light/dark screenshots captured from synthetic codes and committed. Initial Chromium failure `libatk-1.0.so.0` resolved with Playwright's Chromium system dependencies. Real Colab cold-start and actual Brave/Android intent dispatch remain unverified.
+
+## 2026-12-04 — Session integration and platform constraint
+- Added a Robolectric test with an authenticated loopback HTTP fixture for entry, manual code, deep-link dispatch, setup start/failure/retry, session loss and foreground-service start/stop intents. Native QR scanner and OEM process survival are not simulated by this test. Run 47234670278 exercised the expanded U3 gallery and actual MainActivity launch without a U3 failure; overall run is red due to the prior three assertions.
+- Android 14+ explicitly allows a user to dismiss ordinary ongoing notifications while unlocked (https://developer.android.com/about/versions/14/behavior-changes-all). Service may mark the notification ongoing; it cannot guarantee an unswipeable notification across supported Android versions. Do not relabel the service type as media playback to bypass this policy. This is a platform limit, not a test pass.
+
+## 2026-12-04 — Colab CI and job capability fixes
+- Backend/Chromium run 47235141176 passed, including release-frozen core check and sandboxed pairing card render. No live cloud credentials or runtime were used.
+- Job detail now uses the server's advertised pause capability instead of offering an action the current backend answers with HTTP 501; Resume remains available if the backend reports a paused job. GPU telemetry is shown alongside fps/ETA. Result sharing now explicitly confirms before uploading to a third-party host. Pending Android CI.
+
+## 2026-12-04 — Android visual inspection and last history assertion
+- Run 47234934363 passed 39 of 40 app tests; the remaining history assertion matched both the Finished section and the Finished status pill. Added distinct test tags for headings. Retrieved its 30-shot artifact and confirmed the synthetic Before and After panes render visibly. This does not identify the exact cause of the original physical-phone failure.
+- The Android capture reproduced the hairline thumb complaint at time zero. The scrubber now supplies a round 24 dp thumb and separate 6 dp track with Material's native slider input/semantics and a 48 dp target. Requires a fresh Android capture. Earlier screenshots are labeled as regression evidence, not a signed release preview.
+
+## 2026-12-04 — Scrubber compile and decode-bound follow-up
+- Run 47235609269 rejected custom thumb/track parameters on the stateless Material Slider overload; the compiler reports these are exposed on the `SliderState` overload. Switched to that overload, pending verification.
+- Tightened legacy notebook fallback decode: choose the smallest power-of-two reduction whose rounded-up result is within the requested long-side cap. Previous threshold could let 7,680 px decode to 3,840 px despite a 2,048 px cap. Added boundary cases for 2,049 px and 7,680 px.
+
+## 2026-12-04T00:24:52Z — Release hold / handoff
+- Checked Android Actions: 47235983422: in_progress; 47235465667: in_progress; 47235334622: in_progress. The last completed run on the scrubber branch, 47235609269, failed on the stateless overload; the current revision 8f04f7c corrects that signature, not yet certified by a green run.
+- No signed UI rebuild release or merge to main: acceptance is incomplete. Notebook/backend/browser CI is green. The remaining live checks need access to a real Colab T4 runtime and Android/Brave device; Android 14+ swipe behavior is a platform limitation and cannot be guaranteed away. No existing release or frozen file was modified.
+
+## 2026-12-04 — Scrubber API and follow-up verification
+- Run 47235983422 failed because Material 3 1.5.0 calls the slider state constructor range `trackRange`, not `valueRange`. Confirmed against the published AndroidX 1.5.0 source JAR and pushed 8cf0f87. Debug/JVM run 47236960042 was dispatched on that revision; it cannot publish a release from `wip/ui`.
+- Found a separate preview state issue in source review: `produceState` initially exposes null while bitmap decoding is pending, and the UI renders the decode-error state immediately. Next: make decoding an explicit loading state and key it by the preview response to avoid old-frame flashes.
+
+## 2026-12-04 — Preview decode state and release acceptance
+- Pushed 6174bbc: the preview keeps its loading placeholder through bitmap decode, turns a real decode failure into an actionable retry, and still shows the upscaled frame when the original cannot be decoded. The Compose failure regression now waits for a genuine terminal error instead of inadvertently passing on the initial null-state flash. This issue is confirmed by source inspection; the original Tecno symptom still needs a live retest.
+- Latest working tree passed all 63 backend tests and the 390 px sandboxed Chromium test (ten renders, both themes). The fresh sandbox required Chromium OS dependencies (`python -m playwright install-deps chromium`) after an initial missing `libatk-1.0.so.0` error. Frozen notebook, engine and host frontend are unchanged against main.
+- Real acceptance cannot run in this environment: no paired Android/Brave device, no authenticated live Colab T4 session, and a stock Android 14+ ongoing notification may be swiped away while unlocked. Keep the release gate closed until test evidence is available; do not represent an ordinary notification as non-dismissible.
+
+## 2026-12-04T00:44:17Z — Explicit Android 14+ notification repost
+- Android 14 lets users swipe an ongoing notification while unlocked. A swipe now has a dedicated service action: re-enter foreground with the same notification ID and current session snapshot only while the existing service owns an active session; a stale swipe callback cannot restore a disconnected or ended session. Normal notification permissions and the app’s Disconnect action still apply. Sources: https://developer.android.com/about/versions/14/behavior-changes-all and https://developer.zebra.com/blog/persisting-fgs-notifications-newer-android-versions.
+- Added an Android 15 Robolectric regression that removes the active tile, delivers the saved delete intent, and checks repost while connected and no repost after disconnect. This does not simulate a real SystemUI swipe. CI still required. Authorized GitHub repository metadata returned HTTP 200; changes stay on wip/ui.
+
+## 2026-12-04T00:46:34Z — Verification handoff
+- Run 47238310739 targets e8782d2 and includes the swipe-repost regression. Runs 47236960042 and 47237094223 cover the preceding slider and preview work. The Actions API still reports all three as in progress; no new green Android run or signed APK is claimed.
+- Repeated local backend checks: all 63 pytest tests and all ten 390 px sandboxed Chromium renders passed. Fresh environment needed backend dependencies and Chromium OS libraries; first boot without `libatk-1.0.so.0` was resolved with `playwright install-deps chromium`. No change to frozen files.
+- Final device acceptance needs a paired Android 14+ handset (Tecno/HiOS and Brave is the reported case) and a live Colab T4 runtime. Verify notification repost while idle/setup/job, no tile after disconnect, process/service recovery, cold start and pairing, a real preview, and result playback/transfer. No main merge or release until the acceptance gate is satisfied.
+
+## 2026-12-04T01:25Z CI hang diagnosis (runs 47236960042, 47237094223, 47238310739, 47240343294)
+- Every Android run that passed compilation since a98eafe (PairingIntegrationTest: loopback HttpServer + Compose waitUntil/runOnIdle + SessionRepository polling) sat in progress until the 30 min job timeout and was cancelled with no log. Runs before a98eafe finished in minutes. Likely cause (UNCONFIRMED): a test that never goes idle (infinite polling loop under Robolectric paused looper) or a blocked main thread.
+- Action: Gradle test timeout 12 min, per-test started/passed/failed logging, and shell `timeout 22m` around gradle so scripts/ci_publish_log.sh still publishes the tail. The next run's log in ci-logs names the hanging test.
+
+## 2026-12-04 — CI compile fix and APK/test job split (session N+1)
+- Run 47242236392 failed at configuration: `java.time.Duration` is unresolved inside build.gradle.kts because `java` resolves to the Gradle `java` extension. Fix: `import java.time.Duration` at the top of the script. Log: ci-logs branch, path logs/android-47242236392-1.txt (path is under logs/ and ends .txt).
+- Split workflow into two independent jobs: `apk` (signed release build, publishes pre-release tag `app-ui-v1.1.<run>` from wip/ui, `app-v1.0.<run>` from main) and `tests` (JVM tests and screenshots). A hanging test can no longer block the APK. versionName prefix comes from MSU_VERSION_PREFIX (1.1 on wip/ui, 1.0 on main). Signing secrets reused by name only.
+- Access method that works: git over HTTPS with GIT_ASKPASS reading the PAT from an env var; curl to REST API (HTTP 200 on repo metadata).
+
+## 2026-12-04 — First UI pre-release
+- Run 47244393340: apk job succeeded; release app-ui-v1.1.48 (pre-release, 4 APKs) exists. Tests job result recorded in the next entry.
+
+## 2026-12-04 — Colab "Cloudflare did not announce a quick tunnel URL" (Victor screenshot, 02:44)
+- Symptom: cell failed after 4 s on main with RuntimeError from backend/msu/tunnel.py open_quick; both attempts ended almost instantly, so cloudflared exited early. Root cause of the exit is UNCONFIRMED (likely Cloudflare quick-tunnel rate limit/429 or transient API error) because the old code sent cloudflared output to DEVNULL/unread and gave only 2 immediate tries.
+- Fix: merge stdout+stderr, keep last lines and include them in the error, 4 tries alternating `--protocol http2` and automatic, growing pauses (3/6/9 s), per-attempt log line. Tests added in backend/tests/test_colab.py (failure shows cloudflared output; flaky binary succeeds on retry). 4 colab tests pass.
+- Because the notebook fetches backend/ from main, this single backend fix (commit cherry-picked) was also applied to main; no UI work went to main. If it still fails, the new error text names the real cause.
+
+## 2026-12-04 — Hanging test identified (run 47244393340)
+- Tests job (separate from APK, which was green) timed out after 13m41s in PairingIntegrationTest.pairsByCodeAndDeepLinkRunsSetupAndRecoversFromLoss; all earlier classes (SessionLogsTest incl. 50,000-line paging, FoundationScreenshotTest, LaunchTest) PASSED. Log: ci-logs logs/android-47244393340-1.txt.
+- Hypothesis (UNCONFIRMED): Compose test clock autoAdvance with infinite animations never idles. Change: autoAdvance=false, manual waitFor loop with 20 s wall-clock deadline, per-step log build/outputs/ui-screens/steps.log appended to the published CI log. Workflow_dispatch input skip_apk=true runs tests only.
+
+## 2026-12-04 — Hang fixed (run 47246580903)
+- CONFIRMED: manual clock (autoAdvance=false) removed the 13-minute hang; 41 tests ran in 2m20s, 40 passed. Remaining failure: PairingIntegrationTest line 90, onNodeWithText(field_code) not exactly one node (label vs editable). Switched to hasSetTextAction()/hasClickAction() matchers.
+
+## 2026-12-04 — Manual-clock follow-up (run 47247103985)
+- Failure moved to the code-field lookup: with autoAdvance=false a click does not recompose by itself, so the test must waitFor a marker string (go_to_colab) after navigation before looking for nodes. Pushed; rerun pending.
+
+## 2026-12-04 — Run 47247564498 (13m35s, hung)
+- Step log shows the pairing test now passes connect, setup (quiet/failed/retry/done), notification repost check and disconnect, then blocks at waitFor "Ready to upscale" after delivering the deep-link intent via reflected onNewIntent. A single call blocks past the 20 s wall-clock deadline. Added a watchdog thread that writes the test thread stack into steps.log after 30 s without progress; per-test timeout lowered to 5 min.
+
+## 2026-12-04T02:25:45Z — Root cause of PairingIntegrationTest timeout & navigation reset bug (run 47249859649)
+- Run 47249859649 log (`ci-logs/logs/android-47249859649-1.txt`) showed two distinct issues:
+  1. **App navigation bug**: `PairingIntegrationTest` failed at `waitFor(R.string.hero_ready)` after delivering the deep-link intent `motionsalt-upscaler://connect?code=...` because `SessionRepository.disconnect()` (including notification Disconnect or direct disconnect) left `AppViewModel`'s navigation stack on `Push.Setup`, so reconnecting via deep link reopened `SetupScreen` instead of `HomeScreen`. Fixed in `AppRoot.kt` (`LaunchedEffect(s.phase)` resets `vm` on `Phase.Disconnected`) and `MainActivity.kt` (`vm.reset()` on incoming deep link in `onCreate` and `onNewIntent`).
+  2. **Test teardown hang**: After `waitFor` threw, `PairingIntegrationTest`'s `finally` block left `compose.mainClock.autoAdvance = false`, causing `ActivityScenarioRule.after()` -> `ActivityScenario.close()` -> `waitForActivityToBecomeAnyOf` to park until the 5-minute task timeout. Fixed `PairingIntegrationTest.kt` `finally` to advance once to `ConnectScreen` and always restore `compose.mainClock.autoAdvance = true`.
+- Next: push to `wip/ui` and run `android-build-release.yml` (`skip_apk=true`) to confirm `PairingIntegrationTest` and `ScreensTest` pass.
+
+## 2026-12-04T02:37:16Z — Teardown hang fix, U6/U11 polish, and full screen/tablet test coverage
+- Run 47251530908 confirmed the `vm.reset()` navigation fix worked (`PairingIntegrationTest` passed every step through `session-ended` and `pair_new`), but `ActivityScenarioRule.after()` -> `ActivityScenario.close()` -> `waitForActivityToBecomeAnyOf(DESTROYED)` still hung under Robolectric in `PairingIntegrationTest`.
+- Split responsibilities cleanly:
+  - `PairingIntegrationTest` now uses `createComposeRule()` with `AppRoot(vm)` (matching `FoundationScreenshotTest` and `ScreensTest` which never hang on `ActivityScenario.close()`).
+  - `SessionServiceTest` tests Android 14+ swipe-repost (`ACTION_REPOST`) and disconnect behavior in isolation using `Robolectric.buildService`.
+  - `MainActivityIntentTest` tests `MainActivity.onNewIntent` deep-link handling and nav-stack reset via `Robolectric.buildActivity`.
+- Polish & spec alignment fixes:
+  - `CompareView`: added double-tap gesture to reset zoom & pan (`scale = 1f`, `offset = Offset.Zero`) per `docs/UI_DESIGN.md` §6.5.
+  - `Workspace` + `NewJobScreen`: added `Cancel` action while a source link is loading (`DELETE /sources/{id}`), and removed redundant `img == null` check warning.
+  - `Components`: fixed unused `Unit` warning in `rememberHaptics` and replaced deprecated `Icons.Rounded.ArrowBack` with `Icons.AutoMirrored.Rounded.ArrowBack`.
+  - `OnboardingScreen` & `JobScreen`: added `"Page X of 3"` accessibility label, heading semantics on onboarding title, and polite `liveRegion` on job watchdog status.
+- Added `AllScreensCoverageTest` (dark, light, 200% font scale, loading/error states across Onboarding, Connect, Home, Setup, NewJob, Settings/About, SelfTest, Disconnected, SessionEnded) and `TabletLayoutTest` (`w840dp-h480dp-mdpi` verifying `NavigationRail` on landscape/tablet).
+
+## 2026-12-04T02:45:38Z — Green Android CI (run 47253618819) & Floating nav bar style requirement
+- **CI verified**: Run 47253618819 (`f8d6542`) passed 100% (`BUILD SUCCESSFUL in 1m 48s`, all 66 JVM/Compose/Roborazzi/Robolectric tests green) and `backend-tests` run 47253643380 passed on `wip/ui`. Pre-release `app-ui-v1.1.57` (4 signed APKs) is published from `06f9fe7`.
+- **New user requirement (Victor, 2026-12-03)**: Add an option in Settings for a fluidly animated floating bar tab style, and document it thoroughly.
+- **Design & implementation plan**:
+  - `NavStyle` enum (`Docked`, `Floating`) persisted in `AppPrefs.navStyle` and exposed via `AppViewModel.navStyle` / `selectNavStyle`.
+  - Exposed in `SettingsScreen` -> Appearance card via `MsSegmented` (`Docked` / `Floating`) with helper copy.
+  - Implemented in `Shell.kt` as `FloatingNavBar` (phone) and `FloatingNavRail` (tablet/landscape >= 600dp) using a detached capsule (`surfaceContainerHigh`, `shadowElevation = 8.dp`) and a spring-animated sliding `secondaryContainer` pill (`Spring.DampingRatioLowBouncy`, `Spring.StiffnessMediumLow`) plus animated icon scale and label/icon colors.
+  - Spec added to `docs/UI_DESIGN.md` §3.1 and verified via screenshot/interaction tests in `AllScreensCoverageTest` and `TabletLayoutTest`.
+
+### 2026-12-04T02:53:53Z — Android CI run 47254376484 & nav tab tag / transition settle fixes
+- **CI run 47254376484 (`298acf4`)**: `apk` succeeded and published pre-release `app-ui-v1.1.59`. `tests` ran 71 tests with 3 failures (`shellFloatingDark`, `landscapeTabletUsesFloatingNavigationRail`, and `PairingIntegrationTest.pairsByCodeAndDeepLinkRunsSetupAndRecoversFromLoss`).
+- **Root causes**:
+  1. `AllScreensCoverageTest.shellFloatingDark` and `TabletLayoutTest.landscapeTabletUsesFloatingNavigationRail` selected `nav_jobs` / `nav_settings` by text; after clicking the tab, the new screen's `AppTopBar` rendered the same text string (`Jobs` / `Settings`), making `onNodeWithText(...).assertIsSelected()` ambiguous/non-tab. Fixed by adding `testTag("nav_tab_<Dest>")` to `FloatingNavBar` and `FloatingNavRail` tabs and verifying both `assertIsSelected()` and destination content.
+  2. `PairingIntegrationTest` clicked `setup_start` immediately when `Start setup` first entered the composition during `Shell`'s `AnimatedContent` transition (`autoAdvance = false`). Fixed by advancing `mainClock` by `350ms` + `shadowOf(app.mainLooper).idle()` to let the screen transition settle before scrolling/clicking `setup_start` and `setup_retry_step`.
+
+### 2026-12-04T02:58:35Z — U11 verification complete (run 47255102715) & release preparation
+- **Android CI run 47255102715 (`51f61e0`)**: Both `tests` and `apk` succeeded (`BUILD SUCCESSFUL in 2m 30s`, 71/71 JVM/Compose/Roborazzi/Robolectric tests passed, `app-ui-v1.1.60` signed APKs published).
+- **Screenshots & docs**: Downloaded all 65 UI PNG captures from run 47255102715 into `docs/ui/screens/`, added `docs/DEVICE_ACCEPTANCE.md`, updated `README.md`, ticked the §10 quality bar in `docs/UI_VERIFICATION.md`, and marked `ui_round_1` `complete` in `BUILD_STATE.json` (with physical-device items tracked as `awaiting_device`).
+- **Release workflow**: Updated `.github/workflows/android-build-release.yml` so `refs/heads/main` publishes a non-prerelease signed `app-v1.0.<run>` Release while `wip/ui` builds remain `--prerelease`. Proceeding to merge `wip/ui` into `main`, verify both CI workflows on `main`, and verify the signed Release.

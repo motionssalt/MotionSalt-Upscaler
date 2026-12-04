@@ -1,33 +1,14 @@
 """Colab session lifetime and safe, self-contained pairing card."""
-import base64
-import html
-import io
 import threading
 import time
 import urllib.request
 from contextlib import ExitStack
 
-import qrcode
-
-from .connection import deep_link, encode_code, intent_link
+from .connection import encode_code
+from .pairing_card import error_card, pairing_card, progress_card
 from .context import Context
 from .launcher import start_server
 from .tunnel import open_ngrok, open_quick
-
-
-def pairing_card(code):
-    img = io.BytesIO()
-    qrcode.make(deep_link(code)).save(img, format="PNG")
-    qr = base64.b64encode(img.getvalue()).decode("ascii")
-    code = html.escape(code, quote=True)
-    return f'''<section style="font:16px system-ui;padding:16px;border:1px solid #888;border-radius:12px">
-<h2>MotionSalt Upscaler — connected</h2><p>Open the Android app or scan this QR code. Keep this cell running.</p>
-<p><a href="{intent_link(code)}" target="_blank" rel="noopener" style="padding:8px;border:1px solid;border-radius:8px">Continue to App</a>
- · <a href="{deep_link(code)}" target="_blank" rel="noopener">Open directly</a></p>
-<img alt="Pairing QR code" src="data:image/png;base64,{qr}" width="224" height="224"/>
-<p><input readonly aria-label="Connection code" size="46" value="{code}" onclick="this.select()"/>
-<button type="button" onclick="const i=this.previousElementSibling;i.select();const f=()=>document.execCommand('copy');if(navigator.clipboard){{navigator.clipboard.writeText(i.value).catch(f)}}else{{f()}}">Copy code</button></p>
-<p>If opening or copying is blocked, scan the QR or select the code and copy it manually. Do not share it.</p></section>'''
 
 
 def run(binary, *, ngrok_token=None, content_dir="/content", log_dir="/content/logs",
@@ -35,21 +16,32 @@ def run(binary, *, ngrok_token=None, content_dir="/content", log_dir="/content/l
     started = time.monotonic()
     if display_card is None:
         from IPython.display import HTML, display
-        display_card = lambda card: display(HTML(card))
+        handle = display(HTML(""), display_id=True)
+        display_card = lambda card: handle.update(HTML(card))
     stop = threading.Event()
     with ExitStack() as stack:
         ctx = Context(content_dir=content_dir, log_dir=log_dir)
         stack.callback(ctx.close)
         ctx.shutdown_cb = stop.set
-        server = start_server(ctx)
+        display_card(progress_card(2, time.monotonic() - started))
+        try:
+            server = start_server(ctx)
+        except Exception as exc:
+            display_card(error_card('The local API did not start.', type(exc).__name__))
+            return
         stack.callback(server.stop)
         ctx.bus.info("system", "connection", f"Local server ready in {time.monotonic()-started:.2f}s")
-        if tunnel_factory:
-            tunnel = tunnel_factory(server.port)
-        elif ngrok_token:
-            tunnel = open_ngrok(ngrok_token, server.port)
-        else:
-            tunnel = open_quick(binary, server.port)
+        display_card(progress_card(3, time.monotonic() - started))
+        try:
+            if tunnel_factory:
+                tunnel = tunnel_factory(server.port)
+            elif ngrok_token:
+                tunnel = open_ngrok(ngrok_token, server.port)
+            else:
+                tunnel = open_quick(binary, server.port)
+        except Exception as exc:
+            display_card(error_card('The secure tunnel did not open.', type(exc).__name__))
+            return
         stack.callback(tunnel.close)
         ctx.bus.info("system", "connection", f"Tunnel ready in {time.monotonic()-started:.2f}s")
         display_card(pairing_card(encode_code(tunnel.url, ctx.token, ctx.session_id)))
@@ -74,6 +66,7 @@ def run(binary, *, ngrok_token=None, content_dir="/content", log_dir="/content/l
             try:
                 while not stop.wait(1):
                     if not tunnel.alive():
-                        raise RuntimeError("Tunnel closed. Rerun the Colab cell and reconnect.")
+                        display_card(error_card("The tunnel closed. Start a new session and reconnect.", "Tunnel process exited."))
+                        break
             except KeyboardInterrupt:
-                print("MotionSalt session stopped.")
+                display_card(error_card("Session stopped.", "The Colab cell was stopped."))
