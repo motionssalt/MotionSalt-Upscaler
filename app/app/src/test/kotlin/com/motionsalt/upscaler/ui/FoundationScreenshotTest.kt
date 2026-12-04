@@ -57,6 +57,21 @@ class FoundationScreenshotTest {
                         SkeletonCard()
                         InfoRow("Waiting for a session", tone = Tone.Warning)
                         StateBlock(MsIcons.Timer, "No jobs yet", "Your finished videos will appear here.")
+                        AppTopBar("Navigation example", onBack = {})
+                        MsCard {
+                            MsLoading()
+                            MsButton("Tonal", {}, style = BtnStyle.Tonal)
+                            MsButton("Outlined", {}, style = BtnStyle.Outlined)
+                            MsButton("Text action", {}, style = BtnStyle.Text)
+                            MsButton("Danger action", {}, danger = true)
+                            FieldCard("", {}, "Connection code", error = "Enter a code")
+                            CodeChip("MSU1.example", {})
+                            NumberedStep(1, "Run the notebook")
+                            MsSegmented(listOf("Dark", "Light", "System"), "Dark", {})
+                        }
+                        SettingGroup("Advanced controls", initiallyOpen = true) {
+                            Text("Advanced control example")
+                        }
                     }
                 }
             }
@@ -70,5 +85,9 @@ class FoundationScreenshotTest {
         val screenshot = File(folder, "foundation-${theme.name.lowercase()}-font-${fontScale}.png")
         compose.onRoot().captureRoboImage(screenshot)
         check(screenshot.length() > 1000) { "Screenshot missing or empty" }
+        compose.onNodeWithText("Advanced control example").performScrollTo().assertIsDisplayed()
+        val controls = File(folder, "foundation-controls-${theme.name.lowercase()}-font-${fontScale}.png")
+        compose.onRoot().captureRoboImage(controls)
+        check(controls.length() > 1000) { "Controls screenshot missing or empty" }
     }
 }

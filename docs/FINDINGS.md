@@ -186,3 +186,6 @@ Never delete or rewrite old entries; a wrong finding gets a new entry saying so.
 ## 2026-12-04T00:04:10Z U6-U9 first compile (run 47232593484 on f1d95c6)
 - Only error: `clipRect` is `androidx.compose.ui.graphics.drawscope.clipRect`, not `...graphics.clipRect`. Core tests (PreviewFlow) were not reached in that run because compileDebugKotlin failed first in the same gradle invocation; check the next run.
 - Added since: PreviewFlow + Backend interface (core), Workspace state holder, NewJobScreen, CompareView (before/after, pinch-zoom), JobScreen, ResultScreen (media3 streaming with Authorization header, Downloads service states, temp link card), JobsScreen, LogsScreen + core LogRows. Decision: log export uses the system file picker (CreateDocument) so no FileProvider is needed.
+
+## 2026-12-04 — U3 acceptance follow-up
+- At c807a16, verified GitHub repository access (HTTP 200) and resumed wip/ui without changing main. Expanded foundation light/dark and large-text gallery and added a MainActivity clean-launch assertion. CI verification is pending.
