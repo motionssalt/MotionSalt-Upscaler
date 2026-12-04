@@ -64,12 +64,13 @@ object PreviewFlow {
     private suspend fun fetch(b: Backend, path: String): ByteArray? = try { b.bytes(path).takeIf { it.isNotEmpty() } } catch (e: kotlinx.coroutines.CancellationException) { throw e } catch (e: Exception) { null }
 }
 
-/** Largest power-of-two sample size that keeps the decoded bitmap within [maxSide] on its longest side. */
+/** Smallest power-of-two reduction that bounds the longest decoded side. */
 object ImageBounds {
     fun sampleSize(width: Int, height: Int, maxSide: Int = 2048): Int {
         var s = 1
-        val longest = maxOf(width, height)
-        while (longest / (s * 2) >= maxSide) s *= 2
-        return s.coerceAtLeast(1)
+        val longest = maxOf(width, height).toLong().coerceAtLeast(1)
+        val cap = maxSide.coerceAtLeast(2)
+        while ((longest + s - 1) / s > cap) s *= 2
+        return s
     }
 }

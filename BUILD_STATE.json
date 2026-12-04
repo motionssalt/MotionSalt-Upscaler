@@ -241,7 +241,7 @@
         "id": "U6",
         "title": "New job and Preview (bug fix)",
         "status": "in_progress",
-        "notes": "See docs/UI_VERIFICATION.md and docs/FINDINGS.md for evidence and outstanding acceptance checks."
+        "notes": "See docs/UI_VERIFICATION.md and docs/FINDINGS.md for evidence and outstanding acceptance checks. Bounded-decode regression tightened; custom frame slider migrated to SliderState after CI 47235609269 rejected the stateless signature."
       },
       {
         "id": "U7",

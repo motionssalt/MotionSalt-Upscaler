@@ -51,6 +51,7 @@ class PreviewFlowTest {
         assertEquals(1, ImageBounds.sampleSize(1920, 1080))
         assertEquals(2, ImageBounds.sampleSize(4096, 2160))
         assertEquals(4, ImageBounds.sampleSize(8192, 4320))
-        assertTrue(7680 / ImageBounds.sampleSize(7680, 4320) <= 4096)
+        assertEquals(4, ImageBounds.sampleSize(7680, 4320))
+        assertEquals(2, ImageBounds.sampleSize(2049, 1080))
     }
 }

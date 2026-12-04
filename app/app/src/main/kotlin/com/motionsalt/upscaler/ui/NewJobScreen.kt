@@ -135,11 +135,13 @@ private fun FrameCard(w: WorkState, a: NewJobActions) {
             val desc = stringResource(R.string.frame_slider)
             var drag by remember(w.source?.id) { mutableFloatStateOf(w.t.toFloat()) }
             LaunchedEffect(w.t) { drag = w.t.toFloat() }
+            val scrubber = remember(w.source?.id, duration) { SliderState(value = w.t.toFloat(), valueRange = 0f..duration.toFloat()) }
+            SideEffect { scrubber.value = drag }
             val accent = MaterialTheme.colorScheme.primary
             val trackColor = MaterialTheme.colorScheme.surfaceContainerHighest
             Slider(
-                value = drag, onValueChange = { drag = it }, onValueChangeFinished = { a.onFrame(drag.toDouble()) },
-                valueRange = 0f..duration.toFloat(), modifier = Modifier.fillMaxWidth().heightIn(min = 48.dp).testTag("scrubber").semantics { stateDescription = desc + " " + Fmt.clock(drag.toDouble()) },
+                state = scrubber, onValueChange = { drag = it }, onValueChangeFinished = { a.onFrame(drag.toDouble()) },
+                modifier = Modifier.fillMaxWidth().heightIn(min = 48.dp).testTag("scrubber").semantics { stateDescription = desc + " " + Fmt.clock(drag.toDouble()) },
                 thumb = { Box(Modifier.size(24.dp).background(accent, CircleShape).border(2.dp, MaterialTheme.colorScheme.surface, CircleShape)) },
                 track = { slider ->
                     Box(Modifier.fillMaxWidth().height(6.dp).clip(CircleShape).background(trackColor)) {
