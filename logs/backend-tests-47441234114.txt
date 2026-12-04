@@ -1,0 +1,155 @@
+============================= test session starts ==============================
+platform linux -- Python 3.12.16, pytest-9.2.0, pluggy-1.7.0
+rootdir: /home/runner/work/MotionSalt-Upscaler/MotionSalt-Upscaler/backend
+configfile: pytest.ini
+testpaths: tests
+plugins: anyio-4.16.0
+collected 144 items
+
+tests/test_auth.py ...........                                           [  7%]
+tests/test_colab.py ...........                                          [ 15%]
+tests/test_connection.py .................                               [ 27%]
+tests/test_events.py .......                                             [ 31%]
+tests/test_heartbeat.py .......                                          [ 36%]
+tests/test_jobs.py .                                                     [ 37%]
+tests/test_logs_ws.py .....                                              [ 40%]
+tests/test_notebook.py .FFFFF
+
+=================================== FAILURES ===================================
+_________________ test_default_run_downloads_main_and_connects _________________
+
+fx = <test_notebook.Fixture object at 0x7fce8c739730>
+
+    def test_default_run_downloads_main_and_connects(fx):
+        fx.run_cell()
+>       assert_clean_success(fx)
+
+tests/test_notebook.py:162: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+fx = <test_notebook.Fixture object at 0x7fce8c739730>
+
+    def assert_clean_success(fx):
+>       assert fx.results and fx.results[0][1] == 200, fx.states
+E       AssertionError: ['starting', 'starting', 'error']
+E       assert ([])
+E        +  where [] = <test_notebook.Fixture object at 0x7fce8c739730>.results
+
+tests/test_notebook.py:152: AssertionError
+_________________ test_no_gpu_warns_in_the_card_but_continues __________________
+
+fx = <test_notebook.Fixture object at 0x7fcea054ed20>
+
+    def test_no_gpu_warns_in_the_card_but_continues(fx):
+        fx.gpu = False
+        fx.run_cell()
+>       assert_clean_success(fx)
+
+tests/test_notebook.py:171: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+fx = <test_notebook.Fixture object at 0x7fcea054ed20>
+
+    def assert_clean_success(fx):
+>       assert fx.results and fx.results[0][1] == 200, fx.states
+E       AssertionError: ['starting', 'starting', 'error']
+E       assert ([])
+E        +  where [] = <test_notebook.Fixture object at 0x7fcea054ed20>.results
+
+tests/test_notebook.py:152: AssertionError
+_ test_junk_env_ref_falls_back_to_main[/content/New project 159 (2) (interpolated by Trufal Fps Booster).mp4] _
+
+fx = <test_notebook.Fixture object at 0x7fcea0574470>
+monkeypatch = <_pytest.monkeypatch.MonkeyPatch object at 0x7fcea0574380>
+value = '/content/New project 159 (2) (interpolated by Trufal Fps Booster).mp4'
+
+    @pytest.mark.parametrize("value", [FILE_PATH_REF, "/content/video.mp4", "..", "a b", "x" * 400, "../../etc/passwd", "-rf"])
+    def test_junk_env_ref_falls_back_to_main(fx, monkeypatch, value):
+        monkeypatch.setenv("MSU_REF", value)
+        fx.run_cell()
+>       assert_clean_success(fx)
+
+tests/test_notebook.py:179: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+fx = <test_notebook.Fixture object at 0x7fcea0574470>
+
+    def assert_clean_success(fx):
+>       assert fx.results and fx.results[0][1] == 200, fx.states
+E       AssertionError: ['starting', 'starting', 'error']
+E       assert ([])
+E        +  where [] = <test_notebook.Fixture object at 0x7fcea0574470>.results
+
+tests/test_notebook.py:152: AssertionError
+___________ test_junk_env_ref_falls_back_to_main[/content/video.mp4] ___________
+
+fx = <test_notebook.Fixture object at 0x7fcea05d0f20>
+monkeypatch = <_pytest.monkeypatch.MonkeyPatch object at 0x7fcea05d10d0>
+value = '/content/video.mp4'
+
+    @pytest.mark.parametrize("value", [FILE_PATH_REF, "/content/video.mp4", "..", "a b", "x" * 400, "../../etc/passwd", "-rf"])
+    def test_junk_env_ref_falls_back_to_main(fx, monkeypatch, value):
+        monkeypatch.setenv("MSU_REF", value)
+        fx.run_cell()
+>       assert_clean_success(fx)
+
+tests/test_notebook.py:179: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+fx = <test_notebook.Fixture object at 0x7fcea05d0f20>
+
+    def assert_clean_success(fx):
+>       assert fx.results and fx.results[0][1] == 200, fx.states
+E       AssertionError: ['starting', 'starting', 'error']
+E       assert ([])
+E        +  where [] = <test_notebook.Fixture object at 0x7fcea05d0f20>.results
+
+tests/test_notebook.py:152: AssertionError
+___________________ test_junk_env_ref_falls_back_to_main[..] ___________________
+
+fx = <test_notebook.Fixture object at 0x7fce8c748560>
+monkeypatch = <_pytest.monkeypatch.MonkeyPatch object at 0x7fce8c7483e0>
+value = '..'
+
+    @pytest.mark.parametrize("value", [FILE_PATH_REF, "/content/video.mp4", "..", "a b", "x" * 400, "../../etc/passwd", "-rf"])
+    def test_junk_env_ref_falls_back_to_main(fx, monkeypatch, value):
+        monkeypatch.setenv("MSU_REF", value)
+        fx.run_cell()
+>       assert_clean_success(fx)
+
+tests/test_notebook.py:179: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+fx = <test_notebook.Fixture object at 0x7fce8c748560>
+
+    def assert_clean_success(fx):
+>       assert fx.results and fx.results[0][1] == 200, fx.states
+E       AssertionError: ['starting', 'starting', 'error']
+E       assert ([])
+E        +  where [] = <test_notebook.Fixture object at 0x7fce8c748560>.results
+
+tests/test_notebook.py:152: AssertionError
+=============================== warnings summary ===============================
+../../../../../../opt/hostedtoolcache/Python/3.12.16/x64/lib/python3.12/site-packages/fastapi/testclient.py:1
+  /opt/hostedtoolcache/Python/3.12.16/x64/lib/python3.12/site-packages/fastapi/testclient.py:1: StarletteDeprecationWarning: Using `httpx` with `starlette.testclient` is deprecated; install `httpx2` instead.
+    from starlette.testclient import TestClient as TestClient  # noqa
+
+-- Docs: https://docs.pytest.org/en/stable/how-to/capture-warnings.html
+=========================== short test summary info ============================
+FAILED tests/test_notebook.py::test_default_run_downloads_main_and_connects - AssertionError: ['starting', 'starting', 'error']
+assert ([])
+ +  where [] = <test_notebook.Fixture object at 0x7fce8c739730>.results
+FAILED tests/test_notebook.py::test_no_gpu_warns_in_the_card_but_continues - AssertionError: ['starting', 'starting', 'error']
+assert ([])
+ +  where [] = <test_notebook.Fixture object at 0x7fcea054ed20>.results
+FAILED tests/test_notebook.py::test_junk_env_ref_falls_back_to_main[/content/New project 159 (2) (interpolated by Trufal Fps Booster).mp4] - AssertionError: ['starting', 'starting', 'error']
+assert ([])
+ +  where [] = <test_notebook.Fixture object at 0x7fcea0574470>.results
+FAILED tests/test_notebook.py::test_junk_env_ref_falls_back_to_main[/content/video.mp4] - AssertionError: ['starting', 'starting', 'error']
+assert ([])
+ +  where [] = <test_notebook.Fixture object at 0x7fcea05d0f20>.results
+FAILED tests/test_notebook.py::test_junk_env_ref_falls_back_to_main[..] - AssertionError: ['starting', 'starting', 'error']
+assert ([])
+ +  where [] = <test_notebook.Fixture object at 0x7fce8c748560>.results
+!!!!!!!!!!!!!!!!!!!!!!!!!! stopping after 5 failures !!!!!!!!!!!!!!!!!!!!!!!!!!!
+=================== 5 failed, 60 passed, 1 warning in 18.31s ===================
