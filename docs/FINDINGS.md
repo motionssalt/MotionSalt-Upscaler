@@ -238,3 +238,8 @@ Never delete or rewrite old entries; a wrong finding gets a new entry saying so.
 ## 2026-12-04T01:25Z CI hang diagnosis (runs 47236960042, 47237094223, 47238310739, 47240343294)
 - Every Android run that passed compilation since a98eafe (PairingIntegrationTest: loopback HttpServer + Compose waitUntil/runOnIdle + SessionRepository polling) sat in progress until the 30 min job timeout and was cancelled with no log. Runs before a98eafe finished in minutes. Likely cause (UNCONFIRMED): a test that never goes idle (infinite polling loop under Robolectric paused looper) or a blocked main thread.
 - Action: Gradle test timeout 12 min, per-test started/passed/failed logging, and shell `timeout 22m` around gradle so scripts/ci_publish_log.sh still publishes the tail. The next run's log in ci-logs names the hanging test.
+
+## 2026-12-04 — CI compile fix and APK/test job split (session N+1)
+- Run 47242236392 failed at configuration: `java.time.Duration` is unresolved inside build.gradle.kts because `java` resolves to the Gradle `java` extension. Fix: `import java.time.Duration` at the top of the script. Log: ci-logs branch, path logs/android-47242236392-1.txt (path is under logs/ and ends .txt).
+- Split workflow into two independent jobs: `apk` (signed release build, publishes pre-release tag `app-ui-v1.1.<run>` from wip/ui, `app-v1.0.<run>` from main) and `tests` (JVM tests and screenshots). A hanging test can no longer block the APK. versionName prefix comes from MSU_VERSION_PREFIX (1.1 on wip/ui, 1.0 on main). Signing secrets reused by name only.
+- Access method that works: git over HTTPS with GIT_ASKPASS reading the PAT from an env var; curl to REST API (HTTP 200 on repo metadata).

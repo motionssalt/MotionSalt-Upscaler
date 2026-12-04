@@ -1,3 +1,5 @@
+import java.time.Duration
+
 plugins {
     id("com.android.application")
     id("org.jetbrains.kotlin.plugin.compose")
@@ -11,7 +13,7 @@ android {
         minSdk = 26
         targetSdk = 37
         versionCode = build
-        versionName = "1.0.$build"
+        versionName = "${System.getenv("MSU_VERSION_PREFIX") ?: "1.1"}.$build"
     }
     splits {
         abi {
@@ -57,7 +59,7 @@ dependencies {
 
 android.testOptions.unitTests.isIncludeAndroidResources = true
 android.testOptions.unitTests.all {
-    it.timeout.set(java.time.Duration.ofMinutes(12))
+    it.timeout.set(Duration.ofMinutes(12))
     it.testLogging {
         events("started", "passed", "failed", "skipped")
         showStandardStreams = false
