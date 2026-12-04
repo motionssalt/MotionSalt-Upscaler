@@ -3,6 +3,7 @@ package com.motionsalt.upscaler.ui
 import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
 import androidx.compose.foundation.gestures.detectDragGestures
+import androidx.compose.foundation.gestures.detectTapGestures
 import androidx.compose.foundation.gestures.detectTransformGestures
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.shape.CircleShape
@@ -41,6 +42,9 @@ fun CompareView(after: ImageBitmap, before: ImageBitmap?, modifier: Modifier = M
         val wPx = constraints.maxWidth.toFloat()
         Box(
             Modifier.fillMaxSize()
+                .pointerInput(Unit) {
+                    detectTapGestures(onDoubleTap = { scale = 1f; offset = Offset.Zero })
+                }
                 .pointerInput(Unit) {
                     detectTransformGestures { _, pan, zoom, _ ->
                         scale = (scale * zoom).coerceIn(1f, 6f)

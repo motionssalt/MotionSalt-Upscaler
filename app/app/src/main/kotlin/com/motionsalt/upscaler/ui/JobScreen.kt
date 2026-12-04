@@ -10,6 +10,9 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.semantics.LiveRegionMode
+import androidx.compose.ui.semantics.liveRegion
+import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.unit.dp
 import com.motionsalt.core.Job
 import com.motionsalt.core.Liveness
@@ -73,7 +76,7 @@ private fun JobBody(s: SessionState, job: Job, u: JobActionsUi) {
         if (job.state == "failed") InfoRow(job.error ?: stringResource(R.string.jd_failed_title), icon = MsIcons.Error, tone = Tone.Error)
         error?.let { InfoRow(stringResource(R.string.jd_action_failed, it), icon = MsIcons.Error, tone = Tone.Error) }
         if (job.active) {
-            Text(Liveness.sentence(job.watchdog, job.sinceOutputS), style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
+            Text(Liveness.sentence(job.watchdog, job.sinceOutputS), Modifier.semantics { liveRegion = LiveRegionMode.Polite }, style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
             Row(Modifier.horizontalScroll(rememberScrollState()), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                 val tile = Modifier.widthIn(min = 112.dp)
                 StatTile(MsIcons.Bolt, job.fps?.let { stringResource(R.string.jd_fps, "%.1f".format(java.util.Locale.US, it)) } ?: "–", stringResource(R.string.jd_tile_speed), tile)

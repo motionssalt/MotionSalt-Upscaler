@@ -120,7 +120,12 @@ object Workspace {
         }
     }
 
-    fun clearSource() { sourceJob?.cancel(); frameJob?.cancel(); previewJob?.cancel(); _state.update { it.copy(source = null, sourceBusy = false, sourceError = null, frame = null, preview = PreviewState.Idle, t = 0.0) } }
+    fun clearSource() {
+        val p = pair(); val id = _state.value.source?.id
+        sourceJob?.cancel(); frameJob?.cancel(); previewJob?.cancel()
+        _state.update { it.copy(source = null, sourceBusy = false, sourceError = null, frame = null, preview = PreviewState.Idle, t = 0.0) }
+        if (p != null && id != null) scope.launch { runCatching { Api.call(p, "/sources/$id", "DELETE") } }
+    }
 
     /** Frame thumbnail at [t]; a newer request cancels the previous one so dragging the scrubber never queues. */
     fun loadFrame(t: Double) {

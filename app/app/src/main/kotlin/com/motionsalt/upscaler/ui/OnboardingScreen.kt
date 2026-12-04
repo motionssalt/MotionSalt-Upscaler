@@ -14,6 +14,7 @@ import androidx.compose.ui.draw.clip
 import androidx.compose.ui.hapticfeedback.HapticFeedbackType
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.contentDescription
+import androidx.compose.ui.semantics.heading
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
@@ -40,7 +41,7 @@ fun OnboardingScreen(onDone: () -> Unit) {
                         Box(Modifier.size(160.dp).clip(CircleShape).background(MaterialTheme.colorScheme.primaryContainer), contentAlignment = Alignment.Center) {
                             Icon(when (page) { 0 -> MsIcons.Brand; 1 -> MsIcons.Link; else -> MsIcons.Bolt }, null, Modifier.size(72.dp), tint = MaterialTheme.colorScheme.onPrimaryContainer)
                         }
-                        Text(stringResource(when (page) { 0 -> R.string.onb1_title; 1 -> R.string.onb2_title; else -> R.string.onb3_title }), style = MaterialTheme.typography.headlineMedium, textAlign = TextAlign.Center)
+                        Text(stringResource(when (page) { 0 -> R.string.onb1_title; 1 -> R.string.onb2_title; else -> R.string.onb3_title }), modifier = Modifier.semantics { heading() }, style = MaterialTheme.typography.headlineMedium, textAlign = TextAlign.Center)
                         if (page < 2) Text(stringResource(if (page == 0) R.string.onb1_body else R.string.onb2_body), style = MaterialTheme.typography.bodyLarge, color = MaterialTheme.colorScheme.onSurfaceVariant, textAlign = TextAlign.Center)
                         else Column(Modifier.fillMaxWidth(), verticalArrangement = Arrangement.spacedBy(12.dp)) {
                             PermissionRow(stringResource(R.string.perm_notifications), bg.notifications, stringResource(R.string.perm_allowed), stringResource(R.string.perm_needed), stringResource(R.string.allow_notifications), bg.askNotifications)
@@ -49,7 +50,8 @@ fun OnboardingScreen(onDone: () -> Unit) {
                         }
                     }
                 }
-                Row(Modifier.fillMaxWidth().padding(vertical = 12.dp), horizontalArrangement = Arrangement.Center) {
+                val pageLabel = stringResource(R.string.onb_page_of, pager.currentPage + 1, 3)
+                Row(Modifier.fillMaxWidth().padding(vertical = 12.dp).semantics(mergeDescendants = true) { contentDescription = pageLabel }, horizontalArrangement = Arrangement.Center) {
                     repeat(3) { i ->
                         val on = pager.currentPage == i
                         Box(Modifier.padding(4.dp).size(if (on) 24.dp else 8.dp, 8.dp).clip(CircleShape).background(if (on) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.outlineVariant))

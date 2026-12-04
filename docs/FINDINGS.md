@@ -270,3 +270,16 @@ Never delete or rewrite old entries; a wrong finding gets a new entry saying so.
   1. **App navigation bug**: `PairingIntegrationTest` failed at `waitFor(R.string.hero_ready)` after delivering the deep-link intent `motionsalt-upscaler://connect?code=...` because `SessionRepository.disconnect()` (including notification Disconnect or direct disconnect) left `AppViewModel`'s navigation stack on `Push.Setup`, so reconnecting via deep link reopened `SetupScreen` instead of `HomeScreen`. Fixed in `AppRoot.kt` (`LaunchedEffect(s.phase)` resets `vm` on `Phase.Disconnected`) and `MainActivity.kt` (`vm.reset()` on incoming deep link in `onCreate` and `onNewIntent`).
   2. **Test teardown hang**: After `waitFor` threw, `PairingIntegrationTest`'s `finally` block left `compose.mainClock.autoAdvance = false`, causing `ActivityScenarioRule.after()` -> `ActivityScenario.close()` -> `waitForActivityToBecomeAnyOf` to park until the 5-minute task timeout. Fixed `PairingIntegrationTest.kt` `finally` to advance once to `ConnectScreen` and always restore `compose.mainClock.autoAdvance = true`.
 - Next: push to `wip/ui` and run `android-build-release.yml` (`skip_apk=true`) to confirm `PairingIntegrationTest` and `ScreensTest` pass.
+
+## 2026-12-04T02:37:16Z — Teardown hang fix, U6/U11 polish, and full screen/tablet test coverage
+- Run 47251530908 confirmed the `vm.reset()` navigation fix worked (`PairingIntegrationTest` passed every step through `session-ended` and `pair_new`), but `ActivityScenarioRule.after()` -> `ActivityScenario.close()` -> `waitForActivityToBecomeAnyOf(DESTROYED)` still hung under Robolectric in `PairingIntegrationTest`.
+- Split responsibilities cleanly:
+  - `PairingIntegrationTest` now uses `createComposeRule()` with `AppRoot(vm)` (matching `FoundationScreenshotTest` and `ScreensTest` which never hang on `ActivityScenario.close()`).
+  - `SessionServiceTest` tests Android 14+ swipe-repost (`ACTION_REPOST`) and disconnect behavior in isolation using `Robolectric.buildService`.
+  - `MainActivityIntentTest` tests `MainActivity.onNewIntent` deep-link handling and nav-stack reset via `Robolectric.buildActivity`.
+- Polish & spec alignment fixes:
+  - `CompareView`: added double-tap gesture to reset zoom & pan (`scale = 1f`, `offset = Offset.Zero`) per `docs/UI_DESIGN.md` §6.5.
+  - `Workspace` + `NewJobScreen`: added `Cancel` action while a source link is loading (`DELETE /sources/{id}`), and removed redundant `img == null` check warning.
+  - `Components`: fixed unused `Unit` warning in `rememberHaptics` and replaced deprecated `Icons.Rounded.ArrowBack` with `Icons.AutoMirrored.Rounded.ArrowBack`.
+  - `OnboardingScreen` & `JobScreen`: added `"Page X of 3"` accessibility label, heading semantics on onboarding title, and polite `liveRegion` on job watchdog status.
+- Added `AllScreensCoverageTest` (dark, light, 200% font scale, loading/error states across Onboarding, Connect, Home, Setup, NewJob, Settings/About, SelfTest, Disconnected, SessionEnded) and `TabletLayoutTest` (`w840dp-h480dp-mdpi` verifying `NavigationRail` on landscape/tablet).

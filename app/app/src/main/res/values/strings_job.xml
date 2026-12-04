@@ -9,6 +9,7 @@
     <string name="job_load">Load source</string>
     <string name="job_loading">Loading…</string>
     <string name="job_change_source">Use a different link</string>
+    <string name="job_cancel_source">Cancel</string>
     <string name="src_queued">Waiting to start</string>
     <string name="src_downloading">Downloading source</string>
     <string name="src_probing">Reading video details</string>

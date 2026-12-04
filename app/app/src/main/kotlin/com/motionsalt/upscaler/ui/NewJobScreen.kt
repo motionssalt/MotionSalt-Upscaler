@@ -81,7 +81,8 @@ private fun SourceCard(w: WorkState, a: NewJobActions) {
         if (w.sourceBusy || s != null) SourceStatus(s, w.sourceBusy)
         Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
             MsButton(stringResource(R.string.job_load), a.onLoad, Modifier.weight(1f).testTag("load_source"), icon = MsIcons.ArrowDownward, loading = w.sourceBusy, loadingText = stringResource(R.string.job_loading), enabled = w.url.isNotBlank())
-            if (s != null && !w.sourceBusy) MsButton(stringResource(R.string.job_change_source), a.onClearSource, style = BtnStyle.Text)
+            if (w.sourceBusy) MsButton(stringResource(R.string.job_cancel_source), a.onClearSource, style = BtnStyle.Text)
+            else if (s != null) MsButton(stringResource(R.string.job_change_source), a.onClearSource, style = BtnStyle.Text)
         }
     }
 }
@@ -125,7 +126,7 @@ private fun FrameCard(w: WorkState, a: NewJobActions) {
             val img = frame?.getOrNull()
             when {
                 img != null -> Image(img, null, Modifier.fillMaxSize().testTag("frame_image"), contentScale = ContentScale.Fit)
-                w.frameError != null || (frame != null && img == null) -> StateBlock(MsIcons.Image, stringResource(R.string.frame_error), w.frameError ?: stringResource(R.string.frame_decode_error), tone = Tone.Warning)
+                w.frameError != null || frame != null -> StateBlock(MsIcons.Image, stringResource(R.string.frame_error), w.frameError ?: stringResource(R.string.frame_decode_error), tone = Tone.Warning)
                 else -> Skeleton(Modifier.fillMaxSize())
             }
             if (w.frameLoading && img != null) Box(Modifier.fillMaxSize(), contentAlignment = Alignment.TopEnd) { MsLoading(Modifier.padding(8.dp), 32.dp) }

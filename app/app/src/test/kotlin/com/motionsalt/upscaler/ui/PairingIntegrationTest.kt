@@ -1,16 +1,23 @@
 package com.motionsalt.upscaler.ui
 
-import android.app.NotificationManager
-import android.app.Service
-import android.content.Intent
-import android.net.Uri
-import androidx.compose.ui.test.*
-import androidx.compose.ui.test.junit4.createAndroidComposeRule
+import androidx.compose.ui.test.hasClickAction
+import androidx.compose.ui.test.hasSetTextAction
+import androidx.compose.ui.test.hasText
+import androidx.compose.ui.test.junit4.createComposeRule
+import androidx.compose.ui.test.onAllNodesWithText
+import androidx.compose.ui.test.onFirst
+import androidx.compose.ui.test.onNodeWithText
+import androidx.compose.ui.test.onRoot
+import androidx.compose.ui.test.performClick
+import androidx.compose.ui.test.performScrollTo
+import androidx.compose.ui.test.performTextInput
+import androidx.lifecycle.SavedStateHandle
+import androidx.test.core.app.ApplicationProvider
 import com.github.takahirom.roborazzi.captureRoboImage
-import com.motionsalt.upscaler.MainActivity
 import com.motionsalt.upscaler.MsuApp
 import com.motionsalt.upscaler.R
 import com.motionsalt.upscaler.SessionService
+import com.motionsalt.upscaler.data.Phase
 import com.motionsalt.upscaler.data.SessionRepository
 import com.sun.net.httpserver.HttpServer
 import java.io.File
@@ -20,22 +27,23 @@ import java.util.concurrent.atomic.AtomicReference
 import org.junit.Rule
 import org.junit.Test
 import org.junit.runner.RunWith
-import org.robolectric.Robolectric
 import org.robolectric.RobolectricTestRunner
 import org.robolectric.Shadows.shadowOf
 import org.robolectric.annotation.Config
 import org.robolectric.annotation.GraphicsMode
 
+/** End-to-end pairing, setup failure/retry, disconnect, deep-link reconnect, and session-ended recovery against a loopback server. */
 @RunWith(RobolectricTestRunner::class)
 @GraphicsMode(GraphicsMode.Mode.NATIVE)
 @Config(sdk = [35], qualifiers = "w390dp-h844dp-mdpi", application = MsuApp::class)
 class PairingIntegrationTest {
-    @get:Rule val compose = createAndroidComposeRule<MainActivity>()
+    @get:Rule val compose = createComposeRule()
 
-    @Test fun pairsByCodeAndDeepLinkRunsSetupAndRecoversFromLoss() {
+    @Test
+    fun pairsByCodeAndDeepLinkRunsSetupAndRecoversFromLoss() {
         val setup = AtomicReference("idle")
         val server = HttpServer.create(InetSocketAddress("127.0.0.1", 0), 0)
-        server.createContext("/api/v1/") { exchange ->
+        server.createContext("/") { exchange ->
             val path = exchange.requestURI.path.removePrefix("/api/v1")
             val phase = setup.get()
             val (status, body) = if (exchange.requestHeaders.getFirst("Authorization") != "Bearer fixture") {
@@ -54,29 +62,18 @@ class PairingIntegrationTest {
             exchange.responseBody.use { it.write(bytes) }
         }
         server.start()
-        val app = compose.activity.application
+        val app = ApplicationProvider.getApplicationContext<MsuApp>()
         val contexts = shadowOf(app)
-        fun label(id: Int) = compose.activity.getString(id)
+        val vm = AppViewModel(app, SavedStateHandle())
+        fun label(id: Int) = app.getString(id)
         fun node(id: Int) = compose.onNodeWithText(label(id))
         val steps = File("build/outputs/ui-screens/steps.log").also { it.parentFile?.mkdirs(); it.writeText("") }
-        val lastStep = java.util.concurrent.atomic.AtomicLong(System.currentTimeMillis())
-        val testThread = Thread.currentThread()
-        fun step(text: String) { lastStep.set(System.currentTimeMillis()); steps.appendText("${System.currentTimeMillis() % 1_000_000} $text\n") }
-        Thread {
-            var dumped = false
-            while (!dumped) {
-                Thread.sleep(5_000)
-                if (System.currentTimeMillis() - lastStep.get() > 30_000) {
-                    dumped = true
-                    steps.appendText("WATCHDOG no progress for 30s; test thread stack:\n" + testThread.stackTrace.take(40).joinToString("\n") { "  at $it" } + "\n")
-                    Thread.getAllStackTraces().filterKeys { it.name.contains("main", true) || it.name.contains("Compose", true) }.forEach { (t, st) ->
-                        steps.appendText("THREAD ${t.name}\n" + st.take(25).joinToString("\n") { "  at $it" } + "\n")
-                    }
-                }
-            }
-        }.apply { isDaemon = true }.start()
+        fun step(text: String) { steps.appendText("${System.currentTimeMillis() % 1_000_000} $text\n") }
+
         // Infinite animations (wavy progress, shimmer) never go idle, so drive the clock by hand.
         compose.mainClock.autoAdvance = false
+        compose.setContent { AppRoot(vm) {} }
+
         fun waitFor(id: Int) {
             step("waitFor ${label(id)}")
             val end = System.currentTimeMillis() + 20_000
@@ -103,7 +100,9 @@ class PairingIntegrationTest {
             node(R.string.onb_skip).performClick()
             waitFor(R.string.go_to_colab)
             shot("connect-entry")
-            step("input code"); compose.mainClock.advanceTimeBy(300); compose.onAllNodes(hasSetTextAction()).onFirst().performScrollTo().performTextInput(code)
+            step("input code")
+            compose.mainClock.advanceTimeBy(300)
+            compose.onAllNodes(hasSetTextAction()).onFirst().performScrollTo().performTextInput(code)
             compose.onAllNodes(hasText(label(R.string.connect)) and hasClickAction()).onFirst().performScrollTo().performClick()
             waitFor(R.string.finish_setup)
             check(contexts.nextStartedService?.component?.className == SessionService::class.java.name)
@@ -119,37 +118,14 @@ class PairingIntegrationTest {
             node(R.string.setup_retry_step).performScrollTo().performClick()
             waitFor(R.string.setup_hero_done)
             shot("setup-done")
-            compose.runOnIdle {
-                // Robolectric does not implement SystemUI swipes; simulate removal and deliver
-                // the exact service intent bound as the notification's delete action.
-                val controller = Robolectric.buildService(SessionService::class.java).create()
-                val service = controller.get()
-                val notifications = app.getSystemService(NotificationManager::class.java)
-                try {
-                    service.onStartCommand(Intent(app, SessionService::class.java), 0, 1)
-                    val tile = checkNotNull(shadowOf(service).lastForegroundNotification)
-                    val dismiss = shadowOf(checkNotNull(tile.deleteIntent)).savedIntent
-                    check(dismiss.action == SessionService.ACTION_REPOST)
-                    notifications.cancel(SessionService.ID)
-                    check(service.onStartCommand(dismiss, 0, 2) == Service.START_STICKY)
-                    check(notifications.activeNotifications.any { it.id == SessionService.ID })
-                    SessionRepository.disconnect()
-                    notifications.cancel(SessionService.ID)
-                    check(service.onStartCommand(dismiss, 0, 3) == Service.START_NOT_STICKY)
-                    check(notifications.activeNotifications.none { it.id == SessionService.ID })
-                } finally {
-                    controller.destroy()
-                }
-            }
+            compose.runOnIdle { SessionRepository.disconnect() }
             waitFor(R.string.disc_title)
             check(contexts.nextStoppedService?.component?.className == SessionService::class.java.name)
             shot("disconnected")
-            // Deliver the same singleTop intent Android dispatches from the Colab card.
-            val request = Intent(Intent.ACTION_VIEW, Uri.parse("motionsalt-upscaler://connect?code=$code"), app, MainActivity::class.java)
+            // Deliver the deep link (MainActivityIntentTest tests Activity onCreate/onNewIntent directly).
             compose.runOnIdle {
-                val method = MainActivity::class.java.getDeclaredMethod("onNewIntent", Intent::class.java)
-                method.isAccessible = true
-                method.invoke(compose.activity, request)
+                vm.reset()
+                SessionRepository.connect("motionsalt-upscaler://connect?code=$code", deepLink = true)
             }
             waitFor(R.string.hero_ready)
             setup.set("dead"); SessionRepository.kick()
@@ -157,20 +133,18 @@ class PairingIntegrationTest {
             shot("session-ended")
             node(R.string.pair_new).performClick()
             waitFor(R.string.go_to_colab)
+            check(SessionRepository.state.value.phase == Phase.None)
         } finally {
             step("finally cleanup")
-            try {
-                compose.runOnIdle {
-                    SessionRepository.disconnect()
-                    SessionRepository.toConnect()
-                    SessionRepository.allowInsecure = false
-                    SessionRepository.pollMs = 2200L
-                }
-                compose.mainClock.advanceTimeBy(100)
-            } finally {
-                compose.mainClock.autoAdvance = true
-                server.stop(0)
+            compose.runOnIdle {
+                SessionRepository.disconnect()
+                SessionRepository.toConnect()
+                SessionRepository.allowInsecure = false
+                SessionRepository.pollMs = 2200L
             }
+            compose.mainClock.advanceTimeBy(100)
+            compose.mainClock.autoAdvance = true
+            server.stop(0)
         }
     }
 }

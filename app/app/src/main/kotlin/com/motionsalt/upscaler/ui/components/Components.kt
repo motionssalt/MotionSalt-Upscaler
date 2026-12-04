@@ -18,6 +18,7 @@ import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.automirrored.rounded.ArrowBack
 import androidx.compose.material.icons.rounded.*
 import androidx.compose.material3.*
 import androidx.compose.runtime.*
@@ -54,7 +55,7 @@ enum class BtnStyle { Filled, Tonal, Outlined, Text }
 @Composable
 fun rememberHaptics(): (HapticFeedbackType) -> Unit {
     val h = LocalHapticFeedback.current
-    return remember(h) { { type -> runCatching { h.performHapticFeedback(type) }; Unit } }
+    return remember(h) { { type -> try { h.performHapticFeedback(type) } catch (_: Throwable) {} } }
 }
 
 /** Button with an instant loading state: spinner replaces the icon, label becomes the progressive verb, taps are ignored. */
@@ -276,7 +277,7 @@ fun InfoRow(text: String, modifier: Modifier = Modifier, icon: ImageVector = Ico
 fun AppTopBar(title: String, modifier: Modifier = Modifier, subtitle: String? = null, onBack: (() -> Unit)? = null, actions: @Composable RowScope.() -> Unit = {}) {
     TopAppBar(
         title = { Column { Text(title, style = MaterialTheme.typography.titleLarge, maxLines = 1, overflow = TextOverflow.Ellipsis); if (subtitle != null) Text(subtitle, style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant, maxLines = 1) } },
-        modifier = modifier, navigationIcon = { if (onBack != null) MsIconButton(Icons.Rounded.ArrowBack, stringResource(R.string.a11y_back), onBack) }, actions = actions,
+        modifier = modifier, navigationIcon = { if (onBack != null) MsIconButton(Icons.AutoMirrored.Rounded.ArrowBack, stringResource(R.string.a11y_back), onBack) }, actions = actions,
         colors = TopAppBarDefaults.topAppBarColors(containerColor = MaterialTheme.colorScheme.surface),
     )
 }

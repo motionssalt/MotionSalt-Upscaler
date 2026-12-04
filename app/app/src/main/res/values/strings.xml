@@ -54,6 +54,7 @@
     <!-- Onboarding -->
     <string name="onb_skip">Skip</string>
     <string name="onb_skip_intro">Skip introduction</string>
+    <string name="onb_page_of">Page %1$d of %2$d</string>
     <string name="onb1_title">Upscale video on your phone\'s schedule</string>
     <string name="onb1_body">MotionSalt runs the heavy work on a free Colab GPU. You control everything from here.</string>
     <string name="onb2_title">Pair in three taps</string>
