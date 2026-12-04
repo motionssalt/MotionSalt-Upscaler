@@ -216,3 +216,7 @@ Never delete or rewrite old entries; a wrong finding gets a new entry saying so.
 ## 2026-12-04T00:24:52Z — Release hold / handoff
 - Checked Android Actions: 47235983422: in_progress; 47235465667: in_progress; 47235334622: in_progress. The last completed run on the scrubber branch, 47235609269, failed on the stateless overload; the current revision 8f04f7c corrects that signature, not yet certified by a green run.
 - No signed UI rebuild release or merge to main: acceptance is incomplete. Notebook/backend/browser CI is green. The remaining live checks need access to a real Colab T4 runtime and Android/Brave device; Android 14+ swipe behavior is a platform limitation and cannot be guaranteed away. No existing release or frozen file was modified.
+
+## 2026-12-04 — Scrubber API and follow-up verification
+- Run 47235983422 failed because Material 3 1.5.0 calls the slider state constructor range `trackRange`, not `valueRange`. Confirmed against the published AndroidX 1.5.0 source JAR and pushed 8cf0f87. Debug/JVM run 47236960042 was dispatched on that revision; it cannot publish a release from `wip/ui`.
+- Found a separate preview state issue in source review: `produceState` initially exposes null while bitmap decoding is pending, and the UI renders the decode-error state immediately. Next: make decoding an explicit loading state and key it by the preview response to avoid old-frame flashes.

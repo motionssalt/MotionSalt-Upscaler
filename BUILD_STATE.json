@@ -241,7 +241,7 @@
         "id": "U6",
         "title": "New job and Preview (bug fix)",
         "status": "in_progress",
-        "notes": "See docs/UI_VERIFICATION.md and docs/FINDINGS.md for evidence and outstanding acceptance checks. Bounded-decode regression tightened; custom frame slider migrated to SliderState after CI 47235609269 rejected the stateless signature."
+        "notes": "See docs/UI_VERIFICATION.md and docs/FINDINGS.md for evidence and outstanding acceptance checks. Bounded-decode regression tightened; custom frame slider migrated to SliderState after CI 47235609269 rejected the stateless signature. Run 47235983422 failed because SliderState requires trackRange (confirmed against Material 3 1.5.0 source JAR); corrected in 8cf0f87, verified build pending (47236960042)."
       },
       {
         "id": "U7",
@@ -296,8 +296,8 @@
       "Finish per-screen accessibility and fake-backend acceptance checks; verify actual Android/Colab constraints.",
       "Publish only after the release acceptance gate passes."
     ],
-    "last_updated": "2026-12-04T00:24:52Z",
-    "last_session_note": "Hold release; Android verification results at checkpoint: 47235983422: in_progress; 47235465667: in_progress; 47235334622: in_progress. Backend/Chromium 47235141176 passed. No main merge, version tag or signed APK for this rebuild.",
+    "last_updated": "2026-12-04",
+    "last_session_note": "Resumed on wip/ui; fixed scrubber compilation error and dispatched Android CI 47236960042. Release gate remains open.",
     "ui_branch": {
       "name": "wip/ui",
       "status": "sole UI branch; merge into main when ui_round_1 is complete"
