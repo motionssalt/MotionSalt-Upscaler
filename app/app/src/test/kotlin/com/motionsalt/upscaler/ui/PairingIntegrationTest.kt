@@ -158,8 +158,19 @@ class PairingIntegrationTest {
             node(R.string.pair_new).performClick()
             waitFor(R.string.go_to_colab)
         } finally {
-            compose.runOnIdle { SessionRepository.disconnect(); SessionRepository.toConnect(); SessionRepository.allowInsecure = false; SessionRepository.pollMs = 2200L }
-            server.stop(0)
+            step("finally cleanup")
+            try {
+                compose.runOnIdle {
+                    SessionRepository.disconnect()
+                    SessionRepository.toConnect()
+                    SessionRepository.allowInsecure = false
+                    SessionRepository.pollMs = 2200L
+                }
+                compose.mainClock.advanceTimeBy(100)
+            } finally {
+                compose.mainClock.autoAdvance = true
+                server.stop(0)
+            }
         }
     }
 }

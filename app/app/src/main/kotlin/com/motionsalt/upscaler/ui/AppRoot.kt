@@ -16,6 +16,7 @@ import com.motionsalt.upscaler.ui.theme.MsTheme
 fun AppRoot(vm: AppViewModel, onSystemBars: (Boolean) -> Unit) {
     val s by SessionRepository.state.collectAsStateWithLifecycle()
     val snack = remember { SnackbarHostState() }
+    LaunchedEffect(s.phase) { if (s.phase == Phase.Disconnected) vm.reset() }
     MsTheme(vm.theme, vm.dynamic) {
         val lightBars = MaterialTheme.colorScheme.surface.luminance() > .5f
         SideEffect { onSystemBars(lightBars) }

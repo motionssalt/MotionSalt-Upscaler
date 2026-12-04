@@ -264,3 +264,9 @@ Never delete or rewrite old entries; a wrong finding gets a new entry saying so.
 
 ## 2026-12-04 — Run 47247564498 (13m35s, hung)
 - Step log shows the pairing test now passes connect, setup (quiet/failed/retry/done), notification repost check and disconnect, then blocks at waitFor "Ready to upscale" after delivering the deep-link intent via reflected onNewIntent. A single call blocks past the 20 s wall-clock deadline. Added a watchdog thread that writes the test thread stack into steps.log after 30 s without progress; per-test timeout lowered to 5 min.
+
+## 2026-12-04T02:25:45Z — Root cause of PairingIntegrationTest timeout & navigation reset bug (run 47249859649)
+- Run 47249859649 log (`ci-logs/logs/android-47249859649-1.txt`) showed two distinct issues:
+  1. **App navigation bug**: `PairingIntegrationTest` failed at `waitFor(R.string.hero_ready)` after delivering the deep-link intent `motionsalt-upscaler://connect?code=...` because `SessionRepository.disconnect()` (including notification Disconnect or direct disconnect) left `AppViewModel`'s navigation stack on `Push.Setup`, so reconnecting via deep link reopened `SetupScreen` instead of `HomeScreen`. Fixed in `AppRoot.kt` (`LaunchedEffect(s.phase)` resets `vm` on `Phase.Disconnected`) and `MainActivity.kt` (`vm.reset()` on incoming deep link in `onCreate` and `onNewIntent`).
+  2. **Test teardown hang**: After `waitFor` threw, `PairingIntegrationTest`'s `finally` block left `compose.mainClock.autoAdvance = false`, causing `ActivityScenarioRule.after()` -> `ActivityScenario.close()` -> `waitForActivityToBecomeAnyOf` to park until the 5-minute task timeout. Fixed `PairingIntegrationTest.kt` `finally` to advance once to `ConnectScreen` and always restore `compose.mainClock.autoAdvance = true`.
+- Next: push to `wip/ui` and run `android-build-release.yml` (`skip_apk=true`) to confirm `PairingIntegrationTest` and `ScreensTest` pass.

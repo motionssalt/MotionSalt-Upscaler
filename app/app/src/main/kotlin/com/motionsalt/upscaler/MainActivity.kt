@@ -24,7 +24,7 @@ class MainActivity : ComponentActivity() {
         super.onCreate(savedInstanceState)
         enableEdgeToEdge()
         val incoming = intent?.dataString
-        if (incoming != null) SessionRepository.connect(incoming, deepLink = true)
+        if (incoming != null) { vm.reset(); SessionRepository.connect(incoming, deepLink = true) }
         else if (savedInstanceState == null) SessionRepository.restore()
         setContent { AppRoot(vm) { lightBars ->
             WindowCompat.getInsetsController(window, window.decorView).apply {
@@ -37,6 +37,6 @@ class MainActivity : ComponentActivity() {
     override fun onNewIntent(intent: Intent) {
         super.onNewIntent(intent)
         setIntent(intent)
-        intent.dataString?.let { SessionRepository.connect(it, deepLink = true) }
+        intent.dataString?.let { vm.reset(); SessionRepository.connect(it, deepLink = true) }
     }
 }
