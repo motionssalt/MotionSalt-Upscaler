@@ -149,7 +149,7 @@ def test_notebook_json_is_valid_and_has_no_form_fields():
 # ---- the cell, run for real -------------------------------------------------------------------------
 
 def assert_clean_success(fx):
-    assert fx.results and fx.results[0][1] == 200, fx.states
+    assert fx.results and fx.results[0][1] == 200, (fx.states, re.sub(r"\s+", " ", re.sub(r"<[^>]+>", " ", fx.cards[-1]))[:1500] if fx.cards else None)
     assert fx.states[0] == "starting" and fx.states[-1] == "connected" and "error" not in fx.states
     assert "connecting" in fx.states
     assert "Traceback" not in "".join(fx.cards)

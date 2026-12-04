@@ -365,3 +365,4 @@ Never delete or rewrite old entries; a wrong finding gets a new entry saying so.
 
 ## 2026-12-04T23:00Z Session resumed (T4 verification): backend-tests run 47439200990 FAILED on 3c12858
 - Local run of the whole backend suite passes (needs `ipython` + `opencv-python-headless`, which CI installs). The Actions log host (blob.core.windows.net) is unreachable from the build sandbox and the annotations only say "exit code 1", so the workflow now tees pytest output and publishes it to `ci-logs` as `backend-tests-<run id>.txt` (needs `contents: write`). Next: read that log, fix the cause.
+- CI failure is 5 notebook e2e tests ending in an 'error' card (60 others pass; they pass locally). Cause unknown: test now prints the error card text in its assertion so the next ci-logs file shows it.
