@@ -1,0 +1,38 @@
+
+Welcome to Gradle 9.7.1!
+
+Here are the highlights of this release:
+ - Isolated Projects graduates to incubating
+ - Broader Configuration Cache compatibility
+ - Resilient Sync helps you fix broken builds
+ - More source locations in problem reports
+
+For more details see https://docs.gradle.org/9.7.1/release-notes.html
+
+To honour the JVM settings for this build a single-use Daemon process will be forked. For more on this, please refer to https://docs.gradle.org/9.7.1/userguide/gradle_daemon.html#sec:disabling_the_daemon in the Gradle documentation.
+Daemon will be stopped at the end of the build 
+
+> Configure project :app
+e: file:///home/runner/work/MotionSalt-Upscaler/MotionSalt-Upscaler/app/app/build.gradle.kts:60:25: Unresolved reference 'time'.
+gradle/actions: Writing build results to /home/runner/work/_temp/.gradle-actions/build-results/__run_2-1796347119705.json
+
+FAILURE: Build failed with an exception.
+
+* Where:
+Build file '/home/runner/work/MotionSalt-Upscaler/MotionSalt-Upscaler/app/app/build.gradle.kts' line: 60
+
+* What went wrong:
+Script compilation error:
+
+  Line 60:     it.timeout.set(java.time.Duration.ofMinutes(12))
+                                   ^ Unresolved reference 'time'.
+
+1 error
+
+* Try:
+> Run with --stacktrace option to get the stack trace.
+> Run with --info or --debug option to get more log output.
+> Run with --scan to get full insights from a Build Scan (powered by Develocity).
+> Get more help at https://help.gradle.org.
+
+BUILD FAILED in 41s
