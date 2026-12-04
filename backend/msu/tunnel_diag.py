@@ -71,7 +71,10 @@ def classify(text, *, exit_code=None, timed_out=False, announced=False, probe_fa
     """Return one of KINDS for a failed attempt, from its (already redacted) output."""
     text = text or ""
     if announced and probe_failed:
-        # The provider printed an address but the server was never reachable through it.
+        # The provider printed an address but the server was never reachable through it; the
+        # output may still say why (QUIC blocked after the banner, rate limit on the edge).
+        if _QUIC.search(text):
+            return UDP_QUIC_BLOCKED
         return URL_UNREACHABLE
     if _BINARY.search(text):
         return BINARY_INVALID
