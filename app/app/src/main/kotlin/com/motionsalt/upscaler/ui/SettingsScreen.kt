@@ -18,12 +18,14 @@ import com.motionsalt.upscaler.BuildConfig
 import com.motionsalt.upscaler.R
 import com.motionsalt.upscaler.data.SessionState
 import com.motionsalt.upscaler.ui.components.*
+import com.motionsalt.upscaler.ui.theme.NavStyle
 import com.motionsalt.upscaler.ui.theme.ThemeChoice
 import kotlinx.coroutines.launch
 
 @Composable
 fun SettingsScreen(vm: AppViewModel, s: SessionState, onSelfTest: () -> Unit, onDisconnect: () -> Unit) {
     val bg = rememberBackgroundControls()
+    val haptic = rememberHaptics()
     val scope = rememberCoroutineScope()
     val snack = LocalSnack.current
     var tips by remember { mutableStateOf(false) }
@@ -50,6 +52,14 @@ fun SettingsScreen(vm: AppViewModel, s: SessionState, onSelfTest: () -> Unit, on
                             Text(stringResource(R.string.set_dynamic_hint), style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
                         }
                         Switch(vm.dynamic, vm::selectDynamic)
+                    }
+                    Column(verticalArrangement = Arrangement.spacedBy(6.dp)) {
+                        Text(stringResource(R.string.set_nav_style), style = MaterialTheme.typography.bodyLarge)
+                        Text(stringResource(R.string.set_nav_style_hint), style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                        MsSegmented(NavStyle.entries.map { it.label }, vm.navStyle.label, { l ->
+                            haptic(androidx.compose.ui.hapticfeedback.HapticFeedbackType.ContextClick)
+                            NavStyle.entries.first { it.label == l }.let(vm::selectNavStyle)
+                        })
                     }
                 }
                 MsCard {

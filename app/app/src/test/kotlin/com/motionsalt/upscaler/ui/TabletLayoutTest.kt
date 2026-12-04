@@ -1,9 +1,12 @@
 package com.motionsalt.upscaler.ui
 
 import androidx.compose.ui.test.assertIsDisplayed
+import androidx.compose.ui.test.assertIsSelected
 import androidx.compose.ui.test.junit4.createComposeRule
+import androidx.compose.ui.test.onNodeWithTag
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.onRoot
+import androidx.compose.ui.test.performClick
 import androidx.lifecycle.SavedStateHandle
 import androidx.test.core.app.ApplicationProvider
 import com.github.takahirom.roborazzi.captureRoboImage
@@ -13,6 +16,7 @@ import com.motionsalt.upscaler.R
 import com.motionsalt.upscaler.data.Phase
 import com.motionsalt.upscaler.data.SessionState
 import com.motionsalt.upscaler.ui.theme.MsTheme
+import com.motionsalt.upscaler.ui.theme.NavStyle
 import com.motionsalt.upscaler.ui.theme.ThemeChoice
 import java.io.File
 import org.json.JSONObject
@@ -30,17 +34,38 @@ import org.robolectric.annotation.GraphicsMode
 class TabletLayoutTest {
     @get:Rule val compose = createComposeRule()
 
+    private fun readyState() = SessionState(
+        phase = Phase.Connected,
+        health = Health.parse(JSONObject("""{"session_id":"s1","gpu":{"name":"Tesla T4","mem_total_mb":15360,"mem_used_mb":2048,"util":12},"setup":{"state":"done","percent":100},"engine":{"state":"ready","mode":"tensorrt"},"disk_free_gb":55.0,"watchdog":"idle"}""")),
+        jobs = emptyList(),
+        reachable = true,
+    )
+
     @Test fun landscapeTabletUsesNavigationRail() {
         val app = ApplicationProvider.getApplicationContext<MsuApp>()
-        val vm = AppViewModel(app, SavedStateHandle())
-        val h = Health.parse(JSONObject("""{"session_id":"s1","gpu":{"name":"Tesla T4","mem_total_mb":15360,"mem_used_mb":2048,"util":12},"setup":{"state":"done","percent":100},"engine":{"state":"ready","mode":"tensorrt"},"disk_free_gb":55.0,"watchdog":"idle"}"""))
-        val s = SessionState(phase = Phase.Connected, health = h, jobs = emptyList(), reachable = true)
+        val vm = AppViewModel(app, SavedStateHandle()).apply { selectNavStyle(NavStyle.Docked) }
         compose.setContent {
-            MsTheme(ThemeChoice.Dark) { Shell(vm, s) }
+            MsTheme(ThemeChoice.Dark) { Shell(vm, readyState()) }
         }
         compose.onNodeWithText(app.getString(R.string.hero_ready)).assertIsDisplayed()
         compose.onNodeWithText(app.getString(R.string.nav_settings)).assertIsDisplayed()
         val f = File("build/outputs/ui-screens/home-tablet-landscape.png").apply { parentFile?.mkdirs() }
+        compose.onRoot().captureRoboImage(f)
+        assertTrue(f.length() > 1000)
+    }
+
+    @Test fun landscapeTabletUsesFloatingNavigationRail() {
+        val app = ApplicationProvider.getApplicationContext<MsuApp>()
+        val vm = AppViewModel(app, SavedStateHandle()).apply { selectNavStyle(NavStyle.Floating) }
+        compose.setContent {
+            MsTheme(ThemeChoice.Dark) { Shell(vm, readyState()) }
+        }
+        compose.onNodeWithTag("floating_nav_rail").assertIsDisplayed()
+        compose.onNodeWithText(app.getString(R.string.nav_settings)).performClick()
+        compose.waitForIdle()
+        compose.onNodeWithText(app.getString(R.string.nav_settings)).assertIsSelected()
+        assertTrue("expected Settings dest", vm.dest == Dest.Settings)
+        val f = File("build/outputs/ui-screens/home-tablet-floating-landscape.png").apply { parentFile?.mkdirs() }
         compose.onRoot().captureRoboImage(f)
         assertTrue(f.length() > 1000)
     }

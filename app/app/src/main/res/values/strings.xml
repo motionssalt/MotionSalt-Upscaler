@@ -126,6 +126,8 @@
     <string name="set_appearance">Appearance</string>
     <string name="set_dynamic">Dynamic colour</string>
     <string name="set_dynamic_hint">Use your wallpaper colours</string>
+    <string name="set_nav_style">Navigation bar</string>
+    <string name="set_nav_style_hint">Docked bar or animated floating pill</string>
     <string name="set_background">Background</string>
     <string name="phone_tips">Phone-specific tips</string>
     <string name="set_session">Session</string>

@@ -283,3 +283,12 @@ Never delete or rewrite old entries; a wrong finding gets a new entry saying so.
   - `Components`: fixed unused `Unit` warning in `rememberHaptics` and replaced deprecated `Icons.Rounded.ArrowBack` with `Icons.AutoMirrored.Rounded.ArrowBack`.
   - `OnboardingScreen` & `JobScreen`: added `"Page X of 3"` accessibility label, heading semantics on onboarding title, and polite `liveRegion` on job watchdog status.
 - Added `AllScreensCoverageTest` (dark, light, 200% font scale, loading/error states across Onboarding, Connect, Home, Setup, NewJob, Settings/About, SelfTest, Disconnected, SessionEnded) and `TabletLayoutTest` (`w840dp-h480dp-mdpi` verifying `NavigationRail` on landscape/tablet).
+
+## 2026-12-04T02:45:38Z — Green Android CI (run 47253618819) & Floating nav bar style requirement
+- **CI verified**: Run 47253618819 (`f8d6542`) passed 100% (`BUILD SUCCESSFUL in 1m 48s`, all 66 JVM/Compose/Roborazzi/Robolectric tests green) and `backend-tests` run 47253643380 passed on `wip/ui`. Pre-release `app-ui-v1.1.57` (4 signed APKs) is published from `06f9fe7`.
+- **New user requirement (Victor, 2026-12-03)**: Add an option in Settings for a fluidly animated floating bar tab style, and document it thoroughly.
+- **Design & implementation plan**:
+  - `NavStyle` enum (`Docked`, `Floating`) persisted in `AppPrefs.navStyle` and exposed via `AppViewModel.navStyle` / `selectNavStyle`.
+  - Exposed in `SettingsScreen` -> Appearance card via `MsSegmented` (`Docked` / `Floating`) with helper copy.
+  - Implemented in `Shell.kt` as `FloatingNavBar` (phone) and `FloatingNavRail` (tablet/landscape >= 600dp) using a detached capsule (`surfaceContainerHigh`, `shadowElevation = 8.dp`) and a spring-animated sliding `secondaryContainer` pill (`Spring.DampingRatioLowBouncy`, `Spring.StiffnessMediumLow`) plus animated icon scale and label/icon colors.
+  - Spec added to `docs/UI_DESIGN.md` §3.1 and verified via screenshot/interaction tests in `AllScreensCoverageTest` and `TabletLayoutTest`.

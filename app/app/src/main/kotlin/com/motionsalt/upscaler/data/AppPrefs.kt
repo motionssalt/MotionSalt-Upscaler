@@ -2,6 +2,7 @@ package com.motionsalt.upscaler.data
 
 import android.content.Context
 import android.content.SharedPreferences
+import com.motionsalt.upscaler.ui.theme.NavStyle
 import com.motionsalt.upscaler.ui.theme.ThemeChoice
 
 /** Single place for small persisted values. File name kept from earlier versions so a saved session survives the update. */
@@ -13,6 +14,7 @@ class AppPrefs(ctx: Context) {
     var onboarded: Boolean get() = sp.getBoolean("onboarded", false); set(v) { sp.edit().putBoolean("onboarded", v).apply() }
     var theme: ThemeChoice get() = runCatching { ThemeChoice.valueOf(sp.getString("theme", "Dark") ?: "Dark") }.getOrDefault(ThemeChoice.Dark); set(v) { sp.edit().putString("theme", v.name).apply() }
     var dynamicColor: Boolean get() = sp.getBoolean("dynamic", false); set(v) { sp.edit().putBoolean("dynamic", v).apply() }
+    var navStyle: NavStyle get() = runCatching { NavStyle.valueOf(sp.getString("nav_style", "Docked") ?: "Docked") }.getOrDefault(NavStyle.Docked); set(v) { sp.edit().putString("nav_style", v.name).apply() }
     var showHeartbeats: Boolean get() = sp.getBoolean("show_heartbeats", false); set(v) { sp.edit().putBoolean("show_heartbeats", v).apply() }
     fun selectedJob(session: String): String? = sp.getString("job:$session", null)
     fun selectJob(session: String, id: String?) { sp.edit().putString("job:$session", id).apply() }

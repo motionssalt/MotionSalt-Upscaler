@@ -8,6 +8,7 @@ import androidx.compose.runtime.setValue
 import androidx.lifecycle.AndroidViewModel
 import androidx.lifecycle.SavedStateHandle
 import com.motionsalt.upscaler.data.SessionRepository
+import com.motionsalt.upscaler.ui.theme.NavStyle
 import com.motionsalt.upscaler.ui.theme.ThemeChoice
 
 enum class Dest { Home, NewJob, Jobs, Logs, Settings }
@@ -25,6 +26,7 @@ class AppViewModel(app: Application, private val savedState: SavedStateHandle) :
     private val prefs get() = SessionRepository.prefs
     var theme by mutableStateOf(prefs.theme); private set
     var dynamic by mutableStateOf(prefs.dynamicColor); private set
+    var navStyle by mutableStateOf(prefs.navStyle); private set
     var onboarded by mutableStateOf(prefs.onboarded); private set
     var dest by mutableStateOf(savedState.get<String>("destination")?.let { value -> Dest.entries.firstOrNull { it.name == value } } ?: Dest.Home); private set
     private val stack = mutableStateListOf<Push>().apply {
@@ -34,6 +36,7 @@ class AppViewModel(app: Application, private val savedState: SavedStateHandle) :
 
     fun selectTheme(t: ThemeChoice) { theme = t; prefs.theme = t }
     fun selectDynamic(on: Boolean) { dynamic = on; prefs.dynamicColor = on }
+    fun selectNavStyle(style: NavStyle) { navStyle = style; prefs.navStyle = style }
     fun finishOnboarding() { onboarded = true; prefs.onboarded = true }
     fun go(d: Dest) { stack.clear(); dest = d; saveNavigation() }
     fun push(p: Push) { if (top != p) { stack.add(p); saveNavigation() } }

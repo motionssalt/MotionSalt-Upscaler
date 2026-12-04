@@ -13,7 +13,10 @@ import androidx.compose.ui.test.onAllNodesWithText
 import androidx.compose.ui.test.onFirst
 import androidx.compose.ui.test.onNodeWithContentDescription
 import androidx.compose.ui.test.onNodeWithText
+import androidx.compose.ui.test.assertIsSelected
+import androidx.compose.ui.test.onNodeWithTag
 import androidx.compose.ui.test.onRoot
+import androidx.compose.ui.test.performClick
 import androidx.compose.ui.test.performScrollTo
 import androidx.compose.ui.unit.Density
 import androidx.lifecycle.SavedStateHandle
@@ -25,6 +28,7 @@ import com.motionsalt.upscaler.MsuApp
 import com.motionsalt.upscaler.R
 import com.motionsalt.upscaler.data.*
 import com.motionsalt.upscaler.ui.theme.MsTheme
+import com.motionsalt.upscaler.ui.theme.NavStyle
 import com.motionsalt.upscaler.ui.theme.ThemeChoice
 import java.io.ByteArrayOutputStream
 import java.io.File
@@ -185,10 +189,62 @@ class AllScreensCoverageTest {
     }
 
     @Test fun settingsDark() = render("settings-dark", ThemeChoice.Dark, verify = {
+        compose.onNodeWithText(app().getString(R.string.set_nav_style)).assertIsDisplayed()
+        compose.onNodeWithText(NavStyle.Floating.label).assertIsDisplayed()
         compose.onNodeWithText(app().getString(R.string.about_model)).performScrollTo().assertIsDisplayed()
         compose.onNodeWithText(app().getString(R.string.about_version, BuildConfig.VERSION_NAME)).performScrollTo().assertIsDisplayed()
     }) {
         SettingsScreen(AppViewModel(app(), SavedStateHandle()), SessionState(phase = Phase.Connected, health = health(), reachable = true), {}, {})
+    }
+
+    @Test fun shellFloatingDark() {
+        val vm = AppViewModel(app(), SavedStateHandle()).apply { selectNavStyle(NavStyle.Floating) }
+        render("shell-floating-dark", ThemeChoice.Dark, verify = {
+            compose.onNodeWithTag("floating_nav_bar").assertIsDisplayed()
+            compose.onNodeWithText(app().getString(R.string.nav_jobs)).performClick()
+            compose.waitForIdle()
+            compose.onNodeWithText(app().getString(R.string.nav_jobs)).assertIsSelected()
+            assertTrue("expected Jobs tab", vm.dest == Dest.Jobs)
+        }) {
+            Shell(vm, SessionState(phase = Phase.Connected, health = health(), jobs = emptyList(), reachable = true))
+        }
+    }
+
+    @Test fun shellFloatingLight() {
+        val vm = AppViewModel(app(), SavedStateHandle()).apply {
+            selectNavStyle(NavStyle.Floating)
+            go(Dest.Settings)
+        }
+        render("shell-floating-light", ThemeChoice.Light, verify = {
+            compose.onNodeWithTag("floating_nav_bar").assertIsDisplayed()
+            compose.onNodeWithText(NavStyle.Floating.label).assertIsSelected()
+        }) {
+            Shell(vm, SessionState(phase = Phase.Connected, health = health(), jobs = emptyList(), reachable = true))
+        }
+    }
+
+    @Test fun shellFloating200Pct() {
+        val vm = AppViewModel(app(), SavedStateHandle()).apply { selectNavStyle(NavStyle.Floating) }
+        render("shell-floating-200pct", ThemeChoice.Dark, fontScale = 2f, verify = {
+            compose.onNodeWithTag("floating_nav_bar").assertIsDisplayed()
+        }) {
+            Shell(vm, SessionState(phase = Phase.Connected, health = health(), jobs = emptyList(), reachable = true))
+        }
+    }
+
+    @Test fun settingsSwitchesToFloatingBar() {
+        val vm = AppViewModel(app(), SavedStateHandle()).apply {
+            selectNavStyle(NavStyle.Docked)
+            go(Dest.Settings)
+        }
+        render("settings-floating-toggle", ThemeChoice.Dark, verify = {
+            compose.onNodeWithText(NavStyle.Floating.label).performClick()
+            compose.waitForIdle()
+            compose.onNodeWithTag("floating_nav_bar").assertIsDisplayed()
+            assertTrue("expected Floating navStyle", vm.navStyle == NavStyle.Floating)
+        }) {
+            Shell(vm, SessionState(phase = Phase.Connected, health = health(), jobs = emptyList(), reachable = true))
+        }
     }
 
     @Test fun settingsLight() = render("settings-light", ThemeChoice.Light) {

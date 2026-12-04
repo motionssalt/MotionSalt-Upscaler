@@ -91,6 +91,7 @@ val MsShapes = Shapes(
 )
 
 enum class ThemeChoice(val label: String) { Dark("Dark"), Light("Light"), System("System") }
+enum class NavStyle(val label: String) { Docked("Docked"), Floating("Floating") }
 
 @Composable
 fun MsTheme(choice: ThemeChoice = ThemeChoice.Dark, dynamic: Boolean = false, content: @Composable () -> Unit) {
