@@ -307,5 +307,61 @@
       "name": "wip/ui",
       "status": "merged into main at completion of ui_round_1"
     }
+  },
+  "fix_round_tunnel": {
+    "status": "in_progress",
+    "branch": "fix/tunnel",
+    "rollback_tag": "notebook-stable-20261204",
+    "queue": [
+      {
+        "id": "T0",
+        "title": "Preparation",
+        "status": "done",
+        "notes": "Branch fix/tunnel, tag notebook-stable-20261204 pushed, redacted prompt at docs/TUNNEL_HARDENING_PROMPT.md, code read, findings logged."
+      },
+      {
+        "id": "T1",
+        "title": "Diagnosis and research",
+        "status": "pending",
+        "notes": ""
+      },
+      {
+        "id": "T2",
+        "title": "Binary integrity and the strategy chain",
+        "status": "pending",
+        "notes": ""
+      },
+      {
+        "id": "T3",
+        "title": "Watchdog and re-run safety",
+        "status": "pending",
+        "notes": ""
+      },
+      {
+        "id": "T4",
+        "title": "Notebook hardening and the cards",
+        "status": "pending",
+        "notes": ""
+      },
+      {
+        "id": "T5",
+        "title": "Docs",
+        "status": "pending",
+        "notes": ""
+      },
+      {
+        "id": "T6",
+        "title": "Merge and verify on main",
+        "status": "pending",
+        "notes": ""
+      }
+    ],
+    "decisions": [],
+    "known_issues": [],
+    "next_steps": [
+      "T1: fake cloudflared, redacted capture, classifier, research"
+    ],
+    "last_updated": "2026-12-04T21:59:51.946592Z",
+    "last_session_note": "Round started."
   }
 }
