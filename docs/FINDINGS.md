@@ -261,3 +261,6 @@ Never delete or rewrite old entries; a wrong finding gets a new entry saying so.
 
 ## 2026-12-04 — Manual-clock follow-up (run 47247103985)
 - Failure moved to the code-field lookup: with autoAdvance=false a click does not recompose by itself, so the test must waitFor a marker string (go_to_colab) after navigation before looking for nodes. Pushed; rerun pending.
+
+## 2026-12-04 — Run 47247564498 (13m35s, hung)
+- Step log shows the pairing test now passes connect, setup (quiet/failed/retry/done), notification repost check and disconnect, then blocks at waitFor "Ready to upscale" after delivering the deep-link intent via reflected onNewIntent. A single call blocks past the 20 s wall-clock deadline. Added a watchdog thread that writes the test thread stack into steps.log after 30 s without progress; per-test timeout lowered to 5 min.

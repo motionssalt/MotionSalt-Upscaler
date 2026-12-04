@@ -59,7 +59,22 @@ class PairingIntegrationTest {
         fun label(id: Int) = compose.activity.getString(id)
         fun node(id: Int) = compose.onNodeWithText(label(id))
         val steps = File("build/outputs/ui-screens/steps.log").also { it.parentFile?.mkdirs(); it.writeText("") }
-        fun step(text: String) { steps.appendText("${System.currentTimeMillis() % 1_000_000} $text\n") }
+        @Volatile var lastStep = System.currentTimeMillis()
+        val testThread = Thread.currentThread()
+        fun step(text: String) { lastStep = System.currentTimeMillis(); steps.appendText("${System.currentTimeMillis() % 1_000_000} $text\n") }
+        Thread {
+            var dumped = false
+            while (!dumped) {
+                Thread.sleep(5_000)
+                if (System.currentTimeMillis() - lastStep > 30_000) {
+                    dumped = true
+                    steps.appendText("WATCHDOG no progress for 30s; test thread stack:\n" + testThread.stackTrace.take(40).joinToString("\n") { "  at $it" } + "\n")
+                    Thread.getAllStackTraces().filterKeys { it.name.contains("main", true) || it.name.contains("Compose", true) }.forEach { (t, st) ->
+                        steps.appendText("THREAD ${t.name}\n" + st.take(25).joinToString("\n") { "  at $it" } + "\n")
+                    }
+                }
+            }
+        }.apply { isDaemon = true }.start()
         // Infinite animations (wavy progress, shimmer) never go idle, so drive the clock by hand.
         compose.mainClock.autoAdvance = false
         fun waitFor(id: Int) {

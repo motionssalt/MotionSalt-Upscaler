@@ -59,7 +59,7 @@ dependencies {
 
 android.testOptions.unitTests.isIncludeAndroidResources = true
 android.testOptions.unitTests.all {
-    it.timeout.set(Duration.ofMinutes(12))
+    it.timeout.set(Duration.ofMinutes(5))
     it.testLogging {
         events("started", "passed", "failed", "skipped")
         showStandardStreams = false
