@@ -59,14 +59,14 @@ class PairingIntegrationTest {
         fun label(id: Int) = compose.activity.getString(id)
         fun node(id: Int) = compose.onNodeWithText(label(id))
         val steps = File("build/outputs/ui-screens/steps.log").also { it.parentFile?.mkdirs(); it.writeText("") }
-        @Volatile var lastStep = System.currentTimeMillis()
+        val lastStep = java.util.concurrent.atomic.AtomicLong(System.currentTimeMillis())
         val testThread = Thread.currentThread()
-        fun step(text: String) { lastStep = System.currentTimeMillis(); steps.appendText("${System.currentTimeMillis() % 1_000_000} $text\n") }
+        fun step(text: String) { lastStep.set(System.currentTimeMillis()); steps.appendText("${System.currentTimeMillis() % 1_000_000} $text\n") }
         Thread {
             var dumped = false
             while (!dumped) {
                 Thread.sleep(5_000)
-                if (System.currentTimeMillis() - lastStep > 30_000) {
+                if (System.currentTimeMillis() - lastStep.get() > 30_000) {
                     dumped = true
                     steps.appendText("WATCHDOG no progress for 30s; test thread stack:\n" + testThread.stackTrace.take(40).joinToString("\n") { "  at $it" } + "\n")
                     Thread.getAllStackTraces().filterKeys { it.name.contains("main", true) || it.name.contains("Compose", true) }.forEach { (t, st) ->
