@@ -57,6 +57,12 @@ dependencies {
 
 android.testOptions.unitTests.isIncludeAndroidResources = true
 android.testOptions.unitTests.all {
+    it.timeout.set(java.time.Duration.ofMinutes(12))
+    it.testLogging {
+        events("started", "passed", "failed", "skipped")
+        showStandardStreams = false
+        exceptionFormat = org.gradle.api.tasks.testing.logging.TestExceptionFormat.SHORT
+    }
     it.systemProperty("roborazzi.test.record", "true")
     it.systemProperty("robolectric.dependency.repo.url", "https://maven-central.storage-download.googleapis.com/maven2/")
 }
