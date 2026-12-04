@@ -42,6 +42,7 @@ class PairingIntegrationTest {
                 "/setup/status" -> 200 to """{"state":"$phase","percent":28,"steps":[{"id":"deps","title":"Install dependencies","state":"$phase","percent":28}]}"""
                 "/setup/start" -> { setup.set("running"); 200 to "{}" }
                 "/setup/retry" -> { setup.set("done"); 200 to "{}" }
+                "/capabilities" -> 200 to """{"features":{"pause":false}}"""
                 "/jobs" -> 200 to """{"jobs":[]}"""
                 else -> 404 to "{}"
             }

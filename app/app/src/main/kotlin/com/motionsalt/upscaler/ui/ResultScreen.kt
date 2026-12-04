@@ -71,6 +71,7 @@ private fun ResultBody(job: Job, pair: Pairing) {
     val saved = remember(job.id, dl[key]) { Downloads.saved(ctx, pair, job.id) }
     val state = downloadUi(dl[key], saved)
     val temp by JobActions.temp.collectAsStateValue()
+    var confirmShare by remember(job.id) { mutableStateOf<Boolean?>(null) }
     LaunchedEffect(job.id) { JobActions.loadTemp(job.id) }
     Column(Modifier.verticalScroll(rememberScrollState()).padding(horizontal = 16.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {
         if (job.outputKind == "image") ImageResult(pair, job) else VideoResult(pair, job)
@@ -88,10 +89,16 @@ private fun ResultBody(job: Job, pair: Pairing) {
                 Modifier.fillMaxWidth().testTag("download"), icon = MsIcons.Download, large = true, loading = state == DownloadUi.Running, loadingText = stringResource(R.string.res_downloading),
             )
         }
-        TempLinkCard(temp[job.id] ?: TempLink.idle, { JobActions.createTemp(job.id, it) }, { url ->
+        TempLinkCard(temp[job.id] ?: TempLink.idle, { confirmShare = it }, { url ->
             copyToClipboard(ctx, "link", url); scope.launch { snack.showSnackbar(ctx.getString(R.string.res_temp_copied)) }
         }, { url -> shareText(ctx, job.outputName ?: "MotionSalt", url) })
         Spacer(Modifier.height(16.dp))
+    }
+    confirmShare?.let { force ->
+        MsSheet({ confirmShare = null }, stringResource(R.string.res_share_confirm_title), stringResource(R.string.res_share_confirm_body)) {
+            MsButton(stringResource(R.string.res_temp_create), { confirmShare = null; JobActions.createTemp(job.id, force) }, Modifier.fillMaxWidth(), large = true)
+            MsButton(stringResource(R.string.preset_cancel), { confirmShare = null }, Modifier.fillMaxWidth(), BtnStyle.Text)
+        }
     }
 }
 

@@ -200,3 +200,7 @@ Never delete or rewrite old entries; a wrong finding gets a new entry saying so.
 ## 2026-12-04 — Session integration and platform constraint
 - Added a Robolectric test with an authenticated loopback HTTP fixture for entry, manual code, deep-link dispatch, setup start/failure/retry, session loss and foreground-service start/stop intents. Native QR scanner and OEM process survival are not simulated by this test. Run 47234670278 exercised the expanded U3 gallery and actual MainActivity launch without a U3 failure; overall run is red due to the prior three assertions.
 - Android 14+ explicitly allows a user to dismiss ordinary ongoing notifications while unlocked (https://developer.android.com/about/versions/14/behavior-changes-all). Service may mark the notification ongoing; it cannot guarantee an unswipeable notification across supported Android versions. Do not relabel the service type as media playback to bypass this policy. This is a platform limit, not a test pass.
+
+## 2026-12-04 — Colab CI and job capability fixes
+- Backend/Chromium run 47235141176 passed, including release-frozen core check and sandboxed pairing card render. No live cloud credentials or runtime were used.
+- Job detail now uses the server's advertised pause capability instead of offering an action the current backend answers with HTTP 501; Resume remains available if the backend reports a paused job. GPU telemetry is shown alongside fps/ETA. Result sharing now explicitly confirms before uploading to a third-party host. Pending Android CI.

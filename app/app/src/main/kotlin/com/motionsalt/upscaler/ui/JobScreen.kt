@@ -79,6 +79,7 @@ private fun JobBody(s: SessionState, job: Job, u: JobActionsUi) {
                 StatTile(MsIcons.Bolt, job.fps?.let { stringResource(R.string.jd_fps, "%.1f".format(java.util.Locale.US, it)) } ?: "–", stringResource(R.string.jd_tile_speed), tile)
                 StatTile(MsIcons.Timer, Fmt.eta(job.etaS) ?: "–", stringResource(R.string.jd_tile_left), tile)
                 StatTile(MsIcons.History, job.elapsedS?.let { Fmt.duration(it) } ?: "–", stringResource(R.string.jd_tile_elapsed), tile)
+                StatTile(MsIcons.Bolt, (s.beat?.gpuUtil ?: s.health?.gpu?.util)?.let { "$it%" } ?: "–", stringResource(R.string.tile_gpu), tile)
                 StatTile(MsIcons.Movie, if (job.frame != null && job.frames != null) stringResource(R.string.jd_frames_of, job.frame.toString(), job.frames.toString()) else "–", stringResource(R.string.jd_tile_frames), tile)
             }
             s.latestLine?.let { line ->
@@ -93,7 +94,7 @@ private fun JobBody(s: SessionState, job: Job, u: JobActionsUi) {
         }
         when {
             job.active -> {
-                if (job.state != "queued") MsButton(
+                if (job.state != "queued" && (s.canPause == true || job.state == "paused")) MsButton(
                     stringResource(if (job.state == "paused") R.string.jd_resume else R.string.jd_pause), { run(if (job.state == "paused") "resume" else "pause") },
                     Modifier.fillMaxWidth().testTag("pause_resume"), BtnStyle.Tonal, MsIcons.Pause, loading = busy == "pause" || busy == "resume", loadingText = stringResource(R.string.jd_working),
                 )

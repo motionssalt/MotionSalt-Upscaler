@@ -52,6 +52,7 @@ data class SessionState(
     val finishedJobId: String? = null,
     val reconnecting: Boolean = false,
     val reconnectFailed: Boolean = false,
+    val canPause: Boolean? = null,
 ) {
     val activeJob: Job? get() = jobs?.firstOrNull { it.active }
     fun snapshot(nowMs: Long = System.currentTimeMillis()) = SessionSnapshot(
@@ -160,10 +161,11 @@ object SessionRepository {
                 if (h.sessionId != pair.id) throw ApiFailure(WRONG)
                 val cur = _state.value
                 val setup = if (h.setupState != "done" || cur.setup?.state != "done") runCatching { SetupStatus.parse(Api.call(pair, "/setup/status")) }.getOrNull() ?: cur.setup else cur.setup
-                val jobs = runCatching { Api.call(pair, "/jobs").a("jobs").map(Job::parse) }.getOrNull() ?: cur.jobs ?: emptyList()
-                val finished = cur.activeJob?.id?.let { id -> jobs.firstOrNull { it.id == id && it.state == "completed" }?.id } ?: cur.finishedJobId
+                val jobs = runCatching { Api.call(pair, "/jobs").a("jobs").map(Job::parse) }.getOrNull() ?: cur.jobs
+                val canPause = cur.canPause ?: runCatching { Api.call(pair, "/capabilities").optJSONObject("features")?.optBoolean("pause", false) }.getOrNull()
+                val finished = cur.activeJob?.id?.let { id -> jobs?.firstOrNull { it.id == id && it.state == "completed" }?.id } ?: cur.finishedJobId
                 failures = 0; deadStreak = 0
-                _state.update { it.copy(health = h, setup = setup, jobs = jobs, reachable = true, failures = 0, lastOkMs = System.currentTimeMillis(), finishedJobId = finished) }
+                _state.update { it.copy(health = h, setup = setup, jobs = jobs, reachable = true, failures = 0, lastOkMs = System.currentTimeMillis(), finishedJobId = finished, canPause = canPause) }
             } catch (e: CancellationException) { throw e } catch (e: ApiFailure) {
                 failures++
                 deadStreak = if (e.http != null && e.http in DEAD_HTTP) deadStreak + 1 else 0

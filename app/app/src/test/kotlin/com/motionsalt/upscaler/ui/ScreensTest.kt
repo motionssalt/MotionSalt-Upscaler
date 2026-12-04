@@ -60,7 +60,7 @@ private fun job(state: String, pct: Double? = 42.0, error: String? = null, outpu
       "error":${if (error != null) "{\"code\":\"x\",\"message\":\"$error\"}" else "null"},
       "output":${if (output) "{\"filename\":\"clip-4k.mp4\",\"size_bytes\":184000000,\"kind\":\"video\",\"mime\":\"video/mp4\"}" else "null"}}""",
 ))
-private fun session(vararg jobs: Job, line: String? = "INFO engine: frame 420/1000") = SessionState(phase = Phase.Connected, jobs = jobs.toList(), latestLine = line, reachable = true)
+private fun session(vararg jobs: Job, line: String? = "INFO engine: frame 420/1000") = SessionState(phase = Phase.Connected, jobs = jobs.toList(), latestLine = line, reachable = true, canPause = true)
 
 @RunWith(RobolectricTestRunner::class)
 @GraphicsMode(GraphicsMode.Mode.NATIVE)

@@ -265,7 +265,7 @@
         "id": "U10",
         "title": "Colab connect card",
         "status": "in_progress",
-        "notes": "Implemented; 63 local backend tests and 390px sandboxed Chromium checks passed; ten light/dark screenshots committed. GitHub Actions and live Colab/Android dispatch and cold-start not yet verified."
+        "notes": "Implemented; 63 local backend tests and 390px sandboxed Chromium checks passed; ten light/dark screenshots committed. GitHub Actions and live Colab/Android dispatch and cold-start not yet verified. Backend/Chromium Actions run 47235141176 passed. Real Colab/Brave measurements still open."
       },
       {
         "id": "U11",

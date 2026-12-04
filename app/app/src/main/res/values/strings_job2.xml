@@ -65,4 +65,6 @@
     <string name="jobs_delete_title">Delete this job?</string>
     <string name="jobs_delete_body">The output file is removed from Colab. A downloaded copy on your phone stays.</string>
     <string name="jobs_filter_all">All</string>
+    <string name="res_share_confirm_title">Upload this result?</string>
+    <string name="res_share_confirm_body">This sends a copy to a third-party host. Anyone with the link can access it until it expires. Download instead to keep the file on your phone.</string>
 </resources>
