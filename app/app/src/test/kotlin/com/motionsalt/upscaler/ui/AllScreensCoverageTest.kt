@@ -120,7 +120,7 @@ class AllScreensCoverageTest {
     }) { ConnectScreen(SessionState(phase = Phase.Connecting, fromDeepLink = true), null, {}, {}, {}, {}) }
 
     @Test fun connectError() = render("connect-error", ThemeChoice.Dark, verify = {
-        compose.onNodeWithText(app().getString(R.string.err_unreachable)).assertExists()
+        compose.onAllNodesWithText(app().getString(R.string.err_unreachable)).onFirst().assertExists()
     }) { ConnectScreen(SessionState(issue = ConnectIssue.Unreachable), null, {}, {}, {}, {}) }
 
     @Test fun connect200Pct() = render("connect-200pct", ThemeChoice.Dark, fontScale = 2f) {

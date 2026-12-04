@@ -79,6 +79,7 @@ class PairingIntegrationTest {
             val end = System.currentTimeMillis() + 20_000
             while (compose.onAllNodesWithText(label(id)).fetchSemanticsNodes().isEmpty()) {
                 check(System.currentTimeMillis() < end) { "Timed out waiting for '${label(id)}'" }
+                shadowOf(app.mainLooper).idle()
                 compose.mainClock.advanceTimeBy(100)
                 Thread.sleep(20)
             }
