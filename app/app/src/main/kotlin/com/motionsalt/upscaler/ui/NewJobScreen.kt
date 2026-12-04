@@ -135,7 +135,7 @@ private fun FrameCard(w: WorkState, a: NewJobActions) {
             val desc = stringResource(R.string.frame_slider)
             var drag by remember(w.source?.id) { mutableFloatStateOf(w.t.toFloat()) }
             LaunchedEffect(w.t) { drag = w.t.toFloat() }
-            val scrubber = remember(w.source?.id, duration) { SliderState(value = w.t.toFloat(), valueRange = 0f..duration.toFloat()) }
+            val scrubber = remember(w.source?.id, duration) { SliderState(value = w.t.toFloat(), trackRange = 0f..duration.toFloat()) }
             SideEffect { scrubber.value = drag }
             val accent = MaterialTheme.colorScheme.primary
             val trackColor = MaterialTheme.colorScheme.surfaceContainerHighest
