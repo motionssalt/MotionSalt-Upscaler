@@ -228,3 +228,26 @@ def test_events_are_logged_to_the_bus(h):
     text = " ".join(str(e) for e in (events[0] if isinstance(events, tuple) else events))
     assert "Tunnel ready via Fake provider" in text
     assert SECRET not in text
+
+
+def test_unwritable_content_dir_falls_back_to_a_temp_dir(h, monkeypatch):
+    """Outside Colab (or on a read-only disk) /content cannot be created: the session must still start."""
+    bad = "/proc/msu-no-such-dir/content"
+    assert colab.usable_dir(bad) != bad
+    used = []
+    real_registry = colab.Registry
+    monkeypatch.setattr(colab, "Registry", lambda directory: used.append(directory) or real_registry(directory))
+
+    def opener(port, **kw):
+        return h.tunnel(port)
+
+    def on_card(card):
+        if state_of(card) == "connected":
+            code = decode_code(re.search(r'value="(MSU1\.[^"]+)"', card).group(1))
+            requests.post(code["url"] + "/api/v1/shutdown", headers={"Authorization": "Bearer " + code["token"]}, timeout=5)
+    h.hooks.append(on_card)
+    colab.run(content_dir=bad, log_dir=bad + "/logs", display_card=h.collect, opener=opener,
+              ensure_binary=lambda d, log=None: ("/fake/cloudflared", "cloudflared version fake"),
+              probe=lambda: {"udp_egress": {"ok": True, "detail": "fake"}})
+    assert "connected" in h.states and "error" not in h.states
+    assert used and used[0] != bad

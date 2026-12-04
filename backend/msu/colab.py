@@ -4,6 +4,8 @@
 numbered steps and a redacted "Copy diagnostics" text. There is no provider choice: the chain
 (cloudflared http2, cloudflared quic, pinggy, localhost.run) runs by itself, in order.
 """
+import os
+import tempfile
 import threading
 import time
 import urllib.request
@@ -28,6 +30,20 @@ def _default_display():
         return lambda card: None
 
 
+def usable_dir(preferred, fallback_prefix="msu-content-"):
+    """`preferred` if it can be created and written, else a private temp dir (so a missing or read-only
+    /content, e.g. outside Colab, never stops the session)."""
+    try:
+        os.makedirs(preferred, exist_ok=True)
+        probe = os.path.join(preferred, f".msu-write-test-{os.getpid()}")
+        with open(probe, "w") as handle:
+            handle.write("ok")
+        os.remove(probe)
+        return str(preferred)
+    except OSError:
+        return tempfile.mkdtemp(prefix=fallback_prefix)
+
+
 def run(binary=None, *, content_dir="/content", log_dir="/content/logs", display_card=None, wait=True,
         boot=None, started=None, timeouts=None, opener=None, ensure_binary=None, probe=None,
         poll_every=1.0, keeper_options=None, sleep=time.sleep):
@@ -37,6 +53,11 @@ def run(binary=None, *, content_dir="/content", log_dir="/content/logs", display
     boot: facts from the notebook for diagnostics and cards (ref, ref_note, stages, gpu, note).
     opener/ensure_binary/probe: injection points for tests; production uses the real ones.
     """
+    original_content = str(content_dir)
+    content_dir = usable_dir(original_content)
+    if content_dir != original_content and str(log_dir).startswith(original_content):
+        log_dir = content_dir + str(log_dir)[len(original_content):]
+    log_dir = usable_dir(log_dir, "msu-logs-") if not os.path.isdir(log_dir) else log_dir
     boot = dict(boot or {})
     started = time.monotonic() if started is None else started
     display_card = display_card or _default_display()
