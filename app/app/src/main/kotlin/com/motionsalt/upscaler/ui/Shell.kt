@@ -20,6 +20,8 @@ import com.motionsalt.upscaler.R
 import com.motionsalt.upscaler.data.SessionRepository
 import com.motionsalt.upscaler.data.SessionState
 import com.motionsalt.upscaler.ui.components.*
+import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import com.motionsalt.upscaler.data.Workspace
 import kotlinx.coroutines.flow.collect
 
 private class NavItem(val dest: Dest, val label: Int, val icon: ImageVector)
@@ -73,6 +75,7 @@ private fun Screens(vm: AppViewModel, s: SessionState, target: Any, askDisconnec
         Dest.Home -> HomeScreen(s, { vm.push(Push.Setup) }, { vm.go(Dest.NewJob) }, { vm.go(Dest.Logs) }, { vm.push(Push.SelfTest) }, { vm.push(Push.JobDetail(it)) }, askDisconnect)
         Dest.Settings -> SettingsScreen(vm, s, { vm.push(Push.SelfTest) }, askDisconnect)
         Push.Setup -> SetupScreen(s, { vm.back() }, { vm.go(Dest.Logs) }, { vm.go(Dest.NewJob) })
+        Dest.NewJob -> NewJobHost(vm, s)
         else -> ComingSoon(target.toString())
     }
 }
@@ -80,4 +83,18 @@ private fun Screens(vm: AppViewModel, s: SessionState, target: Any, askDisconnec
 @Composable
 fun ComingSoon(name: String) {
     Column(Modifier.fillMaxSize()) { AppTopBar(name); StateBlock(MsIcons.Timer, name, "Not built yet in this branch.") }
+}
+
+@Composable
+private fun NewJobHost(vm: AppViewModel, s: SessionState) {
+    val w by Workspace.state.collectAsStateWithLifecycle()
+    LaunchedEffect(Unit) { Workspace.loadCaps() }
+    val actions = remember {
+        NewJobActions(
+            Workspace::setUrl, Workspace::loadSource, Workspace::clearSource, Workspace::loadFrame, Workspace::preview, Workspace::clearPreview,
+            Workspace::setParam, Workspace::resetParams, Workspace::retryCaps, Workspace::savePreset, Workspace::applyPreset, Workspace::renamePreset,
+            Workspace::deletePreset, { Workspace.startJob { id -> if (id != null) vm.push(Push.JobDetail(id)) } }, { vm.push(Push.Setup) },
+        )
+    }
+    NewJobScreen(w, s.health?.setupState == "done", actions)
 }
