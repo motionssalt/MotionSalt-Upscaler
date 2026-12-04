@@ -219,7 +219,7 @@ class ScreensTest {
     }
     @Test fun jobsListGroupsActiveAndFinished() {
         ui { JobsScreen(session(job("running"), Job.parse(JSONObject("""{"id":"j2","state":"completed","created_at":1759990000,"output":{"filename":"old.mp4","size_bytes":1000000}}"""))), {}, {}, {}) }
-        compose.onNodeWithText("In progress").assertExists(); compose.onNodeWithTag("jobs_list").performScrollToNode(hasText("Finished")); compose.onNodeWithText("Finished").assertIsDisplayed(); shot("jobs-list")
+        compose.onNodeWithText("In progress").assertExists(); compose.onNodeWithTag("jobs_list").performScrollToNode(hasTestTag("finished_jobs_heading")); compose.onNodeWithTag("finished_jobs_heading").assertIsDisplayed(); shot("jobs-list")
     }
     @Test fun jobsEmptyAndLoading() { ui { JobsScreen(session(), {}, {}, {}) }; compose.onNodeWithText("No jobs yet").assertExists(); shot("jobs-empty") }
     @Test fun jobsLoadingShowsSkeletons() { ui { JobsScreen(SessionState(phase = Phase.Connected, jobs = null), {}, {}, {}) }; shot("jobs-loading") }

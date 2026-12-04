@@ -28,9 +28,9 @@ fun JobsScreen(s: SessionState, onOpen: (Job) -> Unit, onDelete: (String) -> Uni
                 jobs.isEmpty() -> StateBlock(MsIcons.Movie, stringResource(R.string.jobs_empty_title), stringResource(R.string.jobs_empty_body), primary = stringResource(R.string.jd_new_job) to onNewJob)
                 else -> LazyColumn(Modifier.testTag("jobs_list"), contentPadding = PaddingValues(horizontal = 16.dp, vertical = 4.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) {
                     val active = jobs.filter { it.active }; val done = jobs.filterNot { it.active }
-                    if (active.isNotEmpty()) item { SectionLabel(stringResource(R.string.jobs_active)) }
+                    if (active.isNotEmpty()) item { SectionLabel(stringResource(R.string.jobs_active), "active_jobs_heading") }
                     items(active, key = { it.id }) { JobRow(it, onOpen, null) }
-                    if (done.isNotEmpty()) item { SectionLabel(stringResource(R.string.jobs_finished)) }
+                    if (done.isNotEmpty()) item { SectionLabel(stringResource(R.string.jobs_finished), "finished_jobs_heading") }
                     items(done, key = { it.id }) { JobRow(it, onOpen) { deleting = it } }
                     item { Spacer(Modifier.height(16.dp)) }
                 }
@@ -46,7 +46,7 @@ fun JobsScreen(s: SessionState, onOpen: (Job) -> Unit, onDelete: (String) -> Uni
 }
 
 @Composable
-private fun SectionLabel(text: String) = Text(text, Modifier.padding(top = 8.dp), style = MaterialTheme.typography.titleSmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+private fun SectionLabel(text: String, tag: String) = Text(text, Modifier.testTag(tag).padding(top = 8.dp), style = MaterialTheme.typography.titleSmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
 
 @Composable
 private fun JobRow(j: Job, onOpen: (Job) -> Unit, onDelete: (() -> Unit)?) {

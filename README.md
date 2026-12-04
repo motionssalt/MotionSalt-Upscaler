@@ -28,6 +28,10 @@ Colab free-tier GPU allocation, idle timeouts, runtime length, and network throu
 
 See [Architecture](docs/ARCHITECTURE.md), [API contract](docs/API.md), and [build history](https://github.com/motionssalt/MotionSalt-Upscaler/actions).
 
+## UI rebuild previews (work in progress)
+
+Representative JVM captures: [Preview comparison fixture](docs/ui/screens/newjob-preview-ready.png), [Job progress](docs/ui/screens/job-running.png), and [Log viewer](docs/ui/screens/logs-50k.png). See the [Colab card captures](docs/ui/colab) and [verification status](docs/UI_VERIFICATION.md). These are fixture renders, not screenshots of a published APK.
+
 ## Legacy (Gradio)
 
 [![Open In Colab](https://colab.research.google.com/assets/colab-badge.svg)](https://colab.research.google.com/github/motionssalt/MotionSalt-Upscaler/blob/main/MotionSalt_Upscaler.ipynb)

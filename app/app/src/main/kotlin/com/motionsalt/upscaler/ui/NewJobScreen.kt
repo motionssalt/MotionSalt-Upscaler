@@ -1,7 +1,12 @@
+@file:OptIn(androidx.compose.material3.ExperimentalMaterial3Api::class)
+
 package com.motionsalt.upscaler.ui
 
 import androidx.compose.animation.animateContentSize
 import androidx.compose.foundation.Image
+import androidx.compose.foundation.background
+import androidx.compose.foundation.border
+import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.horizontalScroll
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.rememberScrollState
@@ -129,9 +134,18 @@ private fun FrameCard(w: WorkState, a: NewJobActions) {
             Text(stringResource(R.string.frame_time, Fmt.clock(w.t)), style = MaterialTheme.typography.labelLarge)
             val desc = stringResource(R.string.frame_slider)
             var drag by remember(w.source?.id) { mutableFloatStateOf(w.t.toFloat()) }
+            LaunchedEffect(w.t) { drag = w.t.toFloat() }
+            val accent = MaterialTheme.colorScheme.primary
+            val trackColor = MaterialTheme.colorScheme.surfaceContainerHighest
             Slider(
                 value = drag, onValueChange = { drag = it }, onValueChangeFinished = { a.onFrame(drag.toDouble()) },
                 valueRange = 0f..duration.toFloat(), modifier = Modifier.fillMaxWidth().heightIn(min = 48.dp).testTag("scrubber").semantics { stateDescription = desc + " " + Fmt.clock(drag.toDouble()) },
+                thumb = { Box(Modifier.size(24.dp).background(accent, CircleShape).border(2.dp, MaterialTheme.colorScheme.surface, CircleShape)) },
+                track = { slider ->
+                    Box(Modifier.fillMaxWidth().height(6.dp).clip(CircleShape).background(trackColor)) {
+                        Box(Modifier.fillMaxWidth((slider.value / duration.toFloat()).coerceIn(0f, 1f)).fillMaxHeight().background(accent))
+                    }
+                },
             )
         }
         PreviewSection(w, a)

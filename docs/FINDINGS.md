@@ -204,3 +204,7 @@ Never delete or rewrite old entries; a wrong finding gets a new entry saying so.
 ## 2026-12-04 — Colab CI and job capability fixes
 - Backend/Chromium run 47235141176 passed, including release-frozen core check and sandboxed pairing card render. No live cloud credentials or runtime were used.
 - Job detail now uses the server's advertised pause capability instead of offering an action the current backend answers with HTTP 501; Resume remains available if the backend reports a paused job. GPU telemetry is shown alongside fps/ETA. Result sharing now explicitly confirms before uploading to a third-party host. Pending Android CI.
+
+## 2026-12-04 — Android visual inspection and last history assertion
+- Run 47234934363 passed 39 of 40 app tests; the remaining history assertion matched both the Finished section and the Finished status pill. Added distinct test tags for headings. Retrieved its 30-shot artifact and confirmed the synthetic Before and After panes render visibly. This does not identify the exact cause of the original physical-phone failure.
+- The Android capture reproduced the hairline thumb complaint at time zero. The scrubber now supplies a round 24 dp thumb and separate 6 dp track with Material's native slider input/semantics and a 48 dp target. Requires a fresh Android capture. Earlier screenshots are labeled as regression evidence, not a signed release preview.

@@ -240,8 +240,8 @@
       {
         "id": "U6",
         "title": "New job and Preview (bug fix)",
-        "status": "pending",
-        "notes": ""
+        "status": "in_progress",
+        "notes": "See docs/UI_VERIFICATION.md and docs/FINDINGS.md for evidence and outstanding acceptance checks."
       },
       {
         "id": "U7",
@@ -252,14 +252,14 @@
       {
         "id": "U8",
         "title": "Logs",
-        "status": "pending",
-        "notes": ""
+        "status": "in_progress",
+        "notes": "See docs/UI_VERIFICATION.md and docs/FINDINGS.md for evidence and outstanding acceptance checks."
       },
       {
         "id": "U9",
         "title": "Result, downloads, temp link, history, settings, About",
-        "status": "pending",
-        "notes": ""
+        "status": "in_progress",
+        "notes": "See docs/UI_VERIFICATION.md and docs/FINDINGS.md for evidence and outstanding acceptance checks."
       },
       {
         "id": "U10",
@@ -270,8 +270,8 @@
       {
         "id": "U11",
         "title": "Polish, verification, release",
-        "status": "pending",
-        "notes": ""
+        "status": "in_progress",
+        "notes": "See docs/UI_VERIFICATION.md and docs/FINDINGS.md for evidence and outstanding acceptance checks."
       }
     ],
     "decisions": [
@@ -291,8 +291,9 @@
       "Android 14+ permits users to swipe away ordinary ongoing notifications; the app cannot guarantee an undismissable tile via public Android APIs."
     ],
     "next_steps": [
-      "Complete U3 screenshot and launch coverage before accepting the foundation.",
-      "U4–U11 remain unverified/incomplete; do not publish until all acceptance gates are met."
+      "Check latest Android CI and refresh test evidence on wip/ui.",
+      "Finish per-screen accessibility and fake-backend acceptance checks; verify actual Android/Colab constraints.",
+      "Publish only after the release acceptance gate passes."
     ],
     "last_updated": "2026-12-04",
     "last_session_note": "Colab card implementation and local browser evidence pushed; Android and backend CI verification ongoing.",
