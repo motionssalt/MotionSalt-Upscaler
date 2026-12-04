@@ -322,20 +322,20 @@
       {
         "id": "T1",
         "title": "Diagnosis and research",
-        "status": "pending",
-        "notes": ""
+        "status": "done",
+        "notes": "Fake cloudflared (backend/tests/fake_cloudflared.py), redacted ring-buffer capture + classifier (msu/tunnel_diag.py, table tests from real messages), research + provider probes (Actions runs 47434650861, 47435299472) logged in FINDINGS with sources."
       },
       {
         "id": "T2",
         "title": "Binary integrity and the strategy chain",
-        "status": "pending",
-        "notes": ""
+        "status": "done",
+        "notes": "msu/tunnel_bin.py (official latest + pinned 2026.3.0, ELF + --version check, backoff, cache) and msu/tunnel.py chain: cloudflared http2/IPv4, cloudflared quic, pinggy, localhost.run; /health reachability proof (401) with public-DNS route. Actions smoke run 47436312613 PASS for all four; serveo REJECTED (publickey auth now required). 47 unit tests."
       },
       {
         "id": "T3",
         "title": "Watchdog and re-run safety",
-        "status": "pending",
-        "notes": ""
+        "status": "in_progress",
+        "notes": "TunnelKeeper + Registry exist and passed the smoke kill test; integrating into msu.colab.run (re-run cleanup, free port, reconnect card) now."
       },
       {
         "id": "T4",
@@ -356,12 +356,21 @@
         "notes": ""
       }
     ],
-    "decisions": [],
+    "decisions": [
+      {
+        "when": "2026-12-04T22:19:10Z",
+        "decision": "Fallback providers in chain: pinggy then localhost.run; serveo excluded.",
+        "reason": "Actions run 47436312613: serveo got \"Permission denied (publickey,keyboard-interactive)\" (needs an account/key); the other two passed 401/200/websocket through the public URL."
+      }
+    ],
     "known_issues": [],
     "next_steps": [
-      "T1: fake cloudflared, redacted capture, classifier, research"
+      "T3: rewrite msu/colab.py to use open_tunnel + TunnelKeeper + kill_leftovers",
+      "T4: notebook rewrite, cards, diagnostics, tests, screenshots",
+      "T5 docs",
+      "T6 merge"
     ],
-    "last_updated": "2026-12-04T21:59:51.946592Z",
-    "last_session_note": "Round started."
+    "last_updated": "2026-12-04T22:19:10Z",
+    "last_session_note": "T1/T2 marked done; colab.py still imports removed open_quick/open_ngrok -> rewriting colab.py (T3) then notebook+cards (T4)."
   }
 }
