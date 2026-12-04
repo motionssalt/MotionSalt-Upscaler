@@ -77,6 +77,7 @@ private fun Screens(vm: AppViewModel, s: SessionState, target: Any, askDisconnec
         Dest.Settings -> SettingsScreen(vm, s, { vm.push(Push.SelfTest) }, askDisconnect)
         Push.Setup -> SetupScreen(s, { vm.back() }, { vm.go(Dest.Logs) }, { vm.go(Dest.NewJob) })
         Dest.NewJob -> NewJobHost(vm, s)
+        Dest.Logs -> LogsHost()
         Dest.Jobs -> JobsScreen(s, { j -> vm.push(if (j.state == "completed") Push.Result(j.id) else Push.JobDetail(j.id)) }, { JobActions.delete(it) }, { vm.go(Dest.NewJob) })
         is Push.JobDetail -> JobScreen(s, target.id, JobActionsUi(JobActions::act, { vm.back() }, { vm.push(Push.Result(it)) }, { vm.go(Dest.Logs) }, { vm.go(Dest.NewJob) }))
         is Push.Result -> ResultScreen(s, target.id, { vm.back() }, { vm.go(Dest.NewJob) })
@@ -101,4 +102,14 @@ private fun NewJobHost(vm: AppViewModel, s: SessionState) {
         )
     }
     NewJobScreen(w, s.health?.setupState == "done", actions)
+}
+
+@Composable
+private fun LogsHost() {
+    val id = SessionRepository.state.value.pairing?.id.orEmpty()
+    val src = remember(id) {
+        LogsSource({ f, before, n -> SessionRepository.logs.page(id, f, before, n) }, { f, out -> SessionRepository.logs.write(id, f, out) }, SessionRepository.logTick)
+    }
+    var beats by remember { mutableStateOf(SessionRepository.prefs.showHeartbeats) }
+    LogsScreen(src, beats) { beats = it; SessionRepository.prefs.showHeartbeats = it }
 }
