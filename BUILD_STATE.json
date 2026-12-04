@@ -340,8 +340,8 @@
       {
         "id": "T4",
         "title": "Notebook hardening and the cards",
-        "status": "in_progress",
-        "notes": "Done so far: card states (connecting w/ attempt+provider, reconnecting, failed w/ Copy diagnostics, stopped, note) in pairing_card.py; failure.py explanations. TODO: notebook rewrite, notebook test, card render test + screenshots."
+        "status": "done",
+        "notes": "Cards for every state (starting, connecting w/ attempt+provider, connected, reconnected, reconnecting, failed w/ real reason + Copy diagnostics, generic failure, stopped, backend-fallback note, no-GPU note) in pairing_card.py/failure.py; notebook cell rewritten: no #@param, no getpass/ngrok, MSU_REF override with silent fallback to main, staged+retried+time-bounded, never a traceback. Verified: backend-tests Actions run 47443506022 green (145 pytest incl. 12 notebook e2e tests with network/tunnel mocked; Chromium render of 10 states x light/dark at 390 px: no overflow, contrast>=4.5, buttons visible, copy fallbacks). 22 screenshots committed to docs/ui/colab/. Found+fixed via CI: colab.run assumed /content was writable (usable_dir fallback)."
       },
       {
         "id": "T5",
@@ -366,16 +366,19 @@
         "when": "2026-12-04T22:28:32Z",
         "decision": "colab.run(binary=None, ..., boot=, opener=, ensure_binary=, probe=) replaces run(binary, ngrok_token=...); cloudflared is resolved inside msu (tunnel_bin) instead of by the notebook.",
         "reason": "Fewer moving parts in the notebook, integrity checks live in tested backend code, a missing binary only disables the cloudflared strategies."
+      },
+      {
+        "when": "2026-12-04T23:09:17Z",
+        "decision": "colab.run falls back to a private temp dir when /content cannot be created or written.",
+        "reason": "CI notebook tests failed with PermissionError on /content; the same would break non-Colab or read-only runtimes."
       }
     ],
     "known_issues": [],
     "next_steps": [
-      "T4: rewrite notebooks/MotionSalt_Upscaler_App.ipynb cell",
-      "T4: notebook test (tests/test_notebook.py), card render test + screenshots in docs/ui/colab/",
-      "T5 docs",
-      "T6 merge"
+      "T5 docs (TROUBLESHOOTING.md + README section)",
+      "T6 merge to main, re-run smoke on main, merge main into wip/ui"
     ],
-    "last_updated": "2026-12-04T22:28:32Z",
-    "last_session_note": "T3 done; T4 in progress (cards done, notebook next)."
+    "last_updated": "2026-12-04T23:09:17Z",
+    "last_session_note": "T4 done and verified on Actions. Resume at T5."
   }
 }
