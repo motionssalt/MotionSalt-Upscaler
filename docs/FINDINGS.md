@@ -377,3 +377,5 @@ Never delete or rewrite old entries; a wrong finding gets a new entry saying so.
 ## 2026-12-04T23:09:17Z T4 DONE: card + notebook verified on Actions (run 47443506022 green); 22 screenshots in docs/ui/colab. Resume at T5.
 
 ## 2026-12-04T23:10:13Z T5 DONE: docs/TROUBLESHOOTING.md + README section + ARCHITECTURE wording. Next: T6 (final smoke on fix/tunnel, merge to main, smoke on main, merge into wip/ui).
+
+## 2026-12-04T23:12:24Z T6 pre-merge: final smoke on fix/tunnel (run 47444534456) PASS: cloudflared http2 9.9s, quic 6.5s, pinggy 1.4s, localhost.run 1.4s, chain via HTTP/2 6.0s, keeper kill-test pass, 0 leftovers; serveo REJECTED (publickey required). Report: reports/47444534456.md. backend-tests green at 66341ab (145 tests + Chromium cards). Merging fix/tunnel into main now; rollback = git reset main to tag notebook-stable-20261204 via a revert commit (never force-push).

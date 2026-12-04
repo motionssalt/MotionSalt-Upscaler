@@ -352,8 +352,8 @@
       {
         "id": "T6",
         "title": "Merge and verify on main",
-        "status": "pending",
-        "notes": ""
+        "status": "in_progress",
+        "notes": "Pre-merge checks green (backend-tests 66341ab, smoke 47444534456). Merging."
       }
     ],
     "decisions": [
@@ -378,6 +378,6 @@
       "T6: run full suite + smoke on fix/tunnel, merge to main, re-run smoke on main, merge main into wip/ui without touching app/, confirm parser tests"
     ],
     "last_updated": "2026-12-04T23:10:13Z",
-    "last_session_note": "T5 done. Resume at T6."
+    "last_session_note": "T6 in progress: smoke green on fix/tunnel, merging to main."
   }
 }
