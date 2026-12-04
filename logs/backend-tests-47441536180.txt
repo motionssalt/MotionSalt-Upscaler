@@ -1,0 +1,155 @@
+============================= test session starts ==============================
+platform linux -- Python 3.12.16, pytest-9.2.0, pluggy-1.7.0
+rootdir: /home/runner/work/MotionSalt-Upscaler/MotionSalt-Upscaler/backend
+configfile: pytest.ini
+testpaths: tests
+plugins: anyio-4.16.0
+collected 144 items
+
+tests/test_auth.py ...........                                           [  7%]
+tests/test_colab.py ...........                                          [ 15%]
+tests/test_connection.py .................                               [ 27%]
+tests/test_events.py .......                                             [ 31%]
+tests/test_heartbeat.py .......                                          [ 36%]
+tests/test_jobs.py .                                                     [ 37%]
+tests/test_logs_ws.py .....                                              [ 40%]
+tests/test_notebook.py .FFFFF
+
+=================================== FAILURES ===================================
+_________________ test_default_run_downloads_main_and_connects _________________
+
+fx = <test_notebook.Fixture object at 0x7f259033af00>
+
+    def test_default_run_downloads_main_and_connects(fx):
+        fx.run_cell()
+>       assert_clean_success(fx)
+
+tests/test_notebook.py:162: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+fx = <test_notebook.Fixture object at 0x7f259033af00>
+
+    def assert_clean_success(fx):
+>       assert fx.results and fx.results[0][1] == 200, (fx.states, re.sub(r"\s+", " ", re.sub(r"<[^>]+>", " ", fx.cards[-1]))[:1500] if fx.cards else None)
+E       AssertionError: (['starting', 'starting', 'error'], ' .msu-card{color-scheme:light dark;--surface:#f4fbf9;--raised:#e3f2ee;--edge:#658...us-visible,.msu-card summary:focus-visible,.msu-card input:focus-visible,.msu-card button:focus-visible{outline:3px s')
+E       assert ([])
+E        +  where [] = <test_notebook.Fixture object at 0x7f259033af00>.results
+
+tests/test_notebook.py:152: AssertionError
+_________________ test_no_gpu_warns_in_the_card_but_continues __________________
+
+fx = <test_notebook.Fixture object at 0x7f259a1471d0>
+
+    def test_no_gpu_warns_in_the_card_but_continues(fx):
+        fx.gpu = False
+        fx.run_cell()
+>       assert_clean_success(fx)
+
+tests/test_notebook.py:171: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+fx = <test_notebook.Fixture object at 0x7f259a1471d0>
+
+    def assert_clean_success(fx):
+>       assert fx.results and fx.results[0][1] == 200, (fx.states, re.sub(r"\s+", " ", re.sub(r"<[^>]+>", " ", fx.cards[-1]))[:1500] if fx.cards else None)
+E       AssertionError: (['starting', 'starting', 'error'], ' .msu-card{color-scheme:light dark;--surface:#f4fbf9;--raised:#e3f2ee;--edge:#658...us-visible,.msu-card summary:focus-visible,.msu-card input:focus-visible,.msu-card button:focus-visible{outline:3px s')
+E       assert ([])
+E        +  where [] = <test_notebook.Fixture object at 0x7f259a1471d0>.results
+
+tests/test_notebook.py:152: AssertionError
+_ test_junk_env_ref_falls_back_to_main[/content/New project 159 (2) (interpolated by Trufal Fps Booster).mp4] _
+
+fx = <test_notebook.Fixture object at 0x7f259a16f080>
+monkeypatch = <_pytest.monkeypatch.MonkeyPatch object at 0x7f259a16d640>
+value = '/content/New project 159 (2) (interpolated by Trufal Fps Booster).mp4'
+
+    @pytest.mark.parametrize("value", [FILE_PATH_REF, "/content/video.mp4", "..", "a b", "x" * 400, "../../etc/passwd", "-rf"])
+    def test_junk_env_ref_falls_back_to_main(fx, monkeypatch, value):
+        monkeypatch.setenv("MSU_REF", value)
+        fx.run_cell()
+>       assert_clean_success(fx)
+
+tests/test_notebook.py:179: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+fx = <test_notebook.Fixture object at 0x7f259a16f080>
+
+    def assert_clean_success(fx):
+>       assert fx.results and fx.results[0][1] == 200, (fx.states, re.sub(r"\s+", " ", re.sub(r"<[^>]+>", " ", fx.cards[-1]))[:1500] if fx.cards else None)
+E       AssertionError: (['starting', 'starting', 'error'], ' .msu-card{color-scheme:light dark;--surface:#f4fbf9;--raised:#e3f2ee;--edge:#658...us-visible,.msu-card summary:focus-visible,.msu-card input:focus-visible,.msu-card button:focus-visible{outline:3px s')
+E       assert ([])
+E        +  where [] = <test_notebook.Fixture object at 0x7f259a16f080>.results
+
+tests/test_notebook.py:152: AssertionError
+___________ test_junk_env_ref_falls_back_to_main[/content/video.mp4] ___________
+
+fx = <test_notebook.Fixture object at 0x7f259a1cc140>
+monkeypatch = <_pytest.monkeypatch.MonkeyPatch object at 0x7f259a1cc890>
+value = '/content/video.mp4'
+
+    @pytest.mark.parametrize("value", [FILE_PATH_REF, "/content/video.mp4", "..", "a b", "x" * 400, "../../etc/passwd", "-rf"])
+    def test_junk_env_ref_falls_back_to_main(fx, monkeypatch, value):
+        monkeypatch.setenv("MSU_REF", value)
+        fx.run_cell()
+>       assert_clean_success(fx)
+
+tests/test_notebook.py:179: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+fx = <test_notebook.Fixture object at 0x7f259a1cc140>
+
+    def assert_clean_success(fx):
+>       assert fx.results and fx.results[0][1] == 200, (fx.states, re.sub(r"\s+", " ", re.sub(r"<[^>]+>", " ", fx.cards[-1]))[:1500] if fx.cards else None)
+E       AssertionError: (['starting', 'starting', 'error'], ' .msu-card{color-scheme:light dark;--surface:#f4fbf9;--raised:#e3f2ee;--edge:#658...us-visible,.msu-card summary:focus-visible,.msu-card input:focus-visible,.msu-card button:focus-visible{outline:3px s')
+E       assert ([])
+E        +  where [] = <test_notebook.Fixture object at 0x7f259a1cc140>.results
+
+tests/test_notebook.py:152: AssertionError
+___________________ test_junk_env_ref_falls_back_to_main[..] ___________________
+
+fx = <test_notebook.Fixture object at 0x7f2590339f10>
+monkeypatch = <_pytest.monkeypatch.MonkeyPatch object at 0x7f2590338e90>
+value = '..'
+
+    @pytest.mark.parametrize("value", [FILE_PATH_REF, "/content/video.mp4", "..", "a b", "x" * 400, "../../etc/passwd", "-rf"])
+    def test_junk_env_ref_falls_back_to_main(fx, monkeypatch, value):
+        monkeypatch.setenv("MSU_REF", value)
+        fx.run_cell()
+>       assert_clean_success(fx)
+
+tests/test_notebook.py:179: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+fx = <test_notebook.Fixture object at 0x7f2590339f10>
+
+    def assert_clean_success(fx):
+>       assert fx.results and fx.results[0][1] == 200, (fx.states, re.sub(r"\s+", " ", re.sub(r"<[^>]+>", " ", fx.cards[-1]))[:1500] if fx.cards else None)
+E       AssertionError: (['starting', 'starting', 'error'], ' .msu-card{color-scheme:light dark;--surface:#f4fbf9;--raised:#e3f2ee;--edge:#658...us-visible,.msu-card summary:focus-visible,.msu-card input:focus-visible,.msu-card button:focus-visible{outline:3px s')
+E       assert ([])
+E        +  where [] = <test_notebook.Fixture object at 0x7f2590339f10>.results
+
+tests/test_notebook.py:152: AssertionError
+=============================== warnings summary ===============================
+../../../../../../opt/hostedtoolcache/Python/3.12.16/x64/lib/python3.12/site-packages/fastapi/testclient.py:1
+  /opt/hostedtoolcache/Python/3.12.16/x64/lib/python3.12/site-packages/fastapi/testclient.py:1: StarletteDeprecationWarning: Using `httpx` with `starlette.testclient` is deprecated; install `httpx2` instead.
+    from starlette.testclient import TestClient as TestClient  # noqa
+
+-- Docs: https://docs.pytest.org/en/stable/how-to/capture-warnings.html
+=========================== short test summary info ============================
+FAILED tests/test_notebook.py::test_default_run_downloads_main_and_connects - AssertionError: (['starting', 'starting', 'error'], ' .msu-card{color-scheme:light dark;--surface:#f4fbf9;--raised:#e3f2ee;--edge:#658...us-visible,.msu-card summary:focus-visible,.msu-card input:focus-visible,.msu-card button:focus-visible{outline:3px s')
+assert ([])
+ +  where [] = <test_notebook.Fixture object at 0x7f259033af00>.results
+FAILED tests/test_notebook.py::test_no_gpu_warns_in_the_card_but_continues - AssertionError: (['starting', 'starting', 'error'], ' .msu-card{color-scheme:light dark;--surface:#f4fbf9;--raised:#e3f2ee;--edge:#658...us-visible,.msu-card summary:focus-visible,.msu-card input:focus-visible,.msu-card button:focus-visible{outline:3px s')
+assert ([])
+ +  where [] = <test_notebook.Fixture object at 0x7f259a1471d0>.results
+FAILED tests/test_notebook.py::test_junk_env_ref_falls_back_to_main[/content/New project 159 (2) (interpolated by Trufal Fps Booster).mp4] - AssertionError: (['starting', 'starting', 'error'], ' .msu-card{color-scheme:light dark;--surface:#f4fbf9;--raised:#e3f2ee;--edge:#658...us-visible,.msu-card summary:focus-visible,.msu-card input:focus-visible,.msu-card button:focus-visible{outline:3px s')
+assert ([])
+ +  where [] = <test_notebook.Fixture object at 0x7f259a16f080>.results
+FAILED tests/test_notebook.py::test_junk_env_ref_falls_back_to_main[/content/video.mp4] - AssertionError: (['starting', 'starting', 'error'], ' .msu-card{color-scheme:light dark;--surface:#f4fbf9;--raised:#e3f2ee;--edge:#658...us-visible,.msu-card summary:focus-visible,.msu-card input:focus-visible,.msu-card button:focus-visible{outline:3px s')
+assert ([])
+ +  where [] = <test_notebook.Fixture object at 0x7f259a1cc140>.results
+FAILED tests/test_notebook.py::test_junk_env_ref_falls_back_to_main[..] - AssertionError: (['starting', 'starting', 'error'], ' .msu-card{color-scheme:light dark;--surface:#f4fbf9;--raised:#e3f2ee;--edge:#658...us-visible,.msu-card summary:focus-visible,.msu-card input:focus-visible,.msu-card button:focus-visible{outline:3px s')
+assert ([])
+ +  where [] = <test_notebook.Fixture object at 0x7f2590339f10>.results
+!!!!!!!!!!!!!!!!!!!!!!!!!! stopping after 5 failures !!!!!!!!!!!!!!!!!!!!!!!!!!!
+=================== 5 failed, 60 passed, 1 warning in 18.05s ===================
