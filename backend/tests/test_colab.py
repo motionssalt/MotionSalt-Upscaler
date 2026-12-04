@@ -71,3 +71,26 @@ def test_quick_tunnel_owns_child(tmp_path):
     finally:
         tunnel.close()
     assert not tunnel.alive()
+
+
+def test_quick_tunnel_failure_reports_cloudflared_output(tmp_path):
+    binary = tmp_path / 'bad-cloudflared'
+    binary.write_text('#!/bin/sh\necho "failed to request quick Tunnel: 429 Too Many Requests"\nexit 1\n')
+    binary.chmod(0o700)
+    import pytest
+    with pytest.raises(RuntimeError) as err:
+        open_quick(str(binary), 8765, retries=2, timeout=2, log=lambda *_: None)
+    assert '429 Too Many Requests' in str(err.value)
+
+
+def test_quick_tunnel_retries_then_succeeds(tmp_path):
+    marker = tmp_path / 'first'
+    binary = tmp_path / 'flaky-cloudflared'
+    binary.write_text('#!/bin/sh\nif [ ! -f %s ]; then touch %s; echo boom; exit 1; fi\n'
+                      'echo "https://ok-tunnel.trycloudflare.com"\nexec sleep 10\n' % (marker, marker))
+    binary.chmod(0o700)
+    tunnel = open_quick(str(binary), 8765, retries=3, timeout=2, log=lambda *_: None)
+    try:
+        assert tunnel.url == 'https://ok-tunnel.trycloudflare.com'
+    finally:
+        tunnel.close()

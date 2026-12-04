@@ -40,14 +40,18 @@ class Tunnel:
         self.url, self.close, self.alive = url, close, alive
 
 
-def _once(binary, port, timeout):
-    proc = subprocess.Popen([binary, "tunnel", "--url", f"http://127.0.0.1:{port}",
-                             "--protocol", "http2", "--no-autoupdate"], stdout=subprocess.DEVNULL,
-                            stderr=subprocess.PIPE, text=True)
+def _once(binary, port, timeout, protocol="http2"):
+    cmd = [binary, "tunnel", "--url", f"http://127.0.0.1:{port}", "--no-autoupdate"]
+    if protocol:
+        cmd += ["--protocol", protocol]
+    proc = subprocess.Popen(cmd, stdout=subprocess.PIPE, stderr=subprocess.STDOUT, text=True)
     urls = queue.Queue(maxsize=1)
+    tail = []
 
     def drain():
-        for line in proc.stderr:
+        for line in proc.stdout:
+            tail.append(line.rstrip()[-300:])
+            del tail[:-12]
             if (match := URL.search(line)) and urls.empty():
                 urls.put_nowait(match.group())
 
@@ -63,24 +67,36 @@ def _once(binary, port, timeout):
     threading.Thread(target=drain, daemon=True).start()
     deadline = time.monotonic() + timeout
     try:
-        while time.monotonic() < deadline and proc.poll() is None:
+        while time.monotonic() < deadline:
             try:
                 return Tunnel(urls.get(timeout=0.2), close, lambda: proc.poll() is None)
             except queue.Empty:
-                pass
-        raise RuntimeError("Cloudflare did not announce a quick tunnel URL")
+                if proc.poll() is not None and urls.empty():
+                    time.sleep(0.3)  # let the reader finish the last lines
+                    if urls.empty():
+                        break
+        why = "exited with code %s" % proc.poll() if proc.poll() is not None else "no URL within %ss" % timeout
+        raise RuntimeError("Cloudflare did not announce a quick tunnel URL (%s). cloudflared said: %s"
+                           % (why, " | ".join(tail[-4:]) or "nothing"))
     except BaseException:
         close()
         raise
 
 
-def open_quick(binary, port, retries=2, timeout=18):
+def open_quick(binary, port, retries=4, timeout=20, log=print):
+    """Try http2, then automatic protocol, with growing pauses (Cloudflare rate-limits quick tunnels)."""
+    last = None
     for attempt in range(retries):
+        protocol = "http2" if attempt % 2 == 0 else None
         try:
-            return _once(binary, port, timeout)
+            return _once(binary, port, timeout, protocol)
         except (RuntimeError, OSError) as exc:
-            if attempt + 1 == retries:
-                raise RuntimeError("Could not open a Cloudflare Quick Tunnel. Rerun the cell or choose ngrok.") from exc
+            last = exc
+            log("Tunnel attempt %d/%d failed: %s" % (attempt + 1, retries, exc))
+            if attempt + 1 < retries:
+                time.sleep(3 * (attempt + 1))
+    raise RuntimeError("Could not open a Cloudflare Quick Tunnel after %d tries. Last error: %s. "
+                       "Wait a minute and rerun the cell, or choose ngrok." % (retries, last)) from last
 
 
 def open_ngrok(token, port):

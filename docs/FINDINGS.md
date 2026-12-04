@@ -246,3 +246,8 @@ Never delete or rewrite old entries; a wrong finding gets a new entry saying so.
 
 ## 2026-12-04 — First UI pre-release
 - Run 47244393340: apk job succeeded; release app-ui-v1.1.48 (pre-release, 4 APKs) exists. Tests job result recorded in the next entry.
+
+## 2026-12-04 — Colab "Cloudflare did not announce a quick tunnel URL" (Victor screenshot, 02:44)
+- Symptom: cell failed after 4 s on main with RuntimeError from backend/msu/tunnel.py open_quick; both attempts ended almost instantly, so cloudflared exited early. Root cause of the exit is UNCONFIRMED (likely Cloudflare quick-tunnel rate limit/429 or transient API error) because the old code sent cloudflared output to DEVNULL/unread and gave only 2 immediate tries.
+- Fix: merge stdout+stderr, keep last lines and include them in the error, 4 tries alternating `--protocol http2` and automatic, growing pauses (3/6/9 s), per-attempt log line. Tests added in backend/tests/test_colab.py (failure shows cloudflared output; flaky binary succeeds on retry). 4 colab tests pass.
+- Because the notebook fetches backend/ from main, this single backend fix (commit cherry-picked) was also applied to main; no UI work went to main. If it still fails, the new error text names the real cause.
