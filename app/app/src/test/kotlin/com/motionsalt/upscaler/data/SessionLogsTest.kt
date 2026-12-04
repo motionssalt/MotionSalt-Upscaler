@@ -25,10 +25,11 @@ class SessionLogsTest {
         assertTrue(logs.page("sess", LogFilter(beats = true), limit = 500).any { it.kind == "heartbeat" })
         assertEquals(listOf(10L, 20L, 30L), logs.page("sess", LogFilter(level = "error"), limit = 3, before = 31).map { it.seq })
         assertTrue(logs.page("sess", LogFilter(source = "gpu"), limit = 500).all { it.source == "gpu" })
-        assertEquals(listOf(42L), logs.page("sess", LogFilter(query = "NUMBER 42"), limit = 500).map { it.seq })
+        assertTrue(logs.page("sess", LogFilter(query = "NUMBER 42"), limit = 500).isEmpty())
+        assertEquals(listOf(42L), logs.page("sess", LogFilter(query = "NUMBER 42", beats = true), limit = 500).map { it.seq })
         logs.put("sess", listOf(ev(100), ev(101)))
         assertEquals("duplicates are ignored, new lines stored", 101L, logs.last("sess"))
-        val out = ByteArrayOutputStream(); logs.write("sess", LogFilter(level = "error"), out)
+        val out = ByteArrayOutputStream(); logs.write("sess", LogFilter(level = "error", beats = true), out)
         assertEquals(10, out.toString().trim().lines().size)
     }
 

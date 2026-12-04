@@ -75,7 +75,7 @@ class ScreensTest {
         }
     }
     private fun shot(name: String) {
-        val f = File("build/outputs/ui-screens/$name.png").apply { parentFile.mkdirs() }
+        val f = File("build/outputs/ui-screens/$name.png").apply { parentFile?.mkdirs() }
         compose.onRoot().captureRoboImage(f)
         assertTrue("screenshot $name missing", f.length() > 1000)
     }
@@ -176,7 +176,7 @@ class ScreensTest {
         ui(theme, font) { JobScreen(if (j == null) session() else session(j), "j1", JobActionsUi({ _, _, cb -> cb(null) }, {}, {}, {}, {})) }
         if (name != null) shot(name)
     }
-    @Test fun jobRunning() { jobScreen(job("running"), name = "job-running"); compose.onNodeWithText("42%").assertExists(); compose.onNodeWithTag("pause_resume").assertExists(); compose.onNodeWithTag("cancel_job").assertExists() }
+    @Test fun jobRunning() { jobScreen(job("running"), name = "job-running"); compose.onAllNodesWithText("42%").onFirst().assertExists(); compose.onNodeWithTag("pause_resume").assertExists(); compose.onNodeWithTag("cancel_job").assertExists() }
     @Test fun jobRunningLight() = jobScreen(job("running"), name = "job-running-light", theme = ThemeChoice.Light)
     @Test fun jobRunningLargeText() = jobScreen(job("running"), 2f, "job-running-200pct")
     @Test fun jobPaused() { jobScreen(job("paused"), name = "job-paused"); compose.onNodeWithText("Resume").assertExists() }
@@ -219,7 +219,7 @@ class ScreensTest {
     }
     @Test fun jobsListGroupsActiveAndFinished() {
         ui { JobsScreen(session(job("running"), Job.parse(JSONObject("""{"id":"j2","state":"completed","created_at":1759990000,"output":{"filename":"old.mp4","size_bytes":1000000}}"""))), {}, {}, {}) }
-        compose.onNodeWithText("In progress").assertExists(); compose.onNodeWithText("Finished").assertExists(); shot("jobs-list")
+        compose.onNodeWithText("In progress").assertExists(); compose.onNodeWithTag("jobs_list").performScrollToNode(hasText("Finished")); compose.onNodeWithText("Finished").assertIsDisplayed(); shot("jobs-list")
     }
     @Test fun jobsEmptyAndLoading() { ui { JobsScreen(session(), {}, {}, {}) }; compose.onNodeWithText("No jobs yet").assertExists(); shot("jobs-empty") }
     @Test fun jobsLoadingShowsSkeletons() { ui { JobsScreen(SessionState(phase = Phase.Connected, jobs = null), {}, {}, {}) }; shot("jobs-loading") }

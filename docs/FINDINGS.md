@@ -189,3 +189,6 @@ Never delete or rewrite old entries; a wrong finding gets a new entry saying so.
 
 ## 2026-12-04 — U3 acceptance follow-up
 - At c807a16, verified GitHub repository access (HTTP 200) and resumed wip/ui without changing main. Expanded foundation light/dark and large-text gallery and added a MainActivity clean-launch assertion. CI verification is pending.
+
+## 2026-12-04 — Android regression checkpoint
+- Android run 47234246464 compiled and ran the suites but failed three assertions: `filtersSearchAndResumeFromSeq`, `jobRunning`, and `jobsListGroupsActiveAndFinished`. Search fixture seq 42 is a heartbeat; explicitly test inclusion and exclusion. Job screen can show the same percentage in hero and stage. The history assertion now scrolls its lazy list to the Finished heading. Follow-up CI required before acceptance.
