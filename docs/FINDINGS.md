@@ -328,3 +328,6 @@ Never delete or rewrite old entries; a wrong finding gets a new entry saying so.
 - localtunnel (npm `*.loca.lt`): needs Node and shows a password/interstitial page; unreliable by 2025-26 per dev.to comparison -> REJECT without testing (adds a Node dependency).
 - ngrok: forbidden by the task (needs account/token); remove everywhere.
 - Plan: smoke-test cloudflared http2, cloudflared quic, localhost.run, pinggy (and serveo for the record) in one Actions workflow; include only providers that return HTTP 401 on /api/v1/health without token and 200 with it and carry a websocket.
+
+## 2026-12-04 T1 about to run: provider probe on Actions
+- Added scripts/tunnel_probe.sh + .github/workflows/tunnel-probe.yml (push trigger on fix/tunnel because a new workflow cannot be dispatched until it is on main). It starts a local python http.server, opens each provider (cloudflared http2/quic, pinggy, localhost.run on 22 and 443, serveo) and logs raw output + HTTP status through the public URL to ci-logs `tunnel-probe-<run id>.txt`. Purpose: pin the URL regexes and decide which providers go in the chain. Result is logged in the next entry.
