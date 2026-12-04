@@ -61,9 +61,10 @@ class TabletLayoutTest {
             MsTheme(ThemeChoice.Dark) { Shell(vm, readyState()) }
         }
         compose.onNodeWithTag("floating_nav_rail").assertIsDisplayed()
-        compose.onNodeWithText(app.getString(R.string.nav_settings)).performClick()
+        compose.onNodeWithTag("nav_tab_${Dest.Settings.name}").performClick()
         compose.waitForIdle()
-        compose.onNodeWithText(app.getString(R.string.nav_settings)).assertIsSelected()
+        compose.onNodeWithTag("nav_tab_${Dest.Settings.name}").assertIsSelected()
+        compose.onNodeWithText(app.getString(R.string.set_appearance)).assertIsDisplayed()
         assertTrue("expected Settings dest", vm.dest == Dest.Settings)
         val f = File("build/outputs/ui-screens/home-tablet-floating-landscape.png").apply { parentFile?.mkdirs() }
         compose.onRoot().captureRoboImage(f)

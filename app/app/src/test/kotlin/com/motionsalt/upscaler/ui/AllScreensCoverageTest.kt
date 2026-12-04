@@ -201,9 +201,10 @@ class AllScreensCoverageTest {
         val vm = AppViewModel(app(), SavedStateHandle()).apply { selectNavStyle(NavStyle.Floating) }
         render("shell-floating-dark", ThemeChoice.Dark, verify = {
             compose.onNodeWithTag("floating_nav_bar").assertIsDisplayed()
-            compose.onNodeWithText(app().getString(R.string.nav_jobs)).performClick()
+            compose.onNodeWithTag("nav_tab_${Dest.Jobs.name}").performClick()
             compose.waitForIdle()
-            compose.onNodeWithText(app().getString(R.string.nav_jobs)).assertIsSelected()
+            compose.onNodeWithTag("nav_tab_${Dest.Jobs.name}").assertIsSelected()
+            compose.onNodeWithText(app().getString(R.string.jobs_empty_title)).assertIsDisplayed()
             assertTrue("expected Jobs tab", vm.dest == Dest.Jobs)
         }) {
             Shell(vm, SessionState(phase = Phase.Connected, health = health(), jobs = emptyList(), reachable = true))

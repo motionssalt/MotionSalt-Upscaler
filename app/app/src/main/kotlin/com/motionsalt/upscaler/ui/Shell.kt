@@ -209,6 +209,7 @@ private fun FloatingNavBar(current: Dest, onSelect: (Dest) -> Unit) {
                                 .weight(1f)
                                 .fillMaxHeight()
                                 .clip(RoundedCornerShape(28.dp))
+                                .testTag("nav_tab_${item.dest.name}")
                                 .selectable(
                                     selected = selected,
                                     role = Role.Tab,
@@ -308,6 +309,7 @@ private fun FloatingNavRail(current: Dest, onSelect: (Dest) -> Unit) {
                                 .weight(1f)
                                 .fillMaxWidth()
                                 .clip(RoundedCornerShape(24.dp))
+                                .testTag("nav_tab_${item.dest.name}")
                                 .selectable(
                                     selected = selected,
                                     role = Role.Tab,

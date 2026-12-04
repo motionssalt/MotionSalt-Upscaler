@@ -292,3 +292,9 @@ Never delete or rewrite old entries; a wrong finding gets a new entry saying so.
   - Exposed in `SettingsScreen` -> Appearance card via `MsSegmented` (`Docked` / `Floating`) with helper copy.
   - Implemented in `Shell.kt` as `FloatingNavBar` (phone) and `FloatingNavRail` (tablet/landscape >= 600dp) using a detached capsule (`surfaceContainerHigh`, `shadowElevation = 8.dp`) and a spring-animated sliding `secondaryContainer` pill (`Spring.DampingRatioLowBouncy`, `Spring.StiffnessMediumLow`) plus animated icon scale and label/icon colors.
   - Spec added to `docs/UI_DESIGN.md` §3.1 and verified via screenshot/interaction tests in `AllScreensCoverageTest` and `TabletLayoutTest`.
+
+### 2026-12-04T02:53:53Z — Android CI run 47254376484 & nav tab tag / transition settle fixes
+- **CI run 47254376484 (`298acf4`)**: `apk` succeeded and published pre-release `app-ui-v1.1.59`. `tests` ran 71 tests with 3 failures (`shellFloatingDark`, `landscapeTabletUsesFloatingNavigationRail`, and `PairingIntegrationTest.pairsByCodeAndDeepLinkRunsSetupAndRecoversFromLoss`).
+- **Root causes**:
+  1. `AllScreensCoverageTest.shellFloatingDark` and `TabletLayoutTest.landscapeTabletUsesFloatingNavigationRail` selected `nav_jobs` / `nav_settings` by text; after clicking the tab, the new screen's `AppTopBar` rendered the same text string (`Jobs` / `Settings`), making `onNodeWithText(...).assertIsSelected()` ambiguous/non-tab. Fixed by adding `testTag("nav_tab_<Dest>")` to `FloatingNavBar` and `FloatingNavRail` tabs and verifying both `assertIsSelected()` and destination content.
+  2. `PairingIntegrationTest` clicked `setup_start` immediately when `Start setup` first entered the composition during `Shell`'s `AnimatedContent` transition (`autoAdvance = false`). Fixed by advancing `mainClock` by `350ms` + `shadowOf(app.mainLooper).idle()` to let the screen transition settle before scrolling/clicking `setup_start` and `setup_retry_step`.
