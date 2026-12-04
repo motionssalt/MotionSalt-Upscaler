@@ -255,3 +255,6 @@ Never delete or rewrite old entries; a wrong finding gets a new entry saying so.
 ## 2026-12-04 — Hanging test identified (run 47244393340)
 - Tests job (separate from APK, which was green) timed out after 13m41s in PairingIntegrationTest.pairsByCodeAndDeepLinkRunsSetupAndRecoversFromLoss; all earlier classes (SessionLogsTest incl. 50,000-line paging, FoundationScreenshotTest, LaunchTest) PASSED. Log: ci-logs logs/android-47244393340-1.txt.
 - Hypothesis (UNCONFIRMED): Compose test clock autoAdvance with infinite animations never idles. Change: autoAdvance=false, manual waitFor loop with 20 s wall-clock deadline, per-step log build/outputs/ui-screens/steps.log appended to the published CI log. Workflow_dispatch input skip_apk=true runs tests only.
+
+## 2026-12-04 — Hang fixed (run 47246580903)
+- CONFIRMED: manual clock (autoAdvance=false) removed the 13-minute hang; 41 tests ran in 2m20s, 40 passed. Remaining failure: PairingIntegrationTest line 90, onNodeWithText(field_code) not exactly one node (label vs editable). Switched to hasSetTextAction()/hasClickAction() matchers.
