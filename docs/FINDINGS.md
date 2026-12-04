@@ -192,3 +192,7 @@ Never delete or rewrite old entries; a wrong finding gets a new entry saying so.
 
 ## 2026-12-04 — Android regression checkpoint
 - Android run 47234246464 compiled and ran the suites but failed three assertions: `filtersSearchAndResumeFromSeq`, `jobRunning`, and `jobsListGroupsActiveAndFinished`. Search fixture seq 42 is a heartbeat; explicitly test inclusion and exclusion. Job screen can show the same percentage in hero and stage. The history assertion now scrolls its lazy list to the Finished heading. Follow-up CI required before acceptance.
+
+## 2026-12-04 — Colab pairing card verification
+- Redesigned the connected card with a full-width Android intent button, direct scheme fallback, a manual-select clipboard fallback, and secondary QR disclosure. No change to connection-code/QR payload or network services. Startup/tunnel/error replace the same notebook display slot; pure rendering lives in backend/msu/pairing_card.py, with a minimal bootstrap in the notebook for pre-import failures.
+- All 63 backend tests passed locally; notebook smoke used an actual local API and mocked tunnel. Playwright 1.58.0 passed 390px sandboxed iframe layout, contrast, button and QR dimensions, and clipboard outcomes. Ten light/dark screenshots captured from synthetic codes and committed. Initial Chromium failure `libatk-1.0.so.0` resolved with Playwright's Chromium system dependencies. Real Colab cold-start and actual Brave/Android intent dispatch remain unverified.

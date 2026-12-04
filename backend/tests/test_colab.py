@@ -20,6 +20,7 @@ def test_notebook_cell_smoke(monkeypatch, tmp_path):
     notebook = json.loads((ROOT / 'notebooks/MotionSalt_Upscaler_App.ipynb').read_text())
     assert notebook['nbformat'] == 4 and len(notebook['cells']) == 1
     cards = []
+    stages = []
     zip_bytes = io.BytesIO()
     with zipfile.ZipFile(zip_bytes, 'w') as archive:
         archive.writestr('checkout/backend/requirements.txt', '')
@@ -35,6 +36,9 @@ def test_notebook_cell_smoke(monkeypatch, tmp_path):
     # Execute the notebook itself in an isolated Python process in production;
     # this test supplies the imports and stubs only external side effects.
     def assert_api(card):
+        stages.append(re.search(r'data-state="([^"]+)"', card).group(1))
+        if stages[-1] != "connected":
+            return
         cards.append(card)
         code = decode_code(re.search(r'value="(MSU1\.[^"]+)"', card).group(1))
         response = requests.get(addr[0] + '/api/v1/health', headers={'Authorization': 'Bearer ' + code['token']}, timeout=5)
@@ -53,6 +57,7 @@ def test_notebook_cell_smoke(monkeypatch, tmp_path):
             if name not in cached and (name.startswith('msu.') or name.startswith('engine.')):
                 pop(name)
     assert cards and 'data:image/png;base64,' in cards[0] and 'Continue to App' in cards[0]
+    assert stages == ["starting", "connecting", "connected"]
     assert closed == [True]
 
 

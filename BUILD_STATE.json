@@ -264,8 +264,8 @@
       {
         "id": "U10",
         "title": "Colab connect card",
-        "status": "pending",
-        "notes": ""
+        "status": "in_progress",
+        "notes": "Implemented; 63 local backend tests and 390px sandboxed Chromium checks passed; ten light/dark screenshots committed. GitHub Actions and live Colab/Android dispatch and cold-start not yet verified."
       },
       {
         "id": "U11",
@@ -293,7 +293,7 @@
       "U4–U11 remain unverified/incomplete; do not publish until all acceptance gates are met."
     ],
     "last_updated": "2026-12-04",
-    "last_session_note": "Resumed wip/ui at c807a16; foundation gallery and clean launch CI pending.",
+    "last_session_note": "Colab card implementation and local browser evidence pushed; Android and backend CI verification ongoing.",
     "ui_branch": {
       "name": "wip/ui",
       "status": "sole UI branch; merge into main when ui_round_1 is complete"
