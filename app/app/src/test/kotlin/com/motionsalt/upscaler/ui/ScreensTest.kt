@@ -105,8 +105,9 @@ class ScreensTest {
     @Test fun undecodablePreviewShowsAnErrorNotAnEmptyBox() {
         val info = Preview("p1", "done", null, 2.4, 2560, 1440, 1280, 720, emptyList())
         ui { NewJobScreen(work(PreviewState.Ready(info, byteArrayOf(1, 2, 3), null)), true, noActions()) }
-        compose.waitForIdle()
+        compose.waitFor("preview_error")
         compose.onNodeWithText("Preview failed").performScrollTo().assertIsDisplayed()
+        compose.onNodeWithText("Try again").performScrollTo().assertIsEnabled()
     }
     @Test fun previewLoadingStateIsVisibleAndDisablesTheButton() {
         ui { NewJobScreen(work(PreviewState.Working("running")), true, noActions()) }

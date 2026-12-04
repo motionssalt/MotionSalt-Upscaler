@@ -157,29 +157,37 @@ private fun FrameCard(w: WorkState, a: NewJobActions) {
 @Composable
 private fun PreviewSection(w: WorkState, a: NewJobActions) {
     val p = w.preview
-    val working = p is PreviewState.Working
+    val decoded by key(p) {
+        produceState<Pair<ImageBitmap?, ImageBitmap?>?>(null) {
+            if (p is PreviewState.Ready) value = withContext(Dispatchers.Default) {
+                val after = decodeBounded(p.after, 2400)
+                after to if (after == null) null else p.before?.let { decodeBounded(it, 2400) }
+            }
+        }
+    }
+    val decoding = p is PreviewState.Ready && decoded == null
+    val working = p is PreviewState.Working || decoding
     Column(Modifier.animateContentSize(), verticalArrangement = Arrangement.spacedBy(12.dp)) {
         when (p) {
             is PreviewState.Ready -> {
-                val after by produceState<ImageBitmap?>(null, p) { value = withContext(Dispatchers.Default) { decodeBounded(p.after, 2400) } }
-                val before by produceState<ImageBitmap?>(null, p) { value = p.before?.let { b -> withContext(Dispatchers.Default) { decodeBounded(b, 2400) } } }
-                val shown = after
+                val before = decoded?.second
+                val shown = decoded?.first
                 if (shown != null) {
                     CompareView(shown, before)
                     val info = p.info
                     val line = listOfNotNull(
                         if (info.width != null && info.height != null) stringResource(R.string.preview_info, info.width!!, info.height!!, "%.1f s".format(java.util.Locale.US, info.totalS ?: 0.0)) else null,
-                        if (p.before == null) stringResource(R.string.preview_no_before) else null,
+                        if (before == null) stringResource(R.string.preview_no_before) else null,
                     ).joinToString("\n")
                     if (line.isNotBlank()) Text(line, style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
                     info.notes.firstOrNull()?.let { Text(it, style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant) }
-                } else StateBlock(MsIcons.Image, stringResource(R.string.preview_failed_title), stringResource(R.string.frame_decode_error), tone = Tone.Error)
+                } else if (decoding) {
+                    PreviewPlaceholder(R.string.preview_fetching, w.source)
+                } else StateBlock(MsIcons.Image, stringResource(R.string.preview_failed_title), stringResource(R.string.frame_decode_error), Modifier.testTag("preview_error"), tone = Tone.Error, primary = stringResource(R.string.preview_retry) to a.onPreview)
             }
             is PreviewState.Failed -> StateBlock(MsIcons.Error, stringResource(R.string.preview_failed_title), p.message, Modifier.testTag("preview_error"), Tone.Error, primary = if (p.retryable) stringResource(R.string.preview_retry) to a.onPreview else null)
             is PreviewState.Working -> {
-                MsProgress(null)
-                Text(stringResource(when (p.step) { "running" -> R.string.preview_running; "fetching" -> R.string.preview_fetching; else -> R.string.preview_queued }), style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant, modifier = Modifier.testTag("preview_loading"))
-                Skeleton(Modifier.fillMaxWidth().aspectRatio(((w.source?.meta?.width ?: 16).toFloat() / (w.source?.meta?.height ?: 9).coerceAtLeast(1)).coerceIn(0.4f, 2.4f)), MaterialTheme.shapes.large)
+                PreviewPlaceholder(when (p.step) { "running" -> R.string.preview_running; "fetching" -> R.string.preview_fetching; else -> R.string.preview_queued }, w.source)
             }
             PreviewState.Idle -> Unit
         }
@@ -188,6 +196,13 @@ private fun PreviewSection(w: WorkState, a: NewJobActions) {
             if (p is PreviewState.Ready) MsButton(stringResource(R.string.preview_close), a.onClosePreview, style = BtnStyle.Text)
         }
     }
+}
+
+@Composable
+private fun PreviewPlaceholder(label: Int, source: Source?) {
+    MsProgress(null)
+    Text(stringResource(label), style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant, modifier = Modifier.testTag("preview_loading"))
+    Skeleton(Modifier.fillMaxWidth().aspectRatio(((source?.meta?.width ?: 16).toFloat() / (source?.meta?.height ?: 9).coerceAtLeast(1)).coerceIn(0.4f, 2.4f)), MaterialTheme.shapes.large)
 }
 
 @Composable
