@@ -286,7 +286,8 @@
         "decision": "wip/ui is the canonical UI branch; wip-ui (single commit 200062a7, deleted) is retired",
         "reason": "wip/ui is 22 commits ahead (new theme, components, data layer, session service, shell, connect, onboarding, home, setup, CI/Roborazzi) and re-did U3 with its own architecture (MsIcons.kt, own Color/Type). wip-ui was an earlier alternative of U3 (50 XML icon drawables, Color.kt/Type.kt, 357-line strings.xml, Monitor.kt). Merging it would duplicate and conflict, so nothing was merged; the commit stays recoverable by sha: git fetch origin 200062a7"
       },
-      "Use Android notification deleteIntent to repost the current ongoing notification without issuing a separate alert on Android 14+ while an existing foreground service owns the active session. Never use dismissal to reconnect or restart a stopped session."
+      "Use Android notification deleteIntent to repost the current ongoing notification without issuing a separate alert on Android 14+ while an existing foreground service owns the active session. Never use dismissal to reconnect or restart a stopped session.",
+      "Split APK and test jobs so hanging tests cannot block APK; pre-release tags app-ui-v1.1.<run> from wip/ui. Reason: Victor had no installable UI build."
     ],
     "known_issues": [
       "Android 14+ permits users to swipe away ordinary ongoing notifications; the app cannot guarantee an undismissable tile via public Android APIs.",
@@ -298,8 +299,8 @@
       "Verify the best-effort swipe repost on Android 14+/HiOS; ordinary ongoing notifications remain swipeable while unlocked.",
       "Keep main and old releases unchanged until release acceptance passes."
     ],
-    "last_updated": "2026-12-04T00:46:34Z",
-    "last_session_note": "Notification repost commit e8782d2 pushed; Android CI 47238310739 in progress, 63 backend tests and 10 phone-width fixtures verified again. No signed UI APK.",
+    "last_updated": "2026-12-04T01:38:08.416493Z",
+    "last_session_note": "Run 47244393340: apk job green, signed pre-release app-ui-v1.1.48 published from wip/ui (universal + 3 ABIs). Tests job still being diagnosed.",
     "ui_branch": {
       "name": "wip/ui",
       "status": "sole UI branch; merge into main when ui_round_1 is complete"

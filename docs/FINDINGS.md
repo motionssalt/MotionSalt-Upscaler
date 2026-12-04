@@ -243,3 +243,6 @@ Never delete or rewrite old entries; a wrong finding gets a new entry saying so.
 - Run 47242236392 failed at configuration: `java.time.Duration` is unresolved inside build.gradle.kts because `java` resolves to the Gradle `java` extension. Fix: `import java.time.Duration` at the top of the script. Log: ci-logs branch, path logs/android-47242236392-1.txt (path is under logs/ and ends .txt).
 - Split workflow into two independent jobs: `apk` (signed release build, publishes pre-release tag `app-ui-v1.1.<run>` from wip/ui, `app-v1.0.<run>` from main) and `tests` (JVM tests and screenshots). A hanging test can no longer block the APK. versionName prefix comes from MSU_VERSION_PREFIX (1.1 on wip/ui, 1.0 on main). Signing secrets reused by name only.
 - Access method that works: git over HTTPS with GIT_ASKPASS reading the PAT from an env var; curl to REST API (HTTP 200 on repo metadata).
+
+## 2026-12-04 — First UI pre-release
+- Run 47244393340: apk job succeeded; release app-ui-v1.1.48 (pre-release, 4 APKs) exists. Tests job result recorded in the next entry.
