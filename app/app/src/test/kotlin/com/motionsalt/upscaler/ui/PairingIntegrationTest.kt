@@ -1,5 +1,7 @@
 package com.motionsalt.upscaler.ui
 
+import android.app.NotificationManager
+import android.app.Service
 import android.content.Intent
 import android.net.Uri
 import androidx.compose.ui.test.*
@@ -18,6 +20,7 @@ import java.util.concurrent.atomic.AtomicReference
 import org.junit.Rule
 import org.junit.Test
 import org.junit.runner.RunWith
+import org.robolectric.Robolectric
 import org.robolectric.RobolectricTestRunner
 import org.robolectric.Shadows.shadowOf
 import org.robolectric.annotation.Config
@@ -86,7 +89,28 @@ class PairingIntegrationTest {
             node(R.string.setup_retry_step).performScrollTo().performClick()
             waitFor(R.string.setup_hero_done)
             shot("setup-done")
-            compose.runOnIdle { SessionRepository.disconnect() }
+            compose.runOnIdle {
+                // Robolectric does not implement SystemUI swipes; simulate removal and deliver
+                // the exact service intent bound as the notification's delete action.
+                val controller = Robolectric.buildService(SessionService::class.java).create()
+                val service = controller.get()
+                val notifications = app.getSystemService(NotificationManager::class.java)
+                try {
+                    service.onStartCommand(Intent(app, SessionService::class.java), 0, 1)
+                    val tile = checkNotNull(shadowOf(service).lastForegroundNotification)
+                    val dismiss = shadowOf(checkNotNull(tile.deleteIntent)).savedIntent
+                    check(dismiss.action == SessionService.ACTION_REPOST)
+                    notifications.cancel(SessionService.ID)
+                    check(service.onStartCommand(dismiss, 0, 2) == Service.START_STICKY)
+                    check(notifications.activeNotifications.any { it.id == SessionService.ID })
+                    SessionRepository.disconnect()
+                    notifications.cancel(SessionService.ID)
+                    check(service.onStartCommand(dismiss, 0, 3) == Service.START_NOT_STICKY)
+                    check(notifications.activeNotifications.none { it.id == SessionService.ID })
+                } finally {
+                    controller.destroy()
+                }
+            }
             waitFor(R.string.disc_title)
             check(contexts.nextStoppedService?.component?.className == SessionService::class.java.name)
             shot("disconnected")

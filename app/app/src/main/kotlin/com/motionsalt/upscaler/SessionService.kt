@@ -53,6 +53,18 @@ class SessionService : Service() {
 
     override fun onStartCommand(intent: Intent?, flags: Int, startId: Int): Int {
         when (intent?.action) {
+            ACTION_REPOST -> {
+                // Android 14+ can dismiss an ongoing tile without stopping the service.
+                // A late or stale delete intent must never restore a stopped session.
+                val s = SessionRepository.state.value
+                if (foreground && SessionRepository.prefs.sessionActive && s.pairing != null &&
+                    (s.phase == Phase.Connected || s.phase == Phase.Connecting)) {
+                    enterForeground(build(NotificationModel.from(s.snapshot())))
+                    return START_STICKY
+                }
+                if (!foreground) stopSelf(startId)
+                return START_NOT_STICKY
+            }
             ACTION_DISCONNECT -> { SessionRepository.disconnect(); shutDown(); return START_NOT_STICKY }
             ACTION_CANCEL -> {
                 val s = SessionRepository.state.value
@@ -119,7 +131,8 @@ class SessionService : Service() {
         val b = Notification.Builder(this, m.channel.id).setSmallIcon(R.drawable.ic_stat_brand).setColor(ACCENT)
             .setContentTitle(m.title).setContentText(m.text).setOnlyAlertOnce(true).setOngoing(true).setShowWhen(false)
             .setVisibility(Notification.VISIBILITY_PRIVATE).setPublicVersion(publicVersion).setContentIntent(openIntent())
-            .setDeleteIntent(serviceIntent(ACTION_REPOST, 9)).setCategory(if (m.progress != null || m.indeterminate) Notification.CATEGORY_PROGRESS else Notification.CATEGORY_SERVICE)
+            .setCategory(if (m.progress != null || m.indeterminate) Notification.CATEGORY_PROGRESS else Notification.CATEGORY_SERVICE)
+        if (Build.VERSION.SDK_INT >= 34) b.setDeleteIntent(serviceIntent(ACTION_REPOST, 9))
         if (Build.VERSION.SDK_INT >= 31) b.setForegroundServiceBehavior(Notification.FOREGROUND_SERVICE_IMMEDIATE)
         if (m.bigText != null) b.setStyle(Notification.BigTextStyle().bigText(m.bigText))
         if (m.progress != null) b.setProgress(100, m.progress!!, false) else if (m.indeterminate) b.setProgress(0, 0, true)

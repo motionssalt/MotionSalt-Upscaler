@@ -247,7 +247,7 @@
         "id": "U7",
         "title": "Job screen and persistent notification (bug fix)",
         "status": "in_progress",
-        "notes": "Implementation exists; new authenticated loopback Android integration test submitted, verdict pending. Physical device behavior is not simulated."
+        "notes": "Android 14+ delete action explicitly reposts the current tile only for the live foreground session. Robolectric regression added; physical swipe, process death and OEM behavior are unverified."
       },
       {
         "id": "U8",
@@ -285,7 +285,8 @@
         "date": "2026-12-03T23:56:39+00:00",
         "decision": "wip/ui is the canonical UI branch; wip-ui (single commit 200062a7, deleted) is retired",
         "reason": "wip/ui is 22 commits ahead (new theme, components, data layer, session service, shell, connect, onboarding, home, setup, CI/Roborazzi) and re-did U3 with its own architecture (MsIcons.kt, own Color/Type). wip-ui was an earlier alternative of U3 (50 XML icon drawables, Color.kt/Type.kt, 357-line strings.xml, Monitor.kt). Merging it would duplicate and conflict, so nothing was merged; the commit stays recoverable by sha: git fetch origin 200062a7"
-      }
+      },
+      "Use Android notification deleteIntent to repost the current ongoing notification silently on Android 14+ while an existing foreground service owns the active session. Never use dismissal to reconnect or restart a stopped session."
     ],
     "known_issues": [
       "Android 14+ permits users to swipe away ordinary ongoing notifications; the app cannot guarantee an undismissable tile via public Android APIs.",
@@ -294,11 +295,11 @@
     "next_steps": [
       "Read Android CI 47237094223 and fix failures before signing.",
       "Complete full screenshot/accessibility coverage and verify pairing, real preview, downloads and service recovery on Android/Brave with a live Colab T4 session.",
-      "Treat the connected-session notification as ongoing; do not promise swipe resistance while unlocked on Android 14+.",
+      "Verify the best-effort swipe repost on Android 14+/HiOS; ordinary ongoing notifications remain swipeable while unlocked.",
       "Keep main and old releases unchanged until release acceptance passes."
     ],
-    "last_updated": "2026-12-04T00:36:23Z",
-    "last_session_note": "Fixed SliderState trackRange and false preview decode error on wip/ui; 63 backend tests and 10 phone-width card renders passed. No new signed release. Android CI 47237094223 pending; live acceptance unavailable.",
+    "last_updated": "2026-12-04T00:44:17Z",
+    "last_session_note": "Explicit Android 14+ notification repost and Robolectric lifecycle regression; awaiting CI and physical swipe verification.",
     "ui_branch": {
       "name": "wip/ui",
       "status": "sole UI branch; merge into main when ui_round_1 is complete"
