@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="st_title">Self-test</string>
+    <string name="st_intro">Checks the GPU, disk, engine and the connection to Colab. It takes about a minute.</string>
+    <string name="st_run">Run self-test</string>
+    <string name="st_running">Running…</string>
+    <string name="st_again">Run again</string>
+    <string name="st_pass">All checks passed</string>
+    <string name="st_fail">%1$d checks need attention</string>
+    <string name="st_start_failed">The self-test could not be started.</string>
+</resources>

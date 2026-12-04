@@ -22,6 +22,7 @@ import com.motionsalt.upscaler.data.SessionState
 import com.motionsalt.upscaler.ui.components.*
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.motionsalt.upscaler.data.JobActions
+import com.motionsalt.upscaler.data.SelfTestRunner
 import com.motionsalt.upscaler.data.Workspace
 import kotlinx.coroutines.flow.collect
 
@@ -78,6 +79,7 @@ private fun Screens(vm: AppViewModel, s: SessionState, target: Any, askDisconnec
         Push.Setup -> SetupScreen(s, { vm.back() }, { vm.go(Dest.Logs) }, { vm.go(Dest.NewJob) })
         Dest.NewJob -> NewJobHost(vm, s)
         Dest.Logs -> LogsHost()
+        Push.SelfTest -> { val ui by SelfTestRunner.ui.collectAsStateWithLifecycle(); SelfTestScreen(ui, SelfTestRunner::start) { vm.back() } }
         Dest.Jobs -> JobsScreen(s, { j -> vm.push(if (j.state == "completed") Push.Result(j.id) else Push.JobDetail(j.id)) }, { JobActions.delete(it) }, { vm.go(Dest.NewJob) })
         is Push.JobDetail -> JobScreen(s, target.id, JobActionsUi(JobActions::act, { vm.back() }, { vm.push(Push.Result(it)) }, { vm.go(Dest.Logs) }, { vm.go(Dest.NewJob) }))
         is Push.Result -> ResultScreen(s, target.id, { vm.back() }, { vm.go(Dest.NewJob) })
