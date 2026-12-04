@@ -247,7 +247,7 @@
         "id": "U7",
         "title": "Job screen and persistent notification (bug fix)",
         "status": "in_progress",
-        "notes": "Android 14+ delete action explicitly reposts the current tile only for the live foreground session. Robolectric regression added; physical swipe, process death and OEM behavior are unverified."
+        "notes": "Android 14+ delete action explicitly reposts the current tile only for the live foreground session. Robolectric regression added; physical swipe, process death and OEM behavior are unverified. Android CI run 47238310739 dispatched on e8782d2."
       },
       {
         "id": "U8",
@@ -271,7 +271,7 @@
         "id": "U11",
         "title": "Polish, verification, release",
         "status": "blocked",
-        "notes": "No new signed release or main merge. Latest debug/JVM run 47237094223 is in progress at checkpoint; full screenshot/accessibility matrix, Android/Brave acceptance and live Colab T4 timing and preview remain outstanding; no live test environment is available. Android 14+ contract permits dismissal of ordinary ongoing notifications."
+        "notes": "No signed release or main merge. Debug/JVM runs 47237094223 (preview) and 47238310739 (notification repost) have not reported a verdict. Acceptance also needs remaining screenshot/accessibility coverage, a physical Android 14+/Brave handset and a real Colab T4 session, which are not available in the current environment."
       }
     ],
     "decisions": [
@@ -286,20 +286,20 @@
         "decision": "wip/ui is the canonical UI branch; wip-ui (single commit 200062a7, deleted) is retired",
         "reason": "wip/ui is 22 commits ahead (new theme, components, data layer, session service, shell, connect, onboarding, home, setup, CI/Roborazzi) and re-did U3 with its own architecture (MsIcons.kt, own Color/Type). wip-ui was an earlier alternative of U3 (50 XML icon drawables, Color.kt/Type.kt, 357-line strings.xml, Monitor.kt). Merging it would duplicate and conflict, so nothing was merged; the commit stays recoverable by sha: git fetch origin 200062a7"
       },
-      "Use Android notification deleteIntent to repost the current ongoing notification silently on Android 14+ while an existing foreground service owns the active session. Never use dismissal to reconnect or restart a stopped session."
+      "Use Android notification deleteIntent to repost the current ongoing notification without issuing a separate alert on Android 14+ while an existing foreground service owns the active session. Never use dismissal to reconnect or restart a stopped session."
     ],
     "known_issues": [
       "Android 14+ permits users to swipe away ordinary ongoing notifications; the app cannot guarantee an undismissable tile via public Android APIs.",
       "No real Colab T4 runtime or Android/Brave device is available here to verify cold start, deep-link behavior, real preview playback and OEM lifecycle."
     ],
     "next_steps": [
-      "Read Android CI 47237094223 and fix failures before signing.",
+      "Read Android CI runs 47237094223 and 47238310739; fix any failures before signing.",
       "Complete full screenshot/accessibility coverage and verify pairing, real preview, downloads and service recovery on Android/Brave with a live Colab T4 session.",
       "Verify the best-effort swipe repost on Android 14+/HiOS; ordinary ongoing notifications remain swipeable while unlocked.",
       "Keep main and old releases unchanged until release acceptance passes."
     ],
-    "last_updated": "2026-12-04T00:44:17Z",
-    "last_session_note": "Explicit Android 14+ notification repost and Robolectric lifecycle regression; awaiting CI and physical swipe verification.",
+    "last_updated": "2026-12-04T00:46:34Z",
+    "last_session_note": "Notification repost commit e8782d2 pushed; Android CI 47238310739 in progress, 63 backend tests and 10 phone-width fixtures verified again. No signed UI APK.",
     "ui_branch": {
       "name": "wip/ui",
       "status": "sole UI branch; merge into main when ui_round_1 is complete"

@@ -20,7 +20,7 @@ This is the Android-controlled replacement for the Gradio interface. The app con
 | Drive link is private or returns HTML | Set the specific file to Anyone with the link, not a Drive folder; then load the link again. |
 | Hosted download fails | Use a direct public file link or public Drive copy. Hosted sites can impose rate, region, or bot restrictions. |
 | Connection ended | Start a new Colab session and pair again. Jobs and unsaved files from a terminated runtime may be lost. |
-| Notification stops | Allow notifications and see the manufacturer-specific battery guidance in the app. Closing the app does not cancel the remote job. |
+| Notification stops | Allow notifications and see the manufacturer-specific battery guidance in the app. On Android 14+, a swipe can dismiss the session notification; the app attempts to repost it while the session is active. Use **Disconnect** to stop monitoring. Closing the app does not cancel the remote job. |
 | Result will not play in the app | Download it. Some phone codecs cannot play FFV1 or ProRes. |
 | Temporary upload failed | Use **Download** while the runtime is alive; the app never uploads a result automatically. |
 
