@@ -110,8 +110,8 @@ def main():
                 if name == 'reconnected':
                     expect(section.get_by_role('status').first).to_contain_text('Reconnected through Pinggy')
                 if name == 'failed':
-                    expect(section.get_by_text('Cloudflare refused to open a tunnel')).to_be_visible()
-                    expect(section.get_by_text('Likely reason')).to_be_visible()
+                    expect(section.locator('.msu-error')).to_contain_text('Cloudflare refused to open a tunnel')
+                    expect(section.get_by_text('Likely reason').first).to_be_visible()
                     section.evaluate('el => { const w=el.ownerDocument.defaultView; Object.defineProperty(w.navigator,"clipboard",{configurable:true,value:{writeText(value){w.copied=value;return Promise.resolve()}}}) }')
                     section.get_by_role('button', name='Copy diagnostics').click()
                     expect(section.get_by_role('status')).to_contain_text('Diagnostics copied')
