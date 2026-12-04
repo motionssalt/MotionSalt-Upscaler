@@ -144,7 +144,7 @@ fun LogsScreen(src: LogsSource, beats: Boolean, onBeats: (Boolean) -> Unit) {
                         loading -> Column(Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) { repeat(8) { Skeleton(Modifier.fillMaxWidth(if (it % 3 == 0) 0.6f else 1f).height(14.dp)) } }
                         events.isEmpty() && filtersActive -> StateBlock(Icons.Rounded.Search, stringResource(R.string.logs_nomatch_title), stringResource(R.string.logs_nomatch_body), secondary = stringResource(R.string.logs_clear_filters) to { level = ""; source = ""; query = "" })
                         events.isEmpty() -> StateBlock(MsIcons.Terminal, stringResource(R.string.logs_empty_title), stringResource(R.string.logs_empty_body))
-                        else -> LazyColumn(listState, Modifier.fillMaxSize().testTag("log_list"), contentPadding = PaddingValues(bottom = 88.dp)) {
+                        else -> LazyColumn(modifier = Modifier.fillMaxSize().testTag("log_list"), state = listState, contentPadding = PaddingValues(bottom = 88.dp)) {
                             if (loadingOlder) item(key = "older") { Text(stringResource(R.string.logs_older_loading), Modifier.padding(16.dp), style = MaterialTheme.typography.labelMedium, color = MaterialTheme.colorScheme.onSurfaceVariant) }
                             items(rows, key = { it.key }) { row ->
                                 when (row) {
@@ -156,8 +156,9 @@ fun LogsScreen(src: LogsSource, beats: Boolean, onBeats: (Boolean) -> Unit) {
                         }
                     }
                     if (!follow && rows.isNotEmpty()) ExtendedFloatingActionButton(
-                        { follow = true; scope.launch { listState.scrollToItem(rows.lastIndex) } }, Modifier.align(Alignment.BottomEnd).padding(16.dp).testTag("jump_latest"),
-                        icon = { Icon(MsIcons.ArrowDownward, null) }, text = { Text(stringResource(R.string.logs_latest)) },
+                        text = { Text(stringResource(R.string.logs_latest)) }, icon = { Icon(MsIcons.ArrowDownward, null) },
+                        onClick = { follow = true; scope.launch { listState.scrollToItem(rows.lastIndex) } },
+                        modifier = Modifier.align(Alignment.BottomEnd).padding(16.dp).testTag("jump_latest"),
                     )
                 }
             }

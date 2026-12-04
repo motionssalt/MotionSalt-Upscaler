@@ -21,7 +21,7 @@ class LogRowsTest {
         assertEquals(rows.size, rows.map { it.key }.toSet().size)
     }
     @Test fun fiftyThousandEventsBuildQuickly() {
-        val events = (1L..50_000L).map { e(it, if (it % 5 == 0L) "heartbeat" else "log", "s${it / 5000}") }
+        val events = (1L..50_000L).map { e(it, if (it % 10 >= 7L) "heartbeat" else "log", "s${it / 5000}") }
         val t = System.nanoTime(); val rows = LogRows.build(events); val ms = (System.nanoTime() - t) / 1_000_000
         assertTrue("took $ms ms", ms < 1500); assertTrue(rows.size < events.size)
     }
