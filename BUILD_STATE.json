@@ -241,7 +241,7 @@
         "id": "U6",
         "title": "New job and Preview (bug fix)",
         "status": "in_progress",
-        "notes": "See docs/UI_VERIFICATION.md and docs/FINDINGS.md for evidence and outstanding acceptance checks. Bounded-decode regression tightened; custom frame slider migrated to SliderState after CI 47235609269 rejected the stateless signature. Run 47235983422 failed because SliderState requires trackRange (confirmed against Material 3 1.5.0 source JAR); corrected in 8cf0f87, verified build pending (47236960042)."
+        "notes": "See docs/UI_VERIFICATION.md and docs/FINDINGS.md for evidence and outstanding acceptance checks. Bounded-decode regression tightened; custom frame slider migrated to SliderState after CI 47235609269 rejected the stateless signature. Run 47235983422 failed because SliderState requires trackRange (confirmed against Material 3 1.5.0 source JAR); corrected in 8cf0f87, verified build pending (47236960042). 6174bbc keeps decode pending in loading, exposes retry on decode failure, and does not require the Before frame. Full Android test run 47237094223 dispatched."
       },
       {
         "id": "U7",
@@ -265,13 +265,13 @@
         "id": "U10",
         "title": "Colab connect card",
         "status": "in_progress",
-        "notes": "Implemented; 63 local backend tests and 390px sandboxed Chromium checks passed; ten light/dark screenshots committed. GitHub Actions and live Colab/Android dispatch and cold-start not yet verified. Backend/Chromium Actions run 47235141176 passed. Real Colab/Brave measurements still open."
+        "notes": "Implemented; 63 local backend tests and 390px sandboxed Chromium checks passed; ten light/dark screenshots committed. GitHub Actions and live Colab/Android dispatch and cold-start not yet verified. Backend/Chromium Actions run 47235141176 passed. Real Colab/Brave measurements still open. Re-ran 63 backend tests and verified ten 390px sandboxed Chromium renders locally; real Colab timing and Android dispatch remain unverified."
       },
       {
         "id": "U11",
         "title": "Polish, verification, release",
         "status": "blocked",
-        "notes": "No release. Acceptance incomplete: latest Android checks 47235983422: in_progress; 47235465667: in_progress; 47235334622: in_progress; live device/Colab unavailable and full screenshot/accessibility matrix not complete. See UI_VERIFICATION.md."
+        "notes": "No new signed release or main merge. Latest debug/JVM run 47237094223 is in progress at checkpoint; full screenshot/accessibility matrix, Android/Brave acceptance and live Colab T4 timing and preview remain outstanding; no live test environment is available. Android 14+ contract permits dismissal of ordinary ongoing notifications."
       }
     ],
     "decisions": [
@@ -292,12 +292,13 @@
       "No real Colab T4 runtime or Android/Brave device is available here to verify cold start, deep-link behavior, real preview playback and OEM lifecycle."
     ],
     "next_steps": [
-      "Check latest Android CI and refresh test evidence on wip/ui.",
-      "Finish per-screen accessibility and fake-backend acceptance checks; verify actual Android/Colab constraints.",
-      "Publish only after the release acceptance gate passes."
+      "Read Android CI 47237094223 and fix failures before signing.",
+      "Complete full screenshot/accessibility coverage and verify pairing, real preview, downloads and service recovery on Android/Brave with a live Colab T4 session.",
+      "Treat the connected-session notification as ongoing; do not promise swipe resistance while unlocked on Android 14+.",
+      "Keep main and old releases unchanged until release acceptance passes."
     ],
-    "last_updated": "2026-12-04",
-    "last_session_note": "Resumed on wip/ui; fixed scrubber compilation error and dispatched Android CI 47236960042. Release gate remains open.",
+    "last_updated": "2026-12-04T00:36:23Z",
+    "last_session_note": "Fixed SliderState trackRange and false preview decode error on wip/ui; 63 backend tests and 10 phone-width card renders passed. No new signed release. Android CI 47237094223 pending; live acceptance unavailable.",
     "ui_branch": {
       "name": "wip/ui",
       "status": "sole UI branch; merge into main when ui_round_1 is complete"
