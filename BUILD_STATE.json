@@ -228,14 +228,14 @@
       {
         "id": "U4",
         "title": "Connect, onboarding, session home",
-        "status": "pending",
-        "notes": ""
+        "status": "in_progress",
+        "notes": "Implementation exists; new authenticated loopback Android integration test submitted, verdict pending. Physical device behavior is not simulated."
       },
       {
         "id": "U5",
         "title": "Setup screen",
-        "status": "pending",
-        "notes": "Existing setup screen wired into Shell; acceptance tests still pending."
+        "status": "in_progress",
+        "notes": "Implementation exists; new authenticated loopback Android integration test submitted, verdict pending. Physical device behavior is not simulated."
       },
       {
         "id": "U6",
@@ -246,8 +246,8 @@
       {
         "id": "U7",
         "title": "Job screen and persistent notification (bug fix)",
-        "status": "pending",
-        "notes": ""
+        "status": "in_progress",
+        "notes": "Implementation exists; new authenticated loopback Android integration test submitted, verdict pending. Physical device behavior is not simulated."
       },
       {
         "id": "U8",
@@ -287,7 +287,9 @@
         "reason": "wip/ui is 22 commits ahead (new theme, components, data layer, session service, shell, connect, onboarding, home, setup, CI/Roborazzi) and re-did U3 with its own architecture (MsIcons.kt, own Color/Type). wip-ui was an earlier alternative of U3 (50 XML icon drawables, Color.kt/Type.kt, 357-line strings.xml, Monitor.kt). Merging it would duplicate and conflict, so nothing was merged; the commit stays recoverable by sha: git fetch origin 200062a7"
       }
     ],
-    "known_issues": [],
+    "known_issues": [
+      "Android 14+ permits users to swipe away ordinary ongoing notifications; the app cannot guarantee an undismissable tile via public Android APIs."
+    ],
     "next_steps": [
       "Complete U3 screenshot and launch coverage before accepting the foundation.",
       "U4–U11 remain unverified/incomplete; do not publish until all acceptance gates are met."
