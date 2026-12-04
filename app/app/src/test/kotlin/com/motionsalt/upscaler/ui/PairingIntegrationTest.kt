@@ -86,8 +86,9 @@ class PairingIntegrationTest {
             SessionRepository.pollMs = 250
             shot("onboarding-entry")
             node(R.string.onb_skip).performClick()
+            waitFor(R.string.go_to_colab)
             shot("connect-entry")
-            step("input code"); compose.onAllNodes(hasSetTextAction()).onFirst().performScrollTo().performTextInput(code)
+            step("input code"); compose.mainClock.advanceTimeBy(300); compose.onAllNodes(hasSetTextAction()).onFirst().performScrollTo().performTextInput(code)
             compose.onAllNodes(hasText(label(R.string.connect)) and hasClickAction()).onFirst().performScrollTo().performClick()
             waitFor(R.string.finish_setup)
             check(contexts.nextStartedService?.component?.className == SessionService::class.java.name)

@@ -258,3 +258,6 @@ Never delete or rewrite old entries; a wrong finding gets a new entry saying so.
 
 ## 2026-12-04 — Hang fixed (run 47246580903)
 - CONFIRMED: manual clock (autoAdvance=false) removed the 13-minute hang; 41 tests ran in 2m20s, 40 passed. Remaining failure: PairingIntegrationTest line 90, onNodeWithText(field_code) not exactly one node (label vs editable). Switched to hasSetTextAction()/hasClickAction() matchers.
+
+## 2026-12-04 — Manual-clock follow-up (run 47247103985)
+- Failure moved to the code-field lookup: with autoAdvance=false a click does not recompose by itself, so the test must waitFor a marker string (go_to_colab) after navigation before looking for nodes. Pushed; rerun pending.
