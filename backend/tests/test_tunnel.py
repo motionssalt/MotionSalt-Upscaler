@@ -476,3 +476,24 @@ def test_closing_a_tunnel_leaves_no_process_group(monkeypatch, sleeps, tmp_path)
     t.close()
     time.sleep(0.2)
     assert not alive(pid) and reg._read() == []
+
+
+def test_registry_rereads_a_command_line_that_is_briefly_empty(tmp_path, monkeypatch):
+    """Regression: /proc/<pid>/cmdline can read empty right after start; the process must still be stopped."""
+    proc = subprocess.Popen(["sleep", "60"], start_new_session=True)
+    real = T._cmdline
+    reads = {"n": 0}
+
+    def flaky(pid):
+        reads["n"] += 1
+        return "" if reads["n"] <= 2 else real(pid)
+
+    monkeypatch.setattr(T, "_cmdline", flaky)
+    try:
+        reg = T.Registry(tmp_path)
+        reg.add(proc.pid, "sleep")
+        assert reg.kill_stale() == 1
+        proc.wait(timeout=10)
+    finally:
+        if proc.poll() is None:
+            proc.kill()

@@ -334,14 +334,14 @@
       {
         "id": "T3",
         "title": "Watchdog and re-run safety",
-        "status": "in_progress",
-        "notes": "TunnelKeeper + Registry exist and passed the smoke kill test; integrating into msu.colab.run (re-run cleanup, free port, reconnect card) now."
+        "status": "done",
+        "notes": "msu/colab.py rewritten on open_tunnel + TunnelKeeper: kill leftovers from earlier run, free port, automatic reopen with new code + \"Reconnected\" notice, give-up failure card, never raises. 11 colab tests (success, failure card + redaction, unexpected error, Ctrl-C, server failure, missing binary, watchdog reopen/give-up, re-run kills old process, bus events). Fixed a real race in Registry.kill_stale (empty /proc cmdline right after start). Real kill-test also passed on Actions run 47436312613. Full backend suite 120 passed."
       },
       {
         "id": "T4",
         "title": "Notebook hardening and the cards",
-        "status": "pending",
-        "notes": ""
+        "status": "in_progress",
+        "notes": "Done so far: card states (connecting w/ attempt+provider, reconnecting, failed w/ Copy diagnostics, stopped, note) in pairing_card.py; failure.py explanations. TODO: notebook rewrite, notebook test, card render test + screenshots."
       },
       {
         "id": "T5",
@@ -361,16 +361,21 @@
         "when": "2026-12-04T22:19:10Z",
         "decision": "Fallback providers in chain: pinggy then localhost.run; serveo excluded.",
         "reason": "Actions run 47436312613: serveo got \"Permission denied (publickey,keyboard-interactive)\" (needs an account/key); the other two passed 401/200/websocket through the public URL."
+      },
+      {
+        "when": "2026-12-04T22:28:32Z",
+        "decision": "colab.run(binary=None, ..., boot=, opener=, ensure_binary=, probe=) replaces run(binary, ngrok_token=...); cloudflared is resolved inside msu (tunnel_bin) instead of by the notebook.",
+        "reason": "Fewer moving parts in the notebook, integrity checks live in tested backend code, a missing binary only disables the cloudflared strategies."
       }
     ],
     "known_issues": [],
     "next_steps": [
-      "T3: rewrite msu/colab.py to use open_tunnel + TunnelKeeper + kill_leftovers",
-      "T4: notebook rewrite, cards, diagnostics, tests, screenshots",
+      "T4: rewrite notebooks/MotionSalt_Upscaler_App.ipynb cell",
+      "T4: notebook test (tests/test_notebook.py), card render test + screenshots in docs/ui/colab/",
       "T5 docs",
       "T6 merge"
     ],
-    "last_updated": "2026-12-04T22:19:10Z",
-    "last_session_note": "T1/T2 marked done; colab.py still imports removed open_quick/open_ngrok -> rewriting colab.py (T3) then notebook+cards (T4)."
+    "last_updated": "2026-12-04T22:28:32Z",
+    "last_session_note": "T3 done; T4 in progress (cards done, notebook next)."
   }
 }

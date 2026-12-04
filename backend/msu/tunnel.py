@@ -109,6 +109,21 @@ def _cmdline(pid):
         return ""
 
 
+def _cmdline_settled(pid, tries=5, gap=0.03):
+    """Like _cmdline, but a live process whose command line reads empty for a moment is re-read.
+
+    Right after a process starts (or while it is exiting) /proc/<pid>/cmdline can briefly be empty;
+    skipping such a process would leave it running forever (observed in ~5% of rapid test runs).
+    """
+    for n in range(tries):
+        line = _cmdline(pid)
+        if line or not Path(f"/proc/{pid}").exists():
+            return line
+        if n + 1 < tries:
+            time.sleep(gap)
+    return ""
+
+
 class Registry:
     """Remembers tunnel child processes in a small file so a re-run can stop old ones."""
 
@@ -146,7 +161,7 @@ class Registry:
             self._write([])
         for item in items:
             pid = item["pid"]
-            line = _cmdline(pid)
+            line = _cmdline_settled(pid)
             if line and item.get("marker", "?") in line:
                 _kill_group(pid)
                 killed += 1

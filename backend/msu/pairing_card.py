@@ -17,17 +17,32 @@ _STYLE = '''<style>
 .msu-card .msu-code{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:8px;align-items:center;margin:12px 0 4px}.msu-card .msu-codefield{display:block;min-width:0;position:relative}.msu-card .msu-short{position:absolute;pointer-events:none;inset:0;display:flex;align-items:center;padding:0 10px;color:var(--ink);font:14px/1 monospace;overflow:hidden;white-space:nowrap}.msu-card input:not(:focus){color:transparent}.msu-card .msu-codefield:focus-within .msu-short{display:none}.msu-card input{min-width:0;width:100%;height:48px;border:1px solid var(--edge);border-radius:12px;padding:0 10px;color:var(--ink);background:var(--raised);font:14px/1 monospace}.msu-card .msu-feedback{display:block;min-height:1.5em;font-size:.875rem;color:var(--accent)}
 .msu-card ol{display:grid;gap:8px;margin:16px 0 0;padding:0;list-style:none}.msu-card li{background:var(--raised);border-radius:12px;padding:9px 12px;display:grid;grid-template-columns:20px minmax(0,1fr) auto;gap:8px;align-items:center}.msu-card small{color:var(--muted)}.msu-card .msu-indicator{color:var(--accent);width:16px;height:16px;display:flex;align-items:center;justify-content:center}.msu-card [data-active] .msu-indicator{border:2px solid var(--edge);border-top-color:var(--accent);border-radius:50%;animation:msu-spin .8s linear infinite}.msu-card .msu-error{background:var(--error);color:var(--on-error);border-radius:14px;padding:12px}.msu-card pre{white-space:pre-wrap;font:14px/1.5 monospace}@keyframes msu-spin{to{transform:rotate(1turn)}}@media(prefers-reduced-motion:reduce){.msu-card [data-active] .msu-indicator{animation:none}}
 @media(max-width:300px){.msu-card .msu-code{grid-template-columns:1fr}}
+.msu-card ol.msu-fix{display:block;margin:4px 0 16px;padding:0 0 0 1.4em;list-style:decimal;color:var(--muted)}.msu-card ol.msu-fix li{display:list-item;background:none;border-radius:0;padding:3px 0}
+.msu-card .msu-note{background:var(--raised);color:var(--ink);border-radius:14px;padding:12px;margin:8px 0 16px}.msu-card .msu-meta{font-size:.875rem;color:var(--muted);margin:0 0 8px}
+.msu-card textarea{display:block;width:100%;min-height:140px;border:1px solid var(--edge);border-radius:12px;padding:10px;color:var(--ink);background:var(--raised);font:12px/1.5 monospace;resize:vertical}.msu-card button.msu-btn{width:100%}.msu-card .msu-attempts{margin:8px 0;padding:0;list-style:none;display:grid;gap:6px}.msu-card .msu-attempts li{display:block;font-size:.875rem;color:var(--muted)}
 </style>'''
 _BRAND = '''<div class="msu-brand"><svg aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 18V6l5 6 4-5 4 5 5-6v12"/></svg>MotionSalt Upscaler</div>'''
 # Keep both user-gesture links: Android Chromium and iframe policies vary.
 _COPY = '''const card=this.closest('.msu-card'),input=card.querySelector('input');const feedback=card.querySelector('output');const button=this;const select=()=>{input.focus();input.select();input.setSelectionRange(0,input.value.length)};const fallback=()=>{select();try{return document.execCommand('copy')}catch(e){return false}};const show=ok=>{clearTimeout(button.msuTimer);button.textContent=ok?'Copied':'Copy code';feedback.textContent=ok?'Connection code copied.':'Code selected. Use Copy in your browser.';if(ok){button.focus();button.msuTimer=setTimeout(()=>{button.textContent='Copy code';feedback.textContent=''},2000)}};if(navigator.clipboard&&navigator.clipboard.writeText){navigator.clipboard.writeText(input.value).then(()=>show(true),()=>show(fallback()))}else{show(fallback())}'''
+
+_COPY_DIAG = '''const card=this.closest('.msu-card'),area=card.querySelector('textarea');const feedback=card.querySelector('output');const button=this;const select=()=>{const d=card.querySelector('details');if(d)d.open=true;area.focus();area.select();area.setSelectionRange(0,area.value.length)};const fallback=()=>{select();try{return document.execCommand('copy')}catch(e){return false}};const show=ok=>{clearTimeout(button.msuTimer);button.textContent=ok?'Copied':'Copy diagnostics';feedback.textContent=ok?'Diagnostics copied. They contain no code or token.':'Text selected. Use Copy in your browser.';if(ok){button.msuTimer=setTimeout(()=>{button.textContent='Copy diagnostics';feedback.textContent=''},2500)}};if(navigator.clipboard&&navigator.clipboard.writeText){navigator.clipboard.writeText(area.value).then(()=>show(true),()=>show(fallback()))}else{show(fallback())}'''
 
 
 def _card(state, body):
     return f'{_STYLE}<section class="msu-card" data-state="{state}" aria-label="MotionSalt connection" aria-live="polite">{_BRAND}{body}</section>'
 
 
-def progress_card(step, elapsed, finished=()):
+def _attempt_text(attempt):
+    if not attempt:
+        return None
+    return f"Trying {html.escape(str(attempt.get('provider', 'a provider')))} (attempt {int(attempt.get('attempt', 1))} of {int(attempt.get('of', 1))})."
+
+
+def _note(note):
+    return f'<p class="msu-note" role="status">{html.escape(note)}</p>' if note else ''
+
+
+def progress_card(step, elapsed, finished=(), attempt=None, note=None):
     rows = []
     for i, name in enumerate(STEPS):
         active = i == step
@@ -39,18 +54,50 @@ def progress_card(step, elapsed, finished=()):
         attrs = ' data-active aria-current="step"' if active else ''
         rows.append(f'<li{attrs}><span class="msu-indicator" aria-hidden="true">{icon}</span><span>{name}</span><small>{status}{duration}</small></li>')
     title = 'Opening a secure tunnel' if step == 3 else 'Starting MotionSalt'
-    text = 'Usually 5 to 15 seconds.' if step == 3 else 'Preparing the connection. Keep this cell running.'
-    return _card('connecting' if step == 3 else 'starting', f'<h2>{title}</h2><p>{text}</p><ol>{"".join(rows)}</ol>')
+    text = (_attempt_text(attempt) if step == 3 else None) or (
+        'Usually 5 to 15 seconds. This tries several connection methods by itself.' if step == 3
+        else 'Preparing the connection. Keep this cell running.')
+    return _card('connecting' if step == 3 else 'starting',
+                 f'<h2>{title}</h2><p>{text}</p>{_note(note)}<ol>{"".join(rows)}</ol>')
 
 
-def error_card(message, details):
-    return _card('error', '<h2>Could not connect</h2>'
-                 f'<p class="msu-error" role="alert">{html.escape(message)}</p>'
-                 '<p><strong>Retry:</strong> Re-run this cell.</p>'
-                 f'<details><summary>Show details</summary><pre>{html.escape(details)}</pre></details>')
+def reconnecting_card(reason, attempt=None):
+    detail = _attempt_text(attempt) or 'Opening a new connection. This can take up to a minute.'
+    return _card('reconnecting', f'<h2>Reconnecting</h2><p>The connection dropped ({html.escape(str(reason))}). {detail} '
+                 'Keep this cell running. A new connection code will appear here.</p>'
+                 '<ol><li data-active aria-current="step"><span class="msu-indicator" aria-hidden="true"></span>'
+                 '<span>Opening a new tunnel</span><small>Running</small></li></ol>')
 
 
-def pairing_card(code):
+def failure_card(headline, likely, steps, diagnostics, attempts=(), probe_lines=()):
+    fix = ''.join(f'<li>{html.escape(x)}</li>' for x in steps)
+    tried = ''.join(
+        f'<li>{html.escape(a.label)}: {html.escape(a.kind.replace("_", " "))}</li>' for a in attempts)
+    tried_block = f'<p class="msu-meta">Connection methods tried:</p><ul class="msu-attempts">{tried}</ul>' if tried else ''
+    probe = f'<p class="msu-meta">Network check:</p><pre>{html.escape(chr(10).join(probe_lines))}</pre>' if probe_lines else ''
+    copy = html.escape(_COPY_DIAG, quote=True)
+    return _card('error', f'<h2>Could not connect</h2><p class="msu-error" role="alert">{html.escape(headline)}</p>'
+                 f'<p><strong>Likely reason:</strong> {html.escape(likely)}</p>'
+                 f'<p><strong>What to do:</strong></p><ol class="msu-fix">{fix}</ol>'
+                 f'<button class="msu-btn msu-primary" type="button" onclick="{copy}">Copy diagnostics</button>'
+                 '<output class="msu-feedback" role="status" aria-live="polite"></output>'
+                 f'<details><summary>Show details</summary>{tried_block}{probe}'
+                 f'<textarea readonly aria-label="Diagnostics" onfocus="this.select()">{html.escape(diagnostics)}</textarea></details>')
+
+
+def error_card(message, details, steps=None, likely='Something unexpected stopped the start.'):
+    """Generic failure card (any stage). `details` is the already redacted technical text."""
+    return failure_card(message, likely, steps or ['Run this cell again.',
+                        'Still failing? Choose Runtime > Disconnect and delete runtime, connect again and run this cell.',
+                        'Open Show details, tap Copy diagnostics and send the text to the developer.'], details)
+
+
+def stopped_card():
+    return _card('stopped', '<h2>Session stopped</h2><p>The cell was stopped, so the app can no longer connect. '
+                 'Run this cell again to start a new session.</p>')
+
+
+def pairing_card(code, provider=None, notice=None):
     decode_code(code)
     img = io.BytesIO()
     qrcode.make(deep_link(code)).save(img, format='PNG')
@@ -60,7 +107,8 @@ def pairing_card(code):
     intent = html.escape(intent_link(code), quote=True)
     direct = html.escape(deep_link(code), quote=True)
     copy = html.escape(_COPY, quote=True)
-    return _card('connected', f'''<h2>Connected</h2><p>Keep this cell running. Continue on your Android phone.</p>
+    via = f'<p class="msu-meta">Connected through {html.escape(provider)}.</p>' if provider else ''
+    return _card('connected', f'''<h2>Connected</h2>{_note(notice)}<p>Keep this cell running. Continue on your Android phone.</p>{via}
 <a class="msu-btn msu-primary" href="{intent}" target="_blank" rel="noopener noreferrer">Continue to App</a>
 <a class="msu-btn msu-secondary" href="{direct}" target="_blank" rel="noopener noreferrer">Open directly</a>
 <div class="msu-code"><span class="msu-codefield"><input type="text" readonly aria-label="Connection code" value="{escaped}" onfocus="this.select()"/><span class="msu-short" aria-hidden="true">{shown}</span></span><button class="msu-btn" type="button" onclick="{copy}">Copy code</button></div>
