@@ -212,3 +212,7 @@ Never delete or rewrite old entries; a wrong finding gets a new entry saying so.
 ## 2026-12-04 — Scrubber compile and decode-bound follow-up
 - Run 47235609269 rejected custom thumb/track parameters on the stateless Material Slider overload; the compiler reports these are exposed on the `SliderState` overload. Switched to that overload, pending verification.
 - Tightened legacy notebook fallback decode: choose the smallest power-of-two reduction whose rounded-up result is within the requested long-side cap. Previous threshold could let 7,680 px decode to 3,840 px despite a 2,048 px cap. Added boundary cases for 2,049 px and 7,680 px.
+
+## 2026-12-04T00:24:52Z — Release hold / handoff
+- Checked Android Actions: 47235983422: in_progress; 47235465667: in_progress; 47235334622: in_progress. The last completed run on the scrubber branch, 47235609269, failed on the stateless overload; the current revision 8f04f7c corrects that signature, not yet certified by a green run.
+- No signed UI rebuild release or merge to main: acceptance is incomplete. Notebook/backend/browser CI is green. The remaining live checks need access to a real Colab T4 runtime and Android/Brave device; Android 14+ swipe behavior is a platform limitation and cannot be guaranteed away. No existing release or frozen file was modified.

@@ -270,8 +270,8 @@
       {
         "id": "U11",
         "title": "Polish, verification, release",
-        "status": "in_progress",
-        "notes": "See docs/UI_VERIFICATION.md and docs/FINDINGS.md for evidence and outstanding acceptance checks."
+        "status": "blocked",
+        "notes": "No release. Acceptance incomplete: latest Android checks 47235983422: in_progress; 47235465667: in_progress; 47235334622: in_progress; live device/Colab unavailable and full screenshot/accessibility matrix not complete. See UI_VERIFICATION.md."
       }
     ],
     "decisions": [
@@ -288,15 +288,16 @@
       }
     ],
     "known_issues": [
-      "Android 14+ permits users to swipe away ordinary ongoing notifications; the app cannot guarantee an undismissable tile via public Android APIs."
+      "Android 14+ permits users to swipe away ordinary ongoing notifications; the app cannot guarantee an undismissable tile via public Android APIs.",
+      "No real Colab T4 runtime or Android/Brave device is available here to verify cold start, deep-link behavior, real preview playback and OEM lifecycle."
     ],
     "next_steps": [
       "Check latest Android CI and refresh test evidence on wip/ui.",
       "Finish per-screen accessibility and fake-backend acceptance checks; verify actual Android/Colab constraints.",
       "Publish only after the release acceptance gate passes."
     ],
-    "last_updated": "2026-12-04",
-    "last_session_note": "Colab card implementation and local browser evidence pushed; Android and backend CI verification ongoing.",
+    "last_updated": "2026-12-04T00:24:52Z",
+    "last_session_note": "Hold release; Android verification results at checkpoint: 47235983422: in_progress; 47235465667: in_progress; 47235334622: in_progress. Backend/Chromium 47235141176 passed. No main merge, version tag or signed APK for this rebuild.",
     "ui_branch": {
       "name": "wip/ui",
       "status": "sole UI branch; merge into main when ui_round_1 is complete"
