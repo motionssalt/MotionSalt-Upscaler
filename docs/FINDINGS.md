@@ -349,3 +349,6 @@ Never delete or rewrite old entries; a wrong finding gets a new entry saying so.
 - serveo: URL after 2 s, HTTP 200 for curl. The banner mentions a browser warning page for non-Pro users; the real-app-like request check is in the smoke test.
 - localhost.run on port 443 is refused (`Connection closed by ... port 443`): never used.
 - Python unit tests: 47 pass locally (classifier table from real messages, redaction, binary integrity, chain order/fallback/backoff, keeper, registry). One real bug was found by the tests: a closure over `child` that was set to None after handing ownership to the Tunnel (fixed).
+
+## 2026-12-04 T2 about to run: real smoke test on Actions
+- Added scripts/tunnel_smoke.py + .github/workflows/tunnel-smoke.yml (push trigger on fix/tunnel). It starts the real backend (no GPU / no engine), opens each provider separately (cloudflared http2, quic, pinggy, localhost.run, serveo) with the project's own `open_tunnel`, then checks 401 without token, 200 with token (OkHttp user agent), a WebSocket hello + one more frame through the public URL, clean shutdown; then the full chain and a kill-the-process watchdog test. Report goes to ci-logs `tunnel-smoke-<run id>.txt` and an artifact. Result logged next.

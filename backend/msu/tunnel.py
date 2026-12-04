@@ -93,6 +93,13 @@ def default_chain(binary):
     ]
 
 
+def optional_strategies():
+    """Providers that are verified by the smoke test but only used if listed in default_chain."""
+    return [Strategy("serveo", "serveo", "Serveo",
+                     lambda port: ["ssh", *_SSH_OPTS, "-R", f"80:127.0.0.1:{port}", "serveo.net"],
+                     r"https://[a-z0-9-]+\.serveousercontent\.com\b", wait=25, stdin=True, reject_hosts=())]
+
+
 # --- process registry: never leave zombies across cell re-runs ----------------------------------
 
 def _cmdline(pid):
@@ -271,8 +278,8 @@ def _public_dns(host, timeout=3):
     return []
 
 
-def _get(url, timeout):
-    """GET `url` (no credentials). Returns (status, body_text, route). Raises OSError on failure.
+def _get(url, timeout, headers=None):
+    """GET `url` (no credentials unless `headers` has them). Returns (status, body_text, route). Raises OSError.
 
     Route "system" uses the normal resolver. If the name does not resolve (new quick-tunnel names are
     often not visible yet or negatively cached) a second route resolves through public DNS and connects
@@ -280,7 +287,8 @@ def _get(url, timeout):
     """
     parts = urllib.parse.urlsplit(url)
     path = (parts.path or "/") + ("?" + parts.query if parts.query else "")
-    req = urllib.request.Request(url, headers={"User-Agent": _UA, "Accept": "application/json"})
+    hdrs = {"User-Agent": _UA, "Accept": "application/json", **(headers or {})}
+    req = urllib.request.Request(url, headers=hdrs)
     try:
         with urllib.request.urlopen(req, timeout=timeout, context=ssl.create_default_context()) as r:
             return r.status, r.read(4096).decode("utf-8", "replace"), "system"
@@ -298,7 +306,7 @@ def _get(url, timeout):
         tls = ssl.create_default_context().wrap_socket(sock, server_hostname=parts.hostname)
         conn = http.client.HTTPSConnection(parts.hostname, timeout=timeout)
         conn.sock = tls
-        conn.request("GET", path, headers={"Host": parts.hostname, "User-Agent": _UA, "Accept": "application/json"})
+        conn.request("GET", path, headers={"Host": parts.hostname, **hdrs})
         resp = conn.getresponse()
         body = resp.read(4096).decode("utf-8", "replace")
         conn.close()
