@@ -1,0 +1,22 @@
+name: tunnel-probe
+# Short-lived probe of this project's own tunnel providers (raw output formats and reachability).
+on:
+  workflow_dispatch:
+  push:
+    branches: [fix/tunnel]
+    paths: ['scripts/tunnel_probe.sh', '.github/workflows/tunnel-probe.yml']
+permissions:
+  contents: write
+jobs:
+  probe:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 12
+    steps:
+      - uses: actions/checkout@v4
+      - name: Probe providers
+        run: bash scripts/tunnel_probe.sh "$RUNNER_TEMP/probe.txt"
+      - name: Publish result to ci-logs
+        if: always()
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: bash scripts/ci_publish_log.sh "tunnel-probe-${GITHUB_RUN_ID}" "$RUNNER_TEMP/probe.txt"

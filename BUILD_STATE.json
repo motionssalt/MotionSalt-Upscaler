@@ -307,5 +307,77 @@
       "name": "wip/ui",
       "status": "merged into main at completion of ui_round_1"
     }
+  },
+  "fix_round_tunnel": {
+    "status": "in_progress",
+    "branch": "fix/tunnel",
+    "rollback_tag": "notebook-stable-20261204",
+    "queue": [
+      {
+        "id": "T0",
+        "title": "Preparation",
+        "status": "done",
+        "notes": "Branch fix/tunnel, tag notebook-stable-20261204 pushed, redacted prompt at docs/TUNNEL_HARDENING_PROMPT.md, code read, findings logged."
+      },
+      {
+        "id": "T1",
+        "title": "Diagnosis and research",
+        "status": "done",
+        "notes": "Fake cloudflared (backend/tests/fake_cloudflared.py), redacted ring-buffer capture + classifier (msu/tunnel_diag.py, table tests from real messages), research + provider probes (Actions runs 47434650861, 47435299472) logged in FINDINGS with sources."
+      },
+      {
+        "id": "T2",
+        "title": "Binary integrity and the strategy chain",
+        "status": "done",
+        "notes": "msu/tunnel_bin.py (official latest + pinned 2026.3.0, ELF + --version check, backoff, cache) and msu/tunnel.py chain: cloudflared http2/IPv4, cloudflared quic, pinggy, localhost.run; /health reachability proof (401) with public-DNS route. Actions smoke run 47436312613 PASS for all four; serveo REJECTED (publickey auth now required). 47 unit tests."
+      },
+      {
+        "id": "T3",
+        "title": "Watchdog and re-run safety",
+        "status": "done",
+        "notes": "msu/colab.py rewritten on open_tunnel + TunnelKeeper: kill leftovers from earlier run, free port, automatic reopen with new code + \"Reconnected\" notice, give-up failure card, never raises. 11 colab tests (success, failure card + redaction, unexpected error, Ctrl-C, server failure, missing binary, watchdog reopen/give-up, re-run kills old process, bus events). Fixed a real race in Registry.kill_stale (empty /proc cmdline right after start). Real kill-test also passed on Actions run 47436312613. Full backend suite 120 passed."
+      },
+      {
+        "id": "T4",
+        "title": "Notebook hardening and the cards",
+        "status": "done",
+        "notes": "Cards for every state (starting, connecting w/ attempt+provider, connected, reconnected, reconnecting, failed w/ real reason + Copy diagnostics, generic failure, stopped, backend-fallback note, no-GPU note) in pairing_card.py/failure.py; notebook cell rewritten: no #@param, no getpass/ngrok, MSU_REF override with silent fallback to main, staged+retried+time-bounded, never a traceback. Verified: backend-tests Actions run 47443506022 green (145 pytest incl. 12 notebook e2e tests with network/tunnel mocked; Chromium render of 10 states x light/dark at 390 px: no overflow, contrast>=4.5, buttons visible, copy fallbacks). 22 screenshots committed to docs/ui/colab/. Found+fixed via CI: colab.run assumed /content was writable (usable_dir fallback)."
+      },
+      {
+        "id": "T5",
+        "title": "Docs",
+        "status": "done",
+        "notes": "docs/TROUBLESHOOTING.md (how the chain works, every card, every failure reason, other problems, Copy diagnostics, developer notes) and README section 'If the Colab connection fails' with the required table; ARCHITECTURE.md no longer mentions ngrok as an option. Checked against failure.py messages and the notebook REF/MSU_REF constant."
+      },
+      {
+        "id": "T6",
+        "title": "Merge and verify on main",
+        "status": "in_progress",
+        "notes": "Pre-merge checks green (backend-tests 66341ab, smoke 47444534456). Merging."
+      }
+    ],
+    "decisions": [
+      {
+        "when": "2026-12-04T22:19:10Z",
+        "decision": "Fallback providers in chain: pinggy then localhost.run; serveo excluded.",
+        "reason": "Actions run 47436312613: serveo got \"Permission denied (publickey,keyboard-interactive)\" (needs an account/key); the other two passed 401/200/websocket through the public URL."
+      },
+      {
+        "when": "2026-12-04T22:28:32Z",
+        "decision": "colab.run(binary=None, ..., boot=, opener=, ensure_binary=, probe=) replaces run(binary, ngrok_token=...); cloudflared is resolved inside msu (tunnel_bin) instead of by the notebook.",
+        "reason": "Fewer moving parts in the notebook, integrity checks live in tested backend code, a missing binary only disables the cloudflared strategies."
+      },
+      {
+        "when": "2026-12-04T23:09:17Z",
+        "decision": "colab.run falls back to a private temp dir when /content cannot be created or written.",
+        "reason": "CI notebook tests failed with PermissionError on /content; the same would break non-Colab or read-only runtimes."
+      }
+    ],
+    "known_issues": [],
+    "next_steps": [
+      "T6: run full suite + smoke on fix/tunnel, merge to main, re-run smoke on main, merge main into wip/ui without touching app/, confirm parser tests"
+    ],
+    "last_updated": "2026-12-04T23:10:13Z",
+    "last_session_note": "T6 in progress: smoke green on fix/tunnel, merging to main."
   }
 }
