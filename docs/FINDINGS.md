@@ -379,3 +379,7 @@ Never delete or rewrite old entries; a wrong finding gets a new entry saying so.
 ## 2026-12-04T23:10:13Z T5 DONE: docs/TROUBLESHOOTING.md + README section + ARCHITECTURE wording. Next: T6 (final smoke on fix/tunnel, merge to main, smoke on main, merge into wip/ui).
 
 ## 2026-12-04T23:12:24Z T6 pre-merge: final smoke on fix/tunnel (run 47444534456) PASS: cloudflared http2 9.9s, quic 6.5s, pinggy 1.4s, localhost.run 1.4s, chain via HTTP/2 6.0s, keeper kill-test pass, 0 leftovers; serveo REJECTED (publickey required). Report: reports/47444534456.md. backend-tests green at 66341ab (145 tests + Chromium cards). Merging fix/tunnel into main now; rollback = git reset main to tag notebook-stable-20261204 via a revert commit (never force-push).
+
+## 2026-12-05T05:43:09Z T6: merged to main; incident + guard
+- fix/tunnel merged into main (1d2a563). backend-tests on main run 47444831881: 145 passed + Chromium cards OK. Smoke on main run 47445175588: cloudflared http2/quic, pinggy, localhost.run, chain, keeper all PASS, serveo rejected (publickey), 0 leftovers (reports/47445175588.md).
+- INCIDENT: the push to main also started android-build-release (publishes a signed APK Release on main). This round must not release, so I cancelled run 47444831914 within seconds; releases list unchanged (latest app-v1.0.61). Guard: that workflow's push trigger now has paths app/** and itself, so Colab-only pushes to main never build or release an APK. This commit carries [skip ci] because the workflow file change itself would otherwise match.
