@@ -30,6 +30,18 @@ See [Architecture](docs/ARCHITECTURE.md), [API contract](docs/API.md), and [buil
 
 7. In **Settings → Appearance**, pick **Dark / Light / System**, toggle **Dynamic colour** (Android 12+), and switch **Navigation bar** between **Docked** and the spring-animated **Floating** pill bar (vertical floating rail on tablets/landscape).
 
+## If the Colab connection fails
+
+The cell takes no input: press play and wait about 30 seconds. It tries several account-free tunnel methods by itself and shows which one connected. If it cannot connect it shows a card with the real reason, steps to fix it and a **Copy diagnostics** button (no token or code inside). Details for every message are in [docs/TROUBLESHOOTING.md](docs/TROUBLESHOOTING.md).
+
+| Situation | What the card shows | What to do |
+|---|---|---|
+| Tunnel did not open | "Could not connect" with the reason (for example Cloudflare rate limit, network blocked, no address in time) | Wait 1 to 10 minutes and run the cell again; if it repeats, **Runtime > Disconnect and delete runtime**, reconnect, run again; then tap **Copy diagnostics**. |
+| Address announced but the app cannot connect | "Connected" card, or "Reconnected" with a notice | Paste the **complete** new `MSU1.` code; the old code stops working after a reconnect. Wait 30 seconds and tap Connect again. |
+| No GPU | A note "No GPU found", the cell continues on CPU | **Runtime > Change runtime type > T4 GPU > Save**, run again. |
+| Session ended | "Session stopped" or the app says the connection ended | Run the cell again and pair with the new code. |
+| App deep link blocked | **Continue to App** does nothing | Use **Copy code** and **Paste** in the app, or scan the QR code. |
+
 ## App previews
 
 Representative JVM captures (all 65 renders in [`docs/ui/screens/`](docs/ui/screens)): [Connect](docs/ui/screens/connect-idle-dark.png), [Home](docs/ui/screens/home-ready-dark.png), [Floating pill bar](docs/ui/screens/shell-floating-dark.png), [Tablet floating rail](docs/ui/screens/home-tablet-floating-landscape.png), [Preview comparison](docs/ui/screens/newjob-preview-ready.png), [Job progress](docs/ui/screens/job-running.png), [Log viewer](docs/ui/screens/logs-50k.png), and [Settings & About](docs/ui/screens/settings-dark.png). See also the [Colab card captures](docs/ui/colab), [UI verification log](docs/UI_VERIFICATION.md), and [Physical device acceptance checklist](docs/DEVICE_ACCEPTANCE.md).

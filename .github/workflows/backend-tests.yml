@@ -1,12 +1,12 @@
 name: backend-tests
 on:
   push:
-    branches: [main]
+    branches: [main, fix/tunnel]
     paths: ['backend/**', 'notebooks/**', 'docs/API.md', '.github/workflows/backend-tests.yml', 'proteus_core.py', 'scripts/**']
   pull_request:
   workflow_dispatch:
 permissions:
-  contents: read
+  contents: write
 jobs:
   test:
     runs-on: ubuntu-24.04
@@ -27,11 +27,27 @@ jobs:
         run: pip install -r backend/requirements-dev.txt ipython opencv-python-headless playwright==1.58.0
       - name: Run tests
         working-directory: backend
-        run: python -m pytest -v --maxfail=5
+        run: set -o pipefail; python -m pytest -v --maxfail=5 2>&1 | tee "$RUNNER_TEMP/pytest.log"
+      - name: Publish test log to ci-logs
+        if: always()
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: bash scripts/ci_publish_log.sh "backend-tests-${GITHUB_RUN_ID}" "$RUNNER_TEMP/pytest.log" || true
       - name: Verify Colab card in Chromium
         run: |
-          python -m playwright install chromium
-          python scripts/verify_colab_card.py "$RUNNER_TEMP/colab-card"
+          set -o pipefail
+          python -m playwright install chromium 2>&1 | tail -5
+          python scripts/verify_colab_card.py "$RUNNER_TEMP/colab-card" 2>&1 | tee "$RUNNER_TEMP/card.log"
+      - name: Publish card log to ci-logs
+        if: always()
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: test -f "$RUNNER_TEMP/card.log" && bash scripts/ci_publish_log.sh "card-${GITHUB_RUN_ID}" "$RUNNER_TEMP/card.log" || true
+      - name: Publish card screenshots to ci-logs (only when the commit message contains [shots])
+        if: contains(github.event.head_commit.message, '[shots]')
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: bash scripts/ci_publish_dir.sh "card-${GITHUB_RUN_ID}" "$RUNNER_TEMP/colab-card"
       - uses: actions/upload-artifact@v4
         with:
           name: colab-card

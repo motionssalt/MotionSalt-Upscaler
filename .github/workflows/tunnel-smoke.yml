@@ -1,0 +1,31 @@
+name: tunnel-smoke
+# Real tunnel smoke test of this project's own server and tunnel module (short-lived, no secrets).
+on:
+  workflow_dispatch:
+  push:
+    branches: [fix/tunnel]
+    paths: ['scripts/tunnel_smoke.py', 'backend/msu/tunnel*.py', '.github/workflows/tunnel-smoke.yml']
+permissions:
+  contents: write
+jobs:
+  smoke:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 14
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - run: pip install -r backend/requirements-dev.txt websockets
+      - name: Smoke test
+        run: python scripts/tunnel_smoke.py "$RUNNER_TEMP/smoke.md" --require cloudflared-http2,chain,keeper
+      - name: Publish report
+        if: always()
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: bash scripts/ci_publish_log.sh "tunnel-smoke-${GITHUB_RUN_ID}" "$RUNNER_TEMP/smoke.md"
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: tunnel-smoke-report
+          path: ${{ runner.temp }}/smoke.md
