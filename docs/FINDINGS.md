@@ -383,3 +383,5 @@ Never delete or rewrite old entries; a wrong finding gets a new entry saying so.
 ## 2026-12-05T05:43:09Z T6: merged to main; incident + guard
 - fix/tunnel merged into main (1d2a563). backend-tests on main run 47444831881: 145 passed + Chromium cards OK. Smoke on main run 47445175588: cloudflared http2/quic, pinggy, localhost.run, chain, keeper all PASS, serveo rejected (publickey), 0 leftovers (reports/47445175588.md).
 - INCIDENT: the push to main also started android-build-release (publishes a signed APK Release on main). This round must not release, so I cancelled run 47444831914 within seconds; releases list unchanged (latest app-v1.0.61). Guard: that workflow's push trigger now has paths app/** and itself, so Colab-only pushes to main never build or release an APK. This commit carries [skip ci] because the workflow file change itself would otherwise match.
+
+## 2026-12-05T05:43:51Z fix_round_tunnel COMPLETE: main and wip/ui both carry the fixes; app/ untouched; no Release created.

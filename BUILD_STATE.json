@@ -309,7 +309,7 @@
     }
   },
   "fix_round_tunnel": {
-    "status": "in_progress",
+    "status": "complete",
     "branch": "fix/tunnel",
     "rollback_tag": "notebook-stable-20261204",
     "queue": [
@@ -352,8 +352,8 @@
       {
         "id": "T6",
         "title": "Merge and verify on main",
-        "status": "in_progress",
-        "notes": "Pre-merge checks green (backend-tests 66341ab, smoke 47444534456). Merging."
+        "status": "done",
+        "notes": "fix/tunnel merged into main (1d2a563). main: backend-tests run 47444831881 green (145 tests + Chromium cards), tunnel smoke run 47445175588 green (cloudflared http2/quic, pinggy, localhost.run, chain, watchdog; serveo rejected). main merged into wip/ui (90790a1) with app/ untouched; connection-code vectors (backend/tests/test_connection.py) pass. Android release run cancelled before publishing; release workflow now only triggers on app/** changes."
       }
     ],
     "decisions": [
@@ -373,11 +373,12 @@
         "reason": "CI notebook tests failed with PermissionError on /content; the same would break non-Colab or read-only runtimes."
       }
     ],
-    "known_issues": [],
-    "next_steps": [
-      "T6: run full suite + smoke on fix/tunnel, merge to main, re-run smoke on main, merge main into wip/ui without touching app/, confirm parser tests"
+    "known_issues": [
+      "Colab-specific root cause of the original Cloudflare failure is unconfirmed; the in-card diagnostics will collect it on the next real run.",
+      "Notebook cell is tested end to end with network+tunnel mocked, and the tunnel module with real tunnels on a runner; never with live codeload + live tunnel in one run."
     ],
-    "last_updated": "2026-12-04T23:10:13Z",
-    "last_session_note": "T6 in progress: smoke green on fix/tunnel, merging to main."
+    "next_steps": [],
+    "last_updated": "2026-12-05T05:43:51Z",
+    "last_session_note": "fix_round_tunnel complete."
   }
 }
