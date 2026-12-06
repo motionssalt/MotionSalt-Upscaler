@@ -272,7 +272,7 @@ def test_live_session_never_intervenes_under_health_failures(h, monkeypatch, sce
     message = 'The tunnel process stopped; re-run the cell'
 
     def exit_warnings():
-        return [e for e in h.contexts[0].bus.since(0)[0] if e.get('message') == message]
+        return [e for e in h.contexts[0].bus.since(0) if e.get('message') == message]
 
     try:
         assert ready.wait(10) and baseline.wait(10)
