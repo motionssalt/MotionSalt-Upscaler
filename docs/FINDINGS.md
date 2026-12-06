@@ -426,3 +426,7 @@ Final branch backend Actions 47631188256 passed all 141 tests and remaining ligh
 ## 2026-12-06 — Ten-minute load phase passed; harness teardown deadline corrected
 
 Actions 47631438769 kept the original tunnel/PID 3570 for 609.2 loaded seconds. All 50 health and WebSocket samples passed; 46 Range samples passed and 4 transient connection errors recovered. The overall run was red only at the harness's 10s teardown assertion. That deadline is shorter than the existing serial cleanup budget: keep-alive join up to 4s, tunnel process grace up to 3s, Uvicorn join up to 10s, then context cleanup. The harness now allows 30s after explicit stop and separately reports whether the thread and registry completed. No production-code change; rerun before merging. Full Android test-only rerun 47632219628 and unchanged-main control 47631438128 both passed; APK jobs skipped. The first Android Compose timeout did not recur.
+
+## 2026-12-06 — R3 green; production promotion gate
+
+Final Actions soak 47632494604 passed: 602.6 s under CPU loops and FFmpeg, one URL and cloudflared PID 3591, 49/49 successful samples each for health, WebSocket and Range, zero transient errors. Explicit stop completed in 10.1 s and removed the registry item. Latest branch backend/Chromium 47632494557, startup smoke 47631098175 and Android parser/full test-only 47632219628 passed. Proceeding to merge `fix/live-tunnel-revert` into `main`; run the main startup smoke and backend guard/suite before updating `wip/ui`. Rollback point remains `notebook-stable-20261206-2`.

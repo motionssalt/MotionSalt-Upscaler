@@ -407,8 +407,8 @@
       {
         "id": "R3",
         "title": "Actions loaded soak",
-        "status": "in_progress",
-        "notes": "Actions 47631438769 passed load phase (609.2s unchanged PID/URL, 50 health/50 WebSocket/46 Range) but timed out at the harness 10s explicit teardown gate; 30s harness gate rerun pending."
+        "status": "done",
+        "notes": "Actions 47632494604 passed: 602.6s; URL/PID unchanged; 49/49 health, WebSocket and Range; clean explicit stop. Report committed."
       },
       {
         "id": "R4",
@@ -419,7 +419,7 @@
       {
         "id": "R5",
         "title": "Merge and verify main",
-        "status": "pending",
+        "status": "in_progress",
         "notes": "Android test-only 47632219628 and baseline 47631438128 passed including shared parser vectors, APK skipped. Waiting for entirely green soak before merging."
       }
     ],
@@ -430,9 +430,9 @@
       "Real Colab T4 and paired Android device not available."
     ],
     "next_steps": [
-      "Remove the watchdog and keep startup-only hardening."
+      "Verify main backend/guard and real startup smoke; then update wip/ui."
     ],
     "last_updated": "2026-12-06",
-    "last_session_note": "Branch startup smoke green; final branch gates running."
+    "last_session_note": "All branch gates green; merging then verifying main."
   }
 }
