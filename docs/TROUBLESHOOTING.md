@@ -8,9 +8,9 @@ The notebook has **no input fields**: press play, wait about 30 seconds, then ta
 2. It starts the local API on a free port and checks that it answers.
 3. It opens a public address automatically, trying these **account-free** methods in order (there is no provider choice and no token to paste): Cloudflare quick tunnel over HTTP/2 (IPv4), Cloudflare quick tunnel over QUIC, Pinggy, localhost.run. Each attempt has a time limit and backs off between retries.
 4. A new address is only shown after it answered a health check through the public address. The check expects HTTP 401, which proves the tunnel reaches the server.
-5. While the cell runs, a watchdog watches the tunnel. If it dies, a new one is opened and the card shows **Reconnected ... scan or paste the new code**. The old code stops working.
+5. The public address is checked only at startup. The notebook never replaces a running tunnel or issues a new code during the same session. If the tunnel process stops, run the cell again and pair with the new code.
 
-The card always names the provider that was used ("Connected through Cloudflare (HTTP/2)"). Pinggy sessions last 60 minutes and localhost.run addresses rotate; both are re-opened by the watchdog.
+The card always names the provider that was used ("Connected through Cloudflare (HTTP/2)"). Pinggy sessions can expire, and localhost.run addresses can rotate; the notebook does not reopen an expired tunnel.
 
 ## The cards
 
@@ -19,10 +19,8 @@ The card always names the provider that was used ("Connected through Cloudflare 
 | Starting (steps, seconds) | Installing packages, downloading the backend, starting the API. A yellow note can say "No GPU found" or that the developer backend setting was invalid and `main` is used. | Wait. |
 | Connecting (attempt n of 8, provider) | Trying one tunnel method. | Wait; it moves on by itself. |
 | Connected | The address works. Shows **Continue to App**, the code and a QR code. | Tap **Continue to App** or copy the full `MSU1.` code into the app. |
-| Reconnecting | The tunnel dropped; opening a new one. | Wait for the next card. |
-| Connected (Reconnected notice) | New address, **new code**. | Use the new code. |
 | Could not connect | Every method failed. The card shows the real reason, steps and **Show details** with **Copy diagnostics**. | Follow the steps; send the copied text to the developer if it keeps failing. |
-| Session stopped | You stopped the cell or the app disconnected. | Run the cell again. |
+| Session stopped | You stopped the cell. | Run the cell again. |
 
 ## "Could not connect": reasons
 
@@ -41,7 +39,7 @@ The card always names the provider that was used ("Connected through Cloudflare 
 
 | Problem | What to do |
 |---|---|
-| Address announced but the app cannot connect | Make sure the **whole** `MSU1.` code was pasted and the cell is still running. If the card says "Reconnected", the old code is dead: use the new one. A freshly created address can need a short moment before the phone resolves it; wait 30 seconds and tap Connect again. |
+| Address announced but the app cannot connect | Make sure the **whole** `MSU1.` code was pasted and the cell is still running. If the tunnel process stopped, run the cell again and pair with the new code. A freshly created address can need a short moment before the phone resolves it; wait 30 seconds and tap Connect again. |
 | No GPU | The card warns and continues on the CPU, which is much slower. Choose **Runtime > Change runtime type > T4 GPU > Save**, then run the cell again. Free Colab may not give a GPU. |
 | Session ended | Free Colab ends idle or long sessions. Run the cell again and pair with the new code. Files on a terminated runtime may be lost. |
 | The app link (Continue to App) is blocked by the browser | Use **Copy code** and paste it in the app, or scan the QR code ("Pair another device"). |
@@ -54,6 +52,6 @@ The failure card has a **Copy diagnostics** button (inside the card, also under 
 ## For developers
 
 - The backend version is the constant `REF = "main"` in the notebook cell. Set the environment variable `MSU_REF` to a tag, branch or commit to test another version. An empty or invalid value is ignored (silently falls back to `main`).
-- Tunnel code: `backend/msu/tunnel.py` (chain, watchdog, registry), `tunnel_bin.py` (binary integrity), `tunnel_diag.py` (classifier, redaction, probe), `colab.py` (session, cards), `failure.py` (messages).
+- Tunnel code: `backend/msu/tunnel.py` (startup chain, startup reachability proof, re-run registry), `tunnel_bin.py` (binary integrity), `tunnel_diag.py` (classifier, redaction, probe), `colab.py` (session, cards), `failure.py` (messages).
 - Tests: `backend/tests` (fake `cloudflared` scenarios, notebook end-to-end with mocked network), `scripts/verify_colab_card.py` (renders all cards in Chromium), `.github/workflows/tunnel-smoke.yml` (real tunnels on a GitHub runner).
 - A GitHub runner is not Colab: a green smoke test is necessary but not sufficient. Colab-specific evidence comes from the diagnostics a user copies.
