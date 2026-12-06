@@ -406,3 +406,7 @@ Next: remove the live tunnel intervention and verify on the fix branch before to
 ## 2026-12-06 — R1 and R2 regression run
 
 Removed live probe/reopen, tied normal teardown to the original handle, and stopped parsing output after startup verification. Pushing guards that simulate four minutes of timeout/503 responses with a real fake-cloudflared child; no live start, kill, close, replacement or public request is allowed.
+
+## 2026-12-06 — R3 runner plan
+
+Run the real Colab wrapper and Uvicorn with synthetic completed output through pinned Cloudflare HTTP/2 for at least 600 seconds, under bounded CPU loops and FFmpeg. Assert one advertised URL and one child PID, plus authenticated health, log WebSocket and byte-exact Range samples. The separate smoke workflow retains startup verification.
