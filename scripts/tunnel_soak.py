@@ -14,15 +14,25 @@ from tunnel_smoke import T, ws_check
 from msu import colab
 from msu.connection import decode_code
 from msu.context import Context
+FAKE_ENGINE = """
+import json
+import sys
+from pathlib import Path
+path = Path(json.loads(sys.stdin.readline())["output"])
+with path.open("wb") as f:
+    f.write(b"\\xa5" * (1024 * 1024))
+    f.truncate(64 * 1024 * 1024)
+print(json.dumps({"kind": "log", "message": "Synthetic engine wrote 64 MiB output"}))
+print(json.dumps({"kind": "result", "result": {"path": str(path)}}))
+"""
 
 
 class SessionContext(Context):
     def __init__(self, **kwargs):
         super().__init__(**kwargs)
         output = Path(self.content_dir) / 'synthetic-output.bin'
-        with output.open('wb') as f:
-            f.write(b'\xa5' * (1024 * 1024))
-            f.truncate(64 * 1024 * 1024)
+        self.engine.command = [sys.executable, "-u", "-c", FAKE_ENGINE]
+        assert self.engine.run("soak-fixture", {"output": str(output)})["path"] == str(output)
         self.jobs.rows['soak'] = {'id': 'soak', 'state': 'completed', '_path': output,
                                   'output': {'filename': output.name, 'mime': 'application/octet-stream'}}
 
@@ -80,6 +90,7 @@ def run(work, report, seconds, binary):
                                       'testsrc2=size=1280x720:rate=60', '-an', '-c:v', 'libx264',
                                       '-threads', '2', '-f', 'null', '-'], stderr=subprocess.DEVNULL))
         report.append(f'Cloudflare HTTP/2; initial cloudflared PID {pid}; synthetic CPU loops + FFmpeg.')
+        print("Cloudflare connected; starting loaded samples.", flush=True)
         checks = dict(health=0, websocket=0, range=0)
         failures = dict.fromkeys(checks, 0)
         last_ok = dict.fromkeys(checks, time.monotonic())
@@ -137,7 +148,7 @@ def run(work, report, seconds, binary):
 
 def main():
     report = ['# Real Cloudflare tunnel loaded soak', '',
-              'Synthetic output on GitHub Actions; not a Colab T4 test.', '']
+              'Fake engine output on GitHub Actions; not a Colab T4 test.', '']
     path = Path(sys.argv[1])
     try:
         with tempfile.TemporaryDirectory(prefix='msu-soak-') as work:

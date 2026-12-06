@@ -2,7 +2,9 @@
 import functools
 from pathlib import Path
 from types import SimpleNamespace
+from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from urllib.error import HTTPError
+from urllib.request import urlopen
 from msu import tunnel as tunnel_module
 import os
 import re
@@ -204,8 +206,35 @@ def test_unwritable_content_dir_falls_back_to_a_temp_dir(h, monkeypatch):
     assert used and used[0] != bad
 
 
-@pytest.mark.parametrize('scenario', ['ok', 'dies'])
-def test_live_session_never_intervenes_under_health_failures(h, monkeypatch, scenario):
+@pytest.fixture
+def unhealthy_origin():
+    class Handler(BaseHTTPRequestHandler):
+        requests = 0
+
+        def do_GET(self):
+            assert self.path == "/api/v1/health"
+            type(self).requests += 1
+            if self.requests % 2:
+                time.sleep(0.25)  # longer than the accelerated client timeout
+                return
+            self.send_response(503)
+            self.end_headers()
+
+        def log_message(self, *args):
+            pass
+
+    with ThreadingHTTPServer(("127.0.0.1", 0), Handler) as origin:
+        thread = threading.Thread(target=origin.serve_forever, daemon=True)
+        thread.start()
+        try:
+            yield f"http://127.0.0.1:{origin.server_port}/api/v1/health"
+        finally:
+            origin.shutdown()
+            thread.join(5)
+
+
+@pytest.mark.parametrize("scenario", ["ok", "dies"])
+def test_live_session_never_intervenes_under_health_failures(h, monkeypatch, scenario, unhealthy_origin):
     """Accelerate the baseline 30s loopback timer through eight failures (four virtual minutes)."""
     live, shutdown, baseline, ready = (threading.Event() for _ in range(4))
     errors, checks, connection = [], [], []
@@ -247,13 +276,17 @@ def test_live_session_never_intervenes_under_health_failures(h, monkeypatch, sce
         if not live.is_set() or not req.full_url.startswith('http://127.0.0.1:'):
             errors.append('unexpected health endpoint')
             raise AssertionError('unexpected health endpoint')
-        if len(checks) < 8:
-            checks.append(req.full_url)
-        if len(checks) == 8:
-            baseline.set()
-        if len(checks) % 2:
-            raise TimeoutError('busy origin')
-        raise HTTPError(req.full_url, 503, 'busy origin', {}, None)
+        try:
+            return urlopen(unhealthy_origin, timeout=0.08)
+        except HTTPError as exc:
+            checks.append(exc.code)
+            raise
+        except TimeoutError:
+            checks.append("timeout")
+            raise
+        finally:
+            if len(checks) >= 8:
+                baseline.set()
 
     class AcceleratedEvent(threading.Event):
         def wait(self, interval=None):
@@ -276,6 +309,7 @@ def test_live_session_never_intervenes_under_health_failures(h, monkeypatch, sce
 
     try:
         assert ready.wait(10) and baseline.wait(10)
+        assert checks[:8].count(503) >= 2 and checks[:8].count("timeout") >= 2
         t, pid, url = connection[0]
         if scenario == 'dies':
             deadline = time.monotonic() + 5

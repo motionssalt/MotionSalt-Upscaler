@@ -410,3 +410,7 @@ Removed live probe/reopen, tied normal teardown to the original handle, and stop
 ## 2026-12-06 — R3 runner plan
 
 Run the real Colab wrapper and Uvicorn with synthetic completed output through pinned Cloudflare HTTP/2 for at least 600 seconds, under bounded CPU loops and FFmpeg. Assert one advertised URL and one child PID, plus authenticated health, log WebSocket and byte-exact Range samples. The separate smoke workflow retains startup verification.
+
+## 2026-12-06 — Runner/test refinements
+
+First backend run 47631026207 failed the new guard: `EventBus.since()` returns a list, not a tuple. Corrected the test, not production. Both live guards now pass locally against a real loopback fixture alternating HTTP 503 and timed-out requests over four simulated minutes, with the fake tunnel both surviving and exiting. The soak now generates its 64 MiB fixture via the real worker supervisor and a fake engine process. Replacing the initial synthetic-fixture run with this stronger run. Removed only reconnect screenshots and updated recovery instructions; verified `app/`, `docs/API.md`, pairing code and vectors, both notebooks, and the legacy core are byte-identical to the rollback tag.
