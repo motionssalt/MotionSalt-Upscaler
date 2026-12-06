@@ -385,3 +385,20 @@ Never delete or rewrite old entries; a wrong finding gets a new entry saying so.
 - INCIDENT: the push to main also started android-build-release (publishes a signed APK Release on main). This round must not release, so I cancelled run 47444831914 within seconds; releases list unchanged (latest app-v1.0.61). Guard: that workflow's push trigger now has paths app/** and itself, so Colab-only pushes to main never build or release an APK. This commit carries [skip ci] because the workflow file change itself would otherwise match.
 
 ## 2026-12-05T05:43:51Z fix_round_tunnel COMPLETE: main and wip/ui both carry the fixes; app/ untouched; no Release created.
+
+## 2026-12-06 — Live tunnel revert R0: baseline and post-start audit
+
+Baseline tag `notebook-stable-20261204` resolves to `9ccfb0a3d42136b7500054559e30ee0a950bec7a`; the old main (`c992937`) is saved as `notebook-stable-20261206-2`. GitHub metadata returned HTTP 200; Git over HTTPS with GIT_ASKPASS pushed the branch and tag without storing the PAT in Git configuration.
+
+| Path | Baseline vs. hardened live behavior | Decision |
+|---|---|---|
+| `colab.py`: cell loop | Baseline waited on a stop event at 1 s intervals, checked only child exit, and had a 30 s authenticated loopback health keep-alive. Hardening added public probes (~30 s, three misses), synchronous reopen/backoff and replacement on a new URL. | Remove keeper, reconnect cards and live failure probes. Keep loopback heartbeat and stop wait; a child exit logs once and does not trigger shutdown. |
+| `colab.py`: teardown | Both use ExitStack to close their tunnel, server and context on cell stop. Hardening switched from the original tunnel to the keeper's mutable tunnel. | Bind cleanup to the original handle at startup; normal explicit stop/interrupt only in the live loop. |
+| `tunnel.py`: background stdout drain | The baseline already drained piped output; hardening adds ANSI stripping, redaction/ring capture and candidate URL parsing, even after verification. | Retain full capture until startup verification is complete; thereafter drain/discard to prevent pipe backpressure, without parsing or accepting new URLs. |
+| `tunnel.py`: registry/processes | New registry removes stale tunnel processes only before starting a session; records children at startup and unregisters at teardown. `start_server` still chooses a free port; no new live server/worker restart, kill or heartbeat path outside the keeper. | Keep startup re-run safety and ordinary teardown; no periodic registry sweep. |
+| `tunnel.py`, `tunnel_bin.py`, `tunnel_diag.py` | New strategy subprocesses, binary verification/downloads, public-DNS HTTP 401 proof, diagnostic network threads and backoff are startup paths; the keeper reused them after success. | Preserve all startup paths. No live caller. |
+| `pairing_card.py`, `failure.py` | New reconnect UI and reconnect failure message only used after the watchdog fires. | Remove those; preserve all startup diagnostics/cards. |
+| Notebook cell | Install thread joined before `run()`; fetch, unzip/cleanup of prior attempt, module reset and package checks all precede startup. The new finally removes only the notebook's temporary backend and path after `run()` returns. | Retain. |
+| Other backend modules | Server launcher, context, heartbeat, engine and API files unchanged by hardening. Existing API/log-stream/worker monitoring is unrelated to the tunnel keeper. | Leave untouched. |
+
+Next: remove the live tunnel intervention and verify on the fix branch before touching main. This audit establishes a mechanism that can strand a paired client; it does not establish that Colab itself crashed.

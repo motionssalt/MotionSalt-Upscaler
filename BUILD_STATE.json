@@ -291,7 +291,7 @@
       {
         "date": "2026-12-04T02:58:35Z",
         "decision": "Added Settings -> Appearance -> Navigation bar (Docked vs Floating) with spring-animated floating pill bar/rail",
-        "reason": "Fulfilled Victor's request; persisted via AppPrefs.navStyle, implemented in Shell.kt (FloatingNavBar & FloatingNavRail), documented in UI_DESIGN.md \u00a73.1 and README.md, verified in AllScreensCoverageTest & TabletLayoutTest."
+        "reason": "Fulfilled Victor's request; persisted via AppPrefs.navStyle, implemented in Shell.kt (FloatingNavBar & FloatingNavRail), documented in UI_DESIGN.md §3.1 and README.md, verified in AllScreensCoverageTest & TabletLayoutTest."
       }
     ],
     "known_issues": [
@@ -380,5 +380,59 @@
     "next_steps": [],
     "last_updated": "2026-12-05T05:43:51Z",
     "last_session_note": "fix_round_tunnel complete."
+  },
+  "revert_live_tunnel": {
+    "status": "in_progress",
+    "branch": "fix/live-tunnel-revert",
+    "rollback_tag": "notebook-stable-20261206-2",
+    "queue": [
+      {
+        "id": "R0",
+        "title": "Preparation and live audit",
+        "status": "done",
+        "notes": "Baseline and audit in FINDINGS; branch and rollback tag pushed; prompt redacted."
+      },
+      {
+        "id": "R1",
+        "title": "Remove live intervention",
+        "status": "in_progress",
+        "notes": ""
+      },
+      {
+        "id": "R2",
+        "title": "Regression tests",
+        "status": "pending",
+        "notes": ""
+      },
+      {
+        "id": "R3",
+        "title": "Actions loaded soak",
+        "status": "pending",
+        "notes": ""
+      },
+      {
+        "id": "R4",
+        "title": "Docs and cards",
+        "status": "pending",
+        "notes": ""
+      },
+      {
+        "id": "R5",
+        "title": "Merge and verify main",
+        "status": "pending",
+        "notes": ""
+      }
+    ],
+    "decisions": [
+      "Preserve baseline loopback keep-alive and explicit shutdown; log one passive child-exit warning without teardown."
+    ],
+    "known_issues": [
+      "Real Colab T4 and paired Android device not available."
+    ],
+    "next_steps": [
+      "Remove the watchdog and keep startup-only hardening."
+    ],
+    "last_updated": "2026-12-06",
+    "last_session_note": "R0 audit complete; starting R1."
   }
 }
