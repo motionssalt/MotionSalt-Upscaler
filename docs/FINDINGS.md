@@ -418,3 +418,7 @@ First backend run 47631026207 failed the new guard: `EventBus.since()` returns a
 ## 2026-12-06 — Branch startup smoke passed; loaded and compatibility checks running
 
 Actions 47631098175 passed real Cloudflare HTTP/2, QUIC, Pinggy, localhost.run and the full chain (401 / 200 / WebSocket log, zero leftover child processes). Serveo is deliberately not in the chain and remains unavailable without public-key auth. See `reports/47631098175.md`. Final branch backend/Chromium run: 47631188256. Final loaded soak: 47631188270 (supersedes cancelled 47631098284). Android test-only run: 47631093725 (APK job skipped). `main` remains at the rollback tag until those gates pass.
+
+## 2026-12-06 — Branch regression green; fixed missing soak dependency
+
+Final branch backend Actions 47631188256 passed all 141 tests and remaining light/dark Chromium cards at 390 px. The first fake-engine soak 47631188270 reached the connected card but aborted with `FileNotFoundError` starting runner load; the workflow omitted FFmpeg installation. Install FFmpeg if missing and verify libx264 before startup, then rerun. Android test-only 47631093725 skipped APK and failed one existing Compose integration case (`PairingIntegrationTest.pairsByCodeAndDeepLinkRunsSetupAndRecoversFromLoss`, `IllegalStateException` at line 81). No app source changed. Running the unchanged main as a control and checking exact parser test results separately.
