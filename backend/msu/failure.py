@@ -54,12 +54,6 @@ def explain(kind):
     return EXPLANATIONS.get(kind) or EXPLANATIONS[UNKNOWN]
 
 
-def lost_explanation():
-    return ("The connection was lost and could not be opened again.",
-            "The tunnel service closed the connection or stopped answering, and new attempts failed.",
-            ["Run this cell again to get a new connection code.", _NEW_RUNTIME, _COPY])
-
-
 def build_diagnostics(redact, *, headline, kind, attempts=(), probe_lines=(), tail=(), boot=None, extra=()):
     """One block of text a user can copy. `redact` is a Redactor (or any str->str callable)."""
     boot = boot or {}

@@ -1,4 +1,4 @@
-"""Colab session lifetime: local server, automatic tunnel chain, watchdog and the status cards.
+"""Colab session lifetime: local server, automatic startup tunnel chain and the status cards.
 
 `run()` never raises into the notebook. Every failure becomes a card with plain-language reasons,
 numbered steps and a redacted "Copy diagnostics" text. There is no provider choice: the chain
@@ -16,7 +16,7 @@ from . import pairing_card as cards
 from .connection import encode_code
 from .context import Context
 from .launcher import start_server
-from .tunnel import Registry, Timeouts, TunnelKeeper, open_tunnel
+from .tunnel import Registry, Timeouts, open_tunnel
 from .tunnel_bin import ensure_cloudflared, verify_binary
 from .tunnel_diag import UNKNOWN, Redactor, TunnelFailure, format_probe, probe_network
 
@@ -46,7 +46,7 @@ def usable_dir(preferred, fallback_prefix="msu-content-"):
 
 def run(binary=None, *, content_dir="/content", log_dir="/content/logs", display_card=None, wait=True,
         boot=None, started=None, timeouts=None, opener=None, ensure_binary=None, probe=None,
-        poll_every=1.0, keeper_options=None, sleep=time.sleep):
+        poll_every=1.0):
     """Start the API, open a public tunnel, show the connection card and keep it alive.
 
     binary: path of a cloudflared program the notebook already fetched (verified again before use).
@@ -66,7 +66,7 @@ def run(binary=None, *, content_dir="/content", log_dir="/content/logs", display
     ensure_binary = ensure_binary or ensure_cloudflared
     probe = probe or probe_network
     redact = Redactor()
-    state = {"ctx": None, "keeper": None}
+    state = {"ctx": None}
 
     def show(card):
         try:
@@ -136,10 +136,6 @@ def run(binary=None, *, content_dir="/content", log_dir="/content/logs", display
                 if progress.get("phase") == "opening":
                     show(cards.progress_card(3, elapsed(), attempt=progress, note=note))
 
-            def reopen_status(progress):
-                if progress.get("phase") == "opening":
-                    show(cards.reconnecting_card(state.get("why", "connection lost"), progress))
-
             def open_one(on_status):
                 return opener(server.port, binary=cf_path, binary_error=cf_error, timeouts=timeouts,
                               redact=redact, registry=registry, on_status=on_status, log=log)
@@ -149,37 +145,12 @@ def run(binary=None, *, content_dir="/content", log_dir="/content/logs", display
             except TunnelFailure as exc:
                 tunnel_failed(exc)
                 return
+            stack.callback(tunnel.close)
             log(f"Tunnel ready via {tunnel.label} in {elapsed():.2f}s")
-
-            def code_for(t):
-                return encode_code(t.url, ctx.token, ctx.session_id)
-
-            show(cards.pairing_card(code_for(tunnel), tunnel.label, notice=note))
+            code = encode_code(tunnel.url, ctx.token, ctx.session_id)
+            show(cards.pairing_card(code, tunnel.label, notice=note))
             if not wait:
-                stack.callback(lambda: tunnel.close())
                 return
-
-            def on_lost(why):
-                state["why"] = why
-                log(f"Tunnel lost: {why}")
-                show(cards.reconnecting_card(why))
-
-            def on_reconnected(t):
-                log(f"Reconnected via {t.label}")
-                again = f"Reconnected through {t.label}. The old code no longer works: scan or paste this new code."
-                show(cards.pairing_card(code_for(t), t.label, notice=again + (" " + note if note else "")))
-
-            def on_failed(exc):
-                what, why, todo = failure.lost_explanation()
-                tunnel_failed(exc, headline=what, steps=todo, likely=why)
-
-            keeper = TunnelKeeper(tunnel, lambda: open_one(reopen_status), on_lost=on_lost,
-                                  on_reconnected=on_reconnected, on_failed=on_failed,
-                                  on_event=lambda level, msg: getattr(ctx.bus, level, ctx.bus.info)(
-                                      "system", "connection", redact(msg)),
-                                  sleep=sleep, **(keeper_options or {}))
-            state["keeper"] = keeper
-            stack.callback(lambda: keeper.tunnel.close())
 
             def keep_alive():
                 while not stop.wait(30):
@@ -199,9 +170,11 @@ def run(binary=None, *, content_dir="/content", log_dir="/content/logs", display
                 thread.join(4)
 
             stack.callback(finish)
+            reported_exit = False
             while not stop.wait(poll_every):
-                if not keeper.poll():
-                    break
+                if not reported_exit and not tunnel.alive():
+                    reported_exit = True
+                    ctx.bus.warn("system", "connection", "The tunnel process stopped; re-run the cell")
         except KeyboardInterrupt:
             show(cards.stopped_card())
         except TunnelFailure as exc:
