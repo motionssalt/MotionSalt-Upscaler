@@ -442,3 +442,7 @@ Branch smoke 47633709469 passed standalone HTTP/2, QUIC and both shipped fallbac
 ## 2026-12-06 — Second promotion gate green
 
 Branch startup smoke 47633874506 and full backend/Chromium 47633874512 passed after the two CI-only retry changes. The production backend, notebook, and soak script match the already-green soak tree. Promoting again from the known rollback state. Main Android test-only verification of the identical app tree passed in 47633533138; no new APK is needed or built.
+
+## 2026-12-06 — R5 complete: promoted and verified
+
+Second merge `42674a2` passed main backend/guard regression and Chromium (47634074432) and real startup smoke (47634073643; see committed report). Android test-only 47633533138 passed on the same byte-identical app tree (including shared protocol vectors; APK skipped); branch Android 47632219628 also passed. Final verified branch soak 47632494604 remains applicable because the tested backend, notebook and soak implementation are unchanged. `wip/ui` receives verified main history with no application files changed; historical `fix/tunnel` is already an ancestor of main and `ci-logs` is an orphan reporting branch. Colab T4 and a physical Android pairing session are not verified by these runner tests. No release was created.

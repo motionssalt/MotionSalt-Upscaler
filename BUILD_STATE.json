@@ -382,7 +382,7 @@
     "last_session_note": "fix_round_tunnel complete."
   },
   "revert_live_tunnel": {
-    "status": "in_progress",
+    "status": "complete",
     "branch": "fix/live-tunnel-revert",
     "rollback_tag": "notebook-stable-20261206-2",
     "queue": [
@@ -419,8 +419,8 @@
       {
         "id": "R5",
         "title": "Merge and verify main",
-        "status": "in_progress",
-        "notes": "Branch smoke 47633874506 and backend 47633874512 green; attempt 2 promoted after verifying rolled-back main tree."
+        "status": "done",
+        "notes": "Main 42674a2: backend/Chromium 47634074432 and startup smoke 47634073643 passed; Android parser/full test-only 47633533138 on byte-identical app tree passed. wip/ui synchronized without app changes. No APK release."
       }
     ],
     "decisions": [
@@ -429,10 +429,8 @@
     "known_issues": [
       "Real Colab T4 and paired Android device not available."
     ],
-    "next_steps": [
-      "Verify main backend/guard and real startup smoke; then update wip/ui."
-    ],
+    "next_steps": [],
     "last_updated": "2026-12-06",
-    "last_session_note": "Second promotion; waiting for final main startup and backend checks."
+    "last_session_note": "Complete: live watchdog removed, startup behavior and Android compatibility verified on GitHub Actions; real Colab T4 not verified."
   }
 }
