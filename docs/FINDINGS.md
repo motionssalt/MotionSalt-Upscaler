@@ -402,3 +402,7 @@ Baseline tag `notebook-stable-20261204` resolves to `9ccfb0a3d42136b7500054559e3
 | Other backend modules | Server launcher, context, heartbeat, engine and API files unchanged by hardening. Existing API/log-stream/worker monitoring is unrelated to the tunnel keeper. | Leave untouched. |
 
 Next: remove the live tunnel intervention and verify on the fix branch before touching main. This audit establishes a mechanism that can strand a paired client; it does not establish that Colab itself crashed.
+
+## 2026-12-06 — R1 and R2 regression run
+
+Removed live probe/reopen, tied normal teardown to the original handle, and stopped parsing output after startup verification. Pushing guards that simulate four minutes of timeout/503 responses with a real fake-cloudflared child; no live start, kill, close, replacement or public request is allowed.

@@ -1,5 +1,9 @@
-"""msu.colab.run: success, failure cards, redaction, watchdog reconnect, binary fallback, re-run safety."""
+"""msu.colab.run: success, failure cards, redaction, passive live tunnel, binary fallback, re-run safety."""
 import functools
+from pathlib import Path
+from types import SimpleNamespace
+from urllib.error import HTTPError
+from msu import tunnel as tunnel_module
 import os
 import re
 import signal
@@ -35,7 +39,7 @@ class Harness:
         monkeypatch.setattr(colab, "Context", make_ctx)
 
     def tunnel(self, port, label="Fake provider", alive=lambda: True, name="t"):
-        host = "127.0.0.1" if not self.opened else "localhost"  # a different address after a reconnect
+        host = "127.0.0.1" if not self.opened else "localhost"  # a different address if reopened
         t = Tunnel(f"http://{host}:{port}", lambda: self.closed.append(name), alive, "fake", label)
         self.opened.append(t)
         return t
@@ -156,59 +160,6 @@ def test_prefetched_binary_is_verified_before_use(h, monkeypatch, tmp_path):
     assert got["binary"] == "/fake/cloudflared"  # fell back to ensure_binary
 
 
-def test_watchdog_reopens_a_dead_tunnel_with_a_new_code(h):
-    alive = {"first": True}
-    calls = []
-
-    def opener(port, **kw):
-        calls.append(kw["on_status"])
-        if len(calls) == 1:
-            return h.tunnel(port, "Cloudflare (HTTP/2)", alive=lambda: alive["first"], name="first")
-        kw["on_status"]({"phase": "opening", "attempt": 1, "of": 8, "provider": "Pinggy"})
-        return h.tunnel(port, "Pinggy", name="second")
-
-    worker = threading.Thread(target=lambda: h.run(opener=opener, poll_every=0.05, sleep=lambda s: None), daemon=True)
-    worker.start()
-    deadline = time.time() + 20
-    while "connected" not in h.states and time.time() < deadline:
-        time.sleep(0.05)
-    alive["first"] = False
-    while h.states.count("connected") < 2 and time.time() < deadline:
-        time.sleep(0.05)
-    h.contexts[0].shutdown_cb()
-    worker.join(20)
-    assert not worker.is_alive()
-    assert "reconnecting" in h.states
-    first, last = [c for c in h.cards if state_of(c) == "connected"][:2]
-    assert "Reconnected through Pinggy" in last and "Reconnected" not in first
-    assert re.search(r'value="(MSU1[^"]+)"', first).group(1) != re.search(r'value="(MSU1[^"]+)"', last).group(1)
-    assert h.closed.count("first") >= 1 and h.closed[-1] == "second"
-    assert any("Trying Pinggy" in c for c in h.cards if state_of(c) == "reconnecting")
-
-
-def test_watchdog_gives_up_with_a_failure_card(h):
-    alive = {"ok": True}
-    calls = []
-
-    def opener(port, **kw):
-        calls.append(1)
-        if len(calls) == 1:
-            return h.tunnel(port, alive=lambda: alive["ok"])
-        raise TunnelFailure("No tunnel provider could be opened (network_blocked).", "network_blocked", [], "")
-
-    worker = threading.Thread(target=lambda: h.run(opener=opener, poll_every=0.05, sleep=lambda s: None,
-                                                    keeper_options={"max_failures": 2}), daemon=True)
-    worker.start()
-    deadline = time.time() + 20
-    while "connected" not in h.states and time.time() < deadline:
-        time.sleep(0.05)
-    alive["ok"] = False
-    worker.join(30)
-    assert not worker.is_alive()
-    assert h.states[-1] == "error" and "could not be opened again" in h.cards[-1]
-    assert len(calls) == 3
-
-
 def test_rerun_stops_processes_of_the_previous_run(h):
     from msu.tunnel import Registry
     old = subprocess.Popen(["sleep", "60"], start_new_session=True)
@@ -251,3 +202,98 @@ def test_unwritable_content_dir_falls_back_to_a_temp_dir(h, monkeypatch):
               probe=lambda: {"udp_egress": {"ok": True, "detail": "fake"}})
     assert "connected" in h.states and "error" not in h.states
     assert used and used[0] != bad
+
+
+@pytest.mark.parametrize('scenario', ['ok', 'dies'])
+def test_live_session_never_intervenes_under_health_failures(h, monkeypatch, scenario):
+    """Accelerate the baseline 30s loopback timer through eight failures (four virtual minutes)."""
+    live, shutdown, baseline, ready = (threading.Event() for _ in range(4))
+    errors, checks, connection = [], [], []
+    monkeypatch.setenv('FAKE_CF_PLAN', f'http2={scenario}')
+    monkeypatch.setenv('FAKE_CF_LIFE', '0.5')
+    fake = str(Path(__file__).with_name('fake_cloudflared.py'))
+
+    def guard(name):
+        if live.is_set() and not shutdown.is_set():
+            errors.append(name)
+            raise AssertionError(name)
+
+    def wrap(obj, name):
+        original = getattr(obj, name)
+
+        def checked(*args, **kwargs):
+            guard(name)
+            return original(*args, **kwargs)
+        monkeypatch.setattr(obj, name, checked)
+
+    for obj, name in [(colab, 'start_server'), (tunnel_module, 'open_tunnel'),
+                      (tunnel_module, 'check_public'), (tunnel_module, '_get'),
+                      (tunnel_module._Child, 'close'), (tunnel_module.Registry, 'kill_stale'),
+                      (subprocess, 'Popen'), (os, 'kill'), (os, 'killpg')]:
+        wrap(obj, name)
+
+    def verify(url, **kwargs):
+        guard('startup probe')
+        return True, 'mock 401'
+
+    def opener(port, **kw):
+        guard('opener')
+        kw.update(binary=fake, strategies=tunnel_module.default_chain(fake)[:1], verify=verify)
+        t = tunnel_module.open_tunnel(port, **kw)
+        connection.append((t, kw['registry']._read()[0]['pid'], t.url))
+        return t
+
+    def health(req, timeout):
+        if not live.is_set() or not req.full_url.startswith('http://127.0.0.1:'):
+            errors.append('unexpected health endpoint')
+            raise AssertionError('unexpected health endpoint')
+        if len(checks) < 8:
+            checks.append(req.full_url)
+        if len(checks) == 8:
+            baseline.set()
+        if len(checks) % 2:
+            raise TimeoutError('busy origin')
+        raise HTTPError(req.full_url, 503, 'busy origin', {}, None)
+
+    class AcceleratedEvent(threading.Event):
+        def wait(self, interval=None):
+            return super().wait(0.03 if interval == 30 else interval)
+
+    monkeypatch.setattr(colab, 'threading', SimpleNamespace(Event=AcceleratedEvent, Thread=threading.Thread))
+    monkeypatch.setattr(colab.urllib.request, 'urlopen', health)
+
+    def on_card(card):
+        if state_of(card) == 'connected':
+            live.set()
+            ready.set()
+    h.hooks.append(on_card)
+    worker = threading.Thread(target=lambda: h.run(opener=opener, poll_every=0.01), daemon=True)
+    worker.start()
+    message = 'The tunnel process stopped; re-run the cell'
+
+    def exit_warnings():
+        return [e for e in h.contexts[0].bus.since(0)[0] if e.get('message') == message]
+
+    try:
+        assert ready.wait(10) and baseline.wait(10)
+        t, pid, url = connection[0]
+        if scenario == 'dies':
+            deadline = time.monotonic() + 5
+            while not exit_warnings() and time.monotonic() < deadline:
+                time.sleep(0.02)
+            time.sleep(0.05)  # exercise several more polls without duplicate messages
+            assert len(exit_warnings()) == 1
+        else:
+            assert t.alive() and Path(f'/proc/{pid}').exists()
+            assert exit_warnings() == []
+        assert len(connection) == 1 and t.url == url and worker.is_alive()
+        assert h.states.count('connected') == 1 and h.states[-1] == 'connected'
+        code = decode_code(re.search(r'value="(MSU1\.[^"]+)"', h.cards[-1]).group(1))
+        assert code['url'] == url and not errors
+    finally:
+        shutdown.set()
+        if h.contexts:
+            h.contexts[0].shutdown_cb()
+        worker.join(10)
+    assert not worker.is_alive() and not errors
+    assert tunnel_module.Registry(h.tmp)._read() == []
