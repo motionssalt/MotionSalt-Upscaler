@@ -1,0 +1,226 @@
+============================= test session starts ==============================
+platform linux -- Python 3.12.16, pytest-9.2.0, pluggy-1.7.0
+rootdir: /home/runner/work/MotionSalt-Upscaler/MotionSalt-Upscaler/backend
+configfile: pytest.ini
+testpaths: tests
+plugins: anyio-4.16.0
+collected 141 items
+
+tests/test_auth.py ...........                                           [  7%]
+tests/test_colab.py ..........FF                                         [ 16%]
+tests/test_connection.py .................                               [ 28%]
+tests/test_events.py .......                                             [ 33%]
+tests/test_heartbeat.py .......                                          [ 38%]
+tests/test_jobs.py .                                                     [ 39%]
+tests/test_logs_ws.py .....                                              [ 42%]
+tests/test_notebook.py ........................                          [ 59%]
+tests/test_schema.py .......                                             [ 64%]
+tests/test_selftest.py .                                                 [ 65%]
+tests/test_setup.py .                                                    [ 65%]
+tests/test_sources.py ..                                                 [ 67%]
+tests/test_tunnel.py ............................................        [ 98%]
+tests/test_worker.py ..                                                  [100%]
+
+=================================== FAILURES ===================================
+_________ test_live_session_never_intervenes_under_health_failures[ok] _________
+
+h = <test_colab.Harness object at 0x7f187395c320>
+monkeypatch = <_pytest.monkeypatch.MonkeyPatch object at 0x7f187395d340>
+scenario = 'ok'
+
+    @pytest.mark.parametrize('scenario', ['ok', 'dies'])
+    def test_live_session_never_intervenes_under_health_failures(h, monkeypatch, scenario):
+        """Accelerate the baseline 30s loopback timer through eight failures (four virtual minutes)."""
+        live, shutdown, baseline, ready = (threading.Event() for _ in range(4))
+        errors, checks, connection = [], [], []
+        monkeypatch.setenv('FAKE_CF_PLAN', f'http2={scenario}')
+        monkeypatch.setenv('FAKE_CF_LIFE', '0.5')
+        fake = str(Path(__file__).with_name('fake_cloudflared.py'))
+    
+        def guard(name):
+            if live.is_set() and not shutdown.is_set():
+                errors.append(name)
+                raise AssertionError(name)
+    
+        def wrap(obj, name):
+            original = getattr(obj, name)
+    
+            def checked(*args, **kwargs):
+                guard(name)
+                return original(*args, **kwargs)
+            monkeypatch.setattr(obj, name, checked)
+    
+        for obj, name in [(colab, 'start_server'), (tunnel_module, 'open_tunnel'),
+                          (tunnel_module, 'check_public'), (tunnel_module, '_get'),
+                          (tunnel_module._Child, 'close'), (tunnel_module.Registry, 'kill_stale'),
+                          (subprocess, 'Popen'), (os, 'kill'), (os, 'killpg')]:
+            wrap(obj, name)
+    
+        def verify(url, **kwargs):
+            guard('startup probe')
+            return True, 'mock 401'
+    
+        def opener(port, **kw):
+            guard('opener')
+            kw.update(binary=fake, strategies=tunnel_module.default_chain(fake)[:1], verify=verify)
+            t = tunnel_module.open_tunnel(port, **kw)
+            connection.append((t, kw['registry']._read()[0]['pid'], t.url))
+            return t
+    
+        def health(req, timeout):
+            if not live.is_set() or not req.full_url.startswith('http://127.0.0.1:'):
+                errors.append('unexpected health endpoint')
+                raise AssertionError('unexpected health endpoint')
+            if len(checks) < 8:
+                checks.append(req.full_url)
+            if len(checks) == 8:
+                baseline.set()
+            if len(checks) % 2:
+                raise TimeoutError('busy origin')
+            raise HTTPError(req.full_url, 503, 'busy origin', {}, None)
+    
+        class AcceleratedEvent(threading.Event):
+            def wait(self, interval=None):
+                return super().wait(0.03 if interval == 30 else interval)
+    
+        monkeypatch.setattr(colab, 'threading', SimpleNamespace(Event=AcceleratedEvent, Thread=threading.Thread))
+        monkeypatch.setattr(colab.urllib.request, 'urlopen', health)
+    
+        def on_card(card):
+            if state_of(card) == 'connected':
+                live.set()
+                ready.set()
+        h.hooks.append(on_card)
+        worker = threading.Thread(target=lambda: h.run(opener=opener, poll_every=0.01), daemon=True)
+        worker.start()
+        message = 'The tunnel process stopped; re-run the cell'
+    
+        def exit_warnings():
+            return [e for e in h.contexts[0].bus.since(0)[0] if e.get('message') == message]
+    
+        try:
+            assert ready.wait(10) and baseline.wait(10)
+            t, pid, url = connection[0]
+            if scenario == 'dies':
+                deadline = time.monotonic() + 5
+                while not exit_warnings() and time.monotonic() < deadline:
+                    time.sleep(0.02)
+                time.sleep(0.05)  # exercise several more polls without duplicate messages
+                assert len(exit_warnings()) == 1
+            else:
+                assert t.alive() and Path(f'/proc/{pid}').exists()
+>               assert exit_warnings() == []
+                       ^^^^^^^^^^^^^^^
+
+tests/test_colab.py:288: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+    def exit_warnings():
+>       return [e for e in h.contexts[0].bus.since(0)[0] if e.get('message') == message]
+                                                            ^^^^^
+E       AttributeError: 'str' object has no attribute 'get'
+
+tests/test_colab.py:275: AttributeError
+________ test_live_session_never_intervenes_under_health_failures[dies] ________
+
+h = <test_colab.Harness object at 0x7f18756eaa80>
+monkeypatch = <_pytest.monkeypatch.MonkeyPatch object at 0x7f1873a1bc80>
+scenario = 'dies'
+
+    @pytest.mark.parametrize('scenario', ['ok', 'dies'])
+    def test_live_session_never_intervenes_under_health_failures(h, monkeypatch, scenario):
+        """Accelerate the baseline 30s loopback timer through eight failures (four virtual minutes)."""
+        live, shutdown, baseline, ready = (threading.Event() for _ in range(4))
+        errors, checks, connection = [], [], []
+        monkeypatch.setenv('FAKE_CF_PLAN', f'http2={scenario}')
+        monkeypatch.setenv('FAKE_CF_LIFE', '0.5')
+        fake = str(Path(__file__).with_name('fake_cloudflared.py'))
+    
+        def guard(name):
+            if live.is_set() and not shutdown.is_set():
+                errors.append(name)
+                raise AssertionError(name)
+    
+        def wrap(obj, name):
+            original = getattr(obj, name)
+    
+            def checked(*args, **kwargs):
+                guard(name)
+                return original(*args, **kwargs)
+            monkeypatch.setattr(obj, name, checked)
+    
+        for obj, name in [(colab, 'start_server'), (tunnel_module, 'open_tunnel'),
+                          (tunnel_module, 'check_public'), (tunnel_module, '_get'),
+                          (tunnel_module._Child, 'close'), (tunnel_module.Registry, 'kill_stale'),
+                          (subprocess, 'Popen'), (os, 'kill'), (os, 'killpg')]:
+            wrap(obj, name)
+    
+        def verify(url, **kwargs):
+            guard('startup probe')
+            return True, 'mock 401'
+    
+        def opener(port, **kw):
+            guard('opener')
+            kw.update(binary=fake, strategies=tunnel_module.default_chain(fake)[:1], verify=verify)
+            t = tunnel_module.open_tunnel(port, **kw)
+            connection.append((t, kw['registry']._read()[0]['pid'], t.url))
+            return t
+    
+        def health(req, timeout):
+            if not live.is_set() or not req.full_url.startswith('http://127.0.0.1:'):
+                errors.append('unexpected health endpoint')
+                raise AssertionError('unexpected health endpoint')
+            if len(checks) < 8:
+                checks.append(req.full_url)
+            if len(checks) == 8:
+                baseline.set()
+            if len(checks) % 2:
+                raise TimeoutError('busy origin')
+            raise HTTPError(req.full_url, 503, 'busy origin', {}, None)
+    
+        class AcceleratedEvent(threading.Event):
+            def wait(self, interval=None):
+                return super().wait(0.03 if interval == 30 else interval)
+    
+        monkeypatch.setattr(colab, 'threading', SimpleNamespace(Event=AcceleratedEvent, Thread=threading.Thread))
+        monkeypatch.setattr(colab.urllib.request, 'urlopen', health)
+    
+        def on_card(card):
+            if state_of(card) == 'connected':
+                live.set()
+                ready.set()
+        h.hooks.append(on_card)
+        worker = threading.Thread(target=lambda: h.run(opener=opener, poll_every=0.01), daemon=True)
+        worker.start()
+        message = 'The tunnel process stopped; re-run the cell'
+    
+        def exit_warnings():
+            return [e for e in h.contexts[0].bus.since(0)[0] if e.get('message') == message]
+    
+        try:
+            assert ready.wait(10) and baseline.wait(10)
+            t, pid, url = connection[0]
+            if scenario == 'dies':
+                deadline = time.monotonic() + 5
+>               while not exit_warnings() and time.monotonic() < deadline:
+                          ^^^^^^^^^^^^^^^
+
+tests/test_colab.py:282: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+    def exit_warnings():
+>       return [e for e in h.contexts[0].bus.since(0)[0] if e.get('message') == message]
+                                                            ^^^^^
+E       AttributeError: 'str' object has no attribute 'get'
+
+tests/test_colab.py:275: AttributeError
+=============================== warnings summary ===============================
+../../../../../../opt/hostedtoolcache/Python/3.12.16/x64/lib/python3.12/site-packages/fastapi/testclient.py:1
+  /opt/hostedtoolcache/Python/3.12.16/x64/lib/python3.12/site-packages/fastapi/testclient.py:1: StarletteDeprecationWarning: Using `httpx` with `starlette.testclient` is deprecated; install `httpx2` instead.
+    from starlette.testclient import TestClient as TestClient  # noqa
+
+-- Docs: https://docs.pytest.org/en/stable/how-to/capture-warnings.html
+=========================== short test summary info ============================
+FAILED tests/test_colab.py::test_live_session_never_intervenes_under_health_failures[ok] - AttributeError: 'str' object has no attribute 'get'
+FAILED tests/test_colab.py::test_live_session_never_intervenes_under_health_failures[dies] - AttributeError: 'str' object has no attribute 'get'
+================== 2 failed, 139 passed, 1 warning in 40.85s ===================
