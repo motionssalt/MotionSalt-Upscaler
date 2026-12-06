@@ -420,7 +420,7 @@
         "id": "R5",
         "title": "Merge and verify main",
         "status": "in_progress",
-        "notes": "First promotion rolled back byte-identically after post-merge Cloudflare provisioning HTTP 429 (run 47633523798). Branch smoke adds bounded CI-only retry before re-promotion."
+        "notes": "Branch smoke 47633709469 isolated post-proof runner WebSocket DNS lag. Smoke client now retries DNS on same URL; no production change."
       }
     ],
     "decisions": [

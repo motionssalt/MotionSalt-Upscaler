@@ -59,7 +59,15 @@ def full_checks(ctx, tunnel):
     status, body, route2 = T._get(base + "/api/v1/health", 15,
                                   headers={**OKHTTP, "Authorization": "Bearer " + ctx.token})
     assert status == 200 and json.loads(body)["session_id"] == ctx.session_id, f"token answer {status} {body[:80]!r}"
-    how, kind = ws_check(base, ctx.token, route)
+    for delay in (8, 16, 32, None):
+        try:
+            how, kind = ws_check(base, ctx.token, route)
+            break
+        except socket.gaierror:
+            if delay is None or not tunnel.alive():
+                raise
+            out(f"  WebSocket client DNS not ready; retrying the same URL in {delay}s.")
+            time.sleep(delay)
     return f"401 without token (via {route}), 200 with token (via {route2}), websocket hello + '{kind}' ({how})"
 
 
