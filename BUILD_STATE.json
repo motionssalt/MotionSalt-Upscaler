@@ -420,7 +420,7 @@
         "id": "R5",
         "title": "Merge and verify main",
         "status": "in_progress",
-        "notes": "Branch smoke 47633709469 isolated post-proof runner WebSocket DNS lag. Smoke client now retries DNS on same URL; no production change."
+        "notes": "Branch smoke 47633874506 and backend 47633874512 green; attempt 2 promoted after verifying rolled-back main tree."
       }
     ],
     "decisions": [
@@ -433,6 +433,6 @@
       "Verify main backend/guard and real startup smoke; then update wip/ui."
     ],
     "last_updated": "2026-12-06",
-    "last_session_note": "Main restored to rollback tag tree; branch requalification running."
+    "last_session_note": "Second promotion; waiting for final main startup and backend checks."
   }
 }

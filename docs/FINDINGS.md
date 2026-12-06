@@ -438,3 +438,7 @@ Main smoke 47633523798 failed its required standalone Cloudflare HTTP/2 test bec
 ## 2026-12-06 — Branch smoke DNS retry on the same socket origin
 
 Branch smoke 47633709469 passed standalone HTTP/2, QUIC and both shipped fallback providers. The full chain reached the paired HTTP/2 address and passed both HTTP checks, but the separate runner WebSocket client failed DNS resolution (`socket.gaierror` in `ws_check`; system and public-resolver lookups returned no result at that moment). Added a bounded 8/16/32s retry to the smoke client only, on the same URL and only for that DNS error. This does not reopen the tunnel or bypass the required WebSocket check. Main backend and Android tests had passed on first promotion (47633524502 and 47633533138), but main remains rolled back pending a fully green branch smoke.
+
+## 2026-12-06 — Second promotion gate green
+
+Branch startup smoke 47633874506 and full backend/Chromium 47633874512 passed after the two CI-only retry changes. The production backend, notebook, and soak script match the already-green soak tree. Promoting again from the known rollback state. Main Android test-only verification of the identical app tree passed in 47633533138; no new APK is needed or built.
