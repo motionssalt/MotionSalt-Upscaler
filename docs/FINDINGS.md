@@ -430,3 +430,7 @@ Actions 47631438769 kept the original tunnel/PID 3570 for 609.2 loaded seconds. 
 ## 2026-12-06 — R3 green; production promotion gate
 
 Final Actions soak 47632494604 passed: 602.6 s under CPU loops and FFmpeg, one URL and cloudflared PID 3591, 49/49 successful samples each for health, WebSocket and Range, zero transient errors. Explicit stop completed in 10.1 s and removed the registry item. Latest branch backend/Chromium 47632494557, startup smoke 47631098175 and Android parser/full test-only 47632219628 passed. Proceeding to merge `fix/live-tunnel-revert` into `main`; run the main startup smoke and backend guard/suite before updating `wip/ui`. Rollback point remains `notebook-stable-20261206-2`.
+
+## 2026-12-06 — R5 first main smoke hit provider HTTP 429; rolled back
+
+Main smoke 47633523798 failed its required standalone Cloudflare HTTP/2 test because Cloudflare provisioning returned `429: [10000] Tunnelstore request failed`. DNS/QUIC and SSH tunnel smoke passed; the production startup chain handled the HTTP 429 by falling back to Pinggy and verified 401/200/WS. Per release rules, immediately reverted merge 1511333 on main via 794f847, verified byte-identical tree against `notebook-stable-20261206-2`, and did not update `wip/ui`. Re-applied the verified production code on the fix branch. Added two finite CI-only backoffs (25s then 60s) for a rate-limited standalone HTTP/2 smoke attempt; all required checks still must pass, with no production change or additional retries after pairing. Re-run branch smoke before second promotion.

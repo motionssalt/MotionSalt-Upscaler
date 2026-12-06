@@ -20,7 +20,7 @@ from msu import tunnel as T  # noqa: E402
 from msu import tunnel_bin as B  # noqa: E402
 from msu.context import Context  # noqa: E402
 from msu.launcher import start_server  # noqa: E402
-from msu.tunnel_diag import Redactor, TunnelFailure  # noqa: E402
+from msu.tunnel_diag import RATE_LIMITED, Redactor, TunnelFailure  # noqa: E402
 
 OKHTTP = {"User-Agent": "okhttp/4.12.0"}
 lines = []
@@ -63,6 +63,18 @@ def full_checks(ctx, tunnel):
     return f"401 without token (via {route}), 200 with token (via {route2}), websocket hello + '{kind}' ({how})"
 
 
+def open_for_smoke(key, port, strat, **kwargs):
+    """Allow a bounded retry for transient Cloudflare provisioning HTTP 429 in CI."""
+    for delay in (25, 60, None):
+        try:
+            return T.open_tunnel(port, strategies=[strat], **kwargs)
+        except TunnelFailure as exc:
+            if delay is None or key != "cloudflared-http2" or exc.kind != RATE_LIMITED:
+                raise
+            out(f"  HTTP/2 provisioning rate-limited; retrying in {delay}s.")
+            time.sleep(delay)
+
+
 def main():
     report = Path(sys.argv[1])
     only = require = None
@@ -93,8 +105,8 @@ def main():
             t1 = time.monotonic()
             tunnel = None
             try:
-                tunnel = T.open_tunnel(server.port, binary=binary, binary_error=None if binary else "no binary",
-                                       strategies=[strat], timeouts=T.Timeouts(url=30, reach=90, total=150, rounds=1),
+                tunnel = open_for_smoke(key, server.port, strat, binary=binary, binary_error=None if binary else "no binary",
+                                       timeouts=T.Timeouts(url=30, reach=90, total=150, rounds=1),
                                        redact=redact, registry=registry, log=lambda m: out("  " + m))
                 took = time.monotonic() - t1
                 detail = full_checks(ctx, tunnel)
