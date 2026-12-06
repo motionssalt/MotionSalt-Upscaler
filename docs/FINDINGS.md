@@ -414,3 +414,7 @@ Run the real Colab wrapper and Uvicorn with synthetic completed output through p
 ## 2026-12-06 — Runner/test refinements
 
 First backend run 47631026207 failed the new guard: `EventBus.since()` returns a list, not a tuple. Corrected the test, not production. Both live guards now pass locally against a real loopback fixture alternating HTTP 503 and timed-out requests over four simulated minutes, with the fake tunnel both surviving and exiting. The soak now generates its 64 MiB fixture via the real worker supervisor and a fake engine process. Replacing the initial synthetic-fixture run with this stronger run. Removed only reconnect screenshots and updated recovery instructions; verified `app/`, `docs/API.md`, pairing code and vectors, both notebooks, and the legacy core are byte-identical to the rollback tag.
+
+## 2026-12-06 — Branch startup smoke passed; loaded and compatibility checks running
+
+Actions 47631098175 passed real Cloudflare HTTP/2, QUIC, Pinggy, localhost.run and the full chain (401 / 200 / WebSocket log, zero leftover child processes). Serveo is deliberately not in the chain and remains unavailable without public-key auth. See `reports/47631098175.md`. Final branch backend/Chromium run: 47631188256. Final loaded soak: 47631188270 (supersedes cancelled 47631098284). Android test-only run: 47631093725 (APK job skipped). `main` remains at the rollback tag until those gates pass.

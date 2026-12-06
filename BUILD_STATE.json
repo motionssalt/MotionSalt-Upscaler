@@ -408,7 +408,7 @@
         "id": "R3",
         "title": "Actions loaded soak",
         "status": "in_progress",
-        "notes": "Real 600-second loaded Actions soak with fake-engine output, authenticated health, log WebSocket and Range path."
+        "notes": "Actions 47631188270 running; initial 47631098284 canceled and superseded. Startup smoke 47631098175 passed separately."
       },
       {
         "id": "R4",
@@ -433,6 +433,6 @@
       "Remove the watchdog and keep startup-only hardening."
     ],
     "last_updated": "2026-12-06",
-    "last_session_note": "Waiting for branch backend, startup smoke, loaded soak and Android test-only workflow. main is not changed."
+    "last_session_note": "Branch startup smoke green; final branch gates running."
   }
 }
