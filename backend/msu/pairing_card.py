@@ -59,6 +59,14 @@ def progress_card(step, elapsed, finished=(), attempt=None, note=None):
                  f'<h2>{title}</h2><p>{text}</p>{_note(note)}<ol>{"".join(rows)}</ol>')
 
 
+def reconnecting_card(reason, attempt=None):
+    detail = _attempt_text(attempt) or 'Opening a new connection. This can take up to a minute.'
+    return _card('reconnecting', f'<h2>Reconnecting</h2><p>The connection dropped ({html.escape(str(reason))}). {detail} '
+                 'Keep this cell running. A new connection code will appear here.</p>'
+                 '<ol><li data-active aria-current="step"><span class="msu-indicator" aria-hidden="true"></span>'
+                 '<span>Opening a new tunnel</span><small>Running</small></li></ol>')
+
+
 def failure_card(headline, likely, steps, diagnostics, attempts=(), probe_lines=()):
     fix = ''.join(f'<li>{html.escape(x)}</li>' for x in steps)
     tried = ''.join(

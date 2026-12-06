@@ -1,4 +1,4 @@
-"""Account-free tunnel strategy chain, startup reachability proof.
+"""Account-free tunnel strategy chain, reachability proof and watchdog.
 
 Order (no user choice): cloudflared http2 (IPv4), cloudflared quic, then SSH based services.
 Each attempt has bounded waits; each announced address must answer ``GET /api/v1/health`` with
@@ -201,7 +201,6 @@ class _Child:
         self.strategy, self.registry = strategy, registry
         self.ring = RingBuffer(redact)
         self.urls = queue.Queue(maxsize=1)
-        self.verified = threading.Event()
         cmd = strategy.build(port)
         self.proc = subprocess.Popen(
             cmd, stdin=subprocess.PIPE if strategy.stdin else subprocess.DEVNULL,
@@ -214,8 +213,6 @@ class _Child:
     def _drain(self):
         try:
             for raw in iter(self.proc.stdout.readline, b""):
-                if self.verified.is_set():
-                    continue  # drain the pipe without live parsing, capture or URL updates
                 line = _ANSI.sub("", raw.decode("utf-8", "replace")).rstrip()
                 self.ring.add(line)
                 if self.urls.empty():
@@ -410,7 +407,6 @@ def _attempt(strategy, port, *, redact, registry, timeouts, verify, clock, on_st
             raise _AttemptFailed(Attempt(strategy.provider, strategy.label, kind, text, clock() - t0,
                                          True, code))
         owner = child
-        owner.verified.set()
         tunnel = Tunnel(url, owner.close, owner.alive, strategy.provider, strategy.label,
                         lambda: owner.ring.tail(12))
         child = None  # ownership moves to the Tunnel (the finally block must not close it)
@@ -487,3 +483,65 @@ def open_tunnel(port, *, binary=None, binary_error=None, strategies=None, timeou
     kind = dominant_kind(attempts)
     last = attempts[-1].detail.splitlines()[-1][:160] if attempts and attempts[-1].detail else ""
     raise TunnelFailure("No tunnel provider could be opened (%s). %s" % (kind, last), kind, attempts, last)
+
+
+# --- watchdog -------------------------------------------------------------------------------
+
+class TunnelKeeper:
+    """Owns the current tunnel; call poll() about once a second. Re-opens a dead tunnel."""
+
+    def __init__(self, tunnel, reopen, *, on_lost=lambda why: None, on_reconnected=lambda t: None,
+                 on_failed=lambda exc: None, on_event=lambda *a: None, probe=check_public,
+                 probe_every=30.0, fail_limit=3, max_failures=3, clock=time.monotonic, sleep=time.sleep):
+        self.tunnel, self.reopen = tunnel, reopen
+        self.on_lost, self.on_reconnected, self.on_failed, self.on_event = on_lost, on_reconnected, on_failed, on_event
+        self.probe, self.probe_every, self.fail_limit = probe, probe_every, fail_limit
+        self.max_failures, self.clock, self.sleep = max_failures, clock, sleep
+        self._next_probe = clock() + probe_every
+        self._misses = 0
+        self.reconnects = 0
+        self.given_up = False
+
+    def _lost_reason(self):
+        if not self.tunnel.alive():
+            return "the tunnel process exited"
+        if self.clock() >= self._next_probe:
+            self._next_probe = self.clock() + self.probe_every
+            ok, why = self.probe(self.tunnel.url, timeout=10, alive=self.tunnel.alive)
+            self._misses = 0 if ok else self._misses + 1
+            if self._misses >= self.fail_limit:
+                return f"the public address stopped answering ({why})"
+        return None
+
+    def poll(self):
+        """True while a tunnel is (or was just re-) established, False once we gave up."""
+        if self.given_up:
+            return False
+        why = self._lost_reason()
+        if not why:
+            return True
+        self.on_event("warn", f"Tunnel lost: {why}")
+        self.on_lost(why)
+        try:
+            self.tunnel.close()
+        except Exception:  # noqa: BLE001
+            pass
+        failures = 0
+        while True:
+            try:
+                new = self.reopen()
+            except TunnelFailure as exc:
+                failures += 1
+                self.on_event("warn", f"Reconnect attempt {failures}/{self.max_failures} failed: {exc.kind}")
+                if failures >= self.max_failures:
+                    self.given_up = True
+                    self.on_failed(exc)
+                    return False
+                self.sleep(min(20, 5 * failures))
+                continue
+            self.tunnel, self._misses = new, 0
+            self._next_probe = self.clock() + self.probe_every
+            self.reconnects += 1
+            self.on_event("info", f"Tunnel re-opened via {new.label}")
+            self.on_reconnected(new)
+            return True

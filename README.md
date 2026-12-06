@@ -37,7 +37,7 @@ The cell takes no input: press play and wait about 30 seconds. It tries several 
 | Situation | What the card shows | What to do |
 |---|---|---|
 | Tunnel did not open | "Could not connect" with the reason (for example Cloudflare rate limit, network blocked, no address in time) | Wait 1 to 10 minutes and run the cell again; if it repeats, **Runtime > Disconnect and delete runtime**, reconnect, run again; then tap **Copy diagnostics**. |
-| Address announced but the app cannot connect | "Connected" card | Use the **complete** `MSU1.` code and check that the cell is still running. If the tunnel process stopped, run the cell again and pair with the new code. |
+| Address announced but the app cannot connect | "Connected" card, or "Reconnected" with a notice | Paste the **complete** new `MSU1.` code; the old code stops working after a reconnect. Wait 30 seconds and tap Connect again. |
 | No GPU | A note "No GPU found", the cell continues on CPU | **Runtime > Change runtime type > T4 GPU > Save**, run again. |
 | Session ended | "Session stopped" or the app says the connection ended | Run the cell again and pair with the new code. |
 | App deep link blocked | **Continue to App** does nothing | Use **Copy code** and **Paste** in the app, or scan the QR code. |

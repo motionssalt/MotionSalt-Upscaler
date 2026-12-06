@@ -1,7 +1,7 @@
 """Render every Colab card state in a phone-width sandboxed Chromium iframe (light and dark).
 
 States: starting, connecting (shows attempt + provider), connected, connected after a reconnect,
-failed (real reason, steps, details open), starting with a backend-fallback note, stopped.
+reconnecting, failed (real reason, steps, details open), starting with a backend-fallback note, stopped.
 Asserts: no horizontal overflow, readable contrast, a visible primary button where the state has one,
 working Copy code / Copy diagnostics (clipboard success and manual-selection fallback).
 Usage: verify_colab_card.py [OUTDIR]  (default docs/ui/colab)
@@ -17,7 +17,7 @@ sys.path.insert(0, str(ROOT / 'backend'))
 from msu import failure  # noqa: E402
 from msu.connection import encode_code  # noqa: E402
 from msu.pairing_card import (error_card, failure_card, pairing_card, progress_card,  # noqa: E402
-                              stopped_card)
+                              reconnecting_card, stopped_card)
 from msu.tunnel_diag import Attempt, Redactor  # noqa: E402
 
 
@@ -52,6 +52,8 @@ def build_cards(code):
         'starting-no-gpu': (progress_card(0, 1.1, note=gpu_note), 'starting', None),
         'connecting': (progress_card(3, 8.2, (1.1, 2.2, .3), attempt={'provider': 'Cloudflare (QUIC)', 'attempt': 2, 'of': 8}), 'connecting', None),
         'connected': (pairing_card(code, 'Cloudflare (HTTP/2)'), 'connected', 'Continue to App'),
+        'reconnected': (pairing_card(code, 'Pinggy', notice='Reconnected through Pinggy. The old code no longer works: scan or paste this new code.'), 'connected', 'Continue to App'),
+        'reconnecting': (reconnecting_card('the tunnel process exited', {'provider': 'Pinggy', 'attempt': 3, 'of': 8}), 'reconnecting', None),
         'failed': (failure_card(what, why, todo, diag, attempts, probe), 'error', 'Copy diagnostics'),
         'failed-generic': (error_card('MotionSalt hit an unexpected problem while starting.', 'error: ValueError: example'), 'error', 'Copy diagnostics'),
         'stopped': (stopped_card(), 'stopped', None),
@@ -105,6 +107,8 @@ def main():
                     section.get_by_role('button', name='Copy code').click()
                     expect(section.get_by_role('status')).to_have_text('Code selected. Use Copy in your browser.')
                     assert section.locator('input').evaluate('i => i.selectionStart===0&&i.selectionEnd===i.value.length')
+                if name == 'reconnected':
+                    expect(section.get_by_role('status').first).to_contain_text('Reconnected through Pinggy')
                 if name == 'failed':
                     expect(section.locator('.msu-error')).to_contain_text('Cloudflare refused to open a tunnel')
                     expect(section.get_by_text('Likely reason').first).to_be_visible()

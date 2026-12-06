@@ -1,4 +1,4 @@
-"""Tunnel hardening: classifier, redaction, binary integrity, strategy chain, re-run safety."""
+"""Tunnel hardening: classifier, redaction, binary integrity, strategy chain, watchdog, re-run safety."""
 import os
 import signal
 import subprocess
@@ -358,6 +358,82 @@ def test_check_public_is_time_bounded_and_stops_when_process_dies():
     clock2, sleep2 = fake_clock()
     ok, _ = T.check_public("https://x", timeout=60, clock=clock2, sleep=sleep2, get=never, alive=lambda: False)
     assert not ok and clock2() == 0
+
+
+# ---- watchdog -------------------------------------------------------------------------------
+
+class FakeTunnel(T.Tunnel):
+    def __init__(self, name, alive=True):
+        self.flag = [alive]
+        self.closed = False
+        super().__init__("https://" + name, self._close, lambda: self.flag[0], "cloudflared", "Fake " + name)
+
+    def _close(self):
+        self.closed = True
+        self.flag[0] = False
+
+
+def test_keeper_reopens_when_process_dies_and_announces_new_address():
+    first, events, lost, new_ones = FakeTunnel("one"), [], [], []
+    second = FakeTunnel("two")
+    k = T.TunnelKeeper(first, lambda: second, on_lost=lost.append, on_reconnected=new_ones.append,
+                       on_event=lambda lvl, msg: events.append((lvl, msg)), probe_every=9999, sleep=lambda s: None)
+    assert k.poll() is True and not lost
+    first.flag[0] = False
+    assert k.poll() is True
+    assert k.tunnel is second and new_ones == [second] and k.reconnects == 1 and first.closed
+    assert "process exited" in lost[0] and any("re-opened" in m for _, m in events)
+
+
+def test_keeper_detects_unreachable_public_address_after_threshold():
+    clock, now = fake_clock()
+    cur = FakeTunnel("one")
+    replacement = FakeTunnel("two")
+    state = {"ok": False}
+    probe = lambda url, timeout=0, alive=None: (state["ok"], "no connection")  # noqa: E731
+    k = T.TunnelKeeper(cur, lambda: replacement, probe=probe, probe_every=30, fail_limit=3, clock=clock,
+                       sleep=lambda s: None)
+    for _ in range(2):
+        now(31)
+        assert k.poll() and k.tunnel is cur  # misses 1 and 2: keep waiting
+    now(31)
+    assert k.poll() and k.tunnel is replacement and k.reconnects == 1
+    state["ok"] = True
+    now(31)
+    assert k.poll() and k.tunnel is replacement
+
+
+def test_keeper_gives_up_after_repeated_failures():
+    cur, failed = FakeTunnel("one", alive=False), []
+
+    def reopen():
+        raise D.TunnelFailure("nope", D.RATE_LIMITED, [])
+    k = T.TunnelKeeper(cur, reopen, on_failed=failed.append, max_failures=3, sleep=lambda s: None)
+    assert k.poll() is False and k.given_up and len(failed) == 1 and failed[0].kind == D.RATE_LIMITED
+    assert k.poll() is False
+
+
+def test_process_dies_mid_session_end_to_end_with_real_child(monkeypatch, tmp_path):
+    monkeypatch.setenv("FAKE_CF_PLAN", "http2=dies")
+    monkeypatch.setenv("FAKE_CF_LIFE", "0.8")
+    opened = []
+
+    def reopen():
+        monkeypatch.setenv("FAKE_CF_PLAN", "http2=ok")
+        monkeypatch.setenv("FAKE_CF_NAME", "second")
+        t = T.open_tunnel(1, binary=FAKE, strategies=chain()[:1], timeouts=fast(), verify=OK, sleep=lambda s: None)
+        opened.append(t)
+        return t
+    first = T.open_tunnel(1, binary=FAKE, strategies=chain()[:1], timeouts=fast(), verify=OK, sleep=lambda s: None)
+    k = T.TunnelKeeper(first, reopen, probe_every=9999, sleep=lambda s: None)
+    end = time.monotonic() + 10
+    while time.monotonic() < end and not k.reconnects:
+        k.poll()
+        time.sleep(0.2)
+    try:
+        assert k.reconnects == 1 and k.tunnel.url == "https://second.trycloudflare.com" and k.tunnel.alive()
+    finally:
+        k.tunnel.close()
 
 
 # ---- re-run safety --------------------------------------------------------------------------
