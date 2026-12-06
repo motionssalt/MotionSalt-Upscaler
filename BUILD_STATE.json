@@ -291,7 +291,7 @@
       {
         "date": "2026-12-04T02:58:35Z",
         "decision": "Added Settings -> Appearance -> Navigation bar (Docked vs Floating) with spring-animated floating pill bar/rail",
-        "reason": "Fulfilled Victor's request; persisted via AppPrefs.navStyle, implemented in Shell.kt (FloatingNavBar & FloatingNavRail), documented in UI_DESIGN.md \u00a73.1 and README.md, verified in AllScreensCoverageTest & TabletLayoutTest."
+        "reason": "Fulfilled Victor's request; persisted via AppPrefs.navStyle, implemented in Shell.kt (FloatingNavBar & FloatingNavRail), documented in UI_DESIGN.md §3.1 and README.md, verified in AllScreensCoverageTest & TabletLayoutTest."
       }
     ],
     "known_issues": [
@@ -380,5 +380,59 @@
     "next_steps": [],
     "last_updated": "2026-12-05T05:43:51Z",
     "last_session_note": "fix_round_tunnel complete."
+  },
+  "revert_live_tunnel": {
+    "status": "in_progress",
+    "branch": "fix/live-tunnel-revert",
+    "rollback_tag": "notebook-stable-20261206-2",
+    "queue": [
+      {
+        "id": "R0",
+        "title": "Preparation and live audit",
+        "status": "done",
+        "notes": "Baseline and audit in FINDINGS; branch and rollback tag pushed; prompt redacted."
+      },
+      {
+        "id": "R1",
+        "title": "Remove live intervention",
+        "status": "done",
+        "notes": "One original tunnel handle; passive child-exit warning and baseline loopback keep-alive. Compiles and audited."
+      },
+      {
+        "id": "R2",
+        "title": "Regression tests",
+        "status": "done",
+        "notes": "141 pytest and Chromium in Actions 47631188256; real startup smoke 47631098175 green."
+      },
+      {
+        "id": "R3",
+        "title": "Actions loaded soak",
+        "status": "done",
+        "notes": "Actions 47632494604 passed: 602.6s; URL/PID unchanged; 49/49 health, WebSocket and Range; clean explicit stop. Report committed."
+      },
+      {
+        "id": "R4",
+        "title": "Docs and cards",
+        "status": "done",
+        "notes": "Docs and screenshots updated; remaining light/dark cards verified by Actions 47631188256."
+      },
+      {
+        "id": "R5",
+        "title": "Merge and verify main",
+        "status": "in_progress",
+        "notes": "Android test-only 47632219628 and baseline 47631438128 passed including shared parser vectors, APK skipped. Waiting for entirely green soak before merging."
+      }
+    ],
+    "decisions": [
+      "Preserve baseline loopback keep-alive and explicit shutdown; log one passive child-exit warning without teardown."
+    ],
+    "known_issues": [
+      "Real Colab T4 and paired Android device not available."
+    ],
+    "next_steps": [
+      "Verify main backend/guard and real startup smoke; then update wip/ui."
+    ],
+    "last_updated": "2026-12-06",
+    "last_session_note": "All branch gates green; merging then verifying main."
   }
 }

@@ -2,13 +2,12 @@
 
 For each provider: real backend server (fake engine/no GPU), real tunnel, GET /api/v1/health through the
 public URL without token (401) and with token (200), a WebSocket hello + one more message through the
-tunnel, clean shutdown. Plus the full automatic chain and a kill-the-tunnel watchdog test.
+tunnel, clean shutdown. Plus the full automatic chain.
 Never prints the token. Writes a markdown report (path = argv[1]).
 Usage: tunnel_smoke.py REPORT.md [--only a,b] [--require a,b]
 """
 import json
 import os
-import signal
 import socket
 import sys
 import tempfile
@@ -116,6 +115,7 @@ def main():
             time.sleep(3)
 
         if not only or "chain" in only:
+            tunnel = None
             t1 = time.monotonic()
             try:
                 tunnel = T.open_tunnel(server.port, binary=binary, binary_error=None if binary else "no binary",
@@ -123,40 +123,23 @@ def main():
                                        log=lambda m: out("  " + m))
                 detail = full_checks(ctx, tunnel)
                 results["chain"] = (True, f"PASS via {tunnel.label} in {time.monotonic() - t1:.1f}s: {detail}")
-                # watchdog: kill the tunnel process, expect automatic re-open on a fresh address
-                old = tunnel.url
-                reopened = []
-                keeper = T.TunnelKeeper(
-                    tunnel, lambda: T.open_tunnel(server.port, binary=binary, redact=redact, registry=registry,
-                                                  timeouts=T.Timeouts(), log=lambda m: out("  " + m)),
-                    on_reconnected=reopened.append, probe_every=9999, sleep=time.sleep)
-                for pid in [x["pid"] for x in registry._read()]:
-                    try:
-                        os.killpg(pid, signal.SIGKILL)
-                    except OSError:
-                        pass
-                end = time.monotonic() + 200
-                while time.monotonic() < end and not keeper.reconnects:
-                    keeper.poll()
-                    time.sleep(1)
-                assert keeper.reconnects == 1 and keeper.tunnel.url != old, "watchdog did not re-open"
-                detail2 = full_checks(ctx, keeper.tunnel)
-                results["keeper"] = (True, f"PASS: killed process, re-opened via {keeper.tunnel.label}: {detail2}")
-                keeper.tunnel.close()
+                tunnel.close()
+                assert not tunnel.alive(), "tunnel did not stop cleanly"
             except Exception as exc:  # noqa: BLE001
-                results.setdefault("chain", (False, f"FAIL {type(exc).__name__}: {str(exc)[:200]}"))
-                results.setdefault("keeper", (False, f"FAIL {type(exc).__name__}: {str(exc)[:200]}"))
+                results["chain"] = (False, f"FAIL {type(exc).__name__}")
                 traceback.print_exc()
+            finally:
+                if tunnel and tunnel.alive():
+                    tunnel.close()
             out(f"- chain: {results['chain'][1]}")
-            out(f"- keeper: {results['keeper'][1]}")
     finally:
         server.stop()
         ctx.close()
     leftover = [x for x in registry._read()]
     out(f"\nleftover registered tunnel processes: {len(leftover)}")
     report.write_text("\n".join(lines) + "\n")
-    required = require if require is not None else ["cloudflared-http2", "chain", "keeper"]
-    failed = [k for k in required if k in results and not results[k][0]]
+    required = require if require is not None else ["cloudflared-http2", "chain"]
+    failed = [k for k in required if k not in results or not results[k][0]]
     out("required failures: " + (", ".join(failed) or "none"))
     report.write_text("\n".join(lines) + "\n")
     return 1 if failed or leftover else 0

@@ -385,3 +385,48 @@ Never delete or rewrite old entries; a wrong finding gets a new entry saying so.
 - INCIDENT: the push to main also started android-build-release (publishes a signed APK Release on main). This round must not release, so I cancelled run 47444831914 within seconds; releases list unchanged (latest app-v1.0.61). Guard: that workflow's push trigger now has paths app/** and itself, so Colab-only pushes to main never build or release an APK. This commit carries [skip ci] because the workflow file change itself would otherwise match.
 
 ## 2026-12-05T05:43:51Z fix_round_tunnel COMPLETE: main and wip/ui both carry the fixes; app/ untouched; no Release created.
+
+## 2026-12-06 — Live tunnel revert R0: baseline and post-start audit
+
+Baseline tag `notebook-stable-20261204` resolves to `9ccfb0a3d42136b7500054559e30ee0a950bec7a`; the old main (`c992937`) is saved as `notebook-stable-20261206-2`. GitHub metadata returned HTTP 200; Git over HTTPS with GIT_ASKPASS pushed the branch and tag without storing the PAT in Git configuration.
+
+| Path | Baseline vs. hardened live behavior | Decision |
+|---|---|---|
+| `colab.py`: cell loop | Baseline waited on a stop event at 1 s intervals, checked only child exit, and had a 30 s authenticated loopback health keep-alive. Hardening added public probes (~30 s, three misses), synchronous reopen/backoff and replacement on a new URL. | Remove keeper, reconnect cards and live failure probes. Keep loopback heartbeat and stop wait; a child exit logs once and does not trigger shutdown. |
+| `colab.py`: teardown | Both use ExitStack to close their tunnel, server and context on cell stop. Hardening switched from the original tunnel to the keeper's mutable tunnel. | Bind cleanup to the original handle at startup; normal explicit stop/interrupt only in the live loop. |
+| `tunnel.py`: background stdout drain | The baseline already drained piped output; hardening adds ANSI stripping, redaction/ring capture and candidate URL parsing, even after verification. | Retain full capture until startup verification is complete; thereafter drain/discard to prevent pipe backpressure, without parsing or accepting new URLs. |
+| `tunnel.py`: registry/processes | New registry removes stale tunnel processes only before starting a session; records children at startup and unregisters at teardown. `start_server` still chooses a free port; no new live server/worker restart, kill or heartbeat path outside the keeper. | Keep startup re-run safety and ordinary teardown; no periodic registry sweep. |
+| `tunnel.py`, `tunnel_bin.py`, `tunnel_diag.py` | New strategy subprocesses, binary verification/downloads, public-DNS HTTP 401 proof, diagnostic network threads and backoff are startup paths; the keeper reused them after success. | Preserve all startup paths. No live caller. |
+| `pairing_card.py`, `failure.py` | New reconnect UI and reconnect failure message only used after the watchdog fires. | Remove those; preserve all startup diagnostics/cards. |
+| Notebook cell | Install thread joined before `run()`; fetch, unzip/cleanup of prior attempt, module reset and package checks all precede startup. The new finally removes only the notebook's temporary backend and path after `run()` returns. | Retain. |
+| Other backend modules | Server launcher, context, heartbeat, engine and API files unchanged by hardening. Existing API/log-stream/worker monitoring is unrelated to the tunnel keeper. | Leave untouched. |
+
+Next: remove the live tunnel intervention and verify on the fix branch before touching main. This audit establishes a mechanism that can strand a paired client; it does not establish that Colab itself crashed.
+
+## 2026-12-06 — R1 and R2 regression run
+
+Removed live probe/reopen, tied normal teardown to the original handle, and stopped parsing output after startup verification. Pushing guards that simulate four minutes of timeout/503 responses with a real fake-cloudflared child; no live start, kill, close, replacement or public request is allowed.
+
+## 2026-12-06 — R3 runner plan
+
+Run the real Colab wrapper and Uvicorn with synthetic completed output through pinned Cloudflare HTTP/2 for at least 600 seconds, under bounded CPU loops and FFmpeg. Assert one advertised URL and one child PID, plus authenticated health, log WebSocket and byte-exact Range samples. The separate smoke workflow retains startup verification.
+
+## 2026-12-06 — Runner/test refinements
+
+First backend run 47631026207 failed the new guard: `EventBus.since()` returns a list, not a tuple. Corrected the test, not production. Both live guards now pass locally against a real loopback fixture alternating HTTP 503 and timed-out requests over four simulated minutes, with the fake tunnel both surviving and exiting. The soak now generates its 64 MiB fixture via the real worker supervisor and a fake engine process. Replacing the initial synthetic-fixture run with this stronger run. Removed only reconnect screenshots and updated recovery instructions; verified `app/`, `docs/API.md`, pairing code and vectors, both notebooks, and the legacy core are byte-identical to the rollback tag.
+
+## 2026-12-06 — Branch startup smoke passed; loaded and compatibility checks running
+
+Actions 47631098175 passed real Cloudflare HTTP/2, QUIC, Pinggy, localhost.run and the full chain (401 / 200 / WebSocket log, zero leftover child processes). Serveo is deliberately not in the chain and remains unavailable without public-key auth. See `reports/47631098175.md`. Final branch backend/Chromium run: 47631188256. Final loaded soak: 47631188270 (supersedes cancelled 47631098284). Android test-only run: 47631093725 (APK job skipped). `main` remains at the rollback tag until those gates pass.
+
+## 2026-12-06 — Branch regression green; fixed missing soak dependency
+
+Final branch backend Actions 47631188256 passed all 141 tests and remaining light/dark Chromium cards at 390 px. The first fake-engine soak 47631188270 reached the connected card but aborted with `FileNotFoundError` starting runner load; the workflow omitted FFmpeg installation. Install FFmpeg if missing and verify libx264 before startup, then rerun. Android test-only 47631093725 skipped APK and failed one existing Compose integration case (`PairingIntegrationTest.pairsByCodeAndDeepLinkRunsSetupAndRecoversFromLoss`, `IllegalStateException` at line 81). No app source changed. Running the unchanged main as a control and checking exact parser test results separately.
+
+## 2026-12-06 — Ten-minute load phase passed; harness teardown deadline corrected
+
+Actions 47631438769 kept the original tunnel/PID 3570 for 609.2 loaded seconds. All 50 health and WebSocket samples passed; 46 Range samples passed and 4 transient connection errors recovered. The overall run was red only at the harness's 10s teardown assertion. That deadline is shorter than the existing serial cleanup budget: keep-alive join up to 4s, tunnel process grace up to 3s, Uvicorn join up to 10s, then context cleanup. The harness now allows 30s after explicit stop and separately reports whether the thread and registry completed. No production-code change; rerun before merging. Full Android test-only rerun 47632219628 and unchanged-main control 47631438128 both passed; APK jobs skipped. The first Android Compose timeout did not recur.
+
+## 2026-12-06 — R3 green; production promotion gate
+
+Final Actions soak 47632494604 passed: 602.6 s under CPU loops and FFmpeg, one URL and cloudflared PID 3591, 49/49 successful samples each for health, WebSocket and Range, zero transient errors. Explicit stop completed in 10.1 s and removed the registry item. Latest branch backend/Chromium 47632494557, startup smoke 47631098175 and Android parser/full test-only 47632219628 passed. Proceeding to merge `fix/live-tunnel-revert` into `main`; run the main startup smoke and backend guard/suite before updating `wip/ui`. Rollback point remains `notebook-stable-20261206-2`.
