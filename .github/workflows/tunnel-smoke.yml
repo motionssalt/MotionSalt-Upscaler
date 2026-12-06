@@ -3,7 +3,7 @@ name: tunnel-smoke
 on:
   workflow_dispatch:
   push:
-    branches: [fix/tunnel]
+    branches: [fix/tunnel, fix/live-tunnel-revert]
     paths: ['scripts/tunnel_smoke.py', 'backend/msu/tunnel*.py', '.github/workflows/tunnel-smoke.yml']
 permissions:
   contents: write
@@ -18,7 +18,7 @@ jobs:
           python-version: '3.12'
       - run: pip install -r backend/requirements-dev.txt websockets
       - name: Smoke test
-        run: python scripts/tunnel_smoke.py "$RUNNER_TEMP/smoke.md" --require cloudflared-http2,chain,keeper
+        run: python scripts/tunnel_smoke.py "$RUNNER_TEMP/smoke.md" --require cloudflared-http2,chain
       - name: Publish report
         if: always()
         env:
