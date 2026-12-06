@@ -130,7 +130,7 @@ def run(work, report, seconds, binary):
             while time.monotonic() < end:
                 stable()
                 time.sleep(1)
-        report.append(f'PASS: {elapsed:.1f} s loaded; address and PID {pid} stayed unchanged.')
+        report.append(f'Loaded phase passed: {elapsed:.1f} s loaded; address and PID {pid} stayed unchanged.')
         report.append(f'Passed samples: {checks}; transient failures: {failures}.')
     finally:
         for p in loads:
@@ -142,8 +142,12 @@ def run(work, report, seconds, binary):
                 p.wait(timeout=5)
         if ctx and ctx.shutdown_cb:
             ctx.shutdown_cb()
-        server.join(timeout=10)
-    assert not server.is_alive() and not T.Registry(work)._read(), 'Session did not cleanly shut down'
+        shutdown_started = time.monotonic()
+        server.join(timeout=30)  # keep-alive join (4s), tunnel (3s+), uvicorn (10s), context (5s+)
+        report.append(f"Explicit stop waited {time.monotonic() - shutdown_started:.1f}s; Colab thread ended={not server.is_alive()}.")
+    assert not server.is_alive(), "Colab thread did not exit within 30s after explicit stop"
+    assert not T.Registry(work)._read(), "Tunnel registry not empty after explicit stop"
+    report.append("PASS: explicit shutdown completed with no registered tunnel child.")
 
 
 def main():

@@ -408,7 +408,7 @@
         "id": "R3",
         "title": "Actions loaded soak",
         "status": "in_progress",
-        "notes": "Actions 47631188270 failed before load: FFmpeg missing; added explicit FFmpeg prerequisite and rerunning."
+        "notes": "Actions 47631438769 passed load phase (609.2s unchanged PID/URL, 50 health/50 WebSocket/46 Range) but timed out at the harness 10s explicit teardown gate; 30s harness gate rerun pending."
       },
       {
         "id": "R4",
@@ -420,7 +420,7 @@
         "id": "R5",
         "title": "Merge and verify main",
         "status": "pending",
-        "notes": "Android test-only run failed one Compose integration case; unchanged main control and exact parser-test evidence pending."
+        "notes": "Android test-only 47632219628 and baseline 47631438128 passed including shared parser vectors, APK skipped. Waiting for entirely green soak before merging."
       }
     ],
     "decisions": [
