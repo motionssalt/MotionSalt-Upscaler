@@ -14,23 +14,32 @@ def proof(token):
 
 
 def call(base, method, sid, bearer=None, body=None):
-    h = {"Content-Type": "application/json"}
+    # an explicit User-Agent: Cloudflare edge rules can reject the default Python-urllib one
+    h = {"Content-Type": "application/json", "User-Agent": "MotionSalt-Upscaler-rv-test/1"}
     if bearer:
         h["Authorization"] = "Bearer " + bearer
-    req = urllib.request.Request(f"{base}/v1/s/{sid}", method=method, headers=h,
-                                 data=json.dumps(body).encode() if body is not None else None)
-    for attempt in range(4):
+    data = json.dumps(body).encode() if body is not None else None
+    last = ""
+    for attempt in range(12):
+        req = urllib.request.Request(f"{base}/v1/s/{sid}", method=method, headers=h, data=data)
         try:
             with urllib.request.urlopen(req, timeout=20) as r:
-                return r.status, json.loads(r.read() or b"{}")
+                status, raw = r.status, r.read()
         except urllib.error.HTTPError as e:
-            if e.code == 429 and attempt < 3:
+            status, raw = e.code, e.read()
+        except urllib.error.URLError as e:
+            last = f"network: {e.reason}"
+            time.sleep(5)
+            continue
+        try:
+            return status, json.loads(raw or b"{}")
+        except ValueError:
+            last = f"HTTP {status} non-JSON: {raw[:160]!r}"   # route not propagated yet, or an edge page
+            if status == 429:
                 time.sleep(11)
-                continue
-            return e.code, json.loads(e.read() or b"{}")
-        except urllib.error.URLError:
-            time.sleep(3)  # workers.dev route can take a few seconds to appear after the first deploy
-    raise SystemExit("Worker not reachable")
+            else:
+                time.sleep(5)
+    raise SystemExit("Worker not usable: " + last)
 
 
 def check(cond, msg):
