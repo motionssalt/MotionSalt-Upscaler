@@ -1,4 +1,5 @@
 """FastAPI app factory. Token-gated, no CORS, no docs routes, no upload endpoint."""
+import asyncio
 import importlib
 import time
 
@@ -75,10 +76,11 @@ def create_app(ctx):
     async def logs(after: int = 0, limit: int = 500, wait: float = 0):
         limit = max(1, min(5000, limit))
         wait = max(0.0, min(25.0, wait))
-        evs = ctx.bus.since(after, limit)
+        # since() can replay from the JSONL file: never run it on the event loop thread.
+        evs = await asyncio.to_thread(ctx.bus.since, after, limit)
         if not evs and wait > 0:
             await ctx.bus.wait_new(after, wait)
-            evs = ctx.bus.since(after, limit)
+            evs = await asyncio.to_thread(ctx.bus.since, after, limit)
         last = evs[-1]["seq"] if evs else after
         return {"events": evs, "last_seq": ctx.bus.last_seq, "has_more": last < ctx.bus.last_seq,
                 "session_id": ctx.session_id}
@@ -110,7 +112,7 @@ def create_app(ctx):
             await ws.send_json({"kind": "hello", "last_seq": ctx.bus.last_seq,
                                 "session_id": ctx.session_id})
             while True:
-                evs = ctx.bus.since(last, 500)
+                evs = await asyncio.to_thread(ctx.bus.since, last, 500)
                 if evs:
                     for e in evs:
                         await ws.send_json(e)

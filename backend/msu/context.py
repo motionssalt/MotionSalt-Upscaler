@@ -11,7 +11,8 @@ class Context:
     """Everything the server shares. Later phases attach .setup/.sources/.jobs/... to it."""
 
     def __init__(self, token=None, session_id=None, log_dir="/content/logs", content_dir="/content",
-                 probes=None, heartbeat_interval=DEFAULT_INTERVAL, ring_size=20000, start_heartbeat=True):
+                 probes=None, heartbeat_interval=DEFAULT_INTERVAL, ring_size=20000, start_heartbeat=True,
+                 start_memguard=None):
         self.token = token or new_token()
         self.session_id = session_id or uuid.uuid4().hex[:12]
         self.content_dir = content_dir
@@ -37,11 +38,16 @@ class Context:
         self.features = {"pause": False, "temp_link": True, "upload": False,
                          "preview": True, "selftest": True}
         self.limits = {"max_queue": 3}
+        from .memguard import MemoryGuard
+        self.memguard = MemoryGuard(self)
+        if start_heartbeat if start_memguard is None else start_memguard:
+            self.memguard.start()
 
     def close(self):
         if self.heartbeat.is_alive():
             self.heartbeat.stop()
             self.heartbeat.join(5)
+        self.memguard.stop()
         self.setup.close()
         self.jobs.close()
         self.sources.close()

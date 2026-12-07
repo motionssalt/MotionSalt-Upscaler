@@ -37,6 +37,7 @@ def test_jsonl_file_has_every_event(tmp_path):
     b = EventBus("sid", log_dir=str(tmp_path))
     for i in range(50):
         b.emit(message=str(i))
+    b.flush()
     lines = open(b.path).read().splitlines()
     assert len(lines) == 50 and json.loads(lines[-1])["seq"] == 50
 

@@ -1,3 +1,5 @@
+import threading
+
 from fastapi import APIRouter, Depends, Query
 from fastapi.responses import FileResponse, Response
 from pydantic import BaseModel, Field
@@ -12,6 +14,9 @@ class PreviewInput(BaseModel):
     params: dict = Field(default_factory=dict)
 
 
+_DECODE=threading.BoundedSemaphore(2)   # a decoded 4K frame is tens of MB: never more than two at once
+
+
 def _preview_response(ctx,pid,before,w,fmt):
     """Preview PNGs are 16-bit at the upscaled size (4K class). Without options the file is served unchanged (old apps).
     With `w` (max width) and/or `fmt` the server returns an 8-bit, area-resized image the phone can always decode."""
@@ -20,7 +25,7 @@ def _preview_response(ctx,pid,before,w,fmt):
         return FileResponse(path,media_type='image/png')
     import io
     from PIL import Image
-    with Image.open(path) as im:
+    with _DECODE, Image.open(path) as im:
         im=im.convert('RGB')
         if w and im.width>w:
             im=im.resize((w,max(1,round(im.height*w/im.width))),Image.LANCZOS)
