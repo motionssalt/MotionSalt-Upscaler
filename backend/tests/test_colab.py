@@ -317,12 +317,19 @@ def test_live_session_never_intervenes_under_health_failures(h, monkeypatch, sce
                 time.sleep(0.02)
             time.sleep(0.05)  # exercise several more polls without duplicate messages
             assert len(exit_warnings()) == 1
+            # the only visible change: the card now says why the tunnel process stopped (passive)
+            assert h.states[-1] == 'error' and h.states.count('error') == 1
+            stopped = h.cards[-1]
+            assert 'Tunnel stopped' in stopped and 'exit code: 2' in stopped and 'connection lost' in stopped
+            assert 'Run this cell again' in stopped and SECRET not in stopped and 'MSU1.' not in stopped
         else:
             assert t.alive() and Path(f'/proc/{pid}').exists()
             assert exit_warnings() == []
         assert len(connection) == 1 and t.url == url and worker.is_alive()
-        assert h.states.count('connected') == 1 and h.states[-1] == 'connected'
-        code = decode_code(re.search(r'value="(MSU1\.[^"]+)"', h.cards[-1]).group(1))
+        assert h.states.count('connected') == 1
+        assert h.states[-1] == ('error' if scenario == 'dies' else 'connected')
+        connected_card = next(c for c in h.cards if state_of(c) == 'connected')
+        code = decode_code(re.search(r'value="(MSU1\.[^"]+)"', connected_card).group(1))
         assert code['url'] == url and not errors
     finally:
         shutdown.set()

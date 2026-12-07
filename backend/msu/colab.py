@@ -170,11 +170,24 @@ def run(binary=None, *, content_dir="/content", log_dir="/content/logs", display
                 thread.join(4)
 
             stack.callback(finish)
+            def tunnel_stopped():
+                """Passive: only reads facts about the dead process and updates the card text."""
+                try:
+                    extra = [f"tunnel provider: {tunnel.label}", f"tunnel process exit code: {tunnel.exit_code()}",
+                             f"session ran for: {elapsed():.0f} s", *failure.machine_facts()]
+                    what, why, todo = failure.explain(failure.TUNNEL_STOPPED)
+                    text = failure.build_diagnostics(redact, headline=what, kind=failure.TUNNEL_STOPPED,
+                                                     tail=tunnel.tail(), boot=boot, extra=extra)
+                    show(cards.failure_card(what, why, todo, text, title="Tunnel stopped"))
+                except Exception:  # noqa: BLE001 - a card problem must never matter to the session
+                    pass
+
             reported_exit = False
             while not stop.wait(poll_every):
                 if not reported_exit and not tunnel.alive():
                     reported_exit = True
                     ctx.bus.warn("system", "connection", "The tunnel process stopped; re-run the cell")
+                    tunnel_stopped()
         except KeyboardInterrupt:
             show(cards.stopped_card())
         except TunnelFailure as exc:

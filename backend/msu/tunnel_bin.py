@@ -1,7 +1,9 @@
 """Find, download and verify the cloudflared binary.
 
 A binary is only trusted after it is an ELF file, is executable and `--version` runs.
-Downloads try the official GitHub `latest` URL and then a pinned known-good version.
+The live tunnel must run the same program that was always stable: the pinned version is tried FIRST.
+GitHub `latest` is only a fallback if the pinned download is impossible (for example the release was
+removed). A cached file is reused only if it reports the version it is named after.
 """
 import os
 import platform
@@ -14,6 +16,8 @@ from pathlib import Path
 from .tunnel_diag import BINARY_INVALID, NETWORK_BLOCKED, TunnelFailure
 
 PINNED_VERSION = "2026.3.0"
+PINNED_CACHE = ".msu-cloudflared-pinned-" + PINNED_VERSION  # older rounds stored `latest` under another name
+LATEST_CACHE = ".msu-cloudflared-fallback-latest"
 BASE = "https://github.com/cloudflare/cloudflared/releases"
 ARCH = {"x86_64": "amd64", "amd64": "amd64", "aarch64": "arm64", "arm64": "arm64", "armv7l": "arm"}
 MIN_SIZE = 1_000_000  # the real binary is tens of MB; HTML error pages are far smaller
@@ -25,7 +29,7 @@ def release_urls(machine=None):
         raise TunnelFailure("Unsupported CPU type for cloudflared: %s" % (machine or platform.machine()),
                             BINARY_INVALID)
     name = "cloudflared-linux-" + arch
-    return [f"{BASE}/latest/download/{name}", f"{BASE}/download/{PINNED_VERSION}/{name}"]
+    return [f"{BASE}/download/{PINNED_VERSION}/{name}", f"{BASE}/latest/download/{name}"]
 
 
 def verify_binary(path, run=subprocess.run):
@@ -59,9 +63,17 @@ def _download(url, dest, timeout):
         shutil.copyfileobj(res, f)
 
 
+def _is_pinned(why):
+    return PINNED_VERSION in str(why)
+
+
 def ensure_cloudflared(cache_dir="/content", *, log=print, fetch=_download, verify=verify_binary,
                        sleep=time.sleep, machine=None, which=shutil.which, tries_per_url=2, timeout=40):
-    """Return (path, version_text). Raise TunnelFailure(binary_invalid|network_blocked) otherwise."""
+    """Return (path, version_text). Raise TunnelFailure(binary_invalid|network_blocked) otherwise.
+
+    Order: a cloudflared installed on the machine (as before), the cached pinned program, a fresh
+    pinned download, then (fallback only) a cached or fresh `latest` program.
+    """
     problems = []
     installed = which("cloudflared")
     if installed:
@@ -69,19 +81,20 @@ def ensure_cloudflared(cache_dir="/content", *, log=print, fetch=_download, veri
         if ok:
             return installed, why
         problems.append(f"installed cloudflared unusable: {why}")
-    urls = release_urls(machine)
-    cache = Path(cache_dir) / (".msu-cloudflared-" + PINNED_VERSION)
-    if cache.exists():
-        ok, why = verify(cache)
-        if ok:
-            return str(cache), why
-        log("Cached cloudflared is not valid (%s); downloading again." % why)
-        cache.unlink(missing_ok=True)
-    cache.parent.mkdir(parents=True, exist_ok=True)
-    part = cache.with_suffix(".part")
+    urls = release_urls(machine)  # [pinned, latest]
+    cache_dir = Path(cache_dir)
+    cache_dir.mkdir(parents=True, exist_ok=True)
     network_errors = 0
     attempts = 0
-    for url in urls:
+    for url, name, must_be_pinned in ((urls[0], PINNED_CACHE, True), (urls[1], LATEST_CACHE, False)):
+        cache = cache_dir / name
+        if cache.exists():
+            ok, why = verify(cache)
+            if ok and (_is_pinned(why) or not must_be_pinned):
+                return str(cache), why
+            log("Cached cloudflared is not valid (%s); downloading again." % (why if not ok else "unexpected version"))
+            cache.unlink(missing_ok=True)
+        part = cache.with_suffix(".part")
         for n in range(tries_per_url):
             attempts += 1
             try:
@@ -89,6 +102,8 @@ def ensure_cloudflared(cache_dir="/content", *, log=print, fetch=_download, veri
                 fetch(url, str(part), timeout)
                 part.chmod(0o700)
                 ok, why = verify(part)
+                if ok and must_be_pinned and not _is_pinned(why):
+                    ok, why = False, "downloaded program is not version %s (%s)" % (PINNED_VERSION, str(why)[:60])
                 if ok:
                     part.replace(cache)
                     return str(cache), why

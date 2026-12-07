@@ -86,7 +86,9 @@ def test_default_chain_order_and_flags_and_no_ngrok():
     assert keys[:2] == ["cloudflared-http2", "cloudflared-quic"] and len(keys) >= 3
     http2, quic = T.default_chain("/bin/cloudflared")[:2]
     c1, c2 = http2.build(80), quic.build(80)
-    assert c1[c1.index("--protocol") + 1] == "http2" and c1[c1.index("--edge-ip-version") + 1] == "4"
+    assert c1 == ["/bin/cloudflared", "tunnel", "--url", "http://127.0.0.1:80", "--no-autoupdate",
+                  "--protocol", "http2"]  # exactly the command of the always-stable baseline
+    assert "--edge-ip-version" not in c1 and "--edge-ip-version" not in c2
     assert c2[c2.index("--protocol") + 1] == "quic"
     assert all("127.0.0.1:80" in " ".join(s.build(80)) for s in T.default_chain("/bin/cloudflared"))
     src = Path(T.__file__).read_text().lower()
@@ -256,42 +258,86 @@ def test_verify_rejects_html_small_and_non_version(tmp_path):
     assert B.verify_binary(big, run=good_run)[0]
 
 
-def test_release_urls_try_latest_then_pinned_and_pick_arch():
+def test_release_urls_try_pinned_first_then_latest_and_pick_arch():
     urls = B.release_urls("x86_64")
-    assert urls[0].endswith("/latest/download/cloudflared-linux-amd64")
-    assert f"/download/{B.PINNED_VERSION}/cloudflared-linux-amd64" in urls[1]
+    assert f"/download/{B.PINNED_VERSION}/cloudflared-linux-amd64" in urls[0]
+    assert urls[1].endswith("/latest/download/cloudflared-linux-amd64")
     assert B.release_urls("aarch64")[0].endswith("arm64")
     with pytest.raises(D.TunnelFailure):
         B.release_urls("riscv64")
 
 
-def test_download_html_then_pinned_fallback_works(tmp_path):
+def test_pinned_download_is_used_and_latest_never_touched_when_it_works(tmp_path):
     calls = []
 
     def fetch(url, dest, timeout):
         calls.append(url)
-        Path(dest).write_bytes(b"<html>rate limited</html>" if "latest" in url else b"\x7fELF" + b"\0" * 2_000_000)
+        Path(dest).write_bytes(b"\x7fELF" + b"\0" * 2_000_000)
+    path, why = B.ensure_cloudflared(tmp_path, fetch=fetch, verify=lambda p: B.verify_binary(p, run=good_run),
+                                     sleep=lambda s: None, machine="x86_64", which=lambda n: None, log=lambda *_: None)
+    assert calls == [B.release_urls("x86_64")[0]] and path.endswith(B.PINNED_CACHE) and B.PINNED_VERSION in why
+
+
+def test_download_html_then_latest_fallback_works(tmp_path):
+    calls = []
+
+    def fetch(url, dest, timeout):
+        calls.append(url)
+        Path(dest).write_bytes(b"<html>missing</html>" if "latest" not in url else b"\x7fELF" + b"\0" * 2_000_000)
     path, _ = B.ensure_cloudflared(tmp_path, fetch=fetch, verify=lambda p: B.verify_binary(p, run=good_run),
                                    sleep=lambda s: None, machine="x86_64", which=lambda n: None, log=lambda *_: None)
-    assert Path(path).is_file() and calls[0].endswith("latest/download/cloudflared-linux-amd64") and "2026.3.0" in calls[-1]
-    assert len(calls) == 3  # latest twice (retry), then pinned
+    assert Path(path).is_file() and path.endswith(B.LATEST_CACHE)
+    assert "2026.3.0" in calls[0] and calls[-1].endswith("latest/download/cloudflared-linux-amd64")
+    assert len(calls) == 3  # pinned twice (retry), then latest
 
 
-def test_cached_good_binary_is_reused_and_corrupt_cache_redownloaded(tmp_path):
-    cache = tmp_path / (".msu-cloudflared-" + B.PINNED_VERSION)
-    elf(cache)
-    verify = lambda p: B.verify_binary(p, run=good_run)  # noqa: E731
-    fetch = lambda *a: pytest.fail("must not download when the cache is good")  # noqa: E731
-    path, _ = B.ensure_cloudflared(tmp_path, fetch=fetch, verify=verify, machine="x86_64", which=lambda n: None)
-    assert path == str(cache)
-    cache.write_bytes(b"<html>corrupt</html>")
-    got = []
-    def refetch(url, dest, timeout):
+def test_download_of_wrong_version_under_the_pinned_url_is_rejected(tmp_path):
+    newer = lambda *a, **k: subprocess.CompletedProcess(a, 0, stdout="cloudflared version 2026.12.0", stderr="")  # noqa: E731
+
+    def fetch(url, dest, timeout):
+        Path(dest).write_bytes(b"\x7fELF" + b"\0" * 2_000_000)
+    path, why = B.ensure_cloudflared(tmp_path, fetch=fetch, verify=lambda p: B.verify_binary(p, run=newer),
+                                     sleep=lambda s: None, machine="x86_64", which=lambda n: None, log=lambda *_: None)
+    assert path.endswith(B.LATEST_CACHE)  # only the explicit fallback may hold another version
+    assert not (tmp_path / B.PINNED_CACHE).exists()
+
+
+def _run_reporting(version):
+    return lambda *a, **k: subprocess.CompletedProcess(a, 0, stdout="cloudflared version " + version, stderr="")
+
+
+def _fresh_pinned_fetch(got):
+    def fetch(url, dest, timeout):
         got.append(url)
         Path(dest).write_bytes(b"\x7fELF" + b"\0" * 2_000_000)
-    path, _ = B.ensure_cloudflared(tmp_path, fetch=refetch, verify=verify, machine="x86_64", which=lambda n: None,
-                                   sleep=lambda s: None, log=lambda *_: None)
-    assert got and B.verify_binary(path, run=good_run)[0]
+    return fetch
+
+
+def test_good_pinned_cache_is_reused_without_download(tmp_path):
+    cache = elf(tmp_path / B.PINNED_CACHE)
+    fetch = lambda *a: pytest.fail("must not download when the cache is good")  # noqa: E731
+    path, _ = B.ensure_cloudflared(tmp_path, fetch=fetch, verify=lambda p: B.verify_binary(p, run=good_run),
+                                   machine="x86_64", which=lambda n: None)
+    assert path == str(cache)
+
+
+@pytest.mark.parametrize("damage", ["corrupt", "wrong_version"])
+def test_bad_pinned_cache_is_replaced_by_a_fresh_pinned_download(tmp_path, damage):
+    cache = tmp_path / B.PINNED_CACHE
+    if damage == "corrupt":
+        cache.write_bytes(b"<html>corrupt</html>")
+    else:
+        elf(cache)  # a valid program, but it reports another version (e.g. `latest` stored by an older round)
+    state = {"fresh": False}
+
+    def verify(p):
+        # a freshly downloaded `.part` file is the real pinned program; the old cache file reports 2026.12.0
+        run = good_run if (state["fresh"] or str(p).endswith(".part")) else _run_reporting("2026.12.0")
+        return B.verify_binary(p, run=run)
+    got = []
+    path, why = B.ensure_cloudflared(tmp_path, fetch=_fresh_pinned_fetch(got), verify=verify, machine="x86_64",
+                                     which=lambda n: None, sleep=lambda s: None, log=lambda *_: None)
+    assert got == [B.release_urls("x86_64")[0]] and path == str(cache) and B.PINNED_VERSION in why
 
 
 def test_download_failure_kinds(tmp_path):
@@ -421,3 +467,24 @@ def test_registry_rereads_a_command_line_that_is_briefly_empty(tmp_path, monkeyp
     finally:
         if proc.poll() is None:
             proc.kill()
+
+
+# ---- passive live tail ----------------------------------------------------------------------
+
+def test_live_tail_is_bounded_redacted_and_decoded_only_on_request():
+    import collections
+    redact = D.Redactor()
+    redact.add("SECRETTOKEN123")
+    child = object.__new__(T._Child)
+    child.ring = D.RingBuffer(redact)
+    child.live_tail = collections.deque(maxlen=60)
+    child.ring.add("startup line that must not be shown once live lines exist")
+    for n in range(200):  # more than the bound
+        child.live_tail.append(f"\x1b[31mERR line {n} token SECRETTOKEN123\x1b[0m\n".encode())
+    assert len(child.live_tail) == 60 and all(isinstance(x, bytes) for x in child.live_tail)  # raw while live
+    lines = child.tail_lines(14)
+    assert len(lines) == 14 and lines[-1].startswith("ERR line 199")
+    joined = "\n".join(lines)
+    assert "SECRETTOKEN123" not in joined and "\x1b" not in joined
+    child.live_tail.clear()
+    assert child.tail_lines(14) == child.ring.tail(14)  # falls back to the start-up capture

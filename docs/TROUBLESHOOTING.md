@@ -29,11 +29,15 @@ The card always names the provider that was used ("Connected through Cloudflare 
 | Cloudflare refused to open a tunnel for this Colab machine (`rate_limited`) | Cloudflare answered with a rate-limit error (error 1015). Many Colab users share an address. The backup methods also failed. | Wait about 10 minutes and run again, or **Runtime > Disconnect and delete runtime**, reconnect and run again (a new runtime usually has a new address). |
 | This Colab runtime could not reach the tunnel services (`network_blocked`) | DNS or HTTPS to the tunnel services failed. | Run again after a minute; otherwise use a new runtime. |
 | The fast connection type (QUIC) is blocked (`udp_quic_blocked`) | UDP is blocked and the standard type also failed. | Run again; new runtime. |
-| The tunnel program could not be downloaded or started (`binary_invalid`) | The cloudflared download was blocked, incomplete or for another CPU type. The notebook re-downloads and falls back to a pinned version by itself. | Run again; new runtime. |
+| The tunnel program could not be downloaded or started (`binary_invalid`) | The cloudflared download was blocked, incomplete or for another CPU type. The notebook downloads the pinned, long-proven cloudflared 2026.3.0 first and only uses the newest release if the pinned one cannot be fetched. | Run again; new runtime. |
 | The tunnel services did not give an address in time (`no_url_timeout`) | Services were slow or busy. | Run again. |
 | A tunnel address was created but it did not reach MotionSalt (`url_unreachable`) | Announced but not answering within about 60 s. | Run again. |
 | The secure tunnel did not open (`unknown`) | An error that is not one of the usual ones. | Copy diagnostics and send them to the developer. |
 | The local MotionSalt API did not start | The server inside the runtime failed. | Run again; if it repeats, copy diagnostics. |
+
+## "Tunnel stopped" card (the app says "Colab session ended")
+
+If the `cloudflared` process ends while you are using the app, the cell card changes to **Tunnel stopped** and shows the process exit code, the last lines it printed, free memory and machine uptime (no token or code). The notebook does nothing else: it never probes, restarts or replaces a running tunnel. Run the cell again and pair the new code. If the card never changes but the app lost the session, the whole Colab runtime stopped (Colab then shows its own message, for example about memory or inactivity).
 
 ## Other problems
 

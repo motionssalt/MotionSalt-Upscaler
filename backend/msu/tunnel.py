@@ -1,10 +1,11 @@
 """Account-free tunnel strategy chain, startup reachability proof.
 
-Order (no user choice): cloudflared http2 (IPv4), cloudflared quic, then SSH based services.
+Order (no user choice): cloudflared http2, cloudflared quic, then SSH based services.
 Each attempt has bounded waits; each announced address must answer ``GET /api/v1/health`` with
 HTTP 401 (our auth) before it counts as connected. Output of child programs is captured, bounded
 and redacted; the session token and connection code never reach diagnostics.
 """
+import collections
 import http.client
 import json
 import os
@@ -43,8 +44,9 @@ class Timeouts:
 class Tunnel:
     """A running public address for the local server."""
 
-    def __init__(self, url, close, alive=lambda: True, provider="", label="", tail=lambda: [], attempts=()):
-        self.url, self.close, self.alive = url, close, alive
+    def __init__(self, url, close, alive=lambda: True, provider="", label="", tail=lambda: [], attempts=(),
+                 exit_code=lambda: None):
+        self.url, self.close, self.alive, self.exit_code = url, close, alive, exit_code
         self.provider, self.label, self.tail = provider, label, tail
         self.attempts = list(attempts)
 
@@ -67,12 +69,10 @@ _SSH_OPTS = ["-T", "-o", "StrictHostKeyChecking=no", "-o", "UserKnownHostsFile=/
 _CF_URL = r"https://[a-z0-9-]+\.trycloudflare\.com\b"
 
 
-def _cloudflared(binary, protocol, ipv4):
+def _cloudflared(binary, protocol):
+    """Same command line the always-stable version of this notebook used (no extra live-phase flags)."""
     def build(port):
-        cmd = [binary, "tunnel", "--url", f"http://127.0.0.1:{port}", "--no-autoupdate", "--protocol", protocol]
-        if ipv4:
-            cmd += ["--edge-ip-version", "4"]
-        return cmd
+        return [binary, "tunnel", "--url", f"http://127.0.0.1:{port}", "--no-autoupdate", "--protocol", protocol]
     return build
 
 
@@ -80,9 +80,9 @@ def default_chain(binary):
     """The automatic provider order. `binary` may be None (cloudflared is then unavailable)."""
     return [
         Strategy("cloudflared-http2", "cloudflared", "Cloudflare (HTTP/2)",
-                 _cloudflared(binary, "http2", True), _CF_URL, wait=25, binary=binary or ""),
+                 _cloudflared(binary, "http2"), _CF_URL, wait=25, binary=binary or ""),
         Strategy("cloudflared-quic", "cloudflared", "Cloudflare (QUIC)",
-                 _cloudflared(binary, "quic", False), _CF_URL, wait=25, binary=binary or ""),
+                 _cloudflared(binary, "quic"), _CF_URL, wait=25, binary=binary or ""),
         Strategy("pinggy", "pinggy", "Pinggy",
                  lambda port: ["ssh", *_SSH_OPTS, "-p", "443", f"-R0:127.0.0.1:{port}", "free@a.pinggy.io"],
                  r"https://[a-z0-9-]+\.(?:run\.pinggy-free\.link|free\.pinggy\.net)\b", wait=25,
@@ -202,6 +202,7 @@ class _Child:
         self.ring = RingBuffer(redact)
         self.urls = queue.Queue(maxsize=1)
         self.verified = threading.Event()
+        self.live_tail = collections.deque(maxlen=60)  # raw bytes of the newest lines after start-up
         cmd = strategy.build(port)
         self.proc = subprocess.Popen(
             cmd, stdin=subprocess.PIPE if strategy.stdin else subprocess.DEVNULL,
@@ -215,7 +216,8 @@ class _Child:
         try:
             for raw in iter(self.proc.stdout.readline, b""):
                 if self.verified.is_set():
-                    continue  # drain the pipe without live parsing, capture or URL updates
+                    self.live_tail.append(raw[-400:])  # passive: no decoding, regex or URL handling while live
+                    continue
                 line = _ANSI.sub("", raw.decode("utf-8", "replace")).rstrip()
                 self.ring.add(line)
                 if self.urls.empty():
@@ -228,6 +230,15 @@ class _Child:
 
     def alive(self):
         return self.proc.poll() is None
+
+    def tail_lines(self, n=14):
+        """Newest output lines (redacted). Decoded only when asked for, never while the session runs."""
+        lines = []
+        for raw in list(self.live_tail)[-n:]:
+            line = self.ring.redact(_ANSI.sub("", raw.decode("utf-8", "replace")).rstrip())[:300]
+            if line.strip():
+                lines.append(line)
+        return lines or self.ring.tail(n)
 
     def close(self):
         if self.proc.poll() is None:
@@ -412,7 +423,7 @@ def _attempt(strategy, port, *, redact, registry, timeouts, verify, clock, on_st
         owner = child
         owner.verified.set()
         tunnel = Tunnel(url, owner.close, owner.alive, strategy.provider, strategy.label,
-                        lambda: owner.ring.tail(12))
+                        lambda: owner.tail_lines(14), exit_code=owner.proc.poll)
         child = None  # ownership moves to the Tunnel (the finally block must not close it)
         return tunnel
     finally:

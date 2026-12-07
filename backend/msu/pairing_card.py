@@ -59,14 +59,14 @@ def progress_card(step, elapsed, finished=(), attempt=None, note=None):
                  f'<h2>{title}</h2><p>{text}</p>{_note(note)}<ol>{"".join(rows)}</ol>')
 
 
-def failure_card(headline, likely, steps, diagnostics, attempts=(), probe_lines=()):
+def failure_card(headline, likely, steps, diagnostics, attempts=(), probe_lines=(), title='Could not connect'):
     fix = ''.join(f'<li>{html.escape(x)}</li>' for x in steps)
     tried = ''.join(
         f'<li>{html.escape(a.label)}: {html.escape(a.kind.replace("_", " "))}</li>' for a in attempts)
     tried_block = f'<p class="msu-meta">Connection methods tried:</p><ul class="msu-attempts">{tried}</ul>' if tried else ''
     probe = f'<p class="msu-meta">Network check:</p><pre>{html.escape(chr(10).join(probe_lines))}</pre>' if probe_lines else ''
     copy = html.escape(_COPY_DIAG, quote=True)
-    return _card('error', f'<h2>Could not connect</h2><p class="msu-error" role="alert">{html.escape(headline)}</p>'
+    return _card('error', f'<h2>{html.escape(title)}</h2><p class="msu-error" role="alert">{html.escape(headline)}</p>'
                  f'<p><strong>Likely reason:</strong> {html.escape(likely)}</p>'
                  f'<p><strong>What to do:</strong></p><ol class="msu-fix">{fix}</ol>'
                  f'<button class="msu-btn msu-primary" type="button" onclick="{copy}">Copy diagnostics</button>'

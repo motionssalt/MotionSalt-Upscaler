@@ -459,3 +459,10 @@ Findings (read from code, not yet proven on a real Colab):
 - Actions soaks (602 s) passed with the latest binary, so the runner cannot reproduce; only real Colab can.
 
 Decision: put the live process back to the baseline binary (pinned 2026.3.0 first; `latest` only if the pinned download fails), drop `--edge-ip-version 4` (Colab is IPv4-only so it never helped there; start-up DNS problem was solved by the public-DNS reachability route), keep start_new_session (no network effect; needed for clean group kill). Add purely passive diagnostics: bounded raw tail of cloudflared output kept after start-up (deque, no regex), and when the cloudflared process exits, update the card with exit code, last lines, RAM and uptime plus Copy diagnostics, so the next failure explains itself. Nothing probes, closes, reopens or restarts.
+
+## 2026-12-07 — live-binary round: implemented (branch fix/live-binary)
+- tunnel_bin: pinned 2026.3.0 first (cache `.msu-cloudflared-pinned-2026.3.0`, must report 2026.3.0), `latest` only as explicit fallback (cache `.msu-cloudflared-fallback-latest`). An old cache named `.msu-cloudflared-2026.3.0` (which may hold `latest` from the hardening round) is simply ignored.
+- tunnel: http2 command is exactly the baseline (`--no-autoupdate --protocol http2`), `--edge-ip-version 4` removed; quic second as before.
+- Passive: `_Child.live_tail` (deque of 60 raw byte lines, no decode/regex while live); `Tunnel.exit_code`; on child exit colab.py logs the same single warning and replaces the card with "Tunnel stopped" (exit code, last lines, memory, uptime). Guard test still proves no probe/close/reopen/kill/Popen after the card.
+- Local: 146 backend tests pass. Next: Actions (backend tests, startup smoke, soak), then merge to main, re-verify.
+- Honest limit: this is the only remaining live-phase difference I could find; it is NOT proven to be the cause. If Colab still dies, the new card (or Colab's own message) will say which side stopped.

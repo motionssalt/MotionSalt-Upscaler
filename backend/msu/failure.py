@@ -15,6 +15,8 @@ _NEW_RUNTIME = ("Still failing? Choose Runtime > Disconnect and delete runtime, 
                 "cell. A new runtime usually gets a different network address.")
 _COPY = "Open Show details, tap Copy diagnostics and send the text to the developer."
 
+TUNNEL_STOPPED = "tunnel_stopped"
+
 # kind -> (what happened, likely reason, numbered steps)
 EXPLANATIONS = {
     RATE_LIMITED: (
@@ -43,6 +45,12 @@ EXPLANATIONS = {
         "A tunnel address was created but it did not reach MotionSalt.",
         "New addresses sometimes need more than a minute to start working, or the service was having trouble.",
         [_RERUN, _NEW_RUNTIME, _COPY]),
+    TUNNEL_STOPPED: (
+        "The tunnel process stopped while the session was running.",
+        "Cloudflare closed the connection, or this Colab machine lost its network for a while. The code on "
+        "the earlier card no longer works. (If the whole Colab runtime had restarted, this cell would have "
+        "stopped too.)",
+        ["Run this cell again to get a new connection code.", "Pair the new code in the app.", _COPY]),
     UNKNOWN: (
         "The secure tunnel did not open.",
         "The tunnel services returned an error that is not one of the usual ones.",
@@ -52,6 +60,24 @@ EXPLANATIONS = {
 
 def explain(kind):
     return EXPLANATIONS.get(kind) or EXPLANATIONS[UNKNOWN]
+
+
+def machine_facts():
+    """Memory and uptime of this machine (plain file reads; empty if unavailable)."""
+    rows = []
+    try:
+        info = {}
+        for line in open("/proc/meminfo").read().splitlines():
+            key, _, rest = line.partition(":")
+            info[key] = int(rest.split()[0])
+        rows.append("memory: %d MB available of %d MB" % (info["MemAvailable"] // 1024, info["MemTotal"] // 1024))
+    except (OSError, ValueError, KeyError, IndexError):
+        pass
+    try:
+        rows.append("machine uptime: %d s" % float(open("/proc/uptime").read().split()[0]))
+    except (OSError, ValueError, IndexError):
+        pass
+    return rows
 
 
 def build_diagnostics(redact, *, headline, kind, attempts=(), probe_lines=(), tail=(), boot=None, extra=()):
