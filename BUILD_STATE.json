@@ -291,7 +291,7 @@
       {
         "date": "2026-12-04T02:58:35Z",
         "decision": "Added Settings -> Appearance -> Navigation bar (Docked vs Floating) with spring-animated floating pill bar/rail",
-        "reason": "Fulfilled Victor's request; persisted via AppPrefs.navStyle, implemented in Shell.kt (FloatingNavBar & FloatingNavRail), documented in UI_DESIGN.md §3.1 and README.md, verified in AllScreensCoverageTest & TabletLayoutTest."
+        "reason": "Fulfilled Victor's request; persisted via AppPrefs.navStyle, implemented in Shell.kt (FloatingNavBar & FloatingNavRail), documented in UI_DESIGN.md \u00a73.1 and README.md, verified in AllScreensCoverageTest & TabletLayoutTest."
       }
     ],
     "known_issues": [
@@ -432,5 +432,86 @@
     "next_steps": [],
     "last_updated": "2026-12-06",
     "last_session_note": "Complete: live watchdog removed, startup behavior and Android compatibility verified on GitHub Actions; real Colab T4 not verified."
+  },
+  "tunnel_survival": {
+    "status": "in_progress",
+    "branch": "fix/tunnel-survival",
+    "rollback_tag": "notebook-stable-20261207-3",
+    "queue": [
+      {
+        "id": "S0",
+        "title": "Preparation",
+        "status": "done",
+        "notes": "Branch, tag notebook-stable-20261207-3, redacted prompt, state section pushed."
+      },
+      {
+        "id": "S0b",
+        "title": "Root-cause hunt under load",
+        "status": "in_progress",
+        "notes": ""
+      },
+      {
+        "id": "S1",
+        "title": "Worker",
+        "status": "pending",
+        "notes": ""
+      },
+      {
+        "id": "S2",
+        "title": "Black box",
+        "status": "pending",
+        "notes": ""
+      },
+      {
+        "id": "S3",
+        "title": "Supervisor and load safety",
+        "status": "pending",
+        "notes": ""
+      },
+      {
+        "id": "S4",
+        "title": "App reconnect and verdict UI",
+        "status": "pending",
+        "notes": ""
+      },
+      {
+        "id": "S5",
+        "title": "Fault injection and soak",
+        "status": "pending",
+        "notes": ""
+      },
+      {
+        "id": "S6",
+        "title": "Docs",
+        "status": "pending",
+        "notes": ""
+      },
+      {
+        "id": "S7",
+        "title": "Merge, release, verify",
+        "status": "pending",
+        "notes": ""
+      }
+    ],
+    "decisions": [],
+    "known_issues": [],
+    "next_steps": [
+      "S0b"
+    ],
+    "deployment": {
+      "worker_url": null,
+      "kv_namespace": "MSU_RV",
+      "release_tag": null,
+      "secret_names": [
+        "CLOUDFLARE_API_TOKEN",
+        "CLOUDFLARE_ACCOUNT_ID",
+        "ANDROID_KEYSTORE_BASE64",
+        "ANDROID_KEYSTORE_PASSWORD",
+        "ANDROID_KEY_ALIAS",
+        "ANDROID_KEY_PASSWORD"
+      ]
+    },
+    "last_updated": "2026-12-07T22:20:34Z",
+    "last_session_note": "S0 started"
   }
 }
