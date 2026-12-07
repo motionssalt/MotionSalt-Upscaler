@@ -32,7 +32,7 @@ jobs:
         env:
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
         run: |
-          { echo "== deploy.log =="; sed 's/^WORKER_URL=.*/WORKER_URL=<public worker url>/' deploy.log 2>/dev/null; echo "== live.log =="; cat live.log 2>/dev/null; } > pub.log
+          { echo "== deploy.log =="; cat deploy.log 2>/dev/null; echo "== live.log =="; cat live.log 2>/dev/null; } > pub.log
           bash scripts/ci_publish_log.sh "worker-deploy-${GITHUB_RUN_ID}" pub.log || true
       - name: Report
         run: |
