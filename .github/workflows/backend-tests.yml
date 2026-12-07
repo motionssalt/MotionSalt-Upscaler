@@ -1,7 +1,7 @@
 name: backend-tests
 on:
   push:
-    branches: [main, fix/tunnel, fix/live-tunnel-revert]
+    branches: [main, fix/tunnel, fix/live-tunnel-revert, fix/live-binary]
     paths: ['backend/**', 'notebooks/**', 'docs/API.md', '.github/workflows/backend-tests.yml', 'proteus_core.py', 'scripts/**']
   pull_request:
   workflow_dispatch:

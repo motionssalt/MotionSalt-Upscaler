@@ -3,7 +3,7 @@ name: tunnel-smoke
 on:
   workflow_dispatch:
   push:
-    branches: [fix/tunnel, fix/live-tunnel-revert]
+    branches: [fix/tunnel, fix/live-tunnel-revert, fix/live-binary]
     paths: ['scripts/tunnel_smoke.py', 'backend/msu/tunnel*.py', '.github/workflows/tunnel-smoke.yml']
 permissions:
   contents: write

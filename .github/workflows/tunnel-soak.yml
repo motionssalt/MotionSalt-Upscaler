@@ -2,7 +2,7 @@ name: tunnel-soak
 on:
   workflow_dispatch:
   push:
-    branches: [fix/live-tunnel-revert]
+    branches: [fix/live-tunnel-revert, fix/live-binary]
     paths: ['scripts/tunnel_soak.py', '.github/workflows/tunnel-soak.yml']
 permissions:
   contents: write
