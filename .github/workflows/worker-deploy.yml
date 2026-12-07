@@ -5,7 +5,7 @@ on:
     paths: ['worker/**', 'scripts/deploy_worker.py', 'scripts/worker_live_test.py', '.github/workflows/worker-deploy.yml']
   workflow_dispatch:
 permissions:
-  contents: read
+  contents: write
 jobs:
   test-and-deploy:
     runs-on: ubuntu-24.04
@@ -26,7 +26,14 @@ jobs:
           python3 scripts/deploy_worker.py --write | tee deploy.log
           grep '^WORKER_URL=' deploy.log | cut -d= -f2 > worker-url.txt
       - name: Live tests against the deployed Worker
-        run: python3 scripts/worker_live_test.py "$(cat worker-url.txt)"
+        run: set -o pipefail; python3 scripts/worker_live_test.py "$(cat worker-url.txt)" 2>&1 | tee live.log
+      - name: Publish log to ci-logs (no secrets in it)
+        if: always()
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          { echo "== deploy.log =="; sed 's/^WORKER_URL=.*/WORKER_URL=<public worker url>/' deploy.log 2>/dev/null; echo "== live.log =="; cat live.log 2>/dev/null; } > pub.log
+          bash scripts/ci_publish_log.sh "worker-deploy-${GITHUB_RUN_ID}" pub.log || true
       - name: Report
         run: |
           mkdir -p out && cp worker-url.txt out/
