@@ -1,0 +1,13 @@
+# Real Cloudflare tunnel loaded soak
+
+Fake engine output on GitHub Actions; not a Colab T4 test.
+
+Cloudflare HTTP/2; initial cloudflared PID 3560; synthetic CPU loops + FFmpeg.
+range sample failed: ConnectionError
+range sample failed: ConnectionError
+range sample failed: ConnectionError
+range sample failed: ConnectionError
+Loaded phase passed: 612.3 s loaded; address and PID 3560 stayed unchanged.
+Passed samples: {'health': 50, 'websocket': 50, 'range': 46}; transient failures: {'health': 0, 'websocket': 0, 'range': 4}.
+Explicit stop waited 10.3s; Colab thread ended=True.
+PASS: explicit shutdown completed with no registered tunnel child.
