@@ -446,3 +446,16 @@ Branch startup smoke 47633874506 and full backend/Chromium 47633874512 passed af
 ## 2026-12-06 — R5 complete: promoted and verified
 
 Second merge `42674a2` passed main backend/guard regression and Chromium (47634074432) and real startup smoke (47634073643; see committed report). Android test-only 47633533138 passed on the same byte-identical app tree (including shared protocol vectors; APK skipped); branch Android 47632219628 also passed. Final verified branch soak 47632494604 remains applicable because the tested backend, notebook and soak implementation are unchanged. `wip/ui` receives verified main history with no application files changed; historical `fix/tunnel` is already an ancestor of main and `ci-logs` is an orphan reporting branch. Colab T4 and a physical Android pairing session are not verified by these runner tests. No release was created.
+
+## 2026-12-07 — Round "live-binary": Colab still dies during use after the watchdog revert
+
+Victor reports (screenshot 21:30): app shows "Colab session ended" while working; "not happening before the connection fix". The watchdog revert (main 42674a2) did not cure it. Rollback tag for this round: `notebook-stable-20261207` (= main 8bff2f7).
+
+Findings (read from code, not yet proven on a real Colab):
+- App rule (app/.../SessionRepository.kt poll): session is declared ended after 4 consecutive HTTP 404/502/503/504/530 answers (~10 s) or 20 consecutive failures of any kind. So the public address really stopped answering for several seconds; the app is not guessing.
+- Server side (launcher/server/worker/activity/events/routes) is byte-identical to baseline `notebook-stable-20261204`. `git diff` of backend vs baseline touches only colab.py, tunnel*.py, failure.py, pairing_card.py, tests and the notebook.
+- Remaining live-phase differences vs baseline that are NOT start-up logic: (1) cloudflared binary: baseline pinned 2026.3.0 only; hardening round tries GitHub `latest` first (2026.12.0 at probe time) and caches it under the pinned file name `.msu-cloudflared-2026.3.0`; (2) `--edge-ip-version 4` added to the http2 command; (3) child started with start_new_session; (4) after startup verification all cloudflared output is discarded, so when the tunnel dies nothing records why.
+- No public regression note found for cloudflared 2026.12.0 (Cloudflare changelog only mentions URL-normalization and quick-tunnel email auth in 2026.10/11). So (1) is an unexplained difference, not a proven cause. UNCONFIRMED.
+- Actions soaks (602 s) passed with the latest binary, so the runner cannot reproduce; only real Colab can.
+
+Decision: put the live process back to the baseline binary (pinned 2026.3.0 first; `latest` only if the pinned download fails), drop `--edge-ip-version 4` (Colab is IPv4-only so it never helped there; start-up DNS problem was solved by the public-DNS reachability route), keep start_new_session (no network effect; needed for clean group kill). Add purely passive diagnostics: bounded raw tail of cloudflared output kept after start-up (deque, no regex), and when the cloudflared process exits, update the card with exit code, last lines, RAM and uptime plus Copy diagnostics, so the next failure explains itself. Nothing probes, closes, reopens or restarts.
