@@ -124,7 +124,7 @@ jobs:
           status=0
           for attempt in 1 2 3; do
             status=0
-            timeout 22m gradle --no-daemon --console=plain -Proborazzi.test.record=true :core:test :app:testDebugUnitTest 2>&1 | tee "$RUNNER_TEMP/build.log" || status=$?
+            timeout 22m gradle --no-daemon --console=plain -Proborazzi.test.record=true :core:test :colabhost:testDebugUnitTest :app:testDebugUnitTest 2>&1 | tee "$RUNNER_TEMP/build.log" || status=$?
             if [ "$status" = 0 ] || ! grep -q "Too Many Requests" "$RUNNER_TEMP/build.log"; then break; fi
             echo "Maven rate limit (429), retrying in 60 s (attempt $attempt)"; sleep 60
           done

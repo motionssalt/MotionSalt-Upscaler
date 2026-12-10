@@ -6,4 +6,4 @@ dependencyResolutionManagement {
     repositories { google(); maven("https://maven-central.storage-download.googleapis.com/maven2/"); mavenCentral() }
 }
 rootProject.name = "MotionSalt Upscaler"
-include(":app", ":core")
+include(":app", ":core", ":colabhost")
