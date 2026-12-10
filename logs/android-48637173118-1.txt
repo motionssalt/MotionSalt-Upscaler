@@ -1,0 +1,140 @@
+To honour the JVM settings for this build a single-use Daemon process will be forked. For more on this, please refer to https://docs.gradle.org/9.7.1/userguide/gradle_daemon.html#sec:disabling_the_daemon in the Gradle documentation.
+Daemon will be stopped at the end of the build 
+> Task :core:checkKotlinGradlePluginConfigurationErrors SKIPPED
+> Task :core:processResources NO-SOURCE
+> Task :core:processTestResources
+> Task :colabhost:preBuild UP-TO-DATE
+> Task :colabhost:preDebugBuild UP-TO-DATE
+> Task :colabhost:generateDebugResources
+> Task :colabhost:packageDebugResources
+> Task :colabhost:processDebugNavigationResources
+> Task :colabhost:preDebugUnitTestBuild UP-TO-DATE
+> Task :colabhost:javaPreCompileDebug
+> Task :colabhost:mapDebugSourceSetPaths
+> Task :colabhost:writeDebugAarMetadata
+> Task :colabhost:compileDebugLibraryResources
+> Task :colabhost:parseDebugLocalResources
+> Task :colabhost:checkDebugUnitTestAarMetadata
+> Task :colabhost:mapDebugUnitTestSourceSetPaths
+> Task :colabhost:generateDebugUnitTestResources
+> Task :colabhost:generateDebugRFile
+> Task :colabhost:extractDeepLinksDebug
+> Task :colabhost:javaPreCompileDebugUnitTest
+> Task :colabhost:generateDebugUnitTestAssets UP-TO-DATE
+> Task :colabhost:generateDebugAssets UP-TO-DATE
+> Task :colabhost:mergeDebugAssets
+> Task :colabhost:mergeDebugUnitTestResources
+> Task :colabhost:processDebugManifest
+> Task :colabhost:mergeDebugUnitTestAssets
+> Task :colabhost:mergeDebugUnitTestManifest
+> Task :colabhost:processDebugUnitTestManifest
+> Task :app:preBuild UP-TO-DATE
+> Task :app:preDebugBuild UP-TO-DATE
+> Task :app:generateDebugBuildConfig
+> Task :app:generateDebugResources
+> Task :app:packageDebugResources
+> Task :colabhost:processDebugUnitTestResources
+> Task :app:processDebugNavigationResources
+> Task :colabhost:packageDebugUnitTestForUnitTest
+> Task :colabhost:generateDebugUnitTestConfig
+> Task :app:javaPreCompileDebug
+> Task :app:mapDebugSourceSetPaths
+> Task :app:checkDebugAarMetadata
+> Task :app:compileDebugNavigationResources
+> Task :app:parseDebugLocalResources
+> Task :app:createDebugCompatibleScreenManifests
+> Task :app:generateDebugRFile
+> Task :app:extractDeepLinksDebug
+> Task :app:mergeDebugResources
+> Task :app:processDebugMainManifest
+> Task :app:processDebugManifest
+> Task :app:preDebugUnitTestBuild UP-TO-DATE
+> Task :app:javaPreCompileDebugUnitTest
+> Task :app:processDebugManifestForPackage
+> Task :app:generateDebugAssets UP-TO-DATE
+> Task :app:mergeDebugAssets
+
+> Task :app:mergeDebugUnitTestManifest
+/home/runner/work/MotionSalt-Upscaler/MotionSalt-Upscaler/app/app/build/intermediates/tmp/manifest/test/debug/tempFile2ProcessTestManifest16179676556115114383.xml:27:5-80:19 Warning:
+	application@android:usesCleartextTraffic was tagged at tempFile2ProcessTestManifest16179676556115114383.xml:27 to replace other declarations but no other declaration present
+
+> Task :app:processDebugUnitTestManifest
+> Task :app:processDebugResources
+> Task :app:packageDebugUnitTestForUnitTest
+> Task :app:generateDebugUnitTestConfig
+> Task :core:compileKotlin
+> Task :core:compileJava NO-SOURCE
+> Task :core:classes UP-TO-DATE
+> Task :core:jar
+> Task :colabhost:compileDebugKotlin
+> Task :colabhost:compileDebugJavaWithJavac NO-SOURCE
+> Task :core:compileTestKotlin
+> Task :core:compileTestJava NO-SOURCE
+> Task :core:testClasses
+> Task :colabhost:bundleLibRuntimeToJarDebug
+> Task :core:test
+> Task :colabhost:bundleLibCompileToJarDebug
+> Task :colabhost:processDebugJavaRes
+> Task :colabhost:compileDebugUnitTestKotlin
+> Task :colabhost:compileDebugUnitTestJavaWithJavac NO-SOURCE
+> Task :colabhost:processDebugUnitTestJavaRes
+
+> Task :colabhost:testDebugUnitTest
+
+ColabAccountStoreTest > purgeUnownedProfilesRemovesOrphansAndKeepsActiveAccounts STARTED
+
+> Task :app:compileDebugKotlin FAILED
+e: file:///home/runner/work/MotionSalt-Upscaler/MotionSalt-Upscaler/app/app/src/main/kotlin/com/motionsalt/upscaler/ui/ConnectScreen.kt:22:28 Unresolved reference 'ConnectIssue'.
+e: file:///home/runner/work/MotionSalt-Upscaler/MotionSalt-Upscaler/app/app/src/main/kotlin/com/motionsalt/upscaler/ui/ConnectScreen.kt:31:22 Unresolved reference 'ConnectIssue'.
+e: file:///home/runner/work/MotionSalt-Upscaler/MotionSalt-Upscaler/app/app/src/main/kotlin/com/motionsalt/upscaler/ui/ConnectScreen.kt:31:61 'when' expression must be exhaustive. Add an 'else' branch.
+e: file:///home/runner/work/MotionSalt-Upscaler/MotionSalt-Upscaler/app/app/src/main/kotlin/com/motionsalt/upscaler/ui/ConnectScreen.kt:32:5 Unresolved reference 'ConnectIssue'.
+e: file:///home/runner/work/MotionSalt-Upscaler/MotionSalt-Upscaler/app/app/src/main/kotlin/com/motionsalt/upscaler/ui/ConnectScreen.kt:33:5 Unresolved reference 'ConnectIssue'.
+e: file:///home/runner/work/MotionSalt-Upscaler/MotionSalt-Upscaler/app/app/src/main/kotlin/com/motionsalt/upscaler/ui/ConnectScreen.kt:34:5 Unresolved reference 'ConnectIssue'.
+e: file:///home/runner/work/MotionSalt-Upscaler/MotionSalt-Upscaler/app/app/src/main/kotlin/com/motionsalt/upscaler/ui/ConnectScreen.kt:35:5 Unresolved reference 'ConnectIssue'.
+e: file:///home/runner/work/MotionSalt-Upscaler/MotionSalt-Upscaler/app/app/src/main/kotlin/com/motionsalt/upscaler/ui/ConnectScreen.kt:36:5 Unresolved reference 'ConnectIssue'.
+e: file:///home/runner/work/MotionSalt-Upscaler/MotionSalt-Upscaler/app/app/src/main/kotlin/com/motionsalt/upscaler/ui/ConnectScreen.kt:37:5 Unresolved reference 'ConnectIssue'.
+e: file:///home/runner/work/MotionSalt-Upscaler/MotionSalt-Upscaler/app/app/src/main/kotlin/com/motionsalt/upscaler/ui/ConnectScreen.kt:38:5 Unresolved reference 'ConnectIssue'.
+e: file:///home/runner/work/MotionSalt-Upscaler/MotionSalt-Upscaler/app/app/src/main/kotlin/com/motionsalt/upscaler/ui/ConnectScreen.kt:39:5 Unresolved reference 'ConnectIssue'.
+
+> Task :colabhost:testDebugUnitTest
+
+ColabAccountStoreTest > purgeUnownedProfilesRemovesOrphansAndKeepsActiveAccounts PASSED
+
+ColabAccountStoreTest > addRenameUseRemoveAndWipeAll STARTED
+
+ColabAccountStoreTest > addRenameUseRemoveAndWipeAll PASSED
+
+ColabHostControllerTest > allowListExternalAndPairingInterception STARTED
+
+ColabHostControllerTest > allowListExternalAndPairingInterception PASSED
+
+ColabHostControllerTest > restrictedWebViewPreservesGenuineSettingsAndVisibilityGuard STARTED
+
+ColabHostControllerTest > restrictedWebViewPreservesGenuineSettingsAndVisibilityGuard PASSED
+
+ColabHostControllerTest > signInFlowAllowsCountryRedirectsAndFiresCompletionOnce STARTED
+
+ColabHostControllerTest > signInFlowAllowsCountryRedirectsAndFiresCompletionOnce PASSED
+
+ColabHostControllerTest > profileIsolationAndKeepAliveLocksLifecycle STARTED
+
+ColabHostControllerTest > profileIsolationAndKeepAliveLocksLifecycle PASSED
+gradle/actions: Writing build results to /home/runner/work/_temp/.gradle-actions/build-results/__run_2-1796933569662.json
+
+[Incubating] Problems report is available at: file:///home/runner/work/MotionSalt-Upscaler/MotionSalt-Upscaler/app/build/reports/problems/problems-report.html
+
+FAILURE: Build failed with an exception.
+
+* What went wrong:
+Execution failed for task ':app:compileDebugKotlin' (registered by plugin 'com.android.internal.application').
+> A failure occurred while executing org.jetbrains.kotlin.compilerRunner.btapi.BuildToolsApiCompilationWork
+   > Compilation error. See log for more details
+
+* Try:
+> Run with --stacktrace option to get the stack trace.
+> Run with --info or --debug option to get more log output.
+> Run with --scan to get full insights from a Build Scan (powered by Develocity).
+> Get more help at https://help.gradle.org.
+
+BUILD FAILED in 1m 2s
+59 actionable tasks: 59 executed
