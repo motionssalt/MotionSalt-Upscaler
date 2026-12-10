@@ -75,7 +75,6 @@ fun Shell(
     val wide = isWide()
     val haptic = rememberHaptics()
     val snack = LocalSnack.current
-    var disconnecting by remember { mutableStateOf(false) }
     val top = vm.top
     PredictiveBackHandler(enabled = top != null || vm.dest != Dest.Home) { gesture ->
         gesture.collect { }
@@ -175,14 +174,13 @@ fun Shell(
                             transitionSpec = { fadeIn() togetherWith fadeOut() },
                             label = "screen",
                         ) { target ->
-                            Screens(vm, s, target) { disconnecting = true }
+                            Screens(vm, s, target) { SessionRepository.requestStopConfirmation() }
                         }
                     }
                 }
             }
         }
     }
-    if (disconnecting) DisconnectSheet { disconnecting = false }
     }
 }
 

@@ -190,7 +190,7 @@ fun ColabHostChromeAndBanners(state: ColabHostState) {
                             )
                         }
                         TextButton(
-                            onClick = { ColabHostManager.stopColabSession() },
+                            onClick = { com.motionsalt.upscaler.data.SessionRepository.requestStopConfirmation() },
                             colors = ButtonDefaults.textButtonColors(contentColor = MaterialTheme.colorScheme.error),
                             modifier = Modifier.testTag("colab_stop_btn"),
                         ) {

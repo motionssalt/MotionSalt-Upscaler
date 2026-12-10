@@ -60,7 +60,7 @@ fun AppRoot(vm: AppViewModel, onSystemBars: (Boolean) -> Unit) {
                                 s = s,
                                 colabHostState = ch,
                                 onOpenColab = ColabHostManager::showBrowser,
-                                onStopColab = ColabHostManager::stopColabSession,
+                                onStopColab = SessionRepository::requestStopConfirmation,
                                 onSwitchAccount = { ColabHostManager.openColab(it) },
                                 onManageAccounts = ColabHostManager::openAccountsSheet,
                             )
@@ -68,9 +68,11 @@ fun AppRoot(vm: AppViewModel, onSystemBars: (Boolean) -> Unit) {
                                 vm.reset(); SessionRepository.toConnect()
                             }
                             s.phase == Phase.Disconnected -> DisconnectedScreen(
-                                SessionRepository.hasSaved,
-                                { vm.reset(); SessionRepository.toConnect() },
-                                { vm.reset(); SessionRepository.reconnect() },
+                                canReconnect = SessionRepository.hasSaved,
+                                onPairNew = { vm.reset(); SessionRepository.toConnect() },
+                                onReconnect = { vm.reset(); SessionRepository.reconnect() },
+                                unreachableColab = s.stoppedWithUnreachableColab,
+                                noPairing = s.stoppedWithNoPairing,
                             )
                             else -> ConnectScreen(
                                 state = s,
@@ -82,7 +84,7 @@ fun AppRoot(vm: AppViewModel, onSystemBars: (Boolean) -> Unit) {
                                 colabHostState = ch,
                                 onOpenColabInApp = ColabHostManager::openColabSelectedOrPrompt,
                                 onOpenColabBrowser = ColabHostManager::showBrowser,
-                                onStopColab = ColabHostManager::stopColabSession,
+                                onStopColab = SessionRepository::requestStopConfirmation,
                                 onSwitchColabAccount = { ColabHostManager.openColab(it) },
                                 onManageAccounts = ColabHostManager::openAccountsSheet,
                                 onSelectAccount = { ColabHostManager.selectAccount(it.id) },
@@ -94,6 +96,14 @@ fun AppRoot(vm: AppViewModel, onSystemBars: (Boolean) -> Unit) {
                     ColabAccountsSheet(
                         state = ch,
                         onDismiss = ColabHostManager::closeAccountsSheet,
+                    )
+                }
+                if (s.stopConfirmVisible) {
+                    StopEverythingSheet(
+                        s = s,
+                        onDismiss = SessionRepository::dismissStopConfirmation,
+                        onConfirmStop = SessionRepository::stopEverything,
+                        onLeaveRunning = SessionRepository::leaveSessionRunning,
                     )
                 }
             }

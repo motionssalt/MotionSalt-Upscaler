@@ -77,6 +77,10 @@ data class SessionState(
     val diagnostics: String? = null,
     /** Why the session was lost, from the one-second vitals kept on this phone plus any black-box verdict. */
     val loss: LossVerdict? = null,
+    val stopConfirmVisible: Boolean = false,
+    val stopInProgress: Boolean = false,
+    val stoppedWithUnreachableColab: Boolean = false,
+    val stoppedWithNoPairing: Boolean = false,
 ) {
     val activeJob: Job? get() = jobs?.firstOrNull { it.active }
     fun snapshot(nowMs: Long = System.currentTimeMillis()) = SessionSnapshot(
@@ -356,10 +360,56 @@ object SessionRepository {
 
     fun ackFinished() { _state.update { it.copy(finishedJobId = null) } }
 
+    fun requestStopConfirmation() {
+        _state.update { it.copy(stopConfirmVisible = true, stopInProgress = false) }
+    }
+
+    fun dismissStopConfirmation() {
+        _state.update { if (it.stopInProgress) it else it.copy(stopConfirmVisible = false) }
+    }
+
+    /** Closes only the app pairing without stopping Colab (secondary quiet option). */
+    fun leaveSessionRunning() {
+        loop?.cancel(); logJob?.cancel(); prefs.sessionActive = false
+        _state.value = SessionState(phase = Phase.Disconnected)
+        if (startService && ::app.isInitialized) SessionService.stop(app)
+    }
+
+    /** The one confirmed Stop: cancels work, releases Colab runtime, closes browser/service/notifications/pairing. */
+    fun stopEverything() {
+        if (_state.value.stopInProgress) return
+        val pair = _state.value.pairing
+        _state.update { it.copy(stopInProgress = true) }
+        loop?.cancel(); logJob?.cancel()
+        Workspace.reset()
+        prefs.lastCode = null
+        prefs.sessionActive = false
+        scope.launch {
+            var backendReached = false
+            if (pair != null) {
+                backendReached = withTimeoutOrNull(6_000L) {
+                    runCatching {
+                        Api.call(pair, "/shutdown", "POST", org.json.JSONObject().put("release_runtime", true))
+                        true
+                    }.getOrDefault(false)
+                } ?: false
+            }
+            com.motionsalt.upscaler.colab.ColabHostManager.stopColabSession()
+            if (::app.isInitialized) SessionService.stopAndClearAll(app)
+            _state.value = SessionState(
+                phase = Phase.Disconnected,
+                stoppedWithUnreachableColab = pair != null && !backendReached,
+                stoppedWithNoPairing = pair == null,
+            )
+        }
+    }
+
     fun disconnect(stopColab: Boolean = false) {
         val pair = _state.value.pairing
         loop?.cancel(); logJob?.cancel(); prefs.sessionActive = false
-        if (stopColab && pair != null) scope.launch { runCatching { Api.call(pair, "/shutdown", "POST") } }
+        if (stopColab && pair != null) scope.launch {
+            runCatching { Api.call(pair, "/shutdown", "POST", org.json.JSONObject().put("release_runtime", true)) }
+        }
         _state.value = SessionState(phase = Phase.Disconnected)
         if (startService && ::app.isInitialized) SessionService.stop(app)
     }

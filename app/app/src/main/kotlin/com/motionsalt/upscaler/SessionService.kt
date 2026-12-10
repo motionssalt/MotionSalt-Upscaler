@@ -260,9 +260,9 @@ class SessionService : Service() {
                 NotifAction.Open -> getString(R.string.action_open) to openIntent()
                 NotifAction.Reopen -> getString(R.string.action_reopen) to openIntent()
                 NotifAction.Cancel -> getString(R.string.action_cancel_job) to serviceIntent(ACTION_CANCEL, 1)
-                NotifAction.Disconnect -> getString(R.string.action_disconnect) to serviceIntent(ACTION_DISCONNECT, 2)
+                NotifAction.Disconnect -> getString(R.string.colab_stop_short) to targetIntent(AlertTarget.ConfirmStop, 2)
                 NotifAction.OpenColab -> getString(R.string.open_colab) to targetIntent(AlertTarget.ColabHost, 3)
-                NotifAction.StopColab -> getString(R.string.colab_stop_short) to serviceIntent(ACTION_STOP_COLAB, 4)
+                NotifAction.StopColab -> getString(R.string.colab_stop_short) to targetIntent(AlertTarget.ConfirmStop, 4)
             }
             b.addAction(Notification.Action.Builder(null, label, intent).build())
         }
@@ -376,6 +376,16 @@ class SessionService : Service() {
 
         fun stop(ctx: Context) {
             runCatching { ctx.stopService(Intent(ctx, SessionService::class.java)) }
+        }
+
+        fun stopAndClearAll(ctx: Context) {
+            stop(ctx)
+            runCatching {
+                val mgr = ctx.getSystemService(NotificationManager::class.java)
+                mgr.cancel(ID)
+                mgr.cancel(ID_COLAB_DISCONNECT_ALERT)
+                mgr.cancelAll()
+            }
         }
     }
 }

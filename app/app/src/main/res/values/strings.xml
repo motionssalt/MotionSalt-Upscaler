@@ -132,12 +132,19 @@
     <string name="open_colab">Open Colab</string>
     <string name="pair_new">Pair a new session</string>
     <string name="pair_new_session">Pair a new session</string>
-    <string name="disc_title">Disconnected</string>
-    <string name="disc_body">Your session was closed on this phone.</string>
-    <string name="disc_sheet_title">Disconnect from Colab?</string>
-    <string name="disc_sheet_body">Your Colab session keeps running. You can reconnect later with the same code while the cell is running.</string>
+    <string name="disc_title">Session ended</string>
+    <string name="disc_body">Everything is stopped and the Colab session was closed.</string>
+    <string name="disc_body_left_running">Session closed on this phone. Colab is still running; you can reconnect with the saved session.</string>
+    <string name="disc_body_unreachable">The session was closed on this phone, but Colab could not be reached. Open Colab to confirm the runtime is stopped.</string>
+    <string name="disc_body_no_pairing">The in-app Colab browser and session were closed. If you started a Colab runtime manually, open Colab to confirm it is stopped.</string>
+    <string name="disc_sheet_title">Stop everything?</string>
+    <string name="disc_sheet_body">This cancels active work, closes the tunnel, releases the Colab runtime to free your GPU and quota, and closes the in-app Colab browser and notifications.</string>
+    <string name="stop_all_job_running">A job is currently running and will be lost.</string>
+    <string name="stop_all_confirm">Stop everything</string>
+    <string name="stop_all_leave_running">Leave session running</string>
+    <string name="stop_all_cancel">Cancel</string>
     <string name="disc_also_stop">Also stop the Colab session</string>
-    <string name="disconnecting">Disconnecting</string>
+    <string name="disconnecting">Stopping…</string>
     <string name="stay_connected">Stay connected</string>
     <!-- Settings -->
     <string name="set_appearance">Appearance</string>
