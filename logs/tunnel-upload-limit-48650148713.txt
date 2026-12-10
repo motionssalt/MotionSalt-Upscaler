@@ -1,0 +1,34 @@
+# Cloudflare Quick-Tunnel Upload Limit Measurement
+cloudflared: cloudflared version 2026.12.0 (built 2026-12-03-14:52 UTC)
+tunnel: Opening tunnel with Cloudflare (HTTP/2) (attempt 1/1)...
+tunnel: Tunnel ready via Cloudflare (HTTP/2).
+tunnel opened via Cloudflare (HTTP/2)
+public DNS resolved sleeps-introduce-adsl-cincinnati.trycloudflare.com -> ['104.16.231.132', '104.16.230.132']
+- 100_MiB_plus_100k (104960000 bytes / 100.10 MiB): HTTP 200 in 3.1s -> {"received": 104960000}
+- 105_MiB (110100480 bytes / 105.00 MiB): HTTP 200 in 9.0s -> {"received": 110100480}
+- 128_MiB (134217728 bytes / 128.00 MiB): HTTP 200 in 5.2s -> {"received": 134217728}
+- 160_MiB (167772160 bytes / 160.00 MiB): HTTP 200 in 7.6s -> {"received": 167772160}
+- 220_MiB (230686720 bytes / 220.00 MiB): HTTP 200 in 4.7s -> {"received": 230686720}
+- 300_MiB (314572800 bytes / 300.00 MiB): HTTP 200 in 20.1s -> {"received": 314572800}
+- 400_MiB (419430400 bytes / 400.00 MiB): HTTP 200 in 27.1s -> {"received": 419430400}
+- 512_MiB (536870912 bytes / 512.00 MiB): HTTP 413 in 4.3s -> <html>
+<head><title>413 Payload Too Large</title></head>
+<body>
+<center><h1>413 Payload Too Large</h1></center>
+<hr><center>cloudflare</center>
+</body>
+</
+- 700_MiB (734003200 bytes / 700.00 MiB): HTTP 413 in 2.0s -> <html>
+<head><title>413 Payload Too Large</title></head>
+<body>
+<center><h1>413 Payload Too Large</h1></center>
+<hr><center>cloudflare</center>
+</body>
+</
+- 1024_MiB (1073741824 bytes / 1024.00 MiB): HTTP 413 in 23.7s -> <html>
+<head><title>413 Payload Too Large</title></head>
+<body>
+<center><h1>413 Payload Too Large</h1></center>
+<hr><center>cloudflare</center>
+</body>
+</
