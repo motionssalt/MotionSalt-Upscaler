@@ -1,0 +1,88 @@
+============================= test session starts ==============================
+platform linux -- Python 3.12.16, pytest-9.2.0, pluggy-1.7.0
+rootdir: /home/runner/work/MotionSalt-Upscaler/MotionSalt-Upscaler/backend
+configfile: pytest.ini
+testpaths: tests
+plugins: anyio-4.16.0
+collected 216 items
+
+tests/test_auth.py ...........                                           [  5%]
+tests/test_colab.py ............                                         [ 10%]
+tests/test_connection.py .............................                   [ 24%]
+tests/test_events.py .......                                             [ 27%]
+tests/test_heartbeat.py .......                                          [ 30%]
+tests/test_jobs.py .                                                     [ 31%]
+tests/test_keepalive.py ..............                                   [ 37%]
+tests/test_load_budget.py .                                              [ 37%]
+tests/test_logs_ws.py .....                                              [ 40%]
+tests/test_memguard.py .............                                     [ 46%]
+tests/test_notebook.py ........................                          [ 57%]
+tests/test_schema.py .......                                             [ 60%]
+tests/test_selftest.py .                                                 [ 61%]
+tests/test_setup.py .                                                    [ 61%]
+tests/test_sources.py ..                                                 [ 62%]
+tests/test_survival.py ..............FF.F.......                         [ 74%]
+tests/test_tunnel.py ............................................        [ 94%]
+tests/test_vitals.py ..........                                          [ 99%]
+tests/test_worker.py ..                                                  [100%]
+
+=================================== FAILURES ===================================
+__________________ test_verdict_vectors[silent with RAM full] __________________
+
+case = {'name': 'silent with RAM full', 'diag': {'busy': True, 'ram_mb': [12500, 13000], 'tunnel': {'alive': True}, 'oom': False}, 'silent_s': 600, 'verdict': 'OUT_OF_MEMORY'}
+
+    @pytest.mark.parametrize("case", VERDICTS, ids=[c["name"] for c in VERDICTS])
+    def test_verdict_vectors(case):
+>       assert classify(case["diag"], case["silent_s"]) == case["verdict"]
+E       AssertionError: assert 'ALIVE' == 'OUT_OF_MEMORY'
+E         
+E         - OUT_OF_MEMORY
+E         + ALIVE
+
+tests/test_survival.py:136: AssertionError
+______________ test_verdict_vectors[silent after critical level] _______________
+
+case = {'name': 'silent after critical level', 'diag': {'busy': True, 'ram_mb': [4000, 13000], 'tunnel': {'alive': True}, 'oom': False, ...}, 'silent_s': 600, 'verdict': 'OUT_OF_MEMORY'}
+
+    @pytest.mark.parametrize("case", VERDICTS, ids=[c["name"] for c in VERDICTS])
+    def test_verdict_vectors(case):
+>       assert classify(case["diag"], case["silent_s"]) == case["verdict"]
+E       AssertionError: assert 'ALIVE' == 'OUT_OF_MEMORY'
+E         
+E         - OUT_OF_MEMORY
+E         + ALIVE
+
+tests/test_survival.py:136: AssertionError
+_______________________ test_verdict_vectors[idle kill] ________________________
+
+case = {'name': 'idle kill', 'diag': {'busy': False, 'ram_mb': [4000, 13000], 'tunnel': {'alive': True}, 'oom': False}, 'silent_s': 600, 'verdict': 'RUNTIME_STOPPED'}
+
+    @pytest.mark.parametrize("case", VERDICTS, ids=[c["name"] for c in VERDICTS])
+    def test_verdict_vectors(case):
+>       assert classify(case["diag"], case["silent_s"]) == case["verdict"]
+E       AssertionError: assert 'ALIVE' == 'RUNTIME_STOPPED'
+E         
+E         - RUNTIME_STOPPED
+E         + ALIVE
+
+tests/test_survival.py:136: AssertionError
+=============================== warnings summary ===============================
+../../../../../../opt/hostedtoolcache/Python/3.12.16/x64/lib/python3.12/site-packages/fastapi/testclient.py:1
+  /opt/hostedtoolcache/Python/3.12.16/x64/lib/python3.12/site-packages/fastapi/testclient.py:1: StarletteDeprecationWarning: Using `httpx` with `starlette.testclient` is deprecated; install `httpx2` instead.
+    from starlette.testclient import TestClient as TestClient  # noqa
+
+-- Docs: https://docs.pytest.org/en/stable/how-to/capture-warnings.html
+=========================== short test summary info ============================
+FAILED tests/test_survival.py::test_verdict_vectors[silent with RAM full] - AssertionError: assert 'ALIVE' == 'OUT_OF_MEMORY'
+  
+  - OUT_OF_MEMORY
+  + ALIVE
+FAILED tests/test_survival.py::test_verdict_vectors[silent after critical level] - AssertionError: assert 'ALIVE' == 'OUT_OF_MEMORY'
+  
+  - OUT_OF_MEMORY
+  + ALIVE
+FAILED tests/test_survival.py::test_verdict_vectors[idle kill] - AssertionError: assert 'ALIVE' == 'RUNTIME_STOPPED'
+  
+  - RUNTIME_STOPPED
+  + ALIVE
+================== 3 failed, 213 passed, 1 warning in 48.11s ===================
