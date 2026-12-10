@@ -148,9 +148,21 @@ def main():
         def cf_pids():
             if a.local:
                 return []
-            r = sh(["docker", "exec", container, "sh", "-c", "pgrep -f cloudflared | sort"])
-            return r.stdout.split()
+            r = sh(["docker", "exec", container, "pgrep", "-x", "cloudflared"])
+            return sorted(r.stdout.split())
         pids0 = cf_pids()
+        dns_t0 = time.time()
+        dns_ok = False
+        while time.time() - dns_t0 < 90:
+            try:
+                if requests.get(base + "/api/v1/health", headers=headers, timeout=5).status_code == 200:
+                    dns_ok = True
+                    break
+            except Exception:  # noqa: BLE001
+                pass
+            time.sleep(2)
+        report["dns_ready_s"] = round(time.time() - dns_t0, 1)
+        assert dns_ok, "tunnel hostname never became reachable from host within 90s"
         time.sleep(2)  # let the first status line arrive before the load starts
         t_start = time.time()
         if a.local:
