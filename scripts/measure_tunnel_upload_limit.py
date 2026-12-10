@@ -1,7 +1,9 @@
 #!/usr/bin/env python3
 """Measure real Cloudflare quick-tunnel POST request body limit using this project's tunnel module."""
+
 import http.server
 import json
+import socket
 import sys
 import tempfile
 import threading
@@ -10,6 +12,7 @@ import traceback
 from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "backend"))
+
 from msu import tunnel as T
 from msu import tunnel_bin as B
 from msu.tunnel_diag import RATE_LIMITED, Redactor, TunnelFailure
@@ -78,6 +81,30 @@ def open_with_retry(port, binary, tmp, log):
             time.sleep(delay)
 
 
+def install_public_dns_fallback(target_host: str, out):
+    ips = []
+    for attempt in range(6):
+        ips = T._public_dns(target_host)
+        if ips:
+            break
+        time.sleep(3)
+    out(f"public DNS resolved {target_host} -> {ips}")
+    orig_getaddrinfo = socket.getaddrinfo
+
+    def patched_getaddrinfo(host, port, family=0, type=0, proto=0, flags=0):
+        try:
+            res = orig_getaddrinfo(host, port, family, type, proto, flags)
+            if res:
+                return res
+        except socket.gaierror:
+            if host != target_host or not ips:
+                raise
+        p = int(port) if port else 443
+        return [(socket.AF_INET, socket.SOCK_STREAM, socket.IPPROTO_TCP, "", (ip, p)) for ip in ips]
+
+    socket.getaddrinfo = patched_getaddrinfo
+
+
 def main():
     report = Path(sys.argv[1])
     lines = ["# Cloudflare Quick-Tunnel Upload Limit Measurement\n"]
@@ -97,7 +124,10 @@ def main():
         out(f"cloudflared: {ver}")
         tunnel = open_with_retry(port, binary, tmp, log=lambda m: out(f"tunnel: {m}"))
         base = tunnel.url
+        host = base.split("//", 1)[1].split("/")[0]
         out(f"tunnel opened via {tunnel.label}")
+        install_public_dns_fallback(host, out)
+
         sizes = [
             ("50_MB", 50_000_000),
             ("85_MiB", 85 * 1024 * 1024),
