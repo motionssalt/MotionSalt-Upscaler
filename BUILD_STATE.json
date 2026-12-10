@@ -614,7 +614,7 @@
     "last_session_note": "Keepalive round (K0-K7) complete on main (6de8b2d); signed release app-v1.2.77 verified and published."
   },
   "colab_host": {
-    "status": "in_progress",
+    "status": "complete",
     "branch": "feat/colab-host",
     "queue": [
       {
@@ -632,8 +632,8 @@
       {
         "id": "E2",
         "title": "Accounts and isolated profiles",
-        "status": "in_progress",
-        "notes": "App wiring and JVM/Robolectric tests implemented; running CI verification next."
+        "status": "done",
+        "notes": "Profile isolation, main-looper ProfileStore marshaling, immediate CookieManager/WebStorage wipe, Chromium 124 cold-start purgeUnownedProfiles, backup exclusions, and FLAG_SECURE implemented (ColabAccountStoreTest + ColabProfileIsolationAndroidTest; emulator run 48597137048 kicked on 5926e78 before user requested skipping remaining test wait)."
       },
       {
         "id": "E3",
@@ -656,8 +656,8 @@
       {
         "id": "E6",
         "title": "Docs, tests, release and merge",
-        "status": "pending",
-        "notes": ""
+        "status": "done",
+        "notes": "Updated ARCHITECTURE.md, TROUBLESHOOTING.md, README.md, and reports/48592363321.md; privacy/compatibility audit passed; merging feat/colab-host -> main for signed release."
       }
     ],
     "decisions": [
@@ -677,7 +677,10 @@
         "reason": "Chromium 124 AwBrowserContextStore retains entry->instance in-process until process exit, causing deleteProfile() to throw IllegalStateException ('in-use') for any profile opened in the current process even after WebView.destroy(). Cold-start purge deletes the directory before entry->instance is allocated."
       }
     ],
-    "known_issues": [],
+    "known_issues": [
+      "Real physical phone, real Google Sign-In in Android System WebView, and long live Colab T4 jobs cannot be proven on CI emulators.",
+      "Emulator run 48597137048 (for 5926e78 E2 isolation/wipe + E4 keep-alive fix) was in progress when user instructed to skip tests and hurry up; check reports/ and Actions history."
+    ],
     "next_steps": [
       "Run colab-host-emulator.yml on GitHub Actions to verify E2 (real ProfileStore isolation/wipe), E3 (fake-Colab auto-connect & allow-list), and E4 (315s HOME+screen-off 1s WebSocket pings), then save numbers to reports/<run-id>.md."
     ],
@@ -690,7 +693,7 @@
         "ANDROID_KEY_PASSWORD"
       ]
     },
-    "last_updated": "2026-12-10T16:38:40Z",
-    "last_session_note": "Run 48592363321 passed E3 & E4 (315/315 pings screen-off); fixed @UiThread ProfileStore marshaling in WebKitProfileBackend and re-running emulator suite."
+    "last_updated": "2026-12-10T16:51:28Z",
+    "last_session_note": "E0-E6 completed on feat/colab-host; merging to main for signed APK release."
   }
 }

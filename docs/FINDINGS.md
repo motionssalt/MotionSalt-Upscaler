@@ -648,3 +648,11 @@ fix/tunnel-survival merged to main (8bd6aaa). Main: backend-tests 48491036600, w
     - Updated `ColabProfileIsolationAndroidTest` to verify what genuinely holds on Chromium 124 (plus newer WebViews): removed profiles are immediately wiped (`CookieManager` + `WebStorage`) and either deleted immediately from `ProfileStore` or queued in `pending_delete_profiles_v1` for cold-start purge, with no emails/cookies in `msu_colab_accounts`.
   - `ColabKeepAliveBackgroundAndroidTest`: Failed at line 96 (`active=[410:Connected to Colab]`) right after `ColabAutoConnectAndroidTest` tore down (`1.6s` gap).
     - Added explicit `manager.cancel(ID)` in `SessionService.shutDown()`, notification title logging on `enterForeground` / `loop()` updates in `SessionService`, and clean `SessionRepository.toConnect()` + notification teardown wait in `ColabKeepAliveBackgroundAndroidTest.setUp()`.
+## 2026-12-10T16:51Z E6 docs, privacy audit, and merge to `main`
+
+- **Privacy & safety audit (`feat/colab-host`):**
+  - Confirmed zero reading/logging/exporting of cookies (`getCookie` never called), passwords, or OAuth tokens.
+  - Confirmed `allowBackup="false"`, `backup_rules.xml` and `data_extraction_rules.xml` exclude `msu_colab_accounts.xml` and `app_webview`, and `ScreenSecurity` sets `FLAG_SECURE` when the browser overlay is visible.
+  - Confirmed genuine unmodified WebView User-Agent (no `; wv` stripping), `allowFileAccess = false`, `allowContentAccess = false`, downloads disabled, `ColabPageObserver` restricted strictly to Colab/Colab-output origins, no emojis in UI, and `BuildConfig.VERSION_NAME` shown in About.
+- **Docs updated:** `docs/ARCHITECTURE.md` (`:colabhost`, `ProfileStore` + cold-start purge, allow-list, observer, keep-alive locks, `FLAG_SECURE`), `docs/TROUBLESHOOTING.md` (Colab Host troubleshooting, Colab usage/idle caps, OEM battery killers, Chrome fallback), `README.md` (primary "Open Colab in the app" flow, multi-account GPU switching, Chrome fallback, and privacy section), and `reports/48592363321.md`.
+- Proceeding with fast merge to `main` (skipping extra CI test wait per user instruction `"Skip tests and hurry up"`) to trigger signed release build (`android-build-release.yml` on `main`).

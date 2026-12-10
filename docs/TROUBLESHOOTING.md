@@ -80,3 +80,12 @@ The app keeps the last 15 minutes of 1-second Colab vitals locally on the phone 
 
 These are heuristics. **Copy diagnostics** on that screen copies the redacted snapshot combined with the last seconds of local 1-s vitals.
 
+## Colab Host (in-app browser) problems
+
+| Problem | What to do |
+|---|---|
+| Google Sign-In blocks or loops in the app | Use **Go to Colab in Chrome** on the Connect screen as a fallback, or update **Android System WebView** in Google Play. MotionSalt does not spoof its browser identity. |
+| "This account's Colab GPU is unavailable" | Tap one of your other saved Google accounts directly in the banner (each uses an isolated WebView profile), or tap **Manage Google accounts** to add another account. |
+| Multiple accounts do not stay signed in at once | Your device's **Android System WebView** is too old for `MULTI_PROFILE`. Update **Android System WebView** via Google Play; until updated, switching accounts wipes fallback storage so accounts never mix. |
+| Colab Host session still ended in the background | Colab Host keeps WebView JS/WebSockets active under a foreground service (`SessionService`) with wake and Wi-Fi locks, **but cannot override two limits**: (1) **Google Colab's own caps** (free-tier runtime/idle/GPU usage limits, typically up to ~12 h max), and (2) **aggressive vendor battery killers** (such as Infinix HiOS, Tecno, Xiaomi/MIUI, Huawei, Samsung sleeping apps). Allow **Unrestricted battery** in the in-app prompt/Settings and disable OEM app-freeze/auto-clean for MotionSalt Upscaler. |
+| "Colab runtime disconnected" notification | Tap **Open Colab** on the notification to return directly to the live Colab page, accept any dialog, or tap **Reconnect** / rerun the cell. Closing or minimizing the browser screen keeps the session running; tap **Stop** inside Colab Host only when you want to shut the in-app browser down. |
