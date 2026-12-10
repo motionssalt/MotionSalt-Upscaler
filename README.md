@@ -57,6 +57,7 @@ Representative JVM captures (all 65 renders in [`docs/ui/screens/`](docs/ui/scre
 
 - **Passwords and sessions stay on your phone:** Sign-in happens in Google's own page inside Android System WebView. MotionSalt never sees, stores, logs, exports, or transmits your Google password, cookies, or OAuth tokens.
 - **Isolated profiles & wipe:** Each saved account only stores a user-chosen nickname and random ID locally (`msu_colab_accounts.xml`) and uses its own isolated WebView `ProfileStore` storage. **Remove** / **Remove all accounts** wipes cookies, site storage, cache, and queued Chromium profile directories. Profiles are excluded from Android backups (`allowBackup=false`, `data_extraction_rules.xml`), and the browser overlay sets `FLAG_SECURE` so screenshots/recents previews cannot capture signed-in pages.
+- **Media storage & presets:** MotionSalt never requests all-files access (`MANAGE_EXTERNAL_STORAGE`), saves finished upscales only to `DCIM/MotionSalt Upscaler` using standard scoped storage / media permissions, and `.msupreset` exports contain only upscaling parameters and preset names (never URLs, tokens, filenames, accounts, or device data).
 - **Fallback:** Everything works with Chrome if you prefer not to sign in inside the app.
 
 ## Legacy (Gradio)

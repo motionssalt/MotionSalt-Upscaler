@@ -538,10 +538,7 @@ fun PresetImportDialog(
                 onDismissRequest = onDismiss,
                 title = { Text(stringResource(R.string.preset_import_title)) },
                 text = {
-                    Column(
-                        modifier = Modifier.verticalScroll(rememberScrollState()),
-                        verticalArrangement = Arrangement.spacedBy(8.dp),
-                    ) {
+                    Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
                         OutlinedTextField(
                             value = name,
                             onValueChange = { name = it.take(40) },
@@ -549,22 +546,27 @@ fun PresetImportDialog(
                             label = { Text(stringResource(R.string.preset_name)) },
                             modifier = Modifier.fillMaxWidth().testTag("import_preset_name_field"),
                         )
-                        p.migratedFromVersion?.let { v ->
-                            InfoRow(stringResource(R.string.preset_import_migrated, v), tone = Tone.Info)
-                        }
-                        if (p.clampedKeys.isNotEmpty()) {
-                            InfoRow(stringResource(R.string.preset_import_clamped, p.clampedKeys.joinToString(", ")), tone = Tone.Warning)
-                        }
-                        if (p.ignoredKeys.isNotEmpty()) {
-                            InfoRow(stringResource(R.string.preset_import_ignored, p.ignoredKeys.joinToString(", ")), tone = Tone.Info)
-                        }
-                        Text(stringResource(R.string.preset_import_changes), style = MaterialTheme.typography.labelLarge)
-                        if (p.diffs.isEmpty()) {
-                            Text(stringResource(R.string.preset_import_no_changes), style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
-                        } else {
-                            p.diffs.forEach { d ->
-                                val line = if (d.oldValue != null) "${d.label}: ${d.oldValue} -> ${d.newValue}" else "${d.label}: ${d.newValue}"
-                                Text(line, style = MaterialTheme.typography.bodySmall)
+                        Column(
+                            modifier = Modifier.heightIn(max = 260.dp).verticalScroll(rememberScrollState()),
+                            verticalArrangement = Arrangement.spacedBy(8.dp),
+                        ) {
+                            p.migratedFromVersion?.let { v ->
+                                InfoRow(stringResource(R.string.preset_import_migrated, v), tone = Tone.Info)
+                            }
+                            if (p.clampedKeys.isNotEmpty()) {
+                                InfoRow(stringResource(R.string.preset_import_clamped, p.clampedKeys.joinToString(", ")), tone = Tone.Warning)
+                            }
+                            if (p.ignoredKeys.isNotEmpty()) {
+                                InfoRow(stringResource(R.string.preset_import_ignored, p.ignoredKeys.joinToString(", ")), tone = Tone.Info)
+                            }
+                            Text(stringResource(R.string.preset_import_changes), style = MaterialTheme.typography.labelLarge)
+                            if (p.diffs.isEmpty()) {
+                                Text(stringResource(R.string.preset_import_no_changes), style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                            } else {
+                                p.diffs.forEach { d ->
+                                    val line = if (d.oldValue != null) "${d.label}: ${d.oldValue} -> ${d.newValue}" else "${d.label}: ${d.newValue}"
+                                    Text(line, style = MaterialTheme.typography.bodySmall)
+                                }
                             }
                         }
                     }
