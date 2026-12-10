@@ -58,6 +58,9 @@ def session(work, job_seconds, rv, binary, mode):
     colab.Context = Ctx
 
     def card(html):
+        if 'data-state="error"' in html:
+            why = re.search(r'role="alert">([^<]*)', html)
+            (Path(work) / "error.txt").write_text(why.group(1) if why else "error card")
         m = re.search(r'value="(MSU1\.[^"]+)"', html)
         if m:
             tmp = Path(work) / "code.tmp"
@@ -74,10 +77,21 @@ def session(work, job_seconds, rv, binary, mode):
 
 class Session:
     def __init__(self, binary, job_seconds, rv=DEFAULT_RV_URL, mode="normal"):
-        self.work = tempfile.mkdtemp(prefix="msu-fault-")
-        self.proc = subprocess.Popen([sys.executable, __file__, "session", self.work, str(job_seconds), rv,
-                                      binary, mode], start_new_session=True)
-        self.code = self.read_code(200)
+        for attempt in range(4):  # quick tunnels are sometimes rate limited on shared runners
+            self.work = tempfile.mkdtemp(prefix="msu-fault-")
+            self.proc = subprocess.Popen([sys.executable, __file__, "session", self.work, str(job_seconds), rv,
+                                          binary, mode], start_new_session=True)
+            try:
+                self.code = self.read_code(200)
+                return
+            except AssertionError:
+                err = Path(self.work) / "error.txt"
+                why = err.read_text() if err.exists() else "no card"
+                print("session did not pair:", why, flush=True)
+                self.end()
+                if attempt == 3:
+                    raise AssertionError("could not pair after 4 tries: " + why)
+                time.sleep(60 * (attempt + 1))
 
     def read_code(self, timeout):
         end = time.monotonic() + timeout
