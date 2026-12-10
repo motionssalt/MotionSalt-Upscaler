@@ -35,6 +35,8 @@ class Context:
         from .selftest import SelfTest
         self.selftest = SelfTest(self)
         self.shutdown_cb = None
+        self.stopping = False          # set by POST /shutdown: no new jobs, the session is ending
+        self.release_runtime = False   # the user asked for the Colab runtime to be released after cleanup
         self.on_job_change = None
         self.features = {"pause": False, "temp_link": True, "upload": True,
                          "local_files": True, "preview": True, "selftest": True, "stop": True}

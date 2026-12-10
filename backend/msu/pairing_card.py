@@ -92,6 +92,18 @@ def stopped_card():
                  'Run this cell again to start a new session.</p>')
 
 
+def session_ended_card(releasing, outcome=None):
+    """Shown after the app's Stop. `releasing`: the Colab runtime is being released now."""
+    if releasing:
+        return _card('stopped', '<h2>Session ended</h2><p>The app stopped this session. Releasing the Colab runtime '
+                     'so the GPU and your usage quota are freed.</p>')
+    if outcome == 'unavailable':
+        return _card('stopped', '<h2>Session ended</h2><p>The app stopped this session. This is not a Colab runtime, '
+                     'so nothing was released.</p>')
+    return _card('stopped', '<h2>Session ended</h2><p>The app stopped this session, but Colab did not release the runtime. '
+                 'Choose <b>Runtime &gt; Disconnect and delete runtime</b> to free the GPU.</p>')
+
+
 def pairing_card(code, provider=None, notice=None):
     import qrcode  # imported late so the other cards work before the packages are installed
 
