@@ -67,7 +67,7 @@ class PresetExportImportF6Test {
         assertTrue(streamUri.toString().endsWith(".$PRESET_FILE_EXTENSION"))
         val cached = File(ctx.cacheDir, "presets/Anime Sharp.$PRESET_FILE_EXTENSION")
         assertTrue(cached.isFile)
-        assertTrue(cached.readText().contains(""sharpen": 45"))
+        assertTrue(cached.readText().contains("\"sharpen\": 45"))
     }
 
     @Test
@@ -107,7 +107,7 @@ class PresetExportImportF6Test {
         Workspace.setParam("multipass", false)
 
         val exported = Workspace.exportPresetJson("Before Change")
-        assertTrue(exported.contains(""sharpen": 20"))
+        assertTrue(exported.contains("\"sharpen\": 20"))
         assertFalse(exported.contains("token"))
 
         val incomingJson = """{
