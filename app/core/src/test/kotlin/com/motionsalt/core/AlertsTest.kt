@@ -16,7 +16,7 @@ class AlertsTest {
         AlertInput(sid, !ended, ended, text, reachable, failures, setup, jobs, now)
 
     @Test fun targetsRoundTripAndRejectGarbage() {
-        for (t in listOf(AlertTarget.Setup, AlertTarget.Ended, AlertTarget.Log(null), AlertTarget.Log(JID), AlertTarget.Result(JID))) assertEquals(t, AlertTarget.decode(t.encode()))
+        for (t in listOf(AlertTarget.Setup, AlertTarget.Ended, AlertTarget.ColabHost, AlertTarget.Log(null), AlertTarget.Log(JID), AlertTarget.Result(JID))) assertEquals(t, AlertTarget.decode(t.encode()))
         assertNull(AlertTarget.decode("result:../../x")); assertNull(AlertTarget.decode("nonsense")); assertNull(AlertTarget.decode(null))
     }
 
@@ -83,7 +83,7 @@ class AlertsTest {
     @Test fun sessionLostOncePerSessionWithTheVerdictText() {
         val p = AlertPlanner(NotifyLedger())
         val a = p.plan(input(ended = true, text = "Colab probably ran out of memory.")).single()
-        assertEquals(AlertKind.SessionLost, a.kind); assertEquals("Colab probably ran out of memory.", a.text); assertEquals(AlertTarget.Ended, a.target)
+        assertEquals(AlertKind.SessionLost, a.kind); assertEquals("Colab probably ran out of memory.", a.text); assertEquals(AlertTarget.Ended, AlertTarget.ColabHost, a.target)
         assertTrue(p.plan(input(ended = true, text = "x")).isEmpty())
         assertEquals(1, AlertPlanner(NotifyLedger(p.let { "{}" })).plan(input(sid = "other", ended = true, text = "y")).size)
     }

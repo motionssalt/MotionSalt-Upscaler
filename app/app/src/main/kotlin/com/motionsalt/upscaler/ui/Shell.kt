@@ -36,7 +36,9 @@ import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import com.motionsalt.colabhost.ColabAccount
 import com.motionsalt.core.LinkState
+import com.motionsalt.upscaler.colab.ColabHostState
 import com.motionsalt.core.LinkThresholds
 import com.motionsalt.core.tunnelProvider
 import com.motionsalt.upscaler.R
@@ -61,7 +63,15 @@ private val ITEMS = listOf(
 
 /** The one navigation structure: bottom bar on phones, rail from 600dp; supports Docked and Floating styles; pushed screens hide it. */
 @Composable
-fun Shell(vm: AppViewModel, s: SessionState) {
+fun Shell(
+    vm: AppViewModel,
+    s: SessionState,
+    colabHostState: ColabHostState = ColabHostState(),
+    onOpenColab: () -> Unit = {},
+    onStopColab: () -> Unit = {},
+    onSwitchAccount: (ColabAccount) -> Unit = {},
+    onManageAccounts: () -> Unit = {},
+) {
     val wide = isWide()
     val haptic = rememberHaptics()
     val snack = LocalSnack.current
@@ -148,12 +158,26 @@ fun Shell(vm: AppViewModel, s: SessionState) {
                 }
             }
             Box(Modifier.weight(1f).fillMaxHeight()) {
-                AnimatedContent(
-                    targetState = top ?: vm.dest,
-                    transitionSpec = { fadeIn() togetherWith fadeOut() },
-                    label = "screen",
-                ) { target ->
-                    Screens(vm, s, target) { disconnecting = true }
+                Column(Modifier.fillMaxSize()) {
+                    if (colabHostState.isSessionActive && !colabHostState.isBrowserVisible) {
+                        ColabActiveIndicatorBar(
+                            state = colabHostState,
+                            onOpenColab = onOpenColab,
+                            onStopColab = onStopColab,
+                            onSwitchAccount = onSwitchAccount,
+                            onManageAccounts = onManageAccounts,
+                            modifier = Modifier.padding(horizontal = 12.dp, vertical = 6.dp),
+                        )
+                    }
+                    Box(Modifier.weight(1f).fillMaxWidth()) {
+                        AnimatedContent(
+                            targetState = top ?: vm.dest,
+                            transitionSpec = { fadeIn() togetherWith fadeOut() },
+                            label = "screen",
+                        ) { target ->
+                            Screens(vm, s, target) { disconnecting = true }
+                        }
+                    }
                 }
             }
         }

@@ -166,4 +166,30 @@ class SessionServiceTest {
             controller.destroy()
         }
     }
+
+    @Test
+    fun foregroundServiceStaysAliveForColabHostAndStopsOnStopColabAction() {
+        val app = ApplicationProvider.getApplicationContext<MsuApp>()
+        ColabHostManager.init(app)
+        val controller = Robolectric.buildService(SessionService::class.java).create()
+        val service = controller.get()
+        try {
+            val acc = ColabHostManager.addAccount("KeepAlive Acct", openSignInImmediately = false)
+            ColabHostManager.openColab(acc)
+            shadowOf(app.mainLooper).idle()
+            assertEquals(Service.START_STICKY, service.onStartCommand(Intent(app, SessionService::class.java), 0, 1))
+            val fg = checkNotNull(shadowOf(service).lastForegroundNotification)
+            assertEquals("Colab session active (KeepAlive Acct)", fg.extras.getString(Notification.EXTRA_TITLE))
+
+            val stopIntent = Intent(app, SessionService::class.java).setAction(SessionService.ACTION_STOP_COLAB)
+            assertEquals(Service.START_NOT_STICKY, service.onStartCommand(stopIntent, 0, 2))
+            assertFalse(ColabHostManager.state.value.isSessionActive)
+            assertFalse(ColabHostManager.isWakeLockHeld)
+            assertFalse(ColabHostManager.isWifiLockHeld)
+        } finally {
+            ColabHostManager.stopColabSession()
+            ColabHostManager.removeAllAccounts()
+            controller.destroy()
+        }
+    }
 }

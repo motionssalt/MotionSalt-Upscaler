@@ -9,10 +9,11 @@ data class SessionSnapshot(
     val latestLine: String? = null,
     val secondsSinceUpdate: Long = 0,
     val finishedJobId: String? = null,
+    val colabHostAccountNickname: String? = null,
 )
 
 enum class NotifKind { Idle, Setup, JobRunning, Lost, Done }
-enum class NotifAction { Open, Cancel, Disconnect, Reopen }
+enum class NotifAction { Open, Cancel, Disconnect, Reopen, OpenColab, StopColab }
 enum class NotifChannel(val id: String) { Idle("session_idle"), Progress("session_progress"), Alert("session_events") }
 
 data class NotificationModel(
@@ -40,17 +41,32 @@ data class NotificationModel(
                     job.fps?.let { add("%.1f fps".format(it)) }
                     job.etaS?.let { add("ETA ${etaText(it)}") }
                 }
+                val jobParts = if (s.colabHostAccountNickname != null) parts + "Colab session active (${s.colabHostAccountNickname})" else parts
                 return NotificationModel(NotifKind.JobRunning, if (job.state == "queued") "Waiting in line" else "Upscaling" + (pct?.let { " · $it%" } ?: ""),
-                    parts.joinToString(" · "), s.latestLine?.let { clip(it, 300) }, pct, pct == null, NotifChannel.Progress,
+                    jobParts.joinToString(" · "), s.latestLine?.let { clip(it, 300) }, pct, pct == null, NotifChannel.Progress,
                     listOf(NotifAction.Open, NotifAction.Cancel, NotifAction.Disconnect))
             }
             if (h != null && h.setupState == "running") {
                 val st = s.setup?.running?.title ?: "Setting up"
-                return NotificationModel(NotifKind.Setup, "Setting up · $st", clip(s.latestLine, 80), null, h.setupPercent.coerceIn(0, 100), false, NotifChannel.Progress, listOf(NotifAction.Open))
+                val setupText = if (s.colabHostAccountNickname != null) "Colab session active (${s.colabHostAccountNickname}) · ${clip(s.latestLine, 60)}" else clip(s.latestLine, 80)
+                return NotificationModel(NotifKind.Setup, "Setting up · $st", setupText, null, h.setupPercent.coerceIn(0, 100), false, NotifChannel.Progress, listOf(NotifAction.Open))
+            }
+            val colabNick = s.colabHostAccountNickname
+            if (h == null && colabNick != null) {
+                return NotificationModel(
+                    NotifKind.Idle,
+                    "Colab session active ($colabNick)",
+                    "Running in background · Tap to open Colab",
+                    null, null, false,
+                    NotifChannel.Idle,
+                    listOf(NotifAction.OpenColab, NotifAction.StopColab),
+                )
             }
             val gpu = h?.gpu?.name ?: "No GPU"
             val state = when { h == null -> "Connecting"; h.setupState != "done" -> "Setup needed"; h.engineState == "ready" -> "Ready"; else -> "Engine idle" }
-            return NotificationModel(NotifKind.Idle, "Connected to Colab", "$gpu · $state", null, null, false, NotifChannel.Idle, listOf(NotifAction.Open, NotifAction.Disconnect))
+            val text = if (colabNick != null) "$gpu · $state · Colab session active ($colabNick)" else "$gpu · $state"
+            val actions = if (colabNick != null) listOf(NotifAction.OpenColab, NotifAction.Disconnect) else listOf(NotifAction.Open, NotifAction.Disconnect)
+            return NotificationModel(NotifKind.Idle, "Connected to Colab", text, null, null, false, NotifChannel.Idle, actions)
         }
 
         fun etaText(seconds: Double): String {

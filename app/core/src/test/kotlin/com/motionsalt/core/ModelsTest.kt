@@ -65,4 +65,15 @@ class ModelsTest {
         assertEquals(2, c.controls.size); assertEquals(listOf("2x", "4x"), c.controls[0].options); assertEquals(30.0, c.controls[1].max!!, 0.0)
         assertEquals("2x", c.defaults().getString("scale"))
     }
+
+    @Test fun colabHostIndicatorAppearsInNotifications() {
+        val standalone = NotificationModel.from(SessionSnapshot(colabHostAccountNickname = "Backup GPU"))
+        assertEquals("Colab session active (Backup GPU)", standalone.title)
+        assertTrue(NotifAction.OpenColab in standalone.actions)
+        assertTrue(NotifAction.StopColab in standalone.actions)
+
+        val pairedIdle = NotificationModel.from(SessionSnapshot(health = health(), colabHostAccountNickname = "Main T4"))
+        assertTrue(pairedIdle.text.contains("Colab session active (Main T4)"))
+        assertTrue(NotifAction.OpenColab in pairedIdle.actions)
+    }
 }

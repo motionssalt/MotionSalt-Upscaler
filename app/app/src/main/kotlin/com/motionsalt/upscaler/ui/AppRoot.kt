@@ -1,13 +1,21 @@
 package com.motionsalt.upscaler.ui
 
+import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.WindowInsets
 import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.safeDrawing
+import androidx.compose.foundation.layout.windowInsetsPadding
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.SnackbarHostState
 import androidx.compose.material3.Surface
 import androidx.compose.runtime.*
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.luminance
+import androidx.compose.ui.platform.testTag
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import com.motionsalt.upscaler.colab.ColabHostManager
 import com.motionsalt.upscaler.data.Phase
 import com.motionsalt.upscaler.data.SessionRepository
 import com.motionsalt.upscaler.ui.theme.MsTheme
@@ -15,19 +23,76 @@ import com.motionsalt.upscaler.ui.theme.MsTheme
 @Composable
 fun AppRoot(vm: AppViewModel, onSystemBars: (Boolean) -> Unit) {
     val s by SessionRepository.state.collectAsStateWithLifecycle()
+    val ch by ColabHostManager.state.collectAsStateWithLifecycle()
     val snack = remember { SnackbarHostState() }
     LaunchedEffect(s.phase) { if (s.phase == Phase.Disconnected) vm.reset() }
     MsTheme(vm.theme, vm.dynamic) {
         val lightBars = MaterialTheme.colorScheme.surface.luminance() > .5f
         SideEffect { onSystemBars(lightBars) }
         CompositionLocalProvider(LocalSnack provides snack) {
-            Surface(Modifier.fillMaxSize(), color = MaterialTheme.colorScheme.surface) {
-                when {
-                    !vm.onboarded -> OnboardingScreen(vm::finishOnboarding)
-                    s.phase == Phase.Connected -> Shell(vm, s)
-                    s.phase == Phase.Ended -> SessionEndedScreen(s, SessionRepository::tryReconnect) { vm.reset(); SessionRepository.toConnect() }
-                    s.phase == Phase.Disconnected -> DisconnectedScreen(SessionRepository.hasSaved, { vm.reset(); SessionRepository.toConnect() }, { vm.reset(); SessionRepository.reconnect() })
-                    else -> ConnectScreen(s, SessionRepository.savedHostHint, { SessionRepository.connect(it) }, SessionRepository::reconnect, { SessionRepository.forgetSaved(); SessionRepository.clearIssue() }, SessionRepository::clearIssue)
+            Box(Modifier.fillMaxSize()) {
+                // Keep the WebView in one permanent slot at non-zero size so toggling visibility never detaches it.
+                if (ch.hasWebView) {
+                    Surface(Modifier.fillMaxSize(), color = MaterialTheme.colorScheme.surface) {
+                        Column(
+                            modifier = Modifier
+                                .fillMaxSize()
+                                .then(if (ch.isBrowserVisible) Modifier.windowInsetsPadding(WindowInsets.safeDrawing).testTag("colab_host_overlay") else Modifier),
+                        ) {
+                            if (ch.isBrowserVisible) {
+                                ColabHostChromeAndBanners(ch)
+                            }
+                            Box(Modifier.weight(1f).fillMaxWidth()) {
+                                ColabHostWebViewHost(ch)
+                                if (ch.isBrowserVisible) {
+                                    ColabHostPopupOverlay(ch)
+                                }
+                            }
+                        }
+                    }
+                }
+                if (!ch.isBrowserVisible) {
+                    Surface(Modifier.fillMaxSize(), color = MaterialTheme.colorScheme.surface) {
+                        when {
+                            !vm.onboarded -> OnboardingScreen(vm::finishOnboarding)
+                            s.phase == Phase.Connected -> Shell(
+                                vm = vm,
+                                s = s,
+                                colabHostState = ch,
+                                onOpenColab = ColabHostManager::showBrowser,
+                                onStopColab = ColabHostManager::stopColabSession,
+                                onSwitchAccount = { ColabHostManager.openColab(it) },
+                                onManageAccounts = ColabHostManager::openAccountsSheet,
+                            )
+                            s.phase == Phase.Ended -> SessionEndedScreen(s, SessionRepository::tryReconnect) {
+                                vm.reset(); SessionRepository.toConnect()
+                            }
+                            s.phase == Phase.Disconnected -> DisconnectedScreen(
+                                SessionRepository.hasSaved,
+                                { vm.reset(); SessionRepository.toConnect() },
+                                { vm.reset(); SessionRepository.reconnect() },
+                            )
+                            else -> ConnectScreen(
+                                state = s,
+                                savedHint = SessionRepository.savedHostHint,
+                                onConnect = { SessionRepository.connect(it) },
+                                onReconnect = SessionRepository::reconnect,
+                                onForget = { SessionRepository.forgetSaved(); SessionRepository.clearIssue() },
+                                onClearIssue = SessionRepository::clearIssue,
+                                colabHostState = ch,
+                                onOpenColabInApp = ColabHostManager::openAccountsSheet,
+                                onOpenColabBrowser = ColabHostManager::showBrowser,
+                                onStopColab = ColabHostManager::stopColabSession,
+                                onSwitchColabAccount = { ColabHostManager.openColab(it) },
+                            )
+                        }
+                    }
+                }
+                if (ch.showAccountsSheet) {
+                    ColabAccountsSheet(
+                        state = ch,
+                        onDismiss = ColabHostManager::closeAccountsSheet,
+                    )
                 }
             }
         }
