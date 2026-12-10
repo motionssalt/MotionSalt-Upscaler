@@ -723,3 +723,11 @@ fix/tunnel-survival merged to main (8bd6aaa). Main: backend-tests 48491036600, w
 - Resumed `feat/fix-round-5` at `60c15c1` (112/113 JVM tests passing; only `PresetExportImportF6Test.importPreviewRequiresConfirmationBeforeApplyingAndExportRoundTripWorks` failed with `AppNotIdleException` at line 125).
 - **F7 bug caught & fixed:** In `scripts/build_f7_icons.py`, `build_path_data(vp_size, radius_dp)` divided `radius_dp` by `54.0` even for `vp_size=24.0`, shrinking `ic_stat_brand.xml` (notification small icon) and `MsIcons.Brand` (About/Connect/Onboarding mark) to ~3.5dp inside a 24dp viewport instead of `20dp` (`10dp` radius). Fixed `scale = radius_dp / MAX_R` and regenerated `ic_stat_brand.xml`, `MsIcons.kt`, and `reports/icon-preview-sheet.png`.
 - Enabled `TestExceptionFormat.FULL` in `app/app/build.gradle.kts` and added `savedPresetsCanBeNamedListedRenamedAndDeleted` to `PresetExportImportF6Test.kt` to cover F6 list/name/rename/delete explicitly and surface the exact `AppNotIdleException` cause if it recurs.
+
+## 2026-12-10T23:05:34Z F4–F7 verified green on `feat/fix-round-5`; preparing merge to `main`
+- **F6 fix (`PresetImportDialog`):** Replaced the initially rendered `OutlinedTextField` inside `AlertDialog` with a preset name row + Edit icon button (`edit_import_preset_name_btn`) that reveals `OutlinedTextField` on tap. Reason: on mobile, auto-focusing a text field inside an import preview dialog pops up the keyboard over the diff preview, and in Compose BOM `2026.11.01` + Robolectric `4.18.1` an initial `OutlinedTextField` inside `AlertDialog` kept `RobolectricIdlingStrategy.runUntilIdle()` busy for 100k+ cycles (`AppNotIdleException`).
+- **Branch verification runs (`feat/fix-round-5`):**
+  - `tunnel-smoke` (`48664708295`): **success** (real `cloudflared` HTTP/2 + chain proof).
+  - `android-build-release` tests (`48665342975` at `9145458`): **success** (114/114 `:app:testDebugUnitTest` + `:core:test` + `:colabhost:testDebugUnitTest` + Roborazzi screenshots).
+  - `android-build-release` emulator matrix (`48665818907` at `9145458`): **success** on both API 35 (full `androidTest`) and API 28 (`StorageSaveAndroidTest`).
+  - `backend-tests` (`48659018987`) and `f4-f5-e2e` (`48659016086`): **success** (no backend/notebook changes since `00cf950`).

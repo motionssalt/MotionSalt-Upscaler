@@ -732,32 +732,32 @@
       {
         "id": "F4",
         "title": "Uploads",
-        "status": "in_progress",
-        "notes": "Backend + real-tunnel E2E passed (48653255982, 23/23 checks; 400-512 MiB measured ceiling -> 200 MiB app cap); Android + tests updated and pending final CI green run."
+        "status": "done",
+        "notes": "Backend + real-tunnel E2E passed (48653255982, 48659016086; 400-512 MiB measured ceiling -> 200 MiB app cap); Android NewJobF4Test + API 35 emulator passed (48665342975, 48665818907)."
       },
       {
         "id": "F5",
         "title": "One confirmed Stop",
-        "status": "in_progress",
-        "notes": "Backend stop + runtime.unassign() passed (48653255982); Android unified confirmed Stop + unreachable fallback implemented and pending final CI green run."
+        "status": "done",
+        "notes": "Backend stop + runtime.unassign() passed (48659018987, 48659016086); unified confirmed Stop + unreachable fallback verified in StopEverythingF5Test + API 35 emulator (48665342975, 48665818907)."
       },
       {
         "id": "F6",
         "title": "Preset export and import",
-        "status": "in_progress",
-        "notes": "Implemented .msupreset v1/v2 codec, FileProvider share, VIEW/SEND staging, and diff confirmation dialog; pending final CI green run."
+        "status": "done",
+        "notes": "Implemented .msupreset v1/v2 codec, FileProvider share, Downloads save, VIEW/SEND staging, edit-toggle name + diff preview dialog; PresetCodecTest + MainActivityIntentTest + PresetExportImportF6Test (all 4 tests) + API 35 emulator passed (48665342975, 48665818907)."
       },
       {
         "id": "F7",
         "title": "New app icon",
-        "status": "in_progress",
-        "notes": "Generated exact mathematically traced icon assets, monochrome/adaptive/mipmap/splash/notif vectors, docs/ICON.md, and reports/icon-preview-sheet.png; pending CI green run."
+        "status": "done",
+        "notes": "Generated exact mathematically traced adaptive/monochrome/legacy/splash/notification/brand assets, fixed 24dp viewport scale in build_f7_icons.py, updated docs/ICON.md and reports/icon-preview-sheet.png; verified in build + tests (48665342975, 48665818907)."
       },
       {
         "id": "F8",
         "title": "Docs, tests, release",
         "status": "in_progress",
-        "notes": "Updated API.md, ARCHITECTURE.md, TROUBLESHOOTING.md, README.md, and verified both-ways compatibility; awaiting final full CI matrix + merge + signed release."
+        "notes": "Updated API.md, ARCHITECTURE.md, TROUBLESHOOTING.md, README.md (including privacy statement) and verified both-ways compatibility; all branch CI green (JVM 48665342975, API 28/35 emulators 48665818907, backend-tests 48659018987, f4-f5-e2e 48659016086, tunnel-smoke 48664708295). Merging to main for final CI + signed release."
       }
     ],
     "decisions": [
@@ -804,8 +804,8 @@
     ],
     "known_issues": [],
     "next_steps": [
-      "Verify all CI workflows on feat/fix-round-5 (JVM tests + screenshots, API 28 & API 35 emulators, backend-tests, f4-f5-e2e, tunnel-smoke).",
-      "Set fix_round_5.status=complete, merge feat/fix-round-5 into main (--no-ff), and publish verified signed GitHub release."
+      "Merge feat/fix-round-5 into main (--no-ff) and verify main CI (android-build-release, backend-tests, f4-f5-e2e, tunnel-smoke).",
+      "Verify signed release APKs (universal + ABIs) and unchanged SHA-256 signing fingerprint, then mark F8 done and fix_round_5 complete."
     ],
     "deployment": {
       "release_tag": "pending",
@@ -816,7 +816,7 @@
         "ANDROID_KEY_PASSWORD"
       ]
     },
-    "last_updated": "2026-12-10T22:03:25Z",
-    "last_session_note": "Fixed NewJobF4Test tearDown + PresetExportImportF6Test AppNotIdleException; updated F8 docs (API, ARCHITECTURE, TROUBLESHOOTING, README, FINDINGS, BUILD_STATE)."
+    "last_updated": "2026-12-10T23:05:34Z",
+    "last_session_note": "Fixed PresetImportDialog AlertDialog TextField idleness hang and F7 24dp icon scale; all JVM (114/114), emulator (API 35 + API 28), tunnel-smoke, backend, and E2E checks green on feat/fix-round-5."
   }
 }
