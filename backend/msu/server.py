@@ -1,4 +1,4 @@
-"""FastAPI app factory. Token-gated, no CORS, no docs routes, no upload endpoint."""
+"""FastAPI app factory. Token-gated, no CORS, no docs routes. Upload is one size-capped raw-body endpoint."""
 import asyncio
 import importlib
 import time

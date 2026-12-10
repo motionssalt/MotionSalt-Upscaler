@@ -15,6 +15,7 @@ from engine.schema import encoder_only_notes, validate_params
 from . import priority
 from .errors import ApiError, busy, not_found, not_ready
 from .media import HOSTED, IMAGES, VIDEOS, direct_response, drive_link, extract_jpeg, inspect_media, validate_url
+from . import inputs
 
 MAX_BYTES = 4*1024**3
 
@@ -56,6 +57,8 @@ class MediaStore:
             r = self._get(self.records,ident,'Source')
             if r['state'] != 'ready':
                 raise not_ready('Source is not ready')
+            if r.get('_local') and not r['_path'].is_file():
+                raise ApiError(410,'file_gone','This file was removed from the MotionSalt input folder. Pick it again.')
             return r['_path']
 
     def add(self,url):
@@ -102,7 +105,7 @@ class MediaStore:
             elif meta['duration_s'] and t>=meta['duration_s']:
                 raise ApiError(422,'no_frame','Choose a timestamp before the end of the video.')
             if thumbnail:
-                return path.with_name('thumbnail.jpg').read_bytes()
+                return (self.root/'sources'/ident/'thumbnail.jpg').read_bytes()
             return extract_jpeg(path,t,w)
         finally:
             self.unpin(ident)
@@ -201,25 +204,161 @@ class MediaStore:
                     suffix=Path(name.lower()).suffix
                 path=folder/('media'+(suffix if suffix in IMAGES|VIDEOS else '.bin'))
                 partial.replace(path)
-            with self.lock:
-                row['state']='probing'
-            self.ctx.activity.update(stage,stage='Inspect source media')
-            self.ctx.bus.state('source',ident,'probing')
-            meta,suffix = inspect_media(path)
-            if path.suffix not in IMAGES|VIDEOS or (meta['kind']=='image' and path.suffix not in IMAGES):
-                new=path.with_suffix(suffix)
-                path.rename(new)
-                path=new
-            (folder/'thumbnail.jpg').write_bytes(extract_jpeg(path))
-            with self.lock:
-                row.update(state='ready',meta=meta,_path=path,filename=path.name)
-            self.ctx.bus.state('source',ident,'ready')
+            self._probe_ready(row,folder,path,stage)
         except Exception as exc:
             msg = exc.message if isinstance(exc,ApiError) else 'Could not read the public media link or write to Colab storage.'
             with self.lock:
                 row.update(state='failed',error=dict(code=exc.code if isinstance(exc,ApiError) else 'download_failed',message=msg))
             shutil.rmtree(folder,ignore_errors=True)
             self.ctx.bus.error('download','source',msg,data={'source_id':ident})
+        finally:
+            self.ctx.activity.end(stage)
+
+    def _probe_ready(self,row,folder,path,stage,rename=True,label=None):
+        """Inspect the media, write its thumbnail and mark the source ready (shared by link, upload and folder sources)."""
+        ident=row['id']
+        with self.lock:
+            row['state']='probing'
+        self.ctx.activity.update(stage,stage='Inspect source media')
+        self.ctx.bus.state('source',ident,'probing')
+        meta,suffix = inspect_media(path)
+        if rename and (path.suffix not in IMAGES|VIDEOS or (meta['kind']=='image' and path.suffix not in IMAGES)):
+            new=path.with_suffix(suffix)
+            path.rename(new)
+            path=new
+        folder.mkdir(parents=True,exist_ok=True)
+        (folder/'thumbnail.jpg').write_bytes(extract_jpeg(path))
+        with self.lock:
+            row.update(state='ready',meta=meta,_path=path,filename=label or path.name)
+        self.ctx.bus.state('source',ident,'ready')
+
+    # ---- direct input (F4): upload through the tunnel and files already in the Colab input folder -------------
+    def _capacity(self):
+        if sum(r['state'] in ('queued','downloading','probing','uploading') for r in self.records.values()) >= 4 or len(self.records)>=50:
+            raise busy('Too many sources; wait for an active transfer or delete old sources.')
+
+    def _disk_room(self,folder_parent,incoming):
+        free=shutil.disk_usage(folder_parent).free
+        if free-incoming < inputs.DISK_RESERVE_BYTES:
+            raise ApiError(507,'disk_full','The Colab disk does not have room for this file. Delete old sources or use the Colab folder method.')
+
+    def input_files(self):
+        folder=inputs.ensure_input_dir(self.ctx.content_dir)
+        files=inputs.list_input_files(self.ctx.content_dir,time.time())
+        with self.lock:
+            used={str(r['_path']) for r in self.records.values() if r.get('_local') and r['state'] in ('probing','ready')}
+        for f in files:
+            f['in_use']=str((folder/f['name']).resolve()) in used
+        free=shutil.disk_usage(self.ctx.content_dir).free
+        return dict(folder=inputs.INPUT_FOLDER_NAME,path=str(folder),files=files,disk_free_gb=round(free/1e9,2),
+                    total_bytes=sum(f['size_bytes'] for f in files),max_upload_bytes=inputs.UPLOAD_MAX_BYTES)
+
+    def delete_input_file(self,name):
+        real=inputs.resolve_input_file(self.ctx.content_dir,name)
+        with self.lock:
+            if any(r.get('_local') and r['_path']==real and r['state'] in ('probing','ready') for r in self.records.values()):
+                raise busy('This file is selected as a source. Remove the source first.')
+        real.unlink(missing_ok=True)
+
+    def add_local(self,name):
+        real=inputs.resolve_input_file(self.ctx.content_dir,name)
+        if time.time()-real.stat().st_mtime < inputs.SETTLE_SECONDS:
+            raise ApiError(409,'file_changing','This file is still being uploaded to Colab. Wait a moment, refresh and pick it again.')
+        with self.lock:
+            self._capacity()
+            ident=uuid4().hex[:16]
+            row=dict(id=ident,url='colab folder',origin='colab_folder',state='probing',progress={},error=None,filename=real.name,
+                     meta=None,created_at=time.time(),_local=True,_path=real)
+            self.records[ident]=row
+            self.pool.submit(self._open_local,row,real)
+            return self.snapshot(row)
+
+    def _open_local(self,row,real):
+        ident=row['id']
+        stage='source:'+ident
+        self.ctx.activity.begin(stage,'Open Colab folder video')
+        try:
+            self._probe_ready(row,self.root/'sources'/ident,real,stage,rename=False,label=real.name)
+        except Exception as exc:
+            msg=exc.message if isinstance(exc,ApiError) else 'Could not read this file from the Colab folder.'
+            with self.lock:
+                row.update(state='failed',error=dict(code=exc.code if isinstance(exc,ApiError) else 'read_failed',message=msg))
+            shutil.rmtree(self.root/'sources'/ident,ignore_errors=True)   # the user's own file is never touched
+            self.ctx.bus.error('download','source',msg,data={'source_id':ident})
+        finally:
+            self.ctx.activity.end(stage)
+
+    async def upload(self,request,filename):
+        """Receive one raw request body (the video). Capped, disk-checked, written in a worker thread, cleaned up on any failure."""
+        import asyncio
+        name=inputs.clean_name(filename) if filename else None
+        if not name:
+            raise ApiError(422,'invalid_name','Choose a file name.')
+        declared=request.headers.get('content-length')
+        try:
+            total=int(declared) if declared is not None else None
+        except ValueError:
+            raise ApiError(400,'bad_request','Invalid Content-Length.') from None
+        if total is not None and total<=0:
+            raise ApiError(422,'empty_file','The file is empty.')
+        if total is not None and total>inputs.UPLOAD_MAX_BYTES:
+            raise ApiError(413,'upload_too_large',f'This file is above the app upload limit of {inputs.UPLOAD_MAX_BYTES//1048576} MB.',
+                           {'max_bytes':inputs.UPLOAD_MAX_BYTES})
+        self._disk_room(self.ctx.content_dir,total or 0)
+        with self.lock:
+            self._capacity()
+            ident=uuid4().hex[:16]
+            folder=self.root/'sources'/ident
+            row=dict(id=ident,url='phone upload',origin='upload',state='uploading',progress={},error=None,filename=inputs.display_name(name),
+                     meta=None,created_at=time.time())
+            self.records[ident]=row
+        stage='source:'+ident
+        self.ctx.activity.begin(stage,'Receive uploaded video')
+        suffix=Path(name.lower()).suffix
+        try:
+            folder.mkdir(parents=True,exist_ok=True)
+            partial=folder/'upload.part'
+            n,last,start,buf=0,0,time.monotonic(),bytearray()
+            with partial.open('wb') as f:
+                async for chunk in request.stream():
+                    if self.closed.is_set():
+                        raise ApiError(503,'interrupted','The session is stopping.')
+                    n+=len(chunk)
+                    if n>inputs.UPLOAD_MAX_BYTES or (total is not None and n>total):
+                        raise ApiError(413,'upload_too_large',f'This file is above the app upload limit of {inputs.UPLOAD_MAX_BYTES//1048576} MB.',
+                                       {'max_bytes':inputs.UPLOAD_MAX_BYTES})
+                    buf+=chunk
+                    if len(buf)>=1024*1024:
+                        await asyncio.to_thread(f.write,bytes(buf))
+                        buf.clear()
+                        if shutil.disk_usage(folder).free<256*1024**2:
+                            raise ApiError(507,'disk_full','The Colab disk is nearly full.')
+                    now=time.monotonic()
+                    if now-last>=1:
+                        self._progress(row,n,total,now-start)
+                        last=now
+                if buf:
+                    await asyncio.to_thread(f.write,bytes(buf))
+            if not n or (total is not None and n!=total):
+                raise ApiError(400,'incomplete_upload','The upload was incomplete. Try again.')
+            self._progress(row,n,total or n,time.monotonic()-start)
+            path=folder/('media'+suffix)
+            partial.replace(path)
+            await asyncio.to_thread(self._probe_ready,row,folder,path,stage,False,row['filename'])
+            return self.snapshot(row)
+        except BaseException as exc:
+            code=exc.code if isinstance(exc,ApiError) else 'upload_failed'
+            msg=exc.message if isinstance(exc,ApiError) else 'The upload did not finish.'
+            shutil.rmtree(folder,ignore_errors=True)
+            with self.lock:
+                self.records.pop(ident,None)     # a failed upload leaves no source behind: the client got the error
+            if not isinstance(exc,ApiError) and not isinstance(exc,(asyncio.CancelledError,GeneratorExit)):
+                self.ctx.bus.error('download','source',msg,data={'source_id':ident})
+            if isinstance(exc,ApiError):
+                raise
+            if isinstance(exc,Exception):
+                raise ApiError(400,code,msg) from None
+            raise
         finally:
             self.ctx.activity.end(stage)
 
