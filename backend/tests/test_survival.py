@@ -88,6 +88,11 @@ def test_clean_line_keeps_ordinary_text():
     assert clean_line("frame 3/400 at 2.5 it/s", Redactor()) == "frame 3/400 at 2.5 it/s"
 
 
+@pytest.mark.parametrize("host", ["ab-cd.trycloudflare.com", "x1.a.free.pinggy.link", "9f.lhr.life"])
+def test_bare_tunnel_hosts_are_removed(host):
+    assert host not in clean_line(f"ERR lookup {host}: no such host", Redactor())
+
+
 def test_oom_is_noticed(ctx):
     ctx.bus.error("engine", "worker", "RuntimeError: CUDA out of memory")
     d = BlackBox(ctx, Rendezvous("", "x", TOKEN), Redactor()).snapshot()

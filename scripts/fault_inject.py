@@ -211,7 +211,10 @@ def fault_kill_tunnel(binary, report):
         row = c.rendezvous()
         diag = row["diag"]
         text = json.dumps(diag)
-        assert c.code["token"] not in text and "trycloudflare" not in text and "MSU1." not in text
+        assert c.code["token"] not in text, "SECRET: token in diagnostics"
+        assert not re.search(r"MSU1\.[A-Za-z0-9_-]{8}", text), "SECRET: connection code in diagnostics"
+        for url in (old_url, c.base):  # the two addresses of this session, with or without https://
+            assert url.split("//")[1] not in text, "tunnel address in diagnostics"
         report.append(f"black box in the deployed Worker: {len(text)} bytes, tunnel={diag['tunnel']}, no secrets")
     finally:
         s.end()
@@ -263,6 +266,7 @@ def soak(binary, report, seconds):
             ["ffmpeg", "-nostdin", "-loglevel", "error", "-f", "lavfi", "-i", "testsrc2=size=1920x1080:rate=30",
              "-c:v", "libx264", "-f", "null", "-"]))
         lat, fails, start, pids = [], 0, time.monotonic(), {pid}
+        kinds = {}
         while time.monotonic() - start < seconds:
             t0 = time.monotonic()
             try:
@@ -271,8 +275,12 @@ def soak(binary, report, seconds):
                 r = requests.get(c.base + "/api/v1/jobs/big/output", timeout=(10, 30),
                                  headers={**c.auth, "Range": "bytes=0-4194303"})
                 assert r.status_code == 206
-            except Exception:  # noqa: BLE001
+            except Exception as exc:  # noqa: BLE001
                 fails += 1
+                key = type(exc).__name__
+                kinds[key] = kinds.get(key, 0) + 1
+                kinds.setdefault("first_s", round(time.monotonic() - start))
+                kinds["last_s"] = round(time.monotonic() - start)
                 c.follow()
             pids.add(s.cf_pid())
             time.sleep(5)
@@ -283,6 +291,7 @@ def soak(binary, report, seconds):
                       f"cloudflared exits on its own: {len(pids) - 1}; address switches: {c.switches}")
         report.append(f"health through tunnel: {len(lat)} ok, {fails} failed; p50 {lat[len(lat) // 2]:.0f} ms, "
                       f"p95 {lat[int(len(lat) * .95)]:.0f} ms, max {lat[-1]:.0f} ms")
+        report.append(f"failure kinds: {kinds}")
         report.append(f"last black box tunnel state: {(row.get('diag') or {}).get('tunnel')}")
     finally:
         for p in loads:

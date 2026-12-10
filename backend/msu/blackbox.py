@@ -18,6 +18,8 @@ INTERVAL_S = 25.0
 MAX_DIAG = 5500
 LINES = 20
 _URL = re.compile(r"\b(?:https?|wss?)://[^\s'\"]+")
+# tunnel addresses also appear without a scheme
+_HOST = re.compile(r"\b[\w-]+(?:\.[\w-]+)*\.(?:trycloudflare\.com|pinggy\.(?:link|net|online|io)|lhr\.life|localhost\.run)\b", re.I)
 _DIRS = re.compile(r"(?<![\w.\]])/(?:[^/\n'\":]+/)+")
 _OOM = re.compile(r"MemoryError|out of memory|Cannot allocate memory|std::bad_alloc|\boom\b", re.I)
 
@@ -28,7 +30,7 @@ def rv_url_from_env():
 
 def clean_line(text, redact, limit=160):
     text = redact(str(text))
-    text = _URL.sub("[url]", text)
+    text = _HOST.sub("[url]", _URL.sub("[url]", text))
     return _DIRS.sub("", text)[:limit]
 
 
