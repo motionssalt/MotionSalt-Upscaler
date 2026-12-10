@@ -1,0 +1,34 @@
+name: fault-injection
+on:
+  workflow_dispatch:
+  push:
+    branches: [fix/tunnel-survival]
+    paths: ['scripts/fault_inject.py', '.github/workflows/fault-injection.yml']
+permissions:
+  contents: write
+concurrency: fault-injection-${{ github.ref }}
+jobs:
+  run:
+    strategy:
+      fail-fast: false
+      max-parallel: 1
+      matrix:
+        mode: [faults, soak]
+    runs-on: ubuntu-24.04
+    timeout-minutes: 28
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - run: python -m pip install -r backend/requirements.txt
+      - run: command -v ffmpeg || (sudo apt-get update -qq && sudo apt-get install -y -qq ffmpeg)
+      - name: Download pinned cloudflared
+        run: |
+          curl -fsSL --max-time 90 --retry 2 https://github.com/cloudflare/cloudflared/releases/download/2026.3.0/cloudflared-linux-amd64 -o "$RUNNER_TEMP/cloudflared"
+          chmod +x "$RUNNER_TEMP/cloudflared"
+      - run: python scripts/fault_inject.py ${{ matrix.mode }} "$RUNNER_TEMP/report.md" "$RUNNER_TEMP/cloudflared" 720
+      - if: always()
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: test ! -f "$RUNNER_TEMP/report.md" || bash scripts/ci_publish_log.sh "fault-${{ matrix.mode }}-${GITHUB_RUN_ID}" "$RUNNER_TEMP/report.md"
