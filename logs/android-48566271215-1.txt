@@ -1,0 +1,109 @@
+To honour the JVM settings for this build a single-use Daemon process will be forked. For more on this, please refer to https://docs.gradle.org/9.7.1/userguide/gradle_daemon.html#sec:disabling_the_daemon in the Gradle documentation.
+Daemon will be stopped at the end of the build 
+> Task :core:checkKotlinGradlePluginConfigurationErrors SKIPPED
+> Task :core:processResources NO-SOURCE
+> Task :core:processTestResources
+> Task :colabhost:preBuild UP-TO-DATE
+> Task :colabhost:preDebugBuild UP-TO-DATE
+> Task :colabhost:generateDebugResources
+> Task :colabhost:packageDebugResources
+> Task :colabhost:processDebugNavigationResources
+> Task :colabhost:preDebugUnitTestBuild UP-TO-DATE
+> Task :colabhost:javaPreCompileDebug
+> Task :colabhost:writeDebugAarMetadata
+> Task :colabhost:mapDebugSourceSetPaths
+> Task :colabhost:parseDebugLocalResources
+> Task :colabhost:checkDebugUnitTestAarMetadata
+> Task :colabhost:mapDebugUnitTestSourceSetPaths
+> Task :colabhost:compileDebugLibraryResources
+> Task :colabhost:generateDebugUnitTestResources
+> Task :colabhost:generateDebugRFile
+> Task :colabhost:extractDeepLinksDebug
+> Task :colabhost:javaPreCompileDebugUnitTest
+> Task :colabhost:generateDebugUnitTestAssets UP-TO-DATE
+> Task :colabhost:generateDebugAssets UP-TO-DATE
+> Task :colabhost:mergeDebugAssets
+> Task :colabhost:mergeDebugUnitTestAssets
+> Task :app:preBuild UP-TO-DATE
+> Task :app:preDebugBuild UP-TO-DATE
+> Task :app:generateDebugBuildConfig
+> Task :colabhost:mergeDebugUnitTestResources
+> Task :app:generateDebugResources
+> Task :colabhost:processDebugManifest
+> Task :app:packageDebugResources
+> Task :colabhost:mergeDebugUnitTestManifest
+> Task :colabhost:processDebugUnitTestManifest
+> Task :colabhost:processDebugUnitTestResources
+> Task :app:processDebugNavigationResources
+> Task :colabhost:packageDebugUnitTestForUnitTest
+> Task :colabhost:generateDebugUnitTestConfig
+> Task :app:javaPreCompileDebug
+> Task :app:parseDebugLocalResources
+> Task :app:checkDebugAarMetadata
+> Task :app:mapDebugSourceSetPaths
+> Task :app:compileDebugNavigationResources
+> Task :app:generateDebugRFile
+> Task :app:createDebugCompatibleScreenManifests
+> Task :app:extractDeepLinksDebug
+> Task :app:processDebugMainManifest
+> Task :app:processDebugManifest
+> Task :app:processDebugManifestForPackage
+> Task :app:preDebugUnitTestBuild UP-TO-DATE
+> Task :app:generateDebugAssets UP-TO-DATE
+> Task :app:mergeDebugAssets
+> Task :app:javaPreCompileDebugUnitTest
+> Task :app:mergeDebugResources
+> Task :app:mergeDebugUnitTestManifest
+> Task :app:processDebugUnitTestManifest
+> Task :app:processDebugResources
+> Task :app:packageDebugUnitTestForUnitTest
+> Task :app:generateDebugUnitTestConfig
+> Task :core:compileKotlin
+> Task :core:compileJava NO-SOURCE
+> Task :core:classes UP-TO-DATE
+> Task :core:jar
+> Task :core:compileTestKotlin
+> Task :core:compileTestJava NO-SOURCE
+> Task :core:testClasses
+> Task :colabhost:compileDebugKotlin
+> Task :core:test
+> Task :colabhost:compileDebugJavaWithJavac NO-SOURCE
+> Task :colabhost:processDebugJavaRes
+> Task :colabhost:bundleLibRuntimeToJarDebug
+> Task :colabhost:bundleLibCompileToJarDebug
+> Task :colabhost:compileDebugUnitTestKotlin
+> Task :colabhost:compileDebugUnitTestJavaWithJavac NO-SOURCE
+> Task :colabhost:processDebugUnitTestJavaRes
+
+> Task :colabhost:testDebugUnitTest FAILED
+
+ColabAccountStoreTest > classMethod STARTED
+
+ColabAccountStoreTest > classMethod FAILED
+    java.lang.UnsupportedOperationException at DefaultSdkProvider.java:172
+
+ColabHostControllerTest > classMethod STARTED
+
+ColabHostControllerTest > classMethod FAILED
+    java.lang.UnsupportedOperationException at DefaultSdkProvider.java:172
+
+2 tests completed, 2 failed
+
+> Task :app:compileDebugKotlin
+w: file:///home/runner/work/MotionSalt-Upscaler/MotionSalt-Upscaler/app/app/src/main/kotlin/com/motionsalt/upscaler/ui/NewJobScreen.kt:285:17 'fun Slider(value: Float, onValueChange: (Float) -> Unit, modifier: Modifier = ..., enabled: Boolean = ..., valueRange: ClosedFloatingPointRange<Float> = ..., steps: Int = ..., onValueChangeFinished: (() -> Unit)? = ..., colors: SliderColors = ..., interactionSource: MutableInteractionSource = ...): Unit' is deprecated. Use the Slider overload that accepts SliderState, onValueChange, and onValueChangeFinished instead.
+w: file:///home/runner/work/MotionSalt-Upscaler/MotionSalt-Upscaler/app/app/src/main/kotlin/com/motionsalt/upscaler/ui/SessionScreens.kt:43:33 'val LocalClipboardManager: ProvidableCompositionLocal<ClipboardManager>' is deprecated. Use LocalClipboard instead which supports suspend functions.
+gradle/actions: Writing build results to /home/runner/work/_temp/.gradle-actions/build-results/__run_2-1796912369067.json
+
+[Incubating] Problems report is available at: file:///home/runner/work/MotionSalt-Upscaler/MotionSalt-Upscaler/app/build/reports/problems/problems-report.html
+
+FAILURE: Build failed with an exception.
+
+* What went wrong:
+Execution failed for task ':colabhost:testDebugUnitTest'.
+> There were failing tests. See the report at: file:///home/runner/work/MotionSalt-Upscaler/MotionSalt-Upscaler/app/colabhost/build/reports/tests/testDebugUnitTest/index.html
+
+* Try:
+> Run with --scan to get full insights from a Build Scan (powered by Develocity).
+
+BUILD FAILED in 54s
+59 actionable tasks: 59 executed
