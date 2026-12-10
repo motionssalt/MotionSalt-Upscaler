@@ -539,3 +539,16 @@ fix/tunnel-survival merged to main (8bd6aaa). Main: backend-tests 48491036600, w
   - Derived entirely from existing traffic (`handshake` & `/health` RTT via `System.nanoTime()`, `collectSession` `onRx` + 1-s `vitals.upS` uptime, and a local-only 2 s staleness ticker in `SessionRepository.poll`) with zero extra HTTP polling to Colab.
   - Rendered as a compact badge in `AppTopBar` (provided by `Shell` via `LocalConnectionHealth`) on all connected screens using distinct icon silhouettes (`Wifi` / `Warning` / `CloudOff`) plus labels (`Live` / `Slow` / `No signal`) and semantic colors; tapping opens `ConnectionHealthSheet` displaying state, last update age, RTT, tunnel provider, session uptime, and `Reconnect` when in `NoSignal`.
   - Added `ConnectionHealthTest.kt` (unit thresholds + hysteresis + provider parsing) and `ConnectionHealthUiTest.kt` (Compose tests for all 3 badge states and panel actions).
+
+## 2026-12-10T12:00Z K6 download saving & storage permission root causes and fix
+- **Root causes found in `AndroidManifest.xml`, `Downloads.kt`, `Permissions.kt`, `SettingsScreen.kt`:**
+  1. `AndroidManifest.xml` omitted `WRITE_EXTERNAL_STORAGE` (`maxSdkVersion="28"`), and `Downloads.kt` unconditionally threw `"Choose a download folder on Android 8 or 9."` on API <= 28 when no SAF folder had been picked.
+  2. There was no UI calling `Downloads.folder()` anywhere in `SettingsScreen.kt`, so users on API <= 28 had no way to configure storage and could never save outputs.
+  3. On Android 10+, `MediaStore.Downloads.RELATIVE_PATH` saved into `Downloads/MotionSalt` instead of the dedicated `Downloads/MotionSalt Upscaler` folder.
+  4. If a previously chosen SAF tree URI was revoked/deleted, `Downloads.publish()` failed with an exception instead of falling back to the default folder and informing the user.
+  5. `Downloads.kt` didn't deduplicate filenames on SAF/legacy directories, didn't check `StatFs` free space before downloading/publishing, didn't verify optional `sha256`, exposed `file://` URIs on API <= 28 instead of `MediaScannerConnection` content URIs / `ACTION_VIEW_DOWNLOADS`, and posted completion on an unconfigured `"msu_download"` channel rather than the K3 `session_events` alert channel.
+  6. Storage readiness was never checked up front (onboarding, settings, or before download) with a one-tap `"Fix"` flow.
+- **Fix:**
+  - Added pure `SavePolicy` in `core/SaveLocation.kt` (API 29+ MediaStore `Downloads/MotionSalt Upscaler`, API <= 28 `LegacyDownloads` with `WRITE_EXTERNAL_STORAGE`, valid SAF tree priority with automatic fallback + notice if unwritable, unique filename generation, `StatFs` free space check, optional SHA-256 verification).
+  - Updated `backend/msu/jobs.py` to emit optional `output.sha256` (backwards compatible; ignored by older apps, optional in `core/Models.kt`).
+  - Updated `AndroidManifest.xml`, `Downloads.kt`, `Permissions.kt`, `OnboardingScreen.kt`, `SettingsScreen.kt`, `ResultScreen.kt`, and added `SavePolicyTest.kt` + `DownloadsAndPermissionsTest.kt`.

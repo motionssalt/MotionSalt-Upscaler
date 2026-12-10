@@ -38,7 +38,9 @@
     <string name="res_download">Download</string>
     <string name="res_downloading">Downloading…</string>
     <string name="res_resume_download">Resume download</string>
-    <string name="res_saved">Saved to Downloads/MotionSalt</string>
+    <string name="res_saved">Saved to Downloads/MotionSalt Upscaler</string>
+    <string name="res_storage_needed_title">Storage access needed</string>
+    <string name="res_storage_needed_body">Allow storage access so MotionSalt can save your video to Downloads/MotionSalt Upscaler.</string>
     <string name="res_open_file">Open file</string>
     <string name="res_temp_title">Share link</string>
     <string name="res_temp_body">Optional. Uploads the file to a temporary host so you can share it. Nothing is uploaded unless you tap this.</string>

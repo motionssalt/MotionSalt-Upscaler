@@ -559,8 +559,8 @@
    {
     "id": "K6",
     "title": "Download saving and storage permission",
-    "status": "pending",
-    "notes": ""
+    "status": "in_progress",
+    "notes": "Root causes logged in FINDINGS. Implemented SavePolicy (MediaStore Downloads/MotionSalt Upscaler on API 29+, WRITE_EXTERNAL_STORAGE maxSdkVersion=28 + LegacyDownloads on API<=28, SAF custom folder picker in Settings with fallback to default + user notice if grant lost, unique filename collision handling, StatFs free-space check, optional SHA-256 verification, MediaScanner/DownloadManager safe open intent, completion alert on session_events channel). Added up-front storage readiness checks + Fix button in Onboarding, Settings, and ResultScreen. Added SavePolicyTest, DownloadsAndPermissionsTest, and test_jobs sha256 check. Pending: Actions CI runs."
    },
    {
     "id": "K7",
@@ -584,12 +584,17 @@
     "id": "D3",
     "decision": "Show top-right ConnectionHealthBadge via LocalConnectionHealth in AppTopBar using Wifi/Warning/CloudOff icons + text label, updated by a local-only staleness watcher.",
     "reason": "Protects AppTopBar from adding extra Colab requests while ensuring all connected screens share one single-source-of-truth link badge that still reacts if a poll socket hangs."
+   },
+   {
+    "id": "D4",
+    "decision": "Default downloads to Downloads/MotionSalt Upscaler via MediaStore (API 29+) or LegacyDownloads (API <= 28 with WRITE_EXTERNAL_STORAGE maxSdk=28), falling back from broken SAF grants automatically.",
+    "reason": "Eliminates Android 8-9 missing permission errors and SAF grant revocation failures while avoiding broad all-files access."
    }
   ],
   "known_issues": [],
   "next_steps": [
-   "Implement K6 download saving & storage permission",
-   "Verify K2-K6 Android tests on Actions"
+   "Verify K2-K6 Android JVM and backend tests on Actions",
+   "Finish K7 docs, final tests, merge to main, and signed APK release"
   ],
   "deployment": {
    "release_tag": null,
@@ -603,7 +608,7 @@
     "ANDROID_KEY_PASSWORD"
    ]
   },
-  "last_updated": "2026-12-10T11:45:00Z",
-  "last_session_note": "K2 backend-tests 48533785042 PASS; K5 connection-health indicator implemented with hysteresis, zero extra traffic, and UI/unit tests."
+  "last_updated": "2026-12-10T12:00:00Z",
+  "last_session_note": "K6 download saving, storage readiness checks, SAF fallback, and tests implemented. Dispatching Android + backend CI checks."
  }
 }

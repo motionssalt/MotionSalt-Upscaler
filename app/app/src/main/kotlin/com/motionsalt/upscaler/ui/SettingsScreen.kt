@@ -66,8 +66,24 @@ fun SettingsScreen(vm: AppViewModel, s: SessionState, onSelfTest: () -> Unit, on
                     CardTitle(stringResource(R.string.set_background))
                     BgRow(stringResource(R.string.perm_notifications), bg.notifications, stringResource(R.string.perm_allowed), stringResource(R.string.perm_needed), stringResource(R.string.allow), bg.askNotifications)
                     BgRow(stringResource(R.string.perm_battery), bg.battery, stringResource(R.string.perm_unrestricted), stringResource(R.string.perm_restricted), stringResource(R.string.allow_background), bg.askBattery)
+                    BgRow(stringResource(R.string.perm_storage), bg.storageReady, stringResource(R.string.perm_allowed), stringResource(R.string.perm_needed), stringResource(R.string.fix), bg.fixStorage)
                     TextButton({ tips = !tips }, Modifier.heightIn(min = 48.dp)) { Text(stringResource(R.string.phone_tips)) }
                     if (tips) Text(stringResource(oemTipRes()), style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                }
+                MsCard {
+                    CardTitle(stringResource(R.string.set_save_folder))
+                    val folderText = bg.customFolderName?.let { stringResource(R.string.set_save_folder_custom, it) }
+                        ?: stringResource(R.string.set_save_folder_default)
+                    Text(folderText, style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                    if (bg.folderFallbackNotice) {
+                        InfoRow(stringResource(R.string.set_save_folder_fallback), tone = Tone.Warning)
+                    }
+                    Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                        MsButton(stringResource(R.string.set_save_folder_change), bg.pickSaveFolder, Modifier.weight(1f), BtnStyle.Tonal, MsIcons.Folder)
+                        if (bg.customFolderName != null) {
+                            MsButton(stringResource(R.string.set_save_folder_reset), bg.resetSaveFolder, Modifier.weight(1f), BtnStyle.Outlined)
+                        }
+                    }
                 }
                 MsCard {
                     CardTitle(stringResource(R.string.set_session))

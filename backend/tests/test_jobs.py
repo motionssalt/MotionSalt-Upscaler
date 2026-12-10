@@ -1,3 +1,4 @@
+import hashlib
 import shutil
 import threading
 import time
@@ -59,11 +60,13 @@ def test_queue_cancel_range_and_temp_link(source_api):
         api.post(first+'/cancel')
         assert poll(api,first,{'cancelled'})['state']=='cancelled'
         go.set()
-        assert poll(api,second,{'failed','completed'})['state']=='completed'
+        completed=poll(api,second,{'failed','completed'})
+        assert completed['state']=='completed'
         assert api.post(second+'/pause').status_code==501
         assert api.get(second+'/temp-link').json()['state']=='idle' and not upload_calls
         full=api.get(second+'/output')
         assert full.status_code==200
+        assert completed['output']['sha256']==hashlib.sha256(full.content).hexdigest()
         assert api.head(second+'/output').headers['content-length']==str(len(full.content))
         left=api.get(second+'/output',headers={'Range':'bytes=0-199'})
         right=api.get(second+'/output',headers={'Range':'bytes=200-','If-Range':full.headers['etag']})
