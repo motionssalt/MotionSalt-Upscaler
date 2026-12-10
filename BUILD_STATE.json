@@ -432,5 +432,86 @@
     "next_steps": [],
     "last_updated": "2026-12-06",
     "last_session_note": "Complete: live watchdog removed, startup behavior and Android compatibility verified on GitHub Actions; real Colab T4 not verified."
+  },
+  "tunnel_survival": {
+    "status": "in_progress",
+    "branch": "fix/tunnel-survival",
+    "rollback_tag": "notebook-stable-20261207-3",
+    "queue": [
+      {
+        "id": "S0",
+        "title": "Preparation",
+        "status": "done",
+        "notes": "Branch, tag notebook-stable-20261207-3, redacted prompt, state section pushed."
+      },
+      {
+        "id": "S0b",
+        "title": "Root-cause hunt under load",
+        "status": "done",
+        "notes": "Bus I/O off the lock/loop, output throttling, preview caps, memguard, load budget test (RSS +2 MB/120 budget, health p95 6 ms). Backend Actions 47934615020 green. Real engine RSS not measurable off Colab."
+      },
+      {
+        "id": "S1",
+        "title": "Worker",
+        "status": "done",
+        "notes": "Worker deployed; Actions 47935562061 live auth/throttle tests PASS; unit tests in worker/test."
+      },
+      {
+        "id": "S2",
+        "title": "Black box",
+        "status": "done",
+        "notes": "Black box snapshots reach the deployed Worker (3199 B, no secrets) in Actions fault run 48487440137; redaction tests; last-words handlers; classifier cases OOM/runtime-stopped/no-signal verified by fault test."
+      },
+      {
+        "id": "S3",
+        "title": "Supervisor and load safety",
+        "status": "done",
+        "notes": "Exit-only supervisor; guard test forbids live probing. kill -9 cloudflared: new address verified in 15.5 s, client re-attached and finished 96 MiB Range download, log replay no gap (run 48487440137)."
+      },
+      {
+        "id": "S4",
+        "title": "App reconnect and verdict UI",
+        "status": "done",
+        "notes": "App follows session to new address via Worker, verdict + Copy diagnostics, rv in pairing; android-build-release green on 0fc0704 (JVM tests). Fault client mimics app logic end to end."
+      },
+      {
+        "id": "S5",
+        "title": "Fault injection and soak",
+        "status": "done",
+        "notes": "Run 48487440137: faults PASS; 722 s loaded soak PASS (cloudflared exits 0, address switches 0, 134/134 health ok, p95 190 ms). Reports in reports/fault-*-48487440137.md."
+      },
+      {
+        "id": "S6",
+        "title": "Docs",
+        "status": "done",
+        "notes": "Docs for reconnect, rendezvous, privacy, verdict rules, limits committed (108232a)."
+      },
+      {
+        "id": "S7",
+        "title": "Merge, release, verify",
+        "status": "pending",
+        "notes": ""
+      }
+    ],
+    "decisions": [],
+    "known_issues": [],
+    "next_steps": [
+      "S7"
+    ],
+    "deployment": {
+      "worker_url": "https://msu-rendezvous.motionssalt.workers.dev",
+      "kv_namespace": "MSU_RV",
+      "release_tag": null,
+      "secret_names": [
+        "CLOUDFLARE_API_TOKEN",
+        "CLOUDFLARE_ACCOUNT_ID",
+        "ANDROID_KEYSTORE_BASE64",
+        "ANDROID_KEYSTORE_PASSWORD",
+        "ANDROID_KEY_ALIAS",
+        "ANDROID_KEY_PASSWORD"
+      ]
+    },
+    "last_updated": "2026-12-10T05:26:37Z",
+    "last_session_note": "New session resumed from branch; verified S0b/S1 from CI logs"
   }
 }

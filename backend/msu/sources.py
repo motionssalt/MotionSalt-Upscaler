@@ -228,6 +228,11 @@ class MediaStore:
             raise ApiError(422,'invalid_params','Fix the preview settings.',errors)
         if self.ctx.setup.status()['state']!='done':
             raise not_ready('Complete setup before starting a preview.')
+        guard=getattr(self.ctx,'memguard',None)
+        if guard is not None and not guard.optional_load_allowed():
+            raise busy('Memory is tight right now; previews are paused until the machine has room.')
+        if self.ctx.jobs.active_job_id():
+            raise busy('A job is running; previews wait until it finishes so the job keeps all memory.')
         with self.lock:
             if sum(r['state'] in ('queued','running') for r in self.previews.values())>=2 or len(self.previews)>=100:
                 raise busy('Preview capacity reached; wait for earlier previews or start a new session.')
@@ -243,6 +248,17 @@ class MediaStore:
             self.previews[pid]=row
             self.preview_pool.submit(self._preview,row,path,clean)
             return self.snapshot(row)
+
+    def shed_optional(self):
+        """Drop finished previews (files on disk, decoded copies in the page cache). Returns how many."""
+        n=0
+        with self.lock:
+            for pid,row in list(self.previews.items()):
+                if row['state'] in ('done','failed'):
+                    shutil.rmtree(self.root/'previews'/pid,ignore_errors=True)
+                    row.update(state='failed',error=dict(code='preview_dropped',message='Preview was freed to save memory.'))
+                    n+=1
+        return n
 
     def preview(self,pid):
         with self.lock:

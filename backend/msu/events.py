@@ -2,6 +2,7 @@
 import asyncio
 import json
 import os
+import queue
 import threading
 import time
 
@@ -24,10 +25,18 @@ class EventBus:
         self.last_output_seq = 0
         self.path = None
         self._fh = None
+        self._q = None
+        self._writer = None
+        self.dropped_writes = 0
         if log_dir:
             os.makedirs(log_dir, exist_ok=True)
             self.path = os.path.join(log_dir, f"session-{session_id}.jsonl")
             self._fh = open(self.path, "a", encoding="utf-8")
+            # Disk writes happen on a writer thread: a slow disk must never hold the bus lock
+            # (which the event loop needs) and never block the thread that emits an event.
+            self._q = queue.Queue(maxsize=50000)
+            self._writer = threading.Thread(target=self._write_loop, daemon=True, name="msu-log-writer")
+            self._writer.start()
 
     # ---- secrets never reach logs
     def add_secret(self, s):
@@ -65,12 +74,11 @@ class EventBus:
             if kind in OUTPUT_KINDS:
                 self.last_output_ts = ev["ts"]
                 self.last_output_seq = ev["seq"]
-            if self._fh:
+            if self._q is not None:
                 try:
-                    self._fh.write(json.dumps(ev, ensure_ascii=False) + "\n")
-                    self._fh.flush()
-                except Exception:  # noqa: BLE001
-                    pass
+                    self._q.put_nowait(ev)
+                except queue.Full:
+                    self.dropped_writes += 1
             waiters = list(self._waiters)
         for loop, evt in waiters:
             try:
@@ -78,6 +86,36 @@ class EventBus:
             except RuntimeError:
                 pass
         return ev
+
+    def _write_loop(self):
+        while True:
+            batch = [self._q.get()]
+            while len(batch) < 500:
+                try:
+                    batch.append(self._q.get_nowait())
+                except queue.Empty:
+                    break
+            stop = None in batch
+            events = [e for e in batch if e is not None]
+            fh = self._fh
+            if fh and events:
+                try:
+                    fh.write("".join(json.dumps(e, ensure_ascii=False) + "\n" for e in events))
+                    fh.flush()
+                except Exception:  # noqa: BLE001
+                    pass
+            for _ in batch:
+                self._q.task_done()
+            if stop:
+                return
+
+    def flush(self, timeout=5.0):
+        """Wait until queued events reached the file (used before replaying from disk)."""
+        if self._q is None:
+            return
+        end = time.time() + timeout
+        while self._q.unfinished_tasks and time.time() < end:
+            time.sleep(0.01)
 
     def touch_output(self):
         """Record external activity (e.g. ffmpeg progress line) as real output."""
@@ -114,8 +152,7 @@ class EventBus:
         out = []
         if self.path and os.path.exists(self.path):
             try:
-                if self._fh:
-                    self._fh.flush()
+                self.flush()
                 with open(self.path, "r", encoding="utf-8") as f:
                     for line in f:
                         try:
@@ -159,6 +196,15 @@ class EventBus:
                     pass
 
     def close(self):
+        if self._q is not None:
+            self.flush(3.0)
+            try:
+                self._q.put_nowait(None)
+            except queue.Full:
+                pass
+            if self._writer:
+                self._writer.join(3)
+            self._q = None
         if self._fh:
             try:
                 self._fh.close()

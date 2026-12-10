@@ -13,6 +13,12 @@ import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
 import com.motionsalt.core.COLAB_NOTEBOOK
+import com.motionsalt.core.VerdictText
+import androidx.compose.ui.platform.LocalClipboardManager
+import androidx.compose.ui.text.AnnotatedString
+import java.text.SimpleDateFormat
+import java.util.Date
+import java.util.Locale
 import com.motionsalt.upscaler.R
 import com.motionsalt.upscaler.data.SessionRepository
 import com.motionsalt.upscaler.data.SessionState
@@ -27,17 +33,30 @@ fun SessionEndedScreen(s: SessionState, onReconnect: () -> Unit, onPairNew: () -
             Column(Modifier.fillMaxSize().padding(16.dp), horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.Center) {
                 StateBlock(
                     Icons.Rounded.Warning, stringResource(R.string.ended_title),
-                    stringResource(if (s.reconnectFailed) R.string.ended_still_cant else R.string.ended_body), tone = Tone.Warning,
+                    endedBody(s, stringResource(if (s.reconnectFailed) R.string.ended_still_cant else R.string.ended_body)), tone = Tone.Warning,
                     primary = stringResource(R.string.try_reconnect) to onReconnect, loadingPrimary = s.reconnecting,
                 )
                 Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                     MsButton(stringResource(R.string.open_colab), { openUrl(ctx, COLAB_NOTEBOOK) }, style = BtnStyle.Text, icon = MsIcons.OpenInNew)
                     MsButton(stringResource(R.string.pair_new), onPairNew, style = BtnStyle.Text)
                 }
+                val clipboard = LocalClipboardManager.current
+                MsButton(stringResource(R.string.copy_diagnostics), { clipboard.setText(AnnotatedString(diagnosticsText(s))) }, style = BtnStyle.Text)
             }
         }
     }
 }
+
+/** Verdict from the black box when there is one, otherwise the generic text plus the last time we heard from Colab. */
+fun endedBody(s: SessionState, generic: String): String {
+    val at = s.lastSignalMs?.let { SimpleDateFormat("HH:mm", Locale.US).format(Date(it)) }
+    val why = s.verdict?.let { VerdictText.message(it, at) }
+        ?: if (at != null) "No signal since $at." else null
+    return listOfNotNull(why, s.lastState, generic).joinToString("\n")
+}
+
+fun diagnosticsText(s: SessionState): String = s.diagnostics
+    ?: "No diagnostics from Colab. Verdict: ${s.verdict ?: "unknown"}; last signal (ms): ${s.lastSignalMs ?: "unknown"}"
 
 /** Calm end state after the user disconnects. */
 @Composable

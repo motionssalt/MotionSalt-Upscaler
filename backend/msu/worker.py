@@ -12,6 +12,21 @@ from pathlib import Path
 from .errors import busy
 
 FRAME = re.compile(r'\bframe (\d+)/(\d+)')
+PROGRESS_MIN_GAP = 1.0   # seconds between bus events of the same noisy kind (tqdm bars, ffmpeg progress)
+
+
+class Throttle:
+    """Lets at most one event per `gap` seconds through per key; counts what it swallowed."""
+    def __init__(self, gap=PROGRESS_MIN_GAP, clock=time.monotonic):
+        self.gap, self.clock, self.last, self.skipped = gap, clock, {}, 0
+
+    def ok(self, key):
+        now = self.clock()
+        if now - self.last.get(key, -1e9) >= self.gap:
+            self.last[key] = now
+            return True
+        self.skipped += 1
+        return False
 
 
 class WorkerError(RuntimeError):
@@ -20,6 +35,25 @@ class WorkerError(RuntimeError):
 
 class WorkerCancelled(WorkerError):
     pass
+
+
+class RateCap:
+    """At most `per_second` events per second; the swallowed count is reported once, in one line."""
+    def __init__(self, per_second=30, clock=time.monotonic):
+        self.per_second, self.clock = per_second, clock
+        self.window, self.count, self.hidden = 0.0, 0, 0
+
+    def admit(self):
+        """-> (allowed, hidden_before): hidden_before is how many lines were dropped since the last admitted one."""
+        now = self.clock()
+        if now - self.window >= 1.0:
+            self.window, self.count = now, 0
+        if self.count < self.per_second:
+            self.count += 1
+            hidden, self.hidden = self.hidden, 0
+            return True, hidden
+        self.hidden += 1
+        return False, 0
 
 
 class EngineWorker:
@@ -43,6 +77,31 @@ class EngineWorker:
             os.killpg(proc.pid, signal.SIGKILL)
         except ProcessLookupError:
             pass
+
+    def pause_for(self, seconds, still_wanted=lambda: True):
+        """Freeze the engine process group briefly (memory guard back-pressure). Always resumes."""
+        with self.lock:
+            proc = self.proc
+        if proc is None:
+            return False
+        try:
+            os.killpg(proc.pid, signal.SIGSTOP)
+        except (ProcessLookupError, PermissionError):
+            return False
+        try:
+            end = time.monotonic() + seconds
+            while time.monotonic() < end and still_wanted():
+                time.sleep(0.1)
+        finally:
+            try:
+                os.killpg(proc.pid, signal.SIGCONT)
+            except (ProcessLookupError, PermissionError):
+                pass
+        return True
+
+    def pid(self):
+        with self.lock:
+            return self.proc.pid if self.proc else None
 
     def cancel(self, owner):
         with self.lock:
@@ -79,10 +138,22 @@ class EngineWorker:
         started = time.monotonic()
         stage_started = started
 
+        noisy = Throttle()
+        cap = RateCap()
+
         def stderr():
             for line in proc.stderr:
-                if line.strip():
-                    self.ctx.bus.info('engine', stage, line.strip()[-2000:])
+                text = line.strip()
+                if not text:
+                    continue
+                # tqdm redraws a bar with \r every few hundred ms; keep one line per second
+                if ('it/s' in text or 's/it' in text or '%|' in text) and not noisy.ok('bar'):
+                    continue
+                allowed, hidden = cap.admit()
+                if hidden:
+                    self.ctx.bus.info('engine', stage, f'({hidden} similar engine output lines hidden)')
+                if allowed:
+                    self.ctx.bus.info('engine', stage, text[-2000:])
         reader = threading.Thread(target=stderr, daemon=True)
         reader.start()
         result = error = None
@@ -117,13 +188,15 @@ class EngineWorker:
                     if 'total_size' in ffmpeg:
                         ffmpeg['size'] = ffmpeg['total_size']
                     self.ctx.activity.update(task, ffmpeg=ffmpeg)
-                    self.ctx.bus.info('ffmpeg', stage, message)
+                    if noisy.ok('ffmpeg'):
+                        self.ctx.bus.info('ffmpeg', stage, message)
                 elif kind == 'progress' and (m := FRAME.search(message)):
                     i,n = map(int,m.groups())
                     rate = i/max(.01,time.monotonic()-stage_started)
                     p = dict(stage_id=stage,pct=100*i/max(1,n),current=i,total=n,rate=rate,eta=max(0,n-i)/rate)
                     data['progress'] = p
-                    self.ctx.bus.emit('info','engine',stage,message,kind='progress',progress=p)
+                    if noisy.ok('frame') or i >= n:
+                        self.ctx.bus.emit('info','engine',stage,message,kind='progress',progress=p)
                 elif message:
                     self.ctx.bus.info('ffmpeg' if message.startswith('ffmpeg:') else 'engine', stage, message)
                 if on_event:

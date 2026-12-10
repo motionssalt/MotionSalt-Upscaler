@@ -8,9 +8,9 @@ The notebook has **no input fields**: press play, wait about 30 seconds, then ta
 2. It starts the local API on a free port and checks that it answers.
 3. It opens a public address automatically, trying these **account-free** methods in order (there is no provider choice and no token to paste): Cloudflare quick tunnel over HTTP/2 (IPv4), Cloudflare quick tunnel over QUIC, Pinggy, localhost.run. Each attempt has a time limit and backs off between retries.
 4. A new address is only shown after it answered a health check through the public address. The check expects HTTP 401, which proves the tunnel reaches the server.
-5. The public address is checked only at startup. The notebook never replaces a running tunnel or issues a new code during the same session. If the tunnel process stops, run the cell again and pair with the new code.
+5. The public address is checked only when a tunnel starts. A running tunnel is never replaced. If the tunnel process exits, the notebook opens a new one by itself, shows a new code and tells the app the new address.
 
-The card always names the provider that was used ("Connected through Cloudflare (HTTP/2)"). Pinggy sessions can expire, and localhost.run addresses can rotate; the notebook does not reopen an expired tunnel.
+The card always names the provider that was used ("Connected through Cloudflare (HTTP/2)"). Pinggy sessions can expire; the notebook reopens a tunnel only after its program has exited.
 
 ## The cards
 
@@ -39,7 +39,7 @@ The card always names the provider that was used ("Connected through Cloudflare 
 
 | Problem | What to do |
 |---|---|
-| Address announced but the app cannot connect | Make sure the **whole** `MSU1.` code was pasted and the cell is still running. If the tunnel process stopped, run the cell again and pair with the new code. A freshly created address can need a short moment before the phone resolves it; wait 30 seconds and tap Connect again. |
+| Address announced but the app cannot connect | Make sure the **whole** `MSU1.` code was pasted and the cell is still running. If the card shows a newer code than the one you paired, paste that one. A freshly created address can need a short moment before the phone resolves it; wait 30 seconds and tap Connect again. |
 | No GPU | The card warns and continues on the CPU, which is much slower. Choose **Runtime > Change runtime type > T4 GPU > Save**, then run the cell again. Free Colab may not give a GPU. |
 | Session ended | Free Colab ends idle or long sessions. Run the cell again and pair with the new code. Files on a terminated runtime may be lost. |
 | The app link (Continue to App) is blocked by the browser | Use **Copy code** and paste it in the app, or scan the QR code ("Pair another device"). |
@@ -55,3 +55,20 @@ The failure card has a **Copy diagnostics** button (inside the card, also under 
 - Tunnel code: `backend/msu/tunnel.py` (startup chain, startup reachability proof, re-run registry), `tunnel_bin.py` (binary integrity), `tunnel_diag.py` (classifier, redaction, probe), `colab.py` (session, cards), `failure.py` (messages).
 - Tests: `backend/tests` (fake `cloudflared` scenarios, notebook end-to-end with mocked network), `scripts/verify_colab_card.py` (renders all cards in Chromium), `.github/workflows/tunnel-smoke.yml` (real tunnels on a GitHub runner).
 - A GitHub runner is not Colab: a green smoke test is necessary but not sufficient. Colab-specific evidence comes from the diagnostics a user copies.
+
+## "Colab session ended": what the verdict means
+
+The app concludes this only after last words from Colab, 5 minutes without a heartbeat, or 8 minutes with no answer from the rendezvous service. Rules, in order (`backend/msu/verdict.py` and `core/Reconnect.kt`, shared vectors):
+
+| Condition on the last snapshot | Message |
+|---|---|
+| none received | No signal since HH:MM |
+| last words `user_stopped` | The session was stopped from the app |
+| last words `sigint` or `cell_interrupted` | The notebook cell was stopped |
+| no last words, heartbeat fresh, tunnel not alive / alive | The tunnel stopped but your job kept running / Colab is running but the phone cannot reach it |
+| out-of-memory seen in logs, memory level critical, or RAM 90 % or more | Colab ran out of memory |
+| last words `crash` | The program in Colab crashed |
+| last words `sigterm`/`atexit`, or silent while idle | Colab stopped the runtime (idle or usage limit) |
+| silent in the middle of a job, nothing else known | No signal since HH:MM |
+
+These are heuristics. **Copy diagnostics** on that screen copies the redacted snapshot.

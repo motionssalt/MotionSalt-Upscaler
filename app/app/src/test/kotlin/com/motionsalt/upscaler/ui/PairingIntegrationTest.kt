@@ -78,8 +78,12 @@ class PairingIntegrationTest {
             step("waitFor ${label(id)}")
             val end = System.currentTimeMillis() + 20_000
             while (compose.onAllNodesWithText(label(id)).fetchSemanticsNodes().isEmpty()) {
-                check(System.currentTimeMillis() < end) { "Timed out waiting for '${label(id)}'" }
-                shadowOf(app.mainLooper).idle()
+                if (System.currentTimeMillis() >= end) {
+                    val s = SessionRepository.state.value
+                    step("TIMEOUT server=${setup.get()} phase=${s.phase} reachable=${s.reachable} health=${s.health?.setupState} setup=${s.setup?.state}")
+                    error("Timed out waiting for '${label(id)}'")
+                }
+                shadowOf(app.mainLooper).idleFor(java.time.Duration.ofMillis(100)) // let delayed polls run
                 compose.mainClock.advanceTimeBy(100)
                 Thread.sleep(20)
             }

@@ -13,10 +13,12 @@ from contextlib import ExitStack
 
 from . import failure
 from . import pairing_card as cards
+from .blackbox import BlackBox, Rendezvous, rv_url_from_env
 from .connection import encode_code
 from .context import Context
 from .launcher import start_server
-from .tunnel import Registry, Timeouts, open_tunnel
+from .supervisor import Supervisor
+from .tunnel import Registry, Timeouts, kill_leftovers, open_tunnel
 from .tunnel_bin import ensure_cloudflared, verify_binary
 from .tunnel_diag import UNKNOWN, Redactor, TunnelFailure, format_probe, probe_network
 
@@ -46,7 +48,7 @@ def usable_dir(preferred, fallback_prefix="msu-content-"):
 
 def run(binary=None, *, content_dir="/content", log_dir="/content/logs", display_card=None, wait=True,
         boot=None, started=None, timeouts=None, opener=None, ensure_binary=None, probe=None,
-        poll_every=1.0):
+        poll_every=1.0, rv_url=None, heartbeat_every=25.0):
     """Start the API, open a public tunnel, show the connection card and keep it alive.
 
     binary: path of a cloudflared program the notebook already fetched (verified again before use).
@@ -145,12 +147,29 @@ def run(binary=None, *, content_dir="/content", log_dir="/content/logs", display
             except TunnelFailure as exc:
                 tunnel_failed(exc)
                 return
-            stack.callback(tunnel.close)
+            current = {"tunnel": tunnel, "sup": None}
+            stack.callback(lambda: current["tunnel"].close())
             log(f"Tunnel ready via {tunnel.label} in {elapsed():.2f}s")
-            code = encode_code(tunnel.url, ctx.token, ctx.session_id)
+            base = rv_url_from_env() if rv_url is None else rv_url
+            rendezvous = Rendezvous(base, ctx.session_id, ctx.token)
+            box = BlackBox(ctx, rendezvous, redact, interval=heartbeat_every)
+            box.url = tunnel.url
+            box.tunnel = lambda: {"alive": current["tunnel"].alive(), "provider": current["tunnel"].label,
+                                  "restarts": current["sup"].restarts if current["sup"] else 0,
+                                  "exit_code": current["tunnel"].exit_code()}
+            box.cf_lines = lambda: (current["sup"].last_exit_lines if current["sup"] else []) + \
+                current["tunnel"].live_tail()
+            # `rv` goes into the code only if the Worker really took the registration.
+            registered = bool(base) and rendezvous.put(tunnel.url, box.snapshot())
+            code = encode_code(tunnel.url, ctx.token, ctx.session_id, rv=base if registered else None)
             show(cards.pairing_card(code, tunnel.label, notice=note))
             if not wait:
                 return
+            if base:
+                box.install_handlers()
+                box.start()
+                stack.callback(box.stop)
+            state["box"] = box
 
             def keep_alive():
                 while not stop.wait(30):
@@ -170,12 +189,38 @@ def run(binary=None, *, content_dir="/content", log_dir="/content/logs", display
                 thread.join(4)
 
             stack.callback(finish)
-            reported_exit = False
+
+            def reopen():
+                return opener(server.port, binary=cf_path, binary_error=cf_error,
+                              timeouts=Timeouts(rounds=1) if timeouts.rounds > 1 else timeouts,
+                              redact=redact, registry=registry, on_status=lambda e: None, log=log)
+
+            def announce(new):
+                current["tunnel"] = new
+                box.url = new.url
+                ok = bool(base) and rendezvous.put(new.url, box.snapshot())
+                fresh = encode_code(new.url, ctx.token, ctx.session_id, rv=base if (ok or registered) else None)
+                show(cards.pairing_card(fresh, new.label, notice=(
+                    "The address changed. The app reconnects by itself; if it does not, pair with this code.")))
+                ctx.bus.warn("system", "connection", f"Tunnel restarted via {new.label}; new address ready.")
+                box.poke()
+
+            sup = Supervisor(tunnel, reopen, on_new=announce, poll_every=poll_every,
+                             log=lambda m: ctx.bus.warn("system", "connection", redact(m)))
+            current["sup"] = sup
+
+            def end_supervisor():
+                if not sup.stop():
+                    kill_leftovers(content_dir)  # a restart was still in progress
+
+            stack.callback(end_supervisor)
+            sup.start()
             while not stop.wait(poll_every):
-                if not reported_exit and not tunnel.alive():
-                    reported_exit = True
-                    ctx.bus.warn("system", "connection", "The tunnel process stopped; re-run the cell")
+                pass
+            box.final("user_stopped")
         except KeyboardInterrupt:
+            if state.get("box"):
+                state["box"].final("cell_interrupted")
             show(cards.stopped_card())
         except TunnelFailure as exc:
             tunnel_failed(exc)

@@ -243,7 +243,10 @@ def test_live_session_never_intervenes_under_health_failures(h, monkeypatch, sce
     fake = str(Path(__file__).with_name('fake_cloudflared.py'))
 
     def guard(name):
-        if live.is_set() and not shutdown.is_set():
+        # After pairing, the ONLY allowed action is a restart once the process has exited.
+        exited = bool(connection) and not connection[-1][0].alive()
+        restart_step = name in ('opener', 'open_tunnel', 'Popen', 'startup probe', 'close')
+        if live.is_set() and not shutdown.is_set() and not (exited and restart_step):
             errors.append(name)
             raise AssertionError(name)
 
@@ -302,28 +305,25 @@ def test_live_session_never_intervenes_under_health_failures(h, monkeypatch, sce
     h.hooks.append(on_card)
     worker = threading.Thread(target=lambda: h.run(opener=opener, poll_every=0.01), daemon=True)
     worker.start()
-    message = 'The tunnel process stopped; re-run the cell'
-
-    def exit_warnings():
-        return [e for e in h.contexts[0].bus.since(0) if e.get('message') == message]
+    def warnings():
+        return [e for e in h.contexts[0].bus.since(0) if 'tunnel process stopped' in e.get('message', '')]
 
     try:
         assert ready.wait(10) and baseline.wait(10)
         assert checks[:8].count(503) >= 2 and checks[:8].count("timeout") >= 2
         t, pid, url = connection[0]
         if scenario == 'dies':
-            deadline = time.monotonic() + 5
-            while not exit_warnings() and time.monotonic() < deadline:
+            deadline = time.monotonic() + 10
+            while h.states.count('connected') < 2 and time.monotonic() < deadline:
                 time.sleep(0.02)
-            time.sleep(0.05)  # exercise several more polls without duplicate messages
-            assert len(exit_warnings()) == 1
+            assert warnings() and len(connection) >= 2 and h.states.count('connected') >= 2
         else:
+            time.sleep(0.2)
             assert t.alive() and Path(f'/proc/{pid}').exists()
-            assert exit_warnings() == []
-        assert len(connection) == 1 and t.url == url and worker.is_alive()
-        assert h.states.count('connected') == 1 and h.states[-1] == 'connected'
-        code = decode_code(re.search(r'value="(MSU1\.[^"]+)"', h.cards[-1]).group(1))
-        assert code['url'] == url and not errors
+            assert warnings() == [] and len(connection) == 1 and h.states.count('connected') == 1
+            code = decode_code(re.search(r'value="(MSU1\.[^"]+)"', h.cards[-1]).group(1))
+            assert code['url'] == url
+        assert worker.is_alive() and h.states[-1] == 'connected' and not errors
     finally:
         shutdown.set()
         if h.contexts:

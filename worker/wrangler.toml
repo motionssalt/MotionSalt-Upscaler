@@ -1,0 +1,9 @@
+# Documentation / local dev only. Production deploys use scripts/deploy_worker.py (Cloudflare REST API),
+# because `wrangler deploy` cannot register the account's workers.dev subdomain non-interactively.
+name = "msu-rendezvous"
+main = "src/index.js"
+compatibility_date = "2024-11-01"
+
+[[kv_namespaces]]
+binding = "MSU_RV"
+id = "<created by scripts/deploy_worker.py>"

@@ -42,6 +42,10 @@ The cell takes no input: press play and wait about 30 seconds. It tries several 
 | Session ended | "Session stopped" or the app says the connection ended | Run the cell again and pair with the new code. |
 | App deep link blocked | **Continue to App** does nothing | Use **Copy code** and **Paste** in the app, or scan the QR code. |
 
+## If the connection drops
+
+The app now finds a restarted tunnel by itself and re-attaches to the running job. To do this the notebook sends the session's current address and small diagnostics to a MotionSalt rendezvous service (a Cloudflare Worker). It stores a hash of your session token, never the token, and deletes the entry after 24 hours. If Colab itself recycles the runtime the job is lost, and the app says why as far as it can tell. Details: [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md).
+
 ## App previews
 
 Representative JVM captures (all 65 renders in [`docs/ui/screens/`](docs/ui/screens)): [Connect](docs/ui/screens/connect-idle-dark.png), [Home](docs/ui/screens/home-ready-dark.png), [Floating pill bar](docs/ui/screens/shell-floating-dark.png), [Tablet floating rail](docs/ui/screens/home-tablet-floating-landscape.png), [Preview comparison](docs/ui/screens/newjob-preview-ready.png), [Job progress](docs/ui/screens/job-running.png), [Log viewer](docs/ui/screens/logs-50k.png), and [Settings & About](docs/ui/screens/settings-dark.png). See also the [Colab card captures](docs/ui/colab), [UI verification log](docs/UI_VERIFICATION.md), and [Physical device acceptance checklist](docs/DEVICE_ACCEPTANCE.md).
