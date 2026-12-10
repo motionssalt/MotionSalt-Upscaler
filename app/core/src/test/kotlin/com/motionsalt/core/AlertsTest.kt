@@ -83,7 +83,8 @@ class AlertsTest {
     @Test fun sessionLostOncePerSessionWithTheVerdictText() {
         val p = AlertPlanner(NotifyLedger())
         val a = p.plan(input(ended = true, text = "Colab probably ran out of memory.")).single()
-        assertEquals(AlertKind.SessionLost, a.kind); assertEquals("Colab probably ran out of memory.", a.text); assertEquals(AlertTarget.Ended, AlertTarget.ColabHost, a.target)
+        assertEquals(AlertKind.SessionLost, a.kind); assertEquals("Colab probably ran out of memory.", a.text); assertEquals(AlertTarget.Ended, a.target)
+        assertEquals(AlertTarget.ColabHost, AlertTarget.decode(AlertTarget.ColabHost.encode()))
         assertTrue(p.plan(input(ended = true, text = "x")).isEmpty())
         assertEquals(1, AlertPlanner(NotifyLedger(p.let { "{}" })).plan(input(sid = "other", ended = true, text = "y")).size)
     }
