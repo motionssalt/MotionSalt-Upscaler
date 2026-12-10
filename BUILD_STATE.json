@@ -548,7 +548,7 @@
     "id": "K4",
     "title": "Preview slider fix",
     "status": "in_progress",
-    "notes": ""
+    "notes": "Root cause: compare_handle and before_image clipRect were nested inside the transformed graphicsLayer, causing zoom/pan to shift and scale the divider and split boundary; pan was also over-multiplied and loosely clamped. Fixed by isolating graphicsLayer on sibling image layers under an untransformed viewport before_clip and fixed compare_handle overlay, with centroid-anchored applyZoomPan. Pixel + gesture regression test added in CompareViewTest.kt. Pending: Android JVM verification on Actions."
    },
    {
     "id": "K5",
@@ -583,8 +583,9 @@
   ],
   "known_issues": [],
   "next_steps": [
-   "Verify K2 backend/Android tests on Actions",
-   "Finish K3 notifications & deep links"
+   "Implement K5 connection-health indicator",
+   "Implement K6 download saving & storage permission",
+   "Verify K2-K6 backend + Android tests on Actions"
   ],
   "deployment": {
    "release_tag": null,
@@ -598,7 +599,7 @@
     "ANDROID_KEY_PASSWORD"
    ]
   },
-  "last_updated": "2026-12-10T11:12:00Z",
-  "last_session_note": "K2 Worker KV audit fixed & redeployed (live tests PASS), restore-after-kill vitals verdict added. Starting K3 wiring."
+  "last_updated": "2026-12-10T11:30:00Z",
+  "last_session_note": "K2 verdict vector silent_s updated for 720s cutoff; K4 preview CompareView + gesture/pixel test implemented."
  }
 }
