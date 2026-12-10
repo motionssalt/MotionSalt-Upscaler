@@ -291,7 +291,7 @@
       {
         "date": "2026-12-04T02:58:35Z",
         "decision": "Added Settings -> Appearance -> Navigation bar (Docked vs Floating) with spring-animated floating pill bar/rail",
-        "reason": "Fulfilled Victor's request; persisted via AppPrefs.navStyle, implemented in Shell.kt (FloatingNavBar & FloatingNavRail), documented in UI_DESIGN.md §3.1 and README.md, verified in AllScreensCoverageTest & TabletLayoutTest."
+        "reason": "Fulfilled Victor's request; persisted via AppPrefs.navStyle, implemented in Shell.kt (FloatingNavBar & FloatingNavRail), documented in UI_DESIGN.md \u00a73.1 and README.md, verified in AllScreensCoverageTest & TabletLayoutTest."
       }
     ],
     "known_issues": [
@@ -514,5 +514,79 @@
     },
     "last_updated": "2026-12-10T05:26:37Z",
     "last_session_note": "S7 complete: merged, main green, app-v1.2.72 released, fingerprint unchanged."
+  },
+  "keepalive_round": {
+    "status": "in_progress",
+    "branch": "fix/keepalive-round",
+    "rollback_tag": "notebook-stable-2026-12-10-4",
+    "queue": [
+      {
+        "id": "K0",
+        "title": "Preparation",
+        "status": "done",
+        "notes": "Branch fix/keepalive-round, tag notebook-stable-2026-12-10-4 on main 61b9304, redacted prompt at docs/KEEPALIVE_ROUND_PROMPT.md, code and findings read."
+      },
+      {
+        "id": "K1",
+        "title": "Notebook keep-alive heartbeat",
+        "status": "pending",
+        "notes": ""
+      },
+      {
+        "id": "K2",
+        "title": "One-second diagnostics on the phone and the verdict",
+        "status": "pending",
+        "notes": ""
+      },
+      {
+        "id": "K3",
+        "title": "Notifications",
+        "status": "pending",
+        "notes": ""
+      },
+      {
+        "id": "K4",
+        "title": "Preview slider fix",
+        "status": "pending",
+        "notes": ""
+      },
+      {
+        "id": "K5",
+        "title": "Connection-health indicator",
+        "status": "pending",
+        "notes": ""
+      },
+      {
+        "id": "K6",
+        "title": "Download saving and storage permission",
+        "status": "pending",
+        "notes": ""
+      },
+      {
+        "id": "K7",
+        "title": "Docs, tests, release and merge",
+        "status": "pending",
+        "notes": ""
+      }
+    ],
+    "decisions": [],
+    "known_issues": [],
+    "next_steps": [
+      "K1"
+    ],
+    "deployment": {
+      "release_tag": null,
+      "worker_url": "https://msu-rendezvous.motionssalt.workers.dev",
+      "secrets_expected": [
+        "CLOUDFLARE_API_TOKEN",
+        "CLOUDFLARE_ACCOUNT_ID",
+        "ANDROID_KEYSTORE_BASE64",
+        "ANDROID_KEYSTORE_PASSWORD",
+        "ANDROID_KEY_ALIAS",
+        "ANDROID_KEY_PASSWORD"
+      ]
+    },
+    "last_updated": "2026-12-10T08:57:12Z",
+    "last_session_note": "K0 in progress: branch, tag, redacted prompt."
   }
 }
