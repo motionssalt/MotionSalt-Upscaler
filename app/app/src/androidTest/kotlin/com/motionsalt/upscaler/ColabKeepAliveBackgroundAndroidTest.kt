@@ -44,9 +44,16 @@ class ColabKeepAliveBackgroundAndroidTest {
         SessionRepository.prefs.onboarded = true
         SessionRepository.prefs.colabPrivacyAccepted = true
         server = FakeColabTestServer().also { it.start() }
+        SessionRepository.disconnect()
+        SessionRepository.toConnect()
         InstrumentationRegistry.getInstrumentation().runOnMainSync {
             ColabHostManager.configureForTest(app, setOf(server.baseOrigin), "${server.baseOrigin}/colab")
             ColabHostManager.removeAllAccounts()
+        }
+        val nm = app.getSystemService(NotificationManager::class.java)
+        val clearDeadline = System.currentTimeMillis() + 3_000
+        while (System.currentTimeMillis() < clearDeadline && nm.activeNotifications.any { it.id == SessionService.ID }) {
+            Thread.sleep(100)
         }
         scenario = ActivityScenario.launch(MainActivity::class.java)
     }

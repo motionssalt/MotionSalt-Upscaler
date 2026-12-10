@@ -127,7 +127,12 @@ class SessionService : Service() {
                 if (s.finishedJobId != null) SessionRepository.ackFinished()
                 wakeIf(s.activeJob?.state == "running")
                 val n = build(model)
-                if (!foreground) enterForeground(n) else manager.notify(ID, n)
+                if (!foreground) {
+                    enterForeground(n)
+                } else {
+                    Log.i(TAG, "notify id=$ID title=${model.title}")
+                    manager.notify(ID, n)
+                }
             } else {
                 when (s.phase) {
                     Phase.Ended -> shutDown()
@@ -172,7 +177,7 @@ class SessionService : Service() {
             if (Build.VERSION.SDK_INT >= 34) startForeground(ID, n, ServiceInfo.FOREGROUND_SERVICE_TYPE_SPECIAL_USE)
             else startForeground(ID, n)
             foreground = true
-            Log.i(TAG, "enterForeground ok id=$ID")
+            Log.i(TAG, "enterForeground ok id=$ID title=${n.extras.getString(Notification.EXTRA_TITLE)}")
         }.onFailure { t ->
             Log.e(TAG, "enterForeground failed: ${t.javaClass.simpleName}: ${t.message}", t)
         }
@@ -283,6 +288,7 @@ class SessionService : Service() {
             stopForeground(STOP_FOREGROUND_REMOVE)
             foreground = false
         }
+        runCatching { manager.cancel(ID) }
         stopSelf()
     }
 

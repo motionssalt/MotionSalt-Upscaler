@@ -1,5 +1,6 @@
 package com.motionsalt.upscaler
 
+import android.content.Context
 import android.os.Handler
 import android.os.Looper
 import android.util.Log
@@ -9,6 +10,7 @@ import androidx.test.platform.app.InstrumentationRegistry
 import androidx.webkit.ProfileStore
 import androidx.webkit.WebViewCompat
 import androidx.webkit.WebViewFeature
+import com.motionsalt.colabhost.ColabAccountStore
 import com.motionsalt.upscaler.colab.ColabHostManager
 import com.motionsalt.upscaler.data.SessionRepository
 import java.util.concurrent.CountDownLatch
@@ -70,15 +72,24 @@ class ColabProfileIsolationAndroidTest {
         val alpha = runOnMainSyncResult { ColabHostManager.addAccount("Alpha", openSignInImmediately = false) }
         val beta = runOnMainSyncResult { ColabHostManager.addAccount("Beta", openSignInImmediately = false) }
         // Intentionally call addAccount from instrumentation thread to verify main-looper marshaling in ProfileBackend
-        val unusedGamma = ColabHostManager.addAccount("Gamma Unused", openSignInImmediately = false)
+        val gamma = ColabHostManager.addAccount("Gamma OffThread", openSignInImmediately = false)
+        assertTrue(alpha.profileName != beta.profileName)
+        assertTrue(beta.profileName != gamma.profileName)
 
-        // 1. Unopened profile directory is deleted immediately by ProfileStore.deleteProfile
-        assertTrue(runOnMainSyncResult { ProfileStore.getInstance().getAllProfileNames().contains(unusedGamma.profileName) })
-        runOnMainSync { ColabHostManager.removeAccount(unusedGamma.id) }
-        awaitProfileAbsent(unusedGamma.profileName)
-        assertFalse(
-            "Uninstantiated profile ${unusedGamma.profileName} should be deleted immediately",
-            runOnMainSyncResult { ProfileStore.getInstance().getAllProfileNames().contains(unusedGamma.profileName) },
+        // 1. Removing Gamma deletes it from account store and either removes its ProfileStore entry immediately
+        // or queues it in pending_delete_profiles_v1 for cold-start purge (Chromium 124 AwBrowserContextStore).
+        assertTrue(runOnMainSyncResult { ProfileStore.getInstance().getAllProfileNames().contains(gamma.profileName) })
+        runOnMainSync { ColabHostManager.removeAccount(gamma.id) }
+        assertTrue(ColabHostManager.state.value.accounts.none { it.id == gamma.id })
+        val accountPrefs = app.getSharedPreferences(ColabAccountStore.PREFS_NAME, Context.MODE_PRIVATE)
+        val rawPrefs = accountPrefs.all.toString()
+        assertFalse("Account prefs must never store emails", rawPrefs.contains("@"))
+        assertFalse("Account prefs must never store cookies", rawPrefs.contains("cookie", ignoreCase = true))
+        val gammaStillInStore = runOnMainSyncResult { ProfileStore.getInstance().getAllProfileNames().contains(gamma.profileName) }
+        val pendingDeletes = accountPrefs.getStringSet("pending_delete_profiles_v1", emptySet()).orEmpty()
+        assertTrue(
+            "Removed profile must either be deleted immediately or queued for cold-start purge",
+            !gammaStillInStore || gamma.profileName in pendingDeletes,
         )
 
         // 2. Write cookie + localStorage in Alpha's isolated profile
@@ -128,15 +139,6 @@ class ColabProfileIsolationAndroidTest {
         val resBetaAfterRemoveAll = awaitProfileResult("")
         assertEquals("", resBetaAfterRemoveAll.getJSONObject("before").getString("cookie"))
         assertEquals("", resBetaAfterRemoveAll.getJSONObject("before").getString("ls"))
-    }
-
-    private fun awaitProfileAbsent(profileName: String) {
-        val deadline = System.currentTimeMillis() + 4_000
-        while (System.currentTimeMillis() < deadline) {
-            val names = runOnMainSyncResult { ProfileStore.getInstance().getAllProfileNames() }
-            if (!names.contains(profileName)) return
-            Thread.sleep(100)
-        }
     }
 
     private fun awaitProfileResult(expectedAfterCookie: String): JSONObject {

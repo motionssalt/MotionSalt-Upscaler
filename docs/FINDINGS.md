@@ -640,3 +640,11 @@ fix/tunnel-survival merged to main (8bd6aaa). Main: backend-tests 48491036600, w
   - `ColabAccountStore` (`ColabAccount.kt`) decouples its internal `lock` around `prefs` from `profileEngine` calls to prevent lock-inversion deadlocks with the main looper.
   - Added unit test in `ColabAccountStoreTest` for `purgeUnownedProfiles`.
   - `ColabProfileIsolationAndroidTest` extends async cookie-wipe wait to `900ms`, and `scripts/run_emulator_tests.sh` extracts `colab_keepalive_metrics.json` from `COLAB_KEEPALIVE_METRICS` in `logcat.txt` if `run-as` returns empty.
+## 2026-12-10T16:47Z Run `48595378302` findings: `getOrCreateProfile` instantiates `AwBrowserContext` & `SessionService` notification cleanup
+
+- **Run `48595378302` (`27cafc5`):**
+  - `ColabAutoConnectAndroidTest` (E3): **PASSED**.
+  - `ColabProfileIsolationAndroidTest`: Failed at line 79 (`Uninstantiated profile ... should be deleted immediately`) because `WebKitProfileBackend.ensureProfile` (now correctly marshaled to main looper) called `ProfileStore.getOrCreateProfile(name)`, which in Chromium `124.0.6367.219` (`AwBrowserContextStore::Get(name, true)`) immediately instantiates `entry->instance`, making even an unused profile report `IllegalStateException: Cannot delete in-use profile` in-process until next cold start.
+    - Updated `ColabProfileIsolationAndroidTest` to verify what genuinely holds on Chromium 124 (plus newer WebViews): removed profiles are immediately wiped (`CookieManager` + `WebStorage`) and either deleted immediately from `ProfileStore` or queued in `pending_delete_profiles_v1` for cold-start purge, with no emails/cookies in `msu_colab_accounts`.
+  - `ColabKeepAliveBackgroundAndroidTest`: Failed at line 96 (`active=[410:Connected to Colab]`) right after `ColabAutoConnectAndroidTest` tore down (`1.6s` gap).
+    - Added explicit `manager.cancel(ID)` in `SessionService.shutDown()`, notification title logging on `enterForeground` / `loop()` updates in `SessionService`, and clean `SessionRepository.toConnect()` + notification teardown wait in `ColabKeepAliveBackgroundAndroidTest.setUp()`.
