@@ -12,6 +12,7 @@ from urllib.parse import unquote, urlsplit
 from uuid import uuid4
 
 from engine.schema import encoder_only_notes, validate_params
+from . import priority
 from .errors import ApiError, busy, not_found, not_ready
 from .media import HOSTED, IMAGES, VIDEOS, direct_response, drive_link, extract_jpeg, inspect_media, validate_url
 
@@ -138,8 +139,8 @@ class MediaStore:
                    '--socket-timeout','20','--retries','2','--newline','--progress','--max-filesize',str(MAX_BYTES),
                    '--merge-output-format','mp4','--no-cache-dir','--restrict-filenames','-o',str(out/'video.%(ext)s'),url]
         log = out/'download.log'
-        with log.open('w') as fout, log.open('r') as fin, subprocess.Popen(command,stdout=fout,stderr=fout,start_new_session=True,
-                    env={k:v for k,v in os.environ.items() if 'proxy' not in k.lower() and not k.startswith('YT_DLP')}) as proc:
+        with log.open('w') as fout, log.open('r') as fin, subprocess.Popen(priority.low_priority(command),stdout=fout,stderr=fout,start_new_session=True,
+                    env=priority.child_env({k:v for k,v in os.environ.items() if 'proxy' not in k.lower() and not k.startswith('YT_DLP')})) as proc:
             try:
                 end = time.monotonic()+1800
                 while proc.poll() is None:

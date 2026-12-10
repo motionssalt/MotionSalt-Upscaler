@@ -15,7 +15,9 @@ from . import failure
 from . import pairing_card as cards
 from .blackbox import BlackBox, Rendezvous, rv_url_from_env
 from .connection import encode_code
+from .keepalive import STATUS_EVERY, KeepAlive
 from .context import Context
+from . import priority
 from .launcher import start_server
 from .supervisor import Supervisor
 from .tunnel import Registry, Timeouts, kill_leftovers, open_tunnel
@@ -30,6 +32,16 @@ def _default_display():
         return lambda card: handle.update(HTML(card))
     except Exception:  # noqa: BLE001 - no notebook: cards simply go nowhere
         return lambda card: None
+
+
+def _default_status_display():
+    """A second display slot, below the card, for the one-line live status (updated in place)."""
+    try:
+        from IPython.display import HTML, display
+        handle = display(HTML(""), display_id=True)
+        return lambda html: handle.update(HTML(html))
+    except Exception:  # noqa: BLE001
+        return lambda html: None
 
 
 def usable_dir(preferred, fallback_prefix="msu-content-"):
@@ -48,7 +60,7 @@ def usable_dir(preferred, fallback_prefix="msu-content-"):
 
 def run(binary=None, *, content_dir="/content", log_dir="/content/logs", display_card=None, wait=True,
         boot=None, started=None, timeouts=None, opener=None, ensure_binary=None, probe=None,
-        poll_every=1.0, rv_url=None, heartbeat_every=25.0):
+        poll_every=1.0, rv_url=None, heartbeat_every=25.0, display_status=None, status_every=STATUS_EVERY):
     """Start the API, open a public tunnel, show the connection card and keep it alive.
 
     binary: path of a cloudflared program the notebook already fetched (verified again before use).
@@ -101,6 +113,7 @@ def run(binary=None, *, content_dir="/content", log_dir="/content/logs", display
 
     with ExitStack() as stack:
         try:
+            priority.warm()  # probe nice/ionice once, before any tunnel exists
             registry = Registry(content_dir)
             registry.kill_stale(log=lambda m: None)  # processes of an earlier run of this cell
             ctx = Context(content_dir=content_dir, log_dir=log_dir)
@@ -215,12 +228,25 @@ def run(binary=None, *, content_dir="/content", log_dir="/content/logs", display
 
             stack.callback(end_supervisor)
             sup.start()
+            # The cell stays "executing" for the whole life of the server. Each pass does cheap, genuine work
+            # at normal priority (heavy children are niced): count loop lag, refresh ONE status line every
+            # ~25 s. It never probes, closes or replaces the tunnel, the server or a worker.
+            if display_status is None and wait:
+                status_out = _default_status_display()
+            else:
+                status_out = display_status
+            ka = KeepAlive(ctx, status_out, tunnel=box.tunnel, every=status_every)
+            state["ka"] = ka
+            ctx.keepalive = ka
             while not stop.wait(poll_every):
-                pass
+                ka.tick(poll_every)
             box.final("user_stopped")
+            ka.stopped("Session stopped.")
         except KeyboardInterrupt:
             if state.get("box"):
                 state["box"].final("cell_interrupted")
+            if state.get("ka"):
+                state["ka"].stopped("Session stopped.")
             show(cards.stopped_card())
         except TunnelFailure as exc:
             tunnel_failed(exc)

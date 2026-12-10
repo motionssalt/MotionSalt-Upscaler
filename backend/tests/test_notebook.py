@@ -100,6 +100,11 @@ class Fixture:
         code = self.pip_code if "pip" in " ".join(map(str, cmd)) else (0 if self.gpu else 1)
         return subprocess.CompletedProcess(cmd, code, "", "pip said no" if code else "")
 
+    @property
+    def last_card(self):
+        # last real card; the live status line has its own display slot
+        return [c for c in self.cards if 'data-state=' in c][-1]
+
     def on_card(self, card):
         if self.states and self.states[-1] == "connected" and not self.results:
             code = decode_code(re.search(r'value="(MSU1\.[^"]+)"', card).group(1))
@@ -110,7 +115,8 @@ class Fixture:
 
     @property
     def states(self):
-        return [re.search(r'data-state="([^"]+)"', c).group(1) for c in self.cards]
+        # the one-line live status (keep-alive round) lives in its own display slot and has no data-state
+        return [m.group(1) for m in (re.search(r'data-state="([^"]+)"', c) for c in self.cards) if m]
 
     def run_cell(self, source=None):
         saved = {k: v for k, v in sys.modules.items() if k == "msu" or k.startswith(("msu.", "engine.")) or k == "engine"}
@@ -149,11 +155,11 @@ def test_notebook_json_is_valid_and_has_no_form_fields():
 # ---- the cell, run for real -------------------------------------------------------------------------
 
 def assert_clean_success(fx):
-    assert fx.results and fx.results[0][1] == 200, (fx.states, re.sub(r"\s+", " ", re.sub(r"<[^>]+>", " ", re.sub(r"(?s)<style.*?</style>", "", fx.cards[-1])))[:1500] if fx.cards else None)
+    assert fx.results and fx.results[0][1] == 200, (fx.states, re.sub(r"\s+", " ", re.sub(r"<[^>]+>", " ", re.sub(r"(?s)<style.*?</style>", "", fx.last_card)))[:1500] if fx.cards else None)
     assert fx.states[0] == "starting" and fx.states[-1] == "connected" and "error" not in fx.states
     assert "connecting" in fx.states
     assert "Traceback" not in "".join(fx.cards)
-    final = fx.cards[-1]
+    final = fx.last_card
     assert "Continue to App" in final and "Connected through Test provider" in final
 
 
@@ -169,7 +175,7 @@ def test_no_gpu_warns_in_the_card_but_continues(fx):
     fx.gpu = False
     fx.run_cell()
     assert_clean_success(fx)
-    assert "No GPU found" in fx.cards[-1]
+    assert "No GPU found" in fx.last_card
 
 
 @pytest.mark.parametrize("value", [FILE_PATH_REF, "/content/video.mp4", "..", "a b", "x" * 400, "../../etc/passwd", "-rf"])
@@ -178,8 +184,8 @@ def test_junk_env_ref_falls_back_to_main(fx, monkeypatch, value):
     fx.run_cell()
     assert_clean_success(fx)
     assert fx.urls[0].endswith("/zip/main")
-    assert "latest version (main) is used" in fx.cards[-1]
-    assert value[:20] not in fx.cards[-1] or value == "a b"  # the junk is not echoed back
+    assert "latest version (main) is used" in fx.last_card
+    assert value[:20] not in fx.last_card or value == "a b"  # the junk is not echoed back
 
 
 @pytest.mark.parametrize("value", ["", "   ", "main"])
@@ -187,7 +193,7 @@ def test_empty_env_ref_is_silent(fx, monkeypatch, value):
     monkeypatch.setenv("MSU_REF", value)
     fx.run_cell()
     assert_clean_success(fx)
-    assert "developer" not in fx.cards[-1]
+    assert "developer" not in fx.last_card
 
 
 @pytest.mark.parametrize("constant", ['REF = ""', 'REF = "/content/some video.mp4"', "REF = None"])
@@ -202,7 +208,7 @@ def test_valid_but_missing_ref_falls_back_to_main_with_a_note(fx, monkeypatch):
     fx.bad_urls = lambda url: 404 if "feature%2Fdoes-not-exist" in url else None
     fx.run_cell()
     assert_clean_success(fx)
-    assert "was not found" in fx.cards[-1]
+    assert "was not found" in fx.last_card
     assert any(u.endswith("/zip/main") for u in fx.urls)
 
 
@@ -224,7 +230,7 @@ def test_other_github_endpoints_are_tried_after_a_rate_limit(fx):
 
 def failed(fx):
     assert fx.states[-1] == "error", fx.states
-    card = fx.cards[-1]
+    card = fx.last_card
     assert "Could not connect" in card and "Copy diagnostics" in card and "What to do" in card
     assert "Traceback" not in card and "File \"" not in card
     assert "MSU1." not in card
@@ -255,7 +261,7 @@ def test_pip_failure_shows_a_card(fx):
 def test_ctrl_c_during_start_shows_a_stopped_card(fx):
     fx.interrupt_download = True
     fx.run_cell()
-    assert fx.states[-1] == "stopped" and "Traceback" not in fx.cards[-1]
+    assert fx.states[-1] == "stopped" and "Traceback" not in fx.last_card
 
 
 def test_install_thread_dying_is_a_failure_not_a_silent_success(fx):

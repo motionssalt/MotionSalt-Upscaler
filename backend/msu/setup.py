@@ -14,6 +14,7 @@ from pathlib import Path
 
 import requests
 
+from . import priority
 from .errors import ApiError, busy
 
 STEPS = {'gpu_check': 'Detect GPU', 'pip_cache': 'Warm pip cache', 'dependencies': 'Install dependencies',
@@ -143,8 +144,10 @@ class SetupManager:
     def command(self, args, *, timeout=120, check=True, env=None):
         if self.closed.is_set():
             raise RuntimeError('Session closed')
-        with subprocess.Popen(args, env=env, stdout=subprocess.PIPE, stderr=subprocess.STDOUT,
-                              text=True, errors='replace', bufsize=1, start_new_session=True) as proc:
+        # heavy setup work (pip, engine builds) runs niced with capped thread pools so the kernel stays responsive
+        with subprocess.Popen(priority.low_priority(args), env=priority.child_env(env), stdout=subprocess.PIPE,
+                              stderr=subprocess.STDOUT, text=True, errors='replace', bufsize=1,
+                              start_new_session=True) as proc:
             self.proc = proc
             lines = queue.Queue(maxsize=256)
             def collect():
