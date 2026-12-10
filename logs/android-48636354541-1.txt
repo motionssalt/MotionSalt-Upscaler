@@ -1,0 +1,76 @@
+To honour the JVM settings for this build a single-use Daemon process will be forked. For more on this, please refer to https://docs.gradle.org/9.7.1/userguide/gradle_daemon.html#sec:disabling_the_daemon in the Gradle documentation.
+Daemon will be stopped at the end of the build 
+> Task :core:checkKotlinGradlePluginConfigurationErrors SKIPPED
+> Task :core:processResources NO-SOURCE
+> Task :core:processTestResources
+> Task :colabhost:preBuild UP-TO-DATE
+> Task :colabhost:preDebugBuild UP-TO-DATE
+> Task :colabhost:generateDebugResources
+> Task :colabhost:packageDebugResources
+> Task :colabhost:processDebugNavigationResources
+> Task :colabhost:preDebugUnitTestBuild UP-TO-DATE
+> Task :colabhost:javaPreCompileDebug
+> Task :colabhost:writeDebugAarMetadata
+> Task :colabhost:mapDebugSourceSetPaths
+> Task :colabhost:parseDebugLocalResources
+> Task :colabhost:checkDebugUnitTestAarMetadata
+> Task :colabhost:mapDebugUnitTestSourceSetPaths
+> Task :colabhost:compileDebugLibraryResources
+> Task :colabhost:generateDebugUnitTestResources
+> Task :colabhost:generateDebugRFile
+> Task :colabhost:extractDeepLinksDebug
+> Task :colabhost:javaPreCompileDebugUnitTest
+> Task :colabhost:generateDebugUnitTestAssets UP-TO-DATE
+> Task :colabhost:generateDebugAssets UP-TO-DATE
+> Task :colabhost:processDebugManifest
+> Task :colabhost:mergeDebugAssets
+> Task :colabhost:mergeDebugUnitTestResources
+> Task :colabhost:mergeDebugUnitTestManifest
+> Task :colabhost:processDebugUnitTestManifest
+> Task :colabhost:mergeDebugUnitTestAssets
+> Task :app:preBuild UP-TO-DATE
+> Task :app:preDebugBuild UP-TO-DATE
+> Task :app:generateDebugBuildConfig
+> Task :app:generateDebugResources
+> Task :app:packageDebugResources
+> Task :colabhost:processDebugUnitTestResources
+> Task :app:processDebugNavigationResources
+> Task :colabhost:packageDebugUnitTestForUnitTest
+> Task :colabhost:generateDebugUnitTestConfig
+> Task :app:javaPreCompileDebug
+> Task :app:parseDebugLocalResources
+> Task :app:checkDebugAarMetadata
+> Task :app:mapDebugSourceSetPaths
+> Task :app:generateDebugRFile
+> Task :app:compileDebugNavigationResources
+> Task :app:createDebugCompatibleScreenManifests
+> Task :app:extractDeepLinksDebug
+
+> Task :app:mergeDebugResources
+/home/runner/work/MotionSalt-Upscaler/MotionSalt-Upscaler/app/app/src/main/res/values/strings_colab_host.xml:26:4: Failed to flatten XML for resource 'colab_gpu_unavailable_msg' with error: Invalid unicode escape sequence in string
+"{str}"
+/home/runner/work/MotionSalt-Upscaler/MotionSalt-Upscaler/app/app/src/main/res/values/strings_colab_host.xml:26:4: string/colab_gpu_unavailable_msg does not contain a valid string resource.
+/home/runner/work/MotionSalt-Upscaler/MotionSalt-Upscaler/app/app/src/main/res/values/strings_colab_host.xml:28:4: Failed to flatten XML for resource 'colab_privacy_notice' with error: Invalid unicode escape sequence in string
+"{str}"
+/home/runner/work/MotionSalt-Upscaler/MotionSalt-Upscaler/app/app/src/main/res/values/strings_colab_host.xml:28:4: string/colab_privacy_notice does not contain a valid string resource.
+
+> Task :app:mergeDebugResources FAILED
+> Task :app:processDebugMainManifest
+> Task :core:compileKotlin
+gradle/actions: Writing build results to /home/runner/work/_temp/.gradle-actions/build-results/__run_2-1796933337585.json
+
+FAILURE: Build failed with an exception.
+
+* What went wrong:
+Execution failed for task ':app:mergeDebugResources' (registered by plugin 'com.android.internal.application').
+> A failure occurred while executing com.android.build.gradle.internal.res.ResourceCompilerRunnable
+   > Resource compilation failed (Failed to compile values resource file /home/runner/work/MotionSalt-Upscaler/MotionSalt-Upscaler/app/app/build/intermediates/incremental/debug/mergeDebugResources/merged.dir/values/values.xml. Cause: java.lang.IllegalStateException: Can not extract resource from com.android.aaptcompiler.ParsedResource@6767ac0.,Can not extract resource from com.android.aaptcompiler.ParsedResource@27258516.). Check logs for more details.
+
+* Try:
+> Run with --stacktrace option to get the stack trace.
+> Run with --info or --debug option to get more log output.
+> Run with --scan to get full insights from a Build Scan (powered by Develocity).
+> Get more help at https://help.gradle.org.
+
+BUILD FAILED in 32s
+39 actionable tasks: 39 executed
