@@ -91,7 +91,11 @@ class ColabKeepAliveBackgroundAndroidTest {
             }
             Thread.sleep(200)
         }
-        assertNotNull("Expected active SessionService foreground notification", fgNotif)
+        val activeSummary = nm.activeNotifications.joinToString { "${it.id}:${it.notification.extras.getString(Notification.EXTRA_TITLE)}" }
+        assertNotNull(
+            "Expected active SessionService foreground notification (notifEnabled=${nm.areNotificationsEnabled()}, active=[$activeSummary])",
+            fgNotif,
+        )
         assertEquals("Colab session active (KeepAlive GPU)", fgNotif!!.extras.getString(Notification.EXTRA_TITLE))
 
         InstrumentationRegistry.getInstrumentation().runOnMainSync {

@@ -148,13 +148,7 @@ class ColabHostController(
     }
 
     fun closePopup() {
-        popupWebView?.let { p ->
-            runCatching {
-                p.stopLoading()
-                p.loadUrl("about:blank")
-                p.destroy()
-            }
-        }
+        popupWebView?.let(::destroyWebView)
         popupWebView = null
         _snapshot.update { it.copy(hasPopup = false) }
     }
@@ -191,15 +185,7 @@ class ColabHostController(
     fun stopSession() {
         closePopup()
         setKeepAlive(false)
-        mainWebView?.let { wv ->
-            runCatching {
-                wv.keepAliveActive = false
-                wv.stopLoading()
-                wv.loadUrl("about:blank")
-                (wv.parent as? android.view.ViewGroup)?.removeView(wv)
-                wv.destroy()
-            }
-        }
+        mainWebView?.let(::destroyWebView)
         mainWebView = null
         _snapshot.update {
             ColabHostUiSnapshot(multiProfileSupported = profileEngine.isMultiProfileSupported())
@@ -208,15 +194,7 @@ class ColabHostController(
 
     private fun rebuildWebViewFor(account: ColabAccount) {
         closePopup()
-        mainWebView?.let { old ->
-            runCatching {
-                old.keepAliveActive = false
-                old.stopLoading()
-                old.loadUrl("about:blank")
-                (old.parent as? android.view.ViewGroup)?.removeView(old)
-                old.destroy()
-            }
-        }
+        mainWebView?.let(::destroyWebView)
 
         val wv = ColabHostWebView(appContext)
         if (!profileEngine.isMultiProfileSupported() &&
@@ -237,6 +215,17 @@ class ColabHostController(
                 isLoading = false,
                 multiProfileSupported = profileEngine.isMultiProfileSupported(),
             )
+        }
+    }
+
+    private fun destroyWebView(wv: ColabHostWebView) {
+        runCatching {
+            wv.keepAliveActive = false
+            wv.stopLoading()
+            ColabPageObserver.uninstall(wv)
+            wv.webChromeClient = null
+            (wv.parent as? android.view.ViewGroup)?.removeView(wv)
+            wv.destroy()
         }
     }
 

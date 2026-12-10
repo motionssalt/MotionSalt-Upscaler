@@ -11,6 +11,7 @@ import android.webkit.WebViewDatabase
 import androidx.webkit.ProfileStore
 import androidx.webkit.WebViewCompat
 import androidx.webkit.WebViewFeature
+import java.util.concurrent.Executors
 
 /**
  * Manages isolated browser profiles using AndroidX WebKit ProfileStore (MULTI_PROFILE).
@@ -26,6 +27,7 @@ interface ProfileBackend {
 
 class WebKitProfileBackend(private val context: Context) : ProfileBackend {
     private val mainHandler = Handler(Looper.getMainLooper())
+    private val gcExecutor = Executors.newSingleThreadExecutor()
 
     override fun isMultiProfileSupported(): Boolean =
         runCatching { WebViewFeature.isFeatureSupported(WebViewFeature.MULTI_PROFILE) }.getOrDefault(false)
@@ -61,31 +63,49 @@ class WebKitProfileBackend(private val context: Context) : ProfileBackend {
             clearFallbackStorage()
             return true
         }
-        var dataWiped = false
         val store = runCatching { ProfileStore.getInstance() }.getOrNull() ?: return false
-        runCatching {
-            store.getProfile(profileName)?.let { profile ->
-                profile.cookieManager.removeAllCookies(null)
-                profile.cookieManager.flush()
-                profile.webStorage.deleteAllData()
-                dataWiped = true
-            }
-        }
+        val dataWiped = wipeProfileData(store, profileName)
         val deletedNow = tryDeleteProfile(store, profileName)
         if (!deletedNow && store.getProfile(profileName) != null) {
-            // A just-destroyed WebView can still hold a Chromium profile reference until the Looper turns.
-            for (delayMs in longArrayOf(50L, 250L, 600L)) {
-                mainHandler.postDelayed({ tryDeleteProfile(store, profileName) }, delayMs)
+            // A just-destroyed WebView can hold a native AwBrowserContext reference until
+            // Chromium CleanupReference runs after GC and the main looper drains.
+            for (delayMs in longArrayOf(50L, 150L, 350L, 700L, 1200L, 2000L, 3000L)) {
+                mainHandler.postDelayed({
+                    if (store.getProfile(profileName) == null) return@postDelayed
+                    if (delayMs in longArrayOf(150L, 700L, 1500L, 2000L)) {
+                        gcExecutor.execute {
+                            runCatching {
+                                Runtime.getRuntime().gc()
+                                Runtime.getRuntime().runFinalization()
+                            }
+                            mainHandler.post { tryDeleteProfile(store, profileName) }
+                        }
+                    } else {
+                        tryDeleteProfile(store, profileName)
+                    }
+                }, delayMs)
             }
         }
         return deletedNow || dataWiped
     }
 
+    private fun wipeProfileData(store: ProfileStore, profileName: String): Boolean {
+        return runCatching {
+            val profile = store.getProfile(profileName) ?: return false
+            profile.cookieManager.removeAllCookies(null)
+            profile.cookieManager.flush()
+            profile.webStorage.deleteAllData()
+            true
+        }.getOrDefault(false)
+    }
+
     private fun tryDeleteProfile(store: ProfileStore, profileName: String): Boolean {
         return try {
-            store.deleteProfile(profileName)
+            val ok = store.deleteProfile(profileName)
+            Log.i(TAG, "deleteProfile($profileName) -> $ok (remaining=${store.getAllProfileNames()})")
+            ok
         } catch (t: Throwable) {
-            Log.w("ColabProfileEngine", "Deferred deleteProfile retry for $profileName: ${t.javaClass.simpleName}: ${t.message}")
+            Log.w(TAG, "Deferred deleteProfile($profileName) threw ${t.javaClass.simpleName}: ${t.message}")
             false
         }
     }
@@ -98,6 +118,10 @@ class WebKitProfileBackend(private val context: Context) : ProfileBackend {
         }
         runCatching { WebStorage.getInstance().deleteAllData() }
         runCatching { WebViewDatabase.getInstance(context).clearHttpAuthUsernamePassword() }
+    }
+
+    companion object {
+        private const val TAG = "ColabProfileEngine"
     }
 }
 

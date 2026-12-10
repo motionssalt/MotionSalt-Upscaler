@@ -151,6 +151,15 @@ object ColabPageObserver {
         }
     }
 
+    fun uninstall(webView: WebView) {
+        val listenerSupported = runCatching {
+            WebViewFeature.isFeatureSupported(WebViewFeature.WEB_MESSAGE_LISTENER)
+        }.getOrDefault(false)
+        if (listenerSupported) {
+            runCatching { WebViewCompat.removeWebMessageListener(webView, LISTENER_NAME) }
+        }
+    }
+
     fun runFallbackScanIfAllowed(
         webView: WebView,
         currentUrl: String,

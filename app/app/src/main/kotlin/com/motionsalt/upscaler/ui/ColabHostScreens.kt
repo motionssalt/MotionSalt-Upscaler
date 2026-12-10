@@ -78,6 +78,7 @@ fun ColabHostWebViewHost(state: ColabHostState) {
                         )
                     }
                 },
+                onRelease = { view -> (view.parent as? ViewGroup)?.removeView(view) },
                 modifier = Modifier
                     .fillMaxSize()
                     .testTag("colab_host_webview"),

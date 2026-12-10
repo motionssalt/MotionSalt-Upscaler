@@ -12,6 +12,7 @@ import android.graphics.Color
 import android.os.Build
 import android.os.IBinder
 import android.os.PowerManager
+import android.util.Log
 import androidx.core.content.ContextCompat
 import com.motionsalt.core.Alert
 import com.motionsalt.core.AlertInput
@@ -58,6 +59,7 @@ class SessionService : Service() {
         SessionRepository.init(application)
         ColabHostManager.init(application)
         ensureChannels(this)
+        Log.i(TAG, "onCreate")
     }
 
     override fun onStartCommand(intent: Intent?, flags: Int, startId: Int): Int {
@@ -103,7 +105,10 @@ class SessionService : Service() {
         }
 
         SessionRepository.restore()
-        val first = NotificationModel.from(snapshotWithColab(SessionRepository.state.value, ColabHostManager.state.value))
+        val s = SessionRepository.state.value
+        val ch = ColabHostManager.state.value
+        val first = NotificationModel.from(snapshotWithColab(s, ch))
+        Log.i(TAG, "onStartCommand action=${intent?.action} colabActive=${ch.isSessionActive} phase=${s.phase} notifEnabled=${manager.areNotificationsEnabled()}")
         enterForeground(build(first))
         if (render == null) render = scope.launch { loop() }
         return START_STICKY
@@ -121,7 +126,8 @@ class SessionService : Service() {
                 val model = NotificationModel.from(snapshotWithColab(s, ch))
                 if (s.finishedJobId != null) SessionRepository.ackFinished()
                 wakeIf(s.activeJob?.state == "running")
-                manager.notify(ID, build(model))
+                val n = build(model)
+                if (!foreground) enterForeground(n) else manager.notify(ID, n)
             } else {
                 when (s.phase) {
                     Phase.Ended -> shutDown()
@@ -166,6 +172,9 @@ class SessionService : Service() {
             if (Build.VERSION.SDK_INT >= 34) startForeground(ID, n, ServiceInfo.FOREGROUND_SERVICE_TYPE_SPECIAL_USE)
             else startForeground(ID, n)
             foreground = true
+            Log.i(TAG, "enterForeground ok id=$ID")
+        }.onFailure { t ->
+            Log.e(TAG, "enterForeground failed: ${t.javaClass.simpleName}: ${t.message}", t)
         }
     }
 
@@ -268,6 +277,7 @@ class SessionService : Service() {
     }
 
     private fun shutDown() {
+        Log.i(TAG, "shutDown foreground=$foreground")
         wakeIf(false)
         if (foreground) {
             stopForeground(STOP_FOREGROUND_REMOVE)
@@ -281,12 +291,17 @@ class SessionService : Service() {
     }
 
     override fun onDestroy() {
+        Log.i(TAG, "onDestroy")
+        render?.cancel()
+        render = null
+        foreground = false
         scope.cancel()
         wakeIf(false)
         super.onDestroy()
     }
 
     companion object {
+        private const val TAG = "SessionService"
         const val ID = 410
         const val ID_ALERT_BASE = 420
         const val ID_COLAB_DISCONNECT_ALERT = 499
@@ -350,6 +365,7 @@ class SessionService : Service() {
 
         fun start(ctx: Context) {
             runCatching { ContextCompat.startForegroundService(ctx, Intent(ctx, SessionService::class.java)) }
+                .onFailure { t -> Log.e(TAG, "startForegroundService failed: ${t.javaClass.simpleName}: ${t.message}", t) }
         }
 
         fun stop(ctx: Context) {

@@ -83,7 +83,7 @@ class ColabProfileIsolationAndroidTest {
         runOnMainSync { ColabHostManager.removeAccount(alpha.id) }
         awaitProfileAbsent(alpha.profileName)
         val remainingProfiles = runOnMainSyncResult { ProfileStore.getInstance().getAllProfileNames() }
-        assertFalse(remainingProfiles.contains(alpha.profileName))
+        assertFalse("Expected ${alpha.profileName} to be deleted, remaining=$remainingProfiles", remainingProfiles.contains(alpha.profileName))
         assertTrue(remainingProfiles.contains(beta.profileName))
 
         runOnMainSync { ColabHostManager.openColab(beta, "${server.baseOrigin}/profile-test") }
@@ -98,7 +98,7 @@ class ColabProfileIsolationAndroidTest {
     }
 
     private fun awaitProfileAbsent(profileName: String) {
-        val deadline = System.currentTimeMillis() + 3_000
+        val deadline = System.currentTimeMillis() + 6_000
         while (System.currentTimeMillis() < deadline) {
             val names = runOnMainSyncResult { ProfileStore.getInstance().getAllProfileNames() }
             if (!names.contains(profileName)) return
