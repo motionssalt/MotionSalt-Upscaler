@@ -1,0 +1,79 @@
+name: keepalive-load
+# K1 proof: a real ipykernel in a Docker container limited like free Colab runs the production keep-alive
+# loop while setup-like and job-like load saturates it. `before` = tag notebook-stable-2026-12-10-4.
+on:
+  workflow_dispatch:
+    inputs:
+      seconds:
+        description: loaded seconds per run
+        default: '330'
+  push:
+    branches: [fix/keepalive-round]
+    paths: ['scripts/keepalive_load/**', '.github/workflows/keepalive-load.yml', 'backend/msu/colab.py', 'backend/msu/keepalive.py', 'backend/msu/priority.py']
+permissions:
+  contents: write
+concurrency:
+  group: keepalive-load-${{ github.ref }}
+  cancel-in-progress: true
+jobs:
+  load:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 25
+    strategy:
+      fail-fast: false
+      matrix:
+        mode: [before, after]
+        cpu: [cpuset, quota]
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/checkout@v4
+        with:
+          ref: notebook-stable-2026-12-10-4
+          path: before
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - name: Driver dependencies (host)
+        run: python -m pip install jupyter_client ipykernel pyzmq requests
+      - name: Build the Colab-like image
+        run: docker build -t msu-keepalive-test scripts/keepalive_load
+      - name: Run the load test
+        run: |
+          set -o pipefail
+          backend=${{ matrix.mode == 'before' && 'before/backend' || 'backend' }}
+          taskset -c 2,3 python scripts/keepalive_load/driver.py --mode ${{ matrix.mode }} --cpu ${{ matrix.cpu }} \
+            --seconds ${{ github.event.inputs.seconds || '330' }} --backend "$backend" --out "$RUNNER_TEMP/result" 2>&1 | tee "$RUNNER_TEMP/driver.log"
+      - name: Keep the result
+        if: always()
+        run: |
+          mkdir -p out && cp "$RUNNER_TEMP/result.json" out/${{ matrix.mode }}-${{ matrix.cpu }}.json || true
+          cp "$RUNNER_TEMP/driver.log" out/${{ matrix.mode }}-${{ matrix.cpu }}.log || true
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: kal-${{ matrix.mode }}-${{ matrix.cpu }}
+          path: out/
+  report:
+    needs: load
+    if: always()
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/download-artifact@v4
+        with:
+          pattern: kal-*
+          path: results
+          merge-multiple: true
+      - name: Merge and apply thresholds
+        run: python scripts/keepalive_load/report.py results report.md
+      - name: Publish report to ci-logs
+        if: always()
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: test ! -f report.md || bash scripts/ci_publish_log.sh "keepalive-load-${GITHUB_RUN_ID}" report.md
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: keepalive-report
+          path: report.md
