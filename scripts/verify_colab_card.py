@@ -104,7 +104,7 @@ def main():
                     expect(section.get_by_role('button', name='Copy code')).to_be_visible(timeout=3000)
                     section.get_by_role('button', name='Copy code').click()
                     expect(section.get_by_role('status')).to_have_text('Code selected. Use Copy in your browser.')
-                    assert section.locator('input').evaluate('i => i.selectionStart===0&&i.selectionEnd===i.value.length')
+                    assert section.locator('input[type=text]').evaluate('i => i.selectionStart===0&&i.selectionEnd===i.value.length')
                 if name == 'failed':
                     expect(section.locator('.msu-error')).to_contain_text('Cloudflare refused to open a tunnel')
                     expect(section.get_by_text('Likely reason').first).to_be_visible()
