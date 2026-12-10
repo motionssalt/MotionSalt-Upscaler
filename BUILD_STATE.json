@@ -696,5 +696,85 @@
     },
     "last_updated": "2026-12-10T16:55:18Z",
     "last_session_note": "Merged feat/colab-host -> main (52a28e4); backend-tests (48598006367) and android-build-release (48598006358) passed; signed release app-v1.2.95 published with unchanged SHA-256 fingerprint (+132.6 KiB per ABI)."
+  },
+  "fix_round_5": {
+    "status": "in_progress",
+    "branch": "feat/fix-round-5",
+    "rollback_tags": [
+      "notebook-stable-2026-12-10-5",
+      "app-stable-2026-12-10-5"
+    ],
+    "queue": [
+      {
+        "id": "F0",
+        "title": "Preparation",
+        "status": "done",
+        "notes": "Saved branding/icon-main.png and branding/icon-themed-source.png unchanged; tagged main as notebook-stable-2026-12-10-5 and app-stable-2026-12-10-5; created feat/fix-round-5; saved redacted prompt to docs/FIX_ROUND_5_PROMPT.md; read BUILD_STATE.json, FINDINGS.md, API.md, ARCHITECTURE.md, TROUBLESHOOTING.md."
+      },
+      {
+        "id": "F1",
+        "title": "Google sign-in flow",
+        "status": "pending",
+        "notes": ""
+      },
+      {
+        "id": "F2",
+        "title": "Storage",
+        "status": "pending",
+        "notes": ""
+      },
+      {
+        "id": "F3",
+        "title": "Connect screen",
+        "status": "pending",
+        "notes": ""
+      },
+      {
+        "id": "F4",
+        "title": "Uploads",
+        "status": "pending",
+        "notes": ""
+      },
+      {
+        "id": "F5",
+        "title": "One confirmed Stop",
+        "status": "pending",
+        "notes": ""
+      },
+      {
+        "id": "F6",
+        "title": "Preset export and import",
+        "status": "pending",
+        "notes": ""
+      },
+      {
+        "id": "F7",
+        "title": "New app icon",
+        "status": "pending",
+        "notes": ""
+      },
+      {
+        "id": "F8",
+        "title": "Docs, tests, release",
+        "status": "pending",
+        "notes": ""
+      }
+    ],
+    "decisions": [],
+    "known_issues": [],
+    "next_steps": [
+      "Read ColabHost and app sources, then implement F1 (Google sign-in flow)."
+    ],
+    "deployment": {
+      "release_tag": "pending",
+      "secrets_expected": [
+        "ANDROID_KEYSTORE_BASE64",
+        "ANDROID_KEYSTORE_PASSWORD",
+        "ANDROID_KEY_ALIAS",
+        "ANDROID_KEY_PASSWORD"
+      ]
+    },
+    "last_updated": "2026-12-10T19:55:00Z",
+    "last_session_note": "F0 complete on feat/fix-round-5; branding icons saved, tags pushed, ready for F1."
   }
 }

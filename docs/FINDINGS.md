@@ -668,3 +668,10 @@ fix/tunnel-survival merged to main (8bd6aaa). Main: backend-tests 48491036600, w
   - `armeabi-v7a`: `13,900,957` bytes (`+135,733` bytes / `+132.6 KiB` vs `1.2.77`)
   - `x86_64`: `13,903,832` bytes (`+135,733` bytes / `+132.6 KiB` vs `1.2.77`)
   - Signing certificate SHA-256: `b80aedd1413f8675be84b3c76d78cb7f93207585df98a21dcc7215d4923e7029` (matches `app-v1.2.77`).
+
+## 2026-12-10T19:55Z Fix Round 5 started (F0)
+
+- Saved `branding/icon-main.png` (1254x1254 RGB) and `branding/icon-themed-source.png` (1254x1254 RGBA) unchanged from task attachments.
+- Tagged `main` (`52a28e4`) as `notebook-stable-2026-12-10-5` and `app-stable-2026-12-10-5` before creating branch `feat/fix-round-5`.
+- Copied redacted task prompt to `docs/FIX_ROUND_5_PROMPT.md`.
+- Verified GitHub API connectivity (`GET /repos/motionssalt/MotionSalt-Upscaler` -> HTTP 200) and `host-frontend/index.html` present.
