@@ -207,6 +207,16 @@ object ColabHostManager {
     val isWifiLockHeld: Boolean
         get() = initialized && controller.isWifiLockHeld
 
+    /** Shows the active Colab browser, or starts Colab with the chosen account / prompts for one. */
+    fun openColabOrShowBrowser() {
+        if (!initialized) return
+        if (_state.value.isSessionActive) {
+            showBrowser()
+        } else {
+            openColabSelectedOrPrompt()
+        }
+    }
+
     /** Opens Colab directly with the chosen account, or opens the account picker if none is saved. */
     fun openColabSelectedOrPrompt() {
         if (!initialized) return

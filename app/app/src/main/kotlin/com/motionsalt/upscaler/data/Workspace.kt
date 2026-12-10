@@ -1,11 +1,19 @@
 package com.motionsalt.upscaler.data
 
+import android.content.Context
+import android.net.Uri
+import android.provider.OpenableColumns
 import com.motionsalt.core.Capabilities
+import com.motionsalt.core.ColabFilesListing
+import com.motionsalt.core.DEFAULT_UPLOAD_MAX_BYTES
 import com.motionsalt.core.Job
 import com.motionsalt.core.PreviewFlow
 import com.motionsalt.core.PreviewState
 import com.motionsalt.core.Settings
 import com.motionsalt.core.Source
+import com.motionsalt.core.UploadPolicy
+import com.motionsalt.core.UploadSizeCheck
+import java.io.InputStream
 import com.motionsalt.upscaler.Api
 import com.motionsalt.upscaler.ApiFailure
 import com.motionsalt.upscaler.AppBackend
@@ -35,6 +43,14 @@ data class WorkState(
     val source: Source? = null,
     val sourceBusy: Boolean = false,
     val sourceError: String? = null,
+    val uploading: Boolean = false,
+    val uploadName: String? = null,
+    val uploadSent: Long = 0L,
+    val uploadTotal: Long? = null,
+    val uploadTooLarge: Boolean = false,
+    val uploadTooLargeBytes: Long? = null,
+    val uploadMaxBytes: Long = DEFAULT_UPLOAD_MAX_BYTES,
+    val colabFiles: Loadable<ColabFilesListing>? = null,
     val t: Double = 0.0,
     val frame: ByteArray? = null,
     val frameLoading: Boolean = false,
@@ -63,7 +79,9 @@ object Workspace {
 
     fun reset() { sourceJob?.cancel(); frameJob?.cancel(); previewJob?.cancel(); _state.value = WorkState() }
 
-    fun setUrl(v: String) { _state.update { it.copy(url = v, sourceError = null) } }
+    fun setUrl(v: String) { _state.update { it.copy(url = v, sourceError = null, uploadTooLarge = false) } }
+
+    fun dismissUploadTooLarge() { _state.update { it.copy(uploadTooLarge = false, uploadTooLargeBytes = null) } }
 
     fun loadCaps() {
         val p = pair() ?: return
@@ -123,8 +141,173 @@ object Workspace {
     fun clearSource() {
         val p = pair(); val id = _state.value.source?.id
         sourceJob?.cancel(); frameJob?.cancel(); previewJob?.cancel()
-        _state.update { it.copy(source = null, sourceBusy = false, sourceError = null, frame = null, preview = PreviewState.Idle, t = 0.0) }
+        _state.update {
+            it.copy(
+                source = null, sourceBusy = false, sourceError = null,
+                uploading = false, uploadName = null, uploadSent = 0L, uploadTotal = null,
+                uploadTooLarge = false, uploadTooLargeBytes = null,
+                frame = null, preview = PreviewState.Idle, t = 0.0,
+            )
+        }
         if (p != null && id != null) scope.launch { runCatching { Api.call(p, "/sources/$id", "DELETE") } }
+    }
+
+    fun uploadFromUri(context: Context, uri: Uri) {
+        val appCtx = context.applicationContext
+        sourceJob?.cancel(); frameJob?.cancel(); previewJob?.cancel()
+        sourceJob = scope.launch {
+            val info = kotlinx.coroutines.withContext(Dispatchers.IO) { resolvePickedFile(appCtx, uri) }
+            if (info == null) {
+                _state.update { it.copy(sourceBusy = false, uploading = false, sourceError = "Could not read that file.") }
+                return@launch
+            }
+            startUpload(info.name, info.sizeBytes, info.mime) {
+                appCtx.contentResolver.openInputStream(uri) ?: throw ApiFailure("Could not open that file.")
+            }
+        }
+    }
+
+    internal fun uploadPickedForTest(
+        name: String,
+        sizeBytes: Long?,
+        mime: String?,
+        openStream: () -> InputStream,
+    ) {
+        sourceJob?.cancel(); frameJob?.cancel(); previewJob?.cancel()
+        sourceJob = scope.launch { startUpload(name, sizeBytes, mime, openStream) }
+    }
+
+    private suspend fun startUpload(
+        name: String,
+        sizeBytes: Long?,
+        mime: String?,
+        openStream: () -> InputStream,
+    ) {
+        val p = pair() ?: return
+        val caps = (_state.value.caps as? Loadable.Ready)?.value
+        val maxBytes = UploadPolicy.effectiveMaxBytes(caps)
+        when (val check = UploadPolicy.checkSize(sizeBytes, maxBytes)) {
+            is UploadSizeCheck.TooLarge -> {
+                _state.update {
+                    it.copy(
+                        sourceBusy = false, uploading = false, source = null, sourceError = null,
+                        uploadTooLarge = true, uploadTooLargeBytes = check.sizeBytes, uploadMaxBytes = check.maxBytes,
+                        frame = null, preview = PreviewState.Idle, t = 0.0,
+                    )
+                }
+                return
+            }
+            UploadSizeCheck.Allowed -> Unit
+        }
+        _state.update {
+            it.copy(
+                sourceBusy = true, uploading = true, uploadName = name,
+                uploadSent = 0L, uploadTotal = sizeBytes, uploadTooLarge = false, uploadTooLargeBytes = null,
+                uploadMaxBytes = maxBytes, sourceError = null, source = null,
+                frame = null, preview = PreviewState.Idle, t = 0.0,
+            )
+        }
+        try {
+            val ready = Api.uploadSource(p, name, sizeBytes, mime, openStream) { sent, total ->
+                _state.update { st -> st.copy(uploadSent = sent, uploadTotal = total) }
+            }
+            _state.update {
+                it.copy(
+                    source = ready, sourceBusy = false, uploading = false,
+                    uploadName = null, uploadSent = 0L, uploadTotal = null,
+                )
+            }
+            if (ready.state == "ready") loadFrame(0.0)
+        } catch (e: CancellationException) {
+            throw e
+        } catch (e: ApiFailure) {
+            _state.update {
+                it.copy(
+                    sourceBusy = false, uploading = false, uploadName = null, uploadSent = 0L, uploadTotal = null,
+                    source = null,
+                    uploadTooLarge = e.tooLarge,
+                    uploadTooLargeBytes = if (e.tooLarge) sizeBytes else null,
+                    uploadMaxBytes = maxBytes,
+                    sourceError = if (e.tooLarge) null else e.message,
+                )
+            }
+        }
+    }
+
+    fun loadColabFiles() {
+        val p = pair() ?: return
+        _state.update { it.copy(colabFiles = Loadable.Loading) }
+        scope.launch {
+            try {
+                val listing = Api.listColabFiles(p)
+                _state.update { it.copy(colabFiles = Loadable.Ready(listing)) }
+            } catch (e: CancellationException) {
+                throw e
+            } catch (e: ApiFailure) {
+                _state.update { it.copy(colabFiles = Loadable.Failed(e.message.orEmpty())) }
+            }
+        }
+    }
+
+    fun pickColabFile(name: String) {
+        val p = pair() ?: return
+        sourceJob?.cancel(); frameJob?.cancel(); previewJob?.cancel()
+        _state.update {
+            it.copy(
+                sourceBusy = true, uploading = false, uploadTooLarge = false,
+                sourceError = null, source = null, frame = null, preview = PreviewState.Idle, t = 0.0,
+            )
+        }
+        sourceJob = scope.launch {
+            try {
+                var s = Api.addLocalSource(p, name)
+                _state.update { it.copy(source = s) }
+                var misses = 0
+                while (s.state != "ready" && s.state != "failed") {
+                    delay(600)
+                    s = try { Source.parse(Api.call(p, "/sources/${s.id}")).also { misses = 0 } } catch (e: ApiFailure) { if (++misses > 6) throw e else s }
+                    _state.update { it.copy(source = s) }
+                }
+                if (s.state == "failed") _state.update { it.copy(sourceBusy = false, sourceError = s.error ?: "Could not read that file from Colab.", source = null) }
+                else { _state.update { it.copy(sourceBusy = false) }; loadFrame(0.0) }
+            } catch (e: CancellationException) {
+                throw e
+            } catch (e: ApiFailure) {
+                _state.update { it.copy(sourceBusy = false, sourceError = e.message, source = null) }
+            }
+        }
+    }
+
+    fun deleteColabFile(name: String) {
+        val p = pair() ?: return
+        scope.launch {
+            runCatching { Api.deleteColabFile(p, name) }
+            loadColabFiles()
+        }
+    }
+
+    private data class PickedFile(val name: String, val sizeBytes: Long?, val mime: String?)
+
+    private fun resolvePickedFile(context: Context, uri: Uri): PickedFile? {
+        val cr = context.contentResolver
+        var name: String? = null
+        var size: Long? = null
+        runCatching {
+            cr.query(uri, arrayOf(OpenableColumns.DISPLAY_NAME, OpenableColumns.SIZE), null, null, null)?.use { c ->
+                if (c.moveToFirst()) {
+                    val ni = c.getColumnIndex(OpenableColumns.DISPLAY_NAME)
+                    val si = c.getColumnIndex(OpenableColumns.SIZE)
+                    if (ni >= 0 && !c.isNull(ni)) name = c.getString(ni)
+                    if (si >= 0 && !c.isNull(si)) size = c.getLong(si).takeIf { it >= 0L }
+                }
+            }
+        }
+        if (size == null) {
+            runCatching { cr.openAssetFileDescriptor(uri, "r")?.use { fd -> size = fd.length.takeIf { it >= 0L } } }
+        }
+        val cleanName = (name?.takeIf { it.isNotBlank() } ?: uri.lastPathSegment?.substringAfterLast('/') ?: "video.mp4").trim()
+        val mime = runCatching { cr.getType(uri) }.getOrNull()
+        return PickedFile(cleanName, size, mime)
     }
 
     /** Frame thumbnail at [t]; a newer request cancels the previous one so dragging the scrubber never queues. */

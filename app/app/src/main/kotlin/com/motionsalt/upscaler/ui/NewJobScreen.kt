@@ -2,6 +2,9 @@
 
 package com.motionsalt.upscaler.ui
 
+import android.net.Uri
+import androidx.activity.compose.rememberLauncherForActivityResult
+import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.animation.animateContentSize
 import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
@@ -47,6 +50,11 @@ class NewJobActions(
     val onPreview: () -> Unit, val onClosePreview: () -> Unit, val onParam: (String, Any) -> Unit, val onResetParams: () -> Unit,
     val onRetryCaps: () -> Unit, val onSavePreset: (String) -> Unit, val onApplyPreset: (String) -> Unit, val onRenamePreset: (String, String) -> Unit,
     val onDeletePreset: (String) -> Unit, val onStart: () -> Unit, val onOpenSetup: () -> Unit,
+    val onUploadUri: (Uri) -> Unit = {},
+    val onOpenColabBrowser: () -> Unit = {},
+    val onLoadColabFiles: () -> Unit = {},
+    val onPickColabFile: (String) -> Unit = {},
+    val onDeleteColabFile: (String) -> Unit = {},
 )
 
 @Composable
@@ -69,6 +77,14 @@ fun NewJobScreen(w: WorkState, setupDone: Boolean, a: NewJobActions) {
 @Composable
 private fun SourceCard(w: WorkState, a: NewJobActions) {
     val ctx = LocalContext.current
+    val caps = (w.caps as? Loadable.Ready)?.value
+    val supportsUpload = caps?.uploadSupported == true
+    val supportsFolder = caps?.localFilesSupported == true
+    var showFolderSheet by remember { mutableStateOf(false) }
+    val picker = rememberLauncherForActivityResult(ActivityResultContracts.OpenDocument()) { uri ->
+        if (uri != null) a.onUploadUri(uri)
+    }
+
     MsCard {
         CardTitle(stringResource(R.string.job_source_title))
         FieldCard(
@@ -78,26 +94,195 @@ private fun SourceCard(w: WorkState, a: NewJobActions) {
         )
         val s = w.source
         if (s == null && !w.sourceBusy) Text(stringResource(R.string.job_link_note), style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
-        if (w.sourceBusy || s != null) SourceStatus(s, w.sourceBusy)
+        if (w.sourceBusy || s != null) SourceStatus(w, s, w.sourceBusy)
+        if (w.uploadTooLarge) {
+            Column(
+                modifier = Modifier.fillMaxWidth().testTag("upload_too_large_notice"),
+                verticalArrangement = Arrangement.spacedBy(8.dp),
+            ) {
+                InfoRow(stringResource(R.string.job_upload_too_large), icon = MsIcons.Error, tone = Tone.Warning)
+                MsButton(
+                    stringResource(R.string.job_open_colab_browser),
+                    a.onOpenColabBrowser,
+                    Modifier.fillMaxWidth().testTag("open_colab_for_upload_btn"),
+                    style = BtnStyle.Tonal,
+                    icon = MsIcons.OpenInNew,
+                )
+            }
+        }
         Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-            MsButton(stringResource(R.string.job_load), a.onLoad, Modifier.weight(1f).testTag("load_source"), icon = MsIcons.ArrowDownward, loading = w.sourceBusy, loadingText = stringResource(R.string.job_loading), enabled = w.url.isNotBlank())
+            MsButton(stringResource(R.string.job_load), a.onLoad, Modifier.weight(1f).testTag("load_source"), icon = MsIcons.ArrowDownward, loading = w.sourceBusy && !w.uploading, loadingText = stringResource(R.string.job_loading), enabled = w.url.isNotBlank() && !w.sourceBusy)
             if (w.sourceBusy) MsButton(stringResource(R.string.job_cancel_source), a.onClearSource, style = BtnStyle.Text)
             else if (s != null) MsButton(stringResource(R.string.job_change_source), a.onClearSource, style = BtnStyle.Text)
+        }
+        if ((supportsUpload || supportsFolder) && !w.sourceBusy) {
+            HorizontalDivider(color = MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.4f))
+            Text(stringResource(R.string.job_direct_input_title), style = MaterialTheme.typography.labelLarge, color = MaterialTheme.colorScheme.onSurfaceVariant)
+            Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                if (supportsUpload) {
+                    MsButton(
+                        stringResource(R.string.job_upload_video),
+                        { picker.launch(arrayOf("video/*", "image/*")) },
+                        Modifier.weight(1f).testTag("upload_video_btn"),
+                        style = BtnStyle.Tonal,
+                        icon = MsIcons.Upload,
+                    )
+                }
+                if (supportsFolder) {
+                    MsButton(
+                        stringResource(R.string.job_colab_folder),
+                        { showFolderSheet = true; a.onLoadColabFiles() },
+                        Modifier.weight(1f).testTag("pick_colab_folder_btn"),
+                        style = BtnStyle.Tonal,
+                        icon = MsIcons.Folder,
+                    )
+                }
+            }
+            if (supportsUpload) {
+                Text(
+                    stringResource(R.string.job_upload_limit_hint, Fmt.bytes(caps!!.uploadMaxBytes)),
+                    style = MaterialTheme.typography.bodySmall,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                )
+            }
+        }
+    }
+
+    if (showFolderSheet) {
+        ColabFolderSheet(
+            w = w,
+            folderFallback = caps?.localFolderName ?: "MotionSalt_Input",
+            onDismiss = { showFolderSheet = false },
+            onRefresh = a.onLoadColabFiles,
+            onOpenColab = { showFolderSheet = false; a.onOpenColabBrowser() },
+            onPick = { name -> showFolderSheet = false; a.onPickColabFile(name) },
+            onDelete = a.onDeleteColabFile,
+        )
+    }
+}
+
+@Composable
+private fun ColabFolderSheet(
+    w: WorkState,
+    folderFallback: String,
+    onDismiss: () -> Unit,
+    onRefresh: () -> Unit,
+    onOpenColab: () -> Unit,
+    onPick: (String) -> Unit,
+    onDelete: (String) -> Unit,
+) {
+    val listing = (w.colabFiles as? Loadable.Ready)?.value
+    val folderName = listing?.folder ?: folderFallback
+    MsSheet(onDismiss, stringResource(R.string.colab_folder_title, folderName)) {
+        Text(
+            stringResource(R.string.colab_folder_hint, folderName),
+            style = MaterialTheme.typography.bodySmall,
+            color = MaterialTheme.colorScheme.onSurfaceVariant,
+        )
+        Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+            MsButton(
+                stringResource(R.string.job_open_colab_browser),
+                onOpenColab,
+                Modifier.weight(1f).testTag("colab_folder_open_browser_btn"),
+                style = BtnStyle.Tonal,
+                icon = MsIcons.OpenInNew,
+            )
+            MsButton(
+                stringResource(R.string.colab_folder_refresh),
+                onRefresh,
+                Modifier.testTag("colab_folder_refresh_btn"),
+                style = BtnStyle.Text,
+                icon = MsIcons.Refresh,
+                loading = w.colabFiles is Loadable.Loading,
+            )
+        }
+        when (val state = w.colabFiles) {
+            null, Loadable.Loading -> {
+                SkeletonCard(lines = 2)
+            }
+            is Loadable.Failed -> {
+                StateBlock(
+                    MsIcons.Error,
+                    stringResource(R.string.colab_folder_load_failed),
+                    state.message,
+                    tone = Tone.Warning,
+                    primary = stringResource(R.string.colab_folder_refresh) to onRefresh,
+                )
+            }
+            is Loadable.Ready -> {
+                val data = state.value
+                Text(
+                    stringResource(R.string.colab_folder_disk_free, "%.1f".format(java.util.Locale.US, data.diskFreeGb)),
+                    style = MaterialTheme.typography.labelMedium,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                    modifier = Modifier.testTag("colab_folder_disk_free"),
+                )
+                if (data.files.isEmpty()) {
+                    InfoRow(stringResource(R.string.colab_folder_empty, data.folder), tone = Tone.Info)
+                } else {
+                    data.files.forEach { file ->
+                        Surface(
+                            color = MaterialTheme.colorScheme.surfaceContainerHigh,
+                            shape = MaterialTheme.shapes.medium,
+                            modifier = Modifier.fillMaxWidth().testTag("colab_folder_item_${file.name}"),
+                        ) {
+                            Row(
+                                modifier = Modifier.fillMaxWidth().padding(horizontal = 12.dp, vertical = 10.dp),
+                                verticalAlignment = Alignment.CenterVertically,
+                                horizontalArrangement = Arrangement.spacedBy(8.dp),
+                            ) {
+                                Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(2.dp)) {
+                                    Text(file.name, style = MaterialTheme.typography.titleSmall, maxLines = 1)
+                                    Text(
+                                        if (!file.settled) stringResource(R.string.colab_folder_settling) else Fmt.bytes(file.sizeBytes),
+                                        style = MaterialTheme.typography.bodySmall,
+                                        color = if (!file.settled) MaterialTheme.colorScheme.tertiary else MaterialTheme.colorScheme.onSurfaceVariant,
+                                    )
+                                }
+                                if (file.inUse) {
+                                    StatusPill(stringResource(R.string.colab_folder_in_use), Tone.Info)
+                                } else {
+                                    MsButton(
+                                        stringResource(R.string.colab_folder_pick),
+                                        { onPick(file.name) },
+                                        Modifier.testTag("colab_folder_pick_${file.name}"),
+                                        style = BtnStyle.Tonal,
+                                        enabled = file.settled,
+                                    )
+                                    MsIconButton(Icons.Rounded.Delete, stringResource(R.string.colab_folder_delete), { onDelete(file.name) })
+                                }
+                            }
+                        }
+                    }
+                }
+            }
         }
     }
 }
 
 @Composable
-private fun SourceStatus(s: Source?, busy: Boolean) {
-    val label = when (s?.state) {
-        "downloading" -> R.string.src_downloading; "probing" -> R.string.src_probing; "ready" -> R.string.src_ready; "failed" -> R.string.src_failed; else -> R.string.src_queued
+private fun SourceStatus(w: WorkState, s: Source?, busy: Boolean) {
+    val label = when {
+        w.uploading -> R.string.src_uploading
+        s?.state == "downloading" -> R.string.src_downloading
+        s?.state == "probing" -> R.string.src_probing
+        s?.state == "ready" -> R.string.src_ready
+        s?.state == "failed" -> R.string.src_failed
+        else -> R.string.src_queued
     }
     Column(Modifier.animateContentSize(), verticalArrangement = Arrangement.spacedBy(8.dp)) {
         Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-            Text(s?.filename ?: stringResource(label), Modifier.weight(1f), style = MaterialTheme.typography.titleSmall, maxLines = 1)
+            Text(w.uploadName ?: s?.filename ?: stringResource(label), Modifier.weight(1f), style = MaterialTheme.typography.titleSmall, maxLines = 1)
             if (s?.state == "ready") StatusPill(stringResource(R.string.src_ready), Tone.Success)
         }
-        if (busy && s?.state != "ready") {
+        if (w.uploading) {
+            val total = w.uploadTotal?.takeIf { it > 0L }
+            val frac = total?.let { (w.uploadSent.toDouble() / it.toDouble()).toFloat().coerceIn(0f, 1f) }
+            MsProgress(frac)
+            val line = if (total != null) "${stringResource(R.string.src_uploading)} · ${Fmt.bytes(w.uploadSent)} / ${Fmt.bytes(total)}"
+            else "${stringResource(R.string.src_uploading)} · ${Fmt.bytes(w.uploadSent)}"
+            Text(line, style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+        } else if (busy && s?.state != "ready") {
             MsProgress(if (s?.state == "downloading") s.pct?.let { (it / 100).toFloat() } else null)
             val line = listOfNotNull(stringResource(label), s?.pct?.takeIf { s.state == "downloading" }?.let { "${it.toInt()}%" }, Fmt.speed(s?.speedBps), s?.etaS?.let { Fmt.eta(it) }).joinToString(" · ")
             Text(line, style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)

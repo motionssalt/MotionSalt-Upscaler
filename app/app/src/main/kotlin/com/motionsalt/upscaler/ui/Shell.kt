@@ -411,12 +411,30 @@ fun ComingSoon(name: String) {
 @Composable
 private fun NewJobHost(vm: AppViewModel, s: SessionState) {
     val w by Workspace.state.collectAsStateWithLifecycle()
+    val ctx = androidx.compose.ui.platform.LocalContext.current
     LaunchedEffect(Unit) { Workspace.loadCaps() }
     val actions = remember {
         NewJobActions(
-            Workspace::setUrl, Workspace::loadSource, Workspace::clearSource, Workspace::loadFrame, Workspace::preview, Workspace::clearPreview,
-            Workspace::setParam, Workspace::resetParams, Workspace::retryCaps, Workspace::savePreset, Workspace::applyPreset, Workspace::renamePreset,
-            Workspace::deletePreset, { Workspace.startJob { id -> if (id != null) vm.push(Push.JobDetail(id)) } }, { vm.push(Push.Setup) },
+            onUrl = Workspace::setUrl,
+            onLoad = Workspace::loadSource,
+            onClearSource = Workspace::clearSource,
+            onFrame = Workspace::loadFrame,
+            onPreview = Workspace::preview,
+            onClosePreview = Workspace::clearPreview,
+            onParam = Workspace::setParam,
+            onResetParams = Workspace::resetParams,
+            onRetryCaps = Workspace::retryCaps,
+            onSavePreset = Workspace::savePreset,
+            onApplyPreset = Workspace::applyPreset,
+            onRenamePreset = Workspace::renamePreset,
+            onDeletePreset = Workspace::deletePreset,
+            onStart = { Workspace.startJob { id -> if (id != null) vm.push(Push.JobDetail(id)) } },
+            onOpenSetup = { vm.push(Push.Setup) },
+            onUploadUri = { uri -> Workspace.uploadFromUri(ctx, uri) },
+            onOpenColabBrowser = com.motionsalt.upscaler.colab.ColabHostManager::openColabOrShowBrowser,
+            onLoadColabFiles = Workspace::loadColabFiles,
+            onPickColabFile = Workspace::pickColabFile,
+            onDeleteColabFile = Workspace::deleteColabFile,
         )
     }
     NewJobScreen(w, s.health?.setupState == "done", actions)

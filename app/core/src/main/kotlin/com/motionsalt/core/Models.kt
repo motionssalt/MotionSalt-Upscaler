@@ -64,9 +64,11 @@ data class SetupStatus(val state: String, val percent: Int, val currentStep: Str
 }
 
 data class SourceMeta(val kind: String, val width: Int?, val height: Int?, val fps: Double?, val durationS: Double?, val codec: String?, val sizeBytes: Long?, val hasAudio: Boolean, val frames: Int?)
+const val DEFAULT_UPLOAD_MAX_BYTES: Long = 200L * 1024L * 1024L
+
 data class Source(
     val id: String, val url: String, val state: String, val pct: Double?, val bytes: Long?, val total: Long?, val speedBps: Double?, val etaS: Double?,
-    val error: String?, val filename: String?, val meta: SourceMeta?,
+    val error: String?, val filename: String?, val meta: SourceMeta?, val origin: String? = null,
 ) {
     companion object {
         fun parse(r: JSONObject): Source {
@@ -75,6 +77,7 @@ data class Source(
                 r.s("id").orEmpty(), r.s("url").orEmpty(), r.s("state") ?: "queued", p?.d("pct"), p?.l("bytes"), p?.l("total"), p?.d("speed_bps"), p?.d("eta_s"),
                 r.o("error")?.s("message"), r.s("filename"),
                 m?.let { SourceMeta(it.s("kind") ?: "video", it.i("width"), it.i("height"), it.d("fps"), it.d("duration_s"), it.s("codec"), it.l("size_bytes"), it.optBoolean("has_audio", false), it.i("nb_frames")) },
+                r.s("origin"),
             )
         }
     }
@@ -125,7 +128,18 @@ data class Control(
     val min: Double?, val max: Double?, val step: Double?, val help: String?, val appliesTo: String, val preview: String, val enabledWhen: JSONObject?, val visibleWhen: JSONObject?,
 )
 data class SettingGroupDef(val id: String, val title: String)
-data class Capabilities(val groups: List<SettingGroupDef>, val controls: List<Control>, val presets: List<JSONObject>, val pauseSupported: Boolean, val schema: JSONObject) {
+data class Capabilities(
+    val groups: List<SettingGroupDef>,
+    val controls: List<Control>,
+    val presets: List<JSONObject>,
+    val pauseSupported: Boolean,
+    val schema: JSONObject,
+    val uploadSupported: Boolean = false,
+    val localFilesSupported: Boolean = false,
+    val stopSupported: Boolean = false,
+    val uploadMaxBytes: Long = DEFAULT_UPLOAD_MAX_BYTES,
+    val localFolderName: String = "MotionSalt_Input",
+) {
     fun defaults(): JSONObject = Settings.defaults(schema)
     companion object {
         fun parse(r: JSONObject): Capabilities {
@@ -136,12 +150,77 @@ data class Capabilities(val groups: List<SettingGroupDef>, val controls: List<Co
                     c.d("min"), c.d("max"), c.d("step"), c.s("help"), c.s("applies_to") ?: "both", c.s("preview") ?: "yes", c.o("enabled_when"), c.o("visible_when"),
                 )
             }
+            val features = r.o("features")
+            val limits = r.o("limits")
             return Capabilities(
-                r.a("groups").map { SettingGroupDef(it.s("id").orEmpty(), it.s("title").orEmpty()) }, controls, r.a("presets"),
-                r.o("features")?.optBoolean("pause", false) ?: false, r,
+                groups = r.a("groups").map { SettingGroupDef(it.s("id").orEmpty(), it.s("title").orEmpty()) },
+                controls = controls,
+                presets = r.a("presets"),
+                pauseSupported = features?.optBoolean("pause", false) ?: false,
+                schema = r,
+                uploadSupported = features?.optBoolean("upload", false) ?: false,
+                localFilesSupported = features?.optBoolean("local_files", false) ?: false,
+                stopSupported = features?.optBoolean("stop", false) ?: false,
+                uploadMaxBytes = limits?.l("upload_max_bytes")?.takeIf { it > 0L } ?: DEFAULT_UPLOAD_MAX_BYTES,
+                localFolderName = limits?.s("local_folder") ?: "MotionSalt_Input",
             )
         }
     }
+}
+
+data class ColabInputFile(
+    val name: String,
+    val sizeBytes: Long,
+    val modifiedAt: Double,
+    val ageS: Double,
+    val settled: Boolean,
+    val inUse: Boolean,
+)
+
+data class ColabFilesListing(
+    val folder: String,
+    val path: String?,
+    val files: List<ColabInputFile>,
+    val diskFreeGb: Double,
+    val totalBytes: Long,
+    val maxUploadBytes: Long?,
+) {
+    companion object {
+        fun parse(r: JSONObject): ColabFilesListing = ColabFilesListing(
+            folder = r.s("folder") ?: "MotionSalt_Input",
+            path = r.s("path"),
+            files = r.a("files").map { f ->
+                ColabInputFile(
+                    name = f.s("name").orEmpty(),
+                    sizeBytes = f.l("size_bytes") ?: 0L,
+                    modifiedAt = f.d("modified_at") ?: 0.0,
+                    ageS = f.d("age_s") ?: 0.0,
+                    settled = f.optBoolean("settled", true),
+                    inUse = f.optBoolean("in_use", false),
+                )
+            },
+            diskFreeGb = r.d("disk_free_gb") ?: 0.0,
+            totalBytes = r.l("total_bytes") ?: 0L,
+            maxUploadBytes = r.l("max_upload_bytes"),
+        )
+    }
+}
+
+sealed interface UploadSizeCheck {
+    data object Allowed : UploadSizeCheck
+    data class TooLarge(val sizeBytes: Long, val maxBytes: Long) : UploadSizeCheck
+}
+
+object UploadPolicy {
+    fun effectiveMaxBytes(caps: Capabilities?): Long =
+        caps?.uploadMaxBytes?.takeIf { it > 0L } ?: DEFAULT_UPLOAD_MAX_BYTES
+
+    fun checkSize(sizeBytes: Long?, maxBytes: Long): UploadSizeCheck =
+        if (sizeBytes != null && sizeBytes > 0L && maxBytes > 0L && sizeBytes > maxBytes) {
+            UploadSizeCheck.TooLarge(sizeBytes, maxBytes)
+        } else {
+            UploadSizeCheck.Allowed
+        }
 }
 
 /** Liveness shown to the user. Never exposes raw log text. */
