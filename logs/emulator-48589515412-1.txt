@@ -1,0 +1,345 @@
+To honour the JVM settings for this build a single-use Daemon process will be forked. For more on this, please refer to https://docs.gradle.org/9.7.1/userguide/gradle_daemon.html#sec:disabling_the_daemon in the Gradle documentation.
+Daemon will be stopped at the end of the build 
+> Task :core:checkKotlinGradlePluginConfigurationErrors SKIPPED
+> Task :core:processResources NO-SOURCE
+> Task :app:preBuild UP-TO-DATE
+> Task :app:preDebugBuild UP-TO-DATE
+> Task :app:generateDebugBuildConfig
+> Task :app:generateDebugResources
+> Task :app:packageDebugResources
+> Task :colabhost:preBuild UP-TO-DATE
+> Task :colabhost:preDebugBuild UP-TO-DATE
+> Task :colabhost:processDebugNavigationResources
+> Task :app:processDebugNavigationResources
+> Task :colabhost:generateDebugResources
+> Task :colabhost:packageDebugResources
+> Task :colabhost:javaPreCompileDebug
+> Task :colabhost:parseDebugLocalResources
+> Task :app:javaPreCompileDebug
+> Task :app:parseDebugLocalResources
+> Task :colabhost:writeDebugAarMetadata
+> Task :colabhost:generateDebugRFile
+> Task :app:generateDebugRFile
+> Task :app:mapDebugSourceSetPaths
+> Task :app:checkDebugAarMetadata
+> Task :app:compileDebugNavigationResources
+> Task :app:createDebugCompatibleScreenManifests
+> Task :app:extractDeepLinksDebug
+> Task :colabhost:extractDeepLinksDebug
+> Task :colabhost:mapDebugSourceSetPaths
+> Task :colabhost:compileDebugLibraryResources
+> Task :app:preDebugAndroidTestBuild SKIPPED
+> Task :app:generateDebugAndroidTestResources
+> Task :app:packageDebugAndroidTestResources
+> Task :app:processDebugAndroidTestNavigationResources
+> Task :app:parseDebugAndroidTestLocalResources
+> Task :colabhost:processDebugManifest
+> Task :app:generateDebugAndroidTestRFile
+> Task :app:mergeDebugResources
+> Task :app:processDebugMainManifest
+> Task :app:processDebugManifest
+> Task :app:mergeDebugAndroidTestManifest
+> Task :app:processDebugAndroidTestManifest
+> Task :app:generateDebugAndroidTestBuildConfig
+> Task :app:javaPreCompileDebugAndroidTest
+> Task :app:processDebugManifestForPackage
+> Task :app:generateDebugAssets UP-TO-DATE
+> Task :colabhost:generateDebugAssets UP-TO-DATE
+> Task :colabhost:mergeDebugAssets
+> Task :app:mergeDebugAssets
+> Task :app:compressDebugAssets
+> Task :app:processDebugResources
+> Task :app:generateDebugGlobalSynthetics
+> Task :app:desugarDebugFileDependencies
+> Task :app:mergeDebugJniLibFolders
+> Task :colabhost:mergeDebugJniLibFolders
+> Task :app:checkDebugDuplicateClasses
+> Task :colabhost:mergeDebugNativeLibs NO-SOURCE
+> Task :core:compileKotlin
+> Task :app:mergeExtDexDebug
+> Task :core:compileJava NO-SOURCE
+> Task :core:classes UP-TO-DATE
+> Task :core:jar
+> Task :colabhost:copyDebugJniLibsProjectOnly
+> Task :app:validateSigningDebug
+> Task :app:writeDebugAppMetadata
+> Task :app:mergeDebugNativeLibs
+> Task :app:writeDebugSigningConfigVersions
+> Task :app:generateDebugAndroidTestAssets UP-TO-DATE
+> Task :app:mergeDebugAndroidTestAssets
+> Task :app:compressDebugAndroidTestAssets
+
+> Task :app:stripDebugDebugSymbols
+Unable to strip the following libraries, packaging them as they are: libandroidx.graphics.path.so. Run with --info option to learn more.
+
+> Task :colabhost:compileDebugKotlin
+> Task :app:generateDebugAndroidTestGlobalSynthetics
+> Task :colabhost:compileDebugJavaWithJavac NO-SOURCE
+> Task :colabhost:processDebugJavaRes
+> Task :colabhost:bundleLibRuntimeToDirDebug
+> Task :colabhost:bundleLibCompileToJarDebug
+> Task :app:checkDebugAndroidTestDuplicateClasses
+> Task :app:desugarDebugAndroidTestFileDependencies
+> Task :app:mergeLibDexDebug
+> Task :app:mergeLibDexDebugAndroidTest
+> Task :app:checkDebugAndroidTestAarMetadata
+> Task :app:mapDebugAndroidTestSourceSetPaths
+> Task :app:compileDebugAndroidTestNavigationResources
+> Task :app:mergeExtDexDebugAndroidTest
+> Task :app:mergeDebugAndroidTestJniLibFolders
+> Task :app:mergeDebugAndroidTestNativeLibs NO-SOURCE
+> Task :app:stripDebugAndroidTestDebugSymbols NO-SOURCE
+> Task :app:validateSigningDebugAndroidTest
+> Task :app:writeDebugAndroidTestSigningConfigVersions
+> Task :app:mergeDebugAndroidTestResources
+> Task :app:processDebugAndroidTestResources
+
+> Task :app:compileDebugKotlin
+w: file:///home/runner/work/MotionSalt-Upscaler/MotionSalt-Upscaler/app/app/src/main/kotlin/com/motionsalt/upscaler/ui/NewJobScreen.kt:285:17 'fun Slider(value: Float, onValueChange: (Float) -> Unit, modifier: Modifier = ..., enabled: Boolean = ..., valueRange: ClosedFloatingPointRange<Float> = ..., steps: Int = ..., onValueChangeFinished: (() -> Unit)? = ..., colors: SliderColors = ..., interactionSource: MutableInteractionSource = ...): Unit' is deprecated. Use the Slider overload that accepts SliderState, onValueChange, and onValueChangeFinished instead.
+w: file:///home/runner/work/MotionSalt-Upscaler/MotionSalt-Upscaler/app/app/src/main/kotlin/com/motionsalt/upscaler/ui/SessionScreens.kt:44:33 'val LocalClipboardManager: ProvidableCompositionLocal<ClipboardManager>' is deprecated. Use LocalClipboard instead which supports suspend functions.
+
+> Task :app:compileDebugJavaWithJavac
+> Task :app:processDebugJavaRes
+> Task :app:bundleDebugClassesToCompileJar
+> Task :app:mergeDebugJavaResource
+> Task :app:dexBuilderDebug
+> Task :app:mergeProjectDexDebug
+> Task :app:compileDebugAndroidTestKotlin
+> Task :app:compileDebugAndroidTestJavaWithJavac
+> Task :app:packageDebug
+> Task :app:createDebugApkListingFileRedirect
+> Task :app:processDebugAndroidTestJavaRes
+> Task :app:mergeDebugAndroidTestJavaResource
+> Task :app:dexBuilderDebugAndroidTest
+> Task :app:mergeProjectDexDebugAndroidTest
+> Task :app:packageDebugAndroidTest
+> Task :app:createDebugAndroidTestApkListingFileRedirect
+
+> Task :app:connectedDebugAndroidTest
+Running tests on devices: test(AVD) - 15
+
+> Task :app:connectedDebugAndroidTest FAILED
+gradle/actions: Writing build results to /home/runner/work/_temp/.gradle-actions/build-results/__reactivecircus_android-emulator-runner-1796919187826.json
+
+[Incubating] Problems report is available at: file:///home/runner/work/MotionSalt-Upscaler/MotionSalt-Upscaler/app/build/reports/problems/problems-report.html
+
+FAILURE: Build failed with an exception.
+
+* What went wrong:
+Execution failed for task ':app:connectedDebugAndroidTest' (registered by plugin 'com.android.internal.application').
+> There were failing tests. See the report at: file:///home/runner/work/MotionSalt-Upscaler/MotionSalt-Upscaler/app/app/build/reports/androidTests/connected/debug/index.html
+
+* Try:
+> Run with --stacktrace option to get the stack trace.
+> Run with --info or --debug option to get more log output.
+> Run with --scan to get full insights from a Build Scan (powered by Develocity).
+> Get more help at https://help.gradle.org.
+
+BUILD FAILED in 8m 30s
+92 actionable tasks: 92 executed
+
+=== ANDROID TEST XML ===
+
+=== METRICS JSON ===
+
+=== LOGCAT ===
+12-10 16:13:24.294   551   583 W ActivityManager: Slow operation: 173ms so far, now at startProcess: done updating pids map
+12-10 16:13:24.294   551   583 W ActivityManager: Slow operation: 164ms so far, now at startProcess: asking zygote to start proc
+12-10 16:13:24.308   551   583 W ActivityManager: Slow operation: 178ms so far, now at startProcess: returned from zygote!
+12-10 16:13:24.309   551   583 W ActivityManager: Slow operation: 179ms so far, now at startProcess: done updating battery stats
+12-10 16:13:24.309   551   583 W ActivityManager: Slow operation: 179ms so far, now at startProcess: building log message
+12-10 16:13:24.309   551   583 W ActivityManager: Slow operation: 179ms so far, now at startProcess: starting to update pids map
+12-10 16:13:24.309   551   583 W ActivityManager: Slow operation: 179ms so far, now at startProcess: done updating pids map
+12-10 16:13:24.309   551   583 W ActivityManager: Slow operation: 154ms so far, now at startProcess: asking zygote to start proc
+12-10 16:13:24.320   551   583 W ActivityManager: Slow operation: 165ms so far, now at startProcess: returned from zygote!
+12-10 16:13:24.324   551   583 W ActivityManager: Slow operation: 166ms so far, now at startProcess: done updating battery stats
+12-10 16:13:24.324   551   583 W ActivityManager: Slow operation: 169ms so far, now at startProcess: building log message
+12-10 16:13:24.326   551   583 W ActivityManager: Slow operation: 170ms so far, now at startProcess: starting to update pids map
+12-10 16:13:24.326   551   583 W ActivityManager: Slow operation: 171ms so far, now at startProcess: done updating pids map
+12-10 16:13:25.581   551  1018 W ActivityManager: Unable to start service Intent { cmp=com.google.android.apps.tachyon/.clientapi.ClientApiService } U=0: not found
+12-10 16:13:25.890  1800  2048 W System.err: Seeding context with ref: 22348938
+12-10 16:13:27.016   551  1874 W ActivityManager: Foreground service started from background can not have location/camera/microphone access: service com.google.android.apps.messaging/com.google.apps.tiktok.concurrent.InternalForegroundService
+12-10 16:13:27.705  1800  2915 W System.err: val in interceptor: null
+12-10 16:13:27.730  1800  2051 W System.err: Seeding context with ref: 130676504
+12-10 16:13:28.028   551   954 W ActivityManager: Foreground service started from background can not have location/camera/microphone access: service com.google.android.apps.messaging/com.google.apps.tiktok.concurrent.InternalForegroundService
+12-10 16:13:29.328   551   569 W ActivityManager: Foreground service started from background can not have location/camera/microphone access: service com.google.android.apps.messaging/com.google.apps.tiktok.concurrent.InternalForegroundService
+12-10 16:13:29.824   551   583 W ActivityManager: Slow operation: 91ms so far, now at startProcess: returned from zygote!
+12-10 16:13:29.824   551   583 W ActivityManager: Slow operation: 91ms so far, now at startProcess: done updating battery stats
+12-10 16:13:29.824   551   583 W ActivityManager: Slow operation: 91ms so far, now at startProcess: building log message
+12-10 16:13:29.824   551   583 W ActivityManager: Slow operation: 91ms so far, now at startProcess: starting to update pids map
+12-10 16:13:29.824   551   583 W ActivityManager: Slow operation: 91ms so far, now at startProcess: done updating pids map
+12-10 16:13:31.590  1800  2915 W System.err: val in interceptor: null
+12-10 16:13:34.994   551   583 W ActivityManager: Slow operation: 89ms so far, now at startProcess: done updating battery stats
+12-10 16:13:34.995   551   583 W ActivityManager: Slow operation: 89ms so far, now at startProcess: building log message
+12-10 16:13:34.995   551   583 W ActivityManager: Slow operation: 90ms so far, now at startProcess: starting to update pids map
+12-10 16:13:34.996   551   583 W ActivityManager: Slow operation: 91ms so far, now at startProcess: done updating pids map
+12-10 16:13:36.955   551  1876 W ActivityManager: pid 1491 com.google.android.gms sent binder code 1 with flags 2 to frozen apps and got error -2147483646
+12-10 16:13:43.548   551   583 W ActivityManager: Slow operation: 77ms so far, now at startProcess: returned from zygote!
+12-10 16:13:43.548   551   583 W ActivityManager: Slow operation: 77ms so far, now at startProcess: done updating battery stats
+12-10 16:13:43.548   551   583 W ActivityManager: Slow operation: 77ms so far, now at startProcess: building log message
+12-10 16:13:43.548   551   583 W ActivityManager: Slow operation: 77ms so far, now at startProcess: starting to update pids map
+12-10 16:13:43.548   551   583 W ActivityManager: Slow operation: 77ms so far, now at startProcess: done updating pids map
+12-10 16:13:50.070   551  1879 W ActivityManager: Unable to start service Intent { act=android.settings.hats.START_SERVICE pkg=com.google.android.settings.intelligence (has extras) } U=0: not found
+12-10 16:13:50.577   551   607 E ActivityManager: Unable to freeze binder for 2685: -11
+12-10 16:13:50.592   551   607 W ActivityManager: Scheduling restart of crashed service com.google.android.settings.intelligence/.modules.routines.impl.RoutinesJobIntentService in 1000ms for connection
+12-10 16:13:51.722   551   583 W ActivityManager: Slow operation: 107ms so far, now at startProcess: returned from zygote!
+12-10 16:13:51.723   551   583 W ActivityManager: Slow operation: 107ms so far, now at startProcess: done updating battery stats
+12-10 16:13:51.723   551   583 W ActivityManager: Slow operation: 108ms so far, now at startProcess: building log message
+12-10 16:13:51.723   551   583 W ActivityManager: Slow operation: 108ms so far, now at startProcess: starting to update pids map
+12-10 16:13:51.723   551   583 W ActivityManager: Slow operation: 108ms so far, now at startProcess: done updating pids map
+12-10 16:13:58.586   551  1018 W ActivityManager: Foreground service started from background can not have location/camera/microphone access: service com.google.android.inputmethod.latin/com.google.android.apps.inputmethod.libs.dataservice.superpacks.SuperpacksForegroundTaskService
+12-10 16:13:59.302   551   581 W ActivityManager: pid 551 system sent binder code 2 with flags 1 to frozen apps and got error -32
+12-10 16:13:59.427   551   581 W ActivityManager: pid 551 system sent binder code 2 with flags 1 to frozen apps and got error -32
+12-10 16:13:59.820   551   581 W ActivityManager: pid 551 system sent binder code 2 with flags 1 to frozen apps and got error -32
+12-10 16:13:59.938   551   581 W ActivityManager: pid 551 system sent binder code 2 with flags 1 to frozen apps and got error -32
+12-10 16:14:03.416   551  1873 W ActivityManager: Foreground service started from background can not have location/camera/microphone access: service com.google.android.inputmethod.latin/com.google.android.apps.inputmethod.libs.dataservice.superpacks.SuperpacksForegroundTaskService
+12-10 16:14:12.694  1800  2051 W System.err: Seeding context with ref: 116616388
+12-10 16:14:12.805  1800  2915 W System.err: val in interceptor: null
+12-10 16:14:14.936  1800  2051 W System.err: Seeding context with ref: 153721570
+12-10 16:14:21.595   551  1038 W ActivityManager: Unable to start service Intent { act=android.settings.hats.START_SERVICE pkg=com.google.android.settings.intelligence (has extras) } U=0: not found
+12-10 16:14:35.446  1800  2915 W System.err: val in interceptor: null
+12-10 16:14:35.568  1800  2051 W System.err: Seeding context with ref: 68981040
+12-10 16:14:36.457  1800  2915 W System.err: val in interceptor: null
+12-10 16:14:42.282   551  1874 W ActivityManager: Unable to start service Intent { act=android.settings.hats.START_SERVICE pkg=com.google.android.settings.intelligence (has extras) } U=0: not found
+12-10 16:15:23.779  4402  4402 D AndroidRuntime: >>>>>> START com.android.internal.os.RuntimeInit uid 2000 <<<<<<
+12-10 16:15:23.786  4402  4402 I AndroidRuntime: Using default boot image
+12-10 16:15:23.786  4402  4402 I AndroidRuntime: Leaving lock profiling enabled
+12-10 16:15:23.937  4402  4402 D AndroidRuntime: Calling main entry com.android.commands.am.Am
+12-10 16:15:25.110  4432  4461 I TestRunner: run started: 3 tests
+12-10 16:15:25.111  4432  4461 I TestRunner: started: fakeColabCardAutoConnectsMinimizesAndEnforcesAllowList(com.motionsalt.upscaler.ColabAutoConnectAndroidTest)
+12-10 16:15:27.587  4432  4432 I SessionService: onCreate
+12-10 16:15:27.588  4432  4432 I SessionService: onStartCommand action=null colabActive=true phase=None notifEnabled=true
+12-10 16:15:27.599  4432  4432 I SessionService: enterForeground ok id=410
+12-10 16:15:29.060  4432  4432 I SessionService: onStartCommand action=null colabActive=true phase=Connected notifEnabled=true
+12-10 16:15:29.063  4432  4432 I SessionService: enterForeground ok id=410
+12-10 16:15:29.472  4432  4461 I ColabHost: Blocked navigation host=evil.example.com reason=host_not_allowed
+12-10 16:15:29.486  4432  4432 W ColabProfileEngine: Deferred deleteProfile(msu_profile_2b6a83800d184b31) threw IllegalStateException: Cannot delete in-use profile msu_profile_2b6a83800d184b31
+12-10 16:15:29.492  4432  4432 W ColabProfileEngine: Deferred deleteProfile(msu_profile_2b6a83800d184b31) threw IllegalStateException: Cannot delete in-use profile msu_profile_2b6a83800d184b31
+12-10 16:15:29.613  4432  4432 I SessionService: shutDown foreground=true
+12-10 16:15:29.614  4432  4432 I SessionService: onDestroy
+12-10 16:15:29.617  4432  4432 W ColabProfileEngine: Deferred deleteProfile(msu_profile_2b6a83800d184b31) threw IllegalStateException: Cannot delete in-use profile msu_profile_2b6a83800d184b31
+12-10 16:15:29.617  4432  4432 W ColabProfileEngine: Deferred deleteProfile(msu_profile_2b6a83800d184b31) threw IllegalStateException: Cannot delete in-use profile msu_profile_2b6a83800d184b31
+12-10 16:15:30.049  4432  4432 W ColabProfileEngine: Deferred deleteProfile(msu_profile_2b6a83800d184b31) threw IllegalStateException: Cannot delete in-use profile msu_profile_2b6a83800d184b31
+12-10 16:15:30.052  4432  4432 W ColabProfileEngine: Deferred deleteProfile(msu_profile_2b6a83800d184b31) threw IllegalStateException: Cannot delete in-use profile msu_profile_2b6a83800d184b31
+12-10 16:15:30.106  4432  4432 W ColabProfileEngine: Deferred deleteProfile(msu_profile_2b6a83800d184b31) threw IllegalStateException: Cannot delete in-use profile msu_profile_2b6a83800d184b31
+12-10 16:15:30.264  4432  4432 W ColabProfileEngine: Deferred deleteProfile(msu_profile_2b6a83800d184b31) threw IllegalStateException: Cannot delete in-use profile msu_profile_2b6a83800d184b31
+12-10 16:15:30.302  4432  4461 I TestRunner: finished: fakeColabCardAutoConnectsMinimizesAndEnforcesAllowList(com.motionsalt.upscaler.ColabAutoConnectAndroidTest)
+12-10 16:15:30.329  4432  4461 I TestRunner: started: hiddenWebViewContinuesOneSecondPingsThroughHomeAndScreenOffForFiveMinutes(com.motionsalt.upscaler.ColabKeepAliveBackgroundAndroidTest)
+12-10 16:15:30.859  4432  4432 W ColabProfileEngine: Deferred deleteProfile(msu_profile_2b6a83800d184b31) threw IllegalStateException: Cannot delete in-use profile msu_profile_2b6a83800d184b31
+12-10 16:15:30.861  4432  4432 W ColabProfileEngine: Deferred deleteProfile(msu_profile_2b6a83800d184b31) threw IllegalStateException: Cannot delete in-use profile msu_profile_2b6a83800d184b31
+12-10 16:15:30.862  4432  4432 W ColabProfileEngine: Deferred deleteProfile(msu_profile_2b6a83800d184b31) threw IllegalStateException: Cannot delete in-use profile msu_profile_2b6a83800d184b31
+12-10 16:15:30.862  4432  4432 W ColabProfileEngine: Deferred deleteProfile(msu_profile_2b6a83800d184b31) threw IllegalStateException: Cannot delete in-use profile msu_profile_2b6a83800d184b31
+12-10 16:15:31.036   551   583 W ActivityManager: Slow operation: 52ms so far, now at startProcess: returned from zygote!
+12-10 16:15:31.036   551   583 W ActivityManager: Slow operation: 52ms so far, now at startProcess: done updating battery stats
+12-10 16:15:31.036   551   583 W ActivityManager: Slow operation: 52ms so far, now at startProcess: building log message
+12-10 16:15:31.036   551   583 W ActivityManager: Slow operation: 52ms so far, now at startProcess: starting to update pids map
+12-10 16:15:31.036   551   583 W ActivityManager: Slow operation: 52ms so far, now at startProcess: done updating pids map
+12-10 16:15:31.085  4432  4432 I SessionService: onCreate
+12-10 16:15:31.089  4432  4432 I SessionService: onStartCommand action=null colabActive=true phase=None notifEnabled=true
+12-10 16:15:31.098  4432  4432 I SessionService: enterForeground ok id=410
+12-10 16:15:31.511  4432  4432 W ColabProfileEngine: Deferred deleteProfile(msu_profile_2b6a83800d184b31) threw IllegalStateException: Cannot delete in-use profile msu_profile_2b6a83800d184b31
+12-10 16:15:31.528  4432  4432 W ColabProfileEngine: Deferred deleteProfile(msu_profile_2b6a83800d184b31) threw IllegalStateException: Cannot delete in-use profile msu_profile_2b6a83800d184b31
+12-10 16:15:32.487  4432  4432 W ColabProfileEngine: Deferred deleteProfile(msu_profile_2b6a83800d184b31) threw IllegalStateException: Cannot delete in-use profile msu_profile_2b6a83800d184b31
+12-10 16:15:32.492  4432  4432 W ColabProfileEngine: Deferred deleteProfile(msu_profile_2b6a83800d184b31) threw IllegalStateException: Cannot delete in-use profile msu_profile_2b6a83800d184b31
+12-10 16:21:16.997  4432  4432 I SessionService: shutDown foreground=true
+12-10 16:21:17.011  4432  4432 I SessionService: shutDown foreground=false
+12-10 16:21:17.013  4432  4432 I SessionService: onDestroy
+12-10 16:21:23.005  4432  4461 I COLAB_KEEPALIVE_METRICS: {"android_sdk":35,"webview_version":"124.0.6367.219","screen_went_off":true,"foreground_pings":6,"minimized_10s_pings":10,"background_screen_off_duration_s":315.051,"background_screen_off_pings":315,"expected_approx_pings":315,"gap_min_ms":997,"gap_median_ms":1000,"gap_p95_ms":1000,"gap_max_ms":1003,"after_resume_10s_pings":10,"post_stop_4s_pings":0,"wake_lock_held_after_stop":false,"wifi_lock_held_after_stop":false,"session_active_after_stop":false}
+12-10 16:21:23.012  4432  4432 W ColabProfileEngine: Deferred deleteProfile(msu_profile_32b031c59bc14f8f) threw IllegalStateException: Cannot delete in-use profile msu_profile_32b031c59bc14f8f
+12-10 16:21:23.016  4432  4432 W ColabProfileEngine: Deferred deleteProfile(msu_profile_32b031c59bc14f8f) threw IllegalStateException: Cannot delete in-use profile msu_profile_32b031c59bc14f8f
+12-10 16:21:23.064  4432  4432 W ColabProfileEngine: Deferred deleteProfile(msu_profile_32b031c59bc14f8f) threw IllegalStateException: Cannot delete in-use profile msu_profile_32b031c59bc14f8f
+12-10 16:21:23.066  4432  4432 W ColabProfileEngine: Deferred deleteProfile(msu_profile_32b031c59bc14f8f) threw IllegalStateException: Cannot delete in-use profile msu_profile_32b031c59bc14f8f
+12-10 16:21:23.124  4432  4461 I TestRunner: finished: hiddenWebViewContinuesOneSecondPingsThroughHomeAndScreenOffForFiveMinutes(com.motionsalt.upscaler.ColabKeepAliveBackgroundAndroidTest)
+12-10 16:21:23.125  4432  4461 I TestRunner: started: multipleAccountsIsolateCookiesAndStorageAndWipeCleanly(com.motionsalt.upscaler.ColabProfileIsolationAndroidTest)
+12-10 16:21:23.317  4432  4432 W ColabProfileEngine: Deferred deleteProfile(msu_profile_32b031c59bc14f8f) threw IllegalStateException: Cannot delete in-use profile msu_profile_32b031c59bc14f8f
+12-10 16:21:23.385  4432  4432 W ColabProfileEngine: Deferred deleteProfile(msu_profile_32b031c59bc14f8f) threw IllegalStateException: Cannot delete in-use profile msu_profile_32b031c59bc14f8f
+12-10 16:21:23.389  4432  4432 W ColabProfileEngine: Deferred deleteProfile(msu_profile_32b031c59bc14f8f) threw IllegalStateException: Cannot delete in-use profile msu_profile_32b031c59bc14f8f
+12-10 16:21:23.389  4432  4432 W ColabProfileEngine: Deferred deleteProfile(msu_profile_32b031c59bc14f8f) threw IllegalStateException: Cannot delete in-use profile msu_profile_32b031c59bc14f8f
+12-10 16:21:23.406  4432  4461 I COLAB_KEEPALIVE_METRICS: webviewPkg=com.google.android.webview version=124.0.6367.219 multiProfile=true
+12-10 16:21:23.485  4432  4432 I SessionService: onCreate
+12-10 16:21:23.485  4432  4432 I SessionService: onStartCommand action=null colabActive=true phase=None notifEnabled=true
+12-10 16:21:23.493  4432  4432 I SessionService: enterForeground ok id=410
+12-10 16:21:23.791  4432  4432 I SessionService: onStartCommand action=null colabActive=true phase=None notifEnabled=true
+12-10 16:21:23.795  4432  4432 I SessionService: enterForeground ok id=410
+12-10 16:21:23.799   551   583 W ActivityManager: Slow operation: 60ms so far, now at startProcess: returned from zygote!
+12-10 16:21:23.805   551   583 W ActivityManager: Slow operation: 67ms so far, now at startProcess: done updating battery stats
+12-10 16:21:23.805   551   583 W ActivityManager: Slow operation: 67ms so far, now at startProcess: building log message
+12-10 16:21:23.806   551   583 W ActivityManager: Slow operation: 68ms so far, now at startProcess: starting to update pids map
+12-10 16:21:23.806   551   583 W ActivityManager: Slow operation: 68ms so far, now at startProcess: done updating pids map
+12-10 16:21:23.834  4432  4432 W ColabProfileEngine: Deferred deleteProfile(msu_profile_32b031c59bc14f8f) threw IllegalStateException: Cannot delete in-use profile msu_profile_32b031c59bc14f8f
+12-10 16:21:23.854  4432  4432 W ColabProfileEngine: Deferred deleteProfile(msu_profile_32b031c59bc14f8f) threw IllegalStateException: Cannot delete in-use profile msu_profile_32b031c59bc14f8f
+12-10 16:21:24.067  4432  4432 I SessionService: onStartCommand action=null colabActive=true phase=None notifEnabled=true
+12-10 16:21:24.073  4432  4432 I SessionService: enterForeground ok id=410
+12-10 16:21:24.151   551  1564 E NotificationService: Package enqueue rate is 5.028327. Shedding 0|com.motionsalt.upscaler|410|null|10209. package=com.motionsalt.upscaler
+12-10 16:21:24.258  4432  4432 W ColabProfileEngine: Deferred deleteProfile(msu_profile_32b031c59bc14f8f) threw IllegalStateException: Cannot delete in-use profile msu_profile_32b031c59bc14f8f
+12-10 16:21:24.258  4432  4432 W ColabProfileEngine: Deferred deleteProfile(msu_profile_32b031c59bc14f8f) threw IllegalStateException: Cannot delete in-use profile msu_profile_32b031c59bc14f8f
+12-10 16:21:24.291  4432  4432 I SessionService: shutDown foreground=true
+12-10 16:21:24.298  4432  4432 W ColabProfileEngine: Deferred deleteProfile(msu_profile_5e9773fb2b0b45d2) threw IllegalStateException: Cannot delete in-use profile msu_profile_5e9773fb2b0b45d2
+12-10 16:21:24.304  4432  4432 I SessionService: shutDown foreground=false
+12-10 16:21:24.305  4432  4432 I SessionService: onDestroy
+12-10 16:21:24.349  4432  4432 W ColabProfileEngine: Deferred deleteProfile(msu_profile_5e9773fb2b0b45d2) threw IllegalStateException: Cannot delete in-use profile msu_profile_5e9773fb2b0b45d2
+12-10 16:21:24.469  4432  4432 W ColabProfileEngine: Deferred deleteProfile(msu_profile_5e9773fb2b0b45d2) threw IllegalStateException: Cannot delete in-use profile msu_profile_5e9773fb2b0b45d2
+12-10 16:21:24.648  4432  4432 W ColabProfileEngine: Deferred deleteProfile(msu_profile_5e9773fb2b0b45d2) threw IllegalStateException: Cannot delete in-use profile msu_profile_5e9773fb2b0b45d2
+12-10 16:21:25.020  4432  4432 W ColabProfileEngine: Deferred deleteProfile(msu_profile_5e9773fb2b0b45d2) threw IllegalStateException: Cannot delete in-use profile msu_profile_5e9773fb2b0b45d2
+12-10 16:21:25.042  4432  4432 W ColabProfileEngine: Deferred deleteProfile(msu_profile_32b031c59bc14f8f) threw IllegalStateException: Cannot delete in-use profile msu_profile_32b031c59bc14f8f
+12-10 16:21:25.056  4432  4432 W ColabProfileEngine: Deferred deleteProfile(msu_profile_32b031c59bc14f8f) threw IllegalStateException: Cannot delete in-use profile msu_profile_32b031c59bc14f8f
+12-10 16:21:25.499  4432  4432 W ColabProfileEngine: Deferred deleteProfile(msu_profile_5e9773fb2b0b45d2) threw IllegalStateException: Cannot delete in-use profile msu_profile_5e9773fb2b0b45d2
+12-10 16:21:26.012  4432  4432 W ColabProfileEngine: Deferred deleteProfile(msu_profile_32b031c59bc14f8f) threw IllegalStateException: Cannot delete in-use profile msu_profile_32b031c59bc14f8f
+12-10 16:21:26.017  4432  4432 W ColabProfileEngine: Deferred deleteProfile(msu_profile_32b031c59bc14f8f) threw IllegalStateException: Cannot delete in-use profile msu_profile_32b031c59bc14f8f
+12-10 16:21:26.318  4432  4432 W ColabProfileEngine: Deferred deleteProfile(msu_profile_5e9773fb2b0b45d2) threw IllegalStateException: Cannot delete in-use profile msu_profile_5e9773fb2b0b45d2
+12-10 16:21:27.298  4432  4432 W ColabProfileEngine: Deferred deleteProfile(msu_profile_5e9773fb2b0b45d2) threw IllegalStateException: Cannot delete in-use profile msu_profile_5e9773fb2b0b45d2
+12-10 16:21:30.383  4432  4432 W ColabProfileEngine: Deferred deleteProfile(msu_profile_432f750716ad462c) threw IllegalStateException: Cannot delete in-use profile msu_profile_432f750716ad462c
+12-10 16:21:30.388  4432  4432 W ColabProfileEngine: Deferred deleteProfile(msu_profile_432f750716ad462c) threw IllegalStateException: Cannot delete in-use profile msu_profile_432f750716ad462c
+12-10 16:21:30.434  4432  4432 W ColabProfileEngine: Deferred deleteProfile(msu_profile_432f750716ad462c) threw IllegalStateException: Cannot delete in-use profile msu_profile_432f750716ad462c
+12-10 16:21:30.444  4432  4432 W ColabProfileEngine: Deferred deleteProfile(msu_profile_432f750716ad462c) threw IllegalStateException: Cannot delete in-use profile msu_profile_432f750716ad462c
+12-10 16:21:30.563  4432  4461 E TestRunner: failed: multipleAccountsIsolateCookiesAndStorageAndWipeCleanly(com.motionsalt.upscaler.ColabProfileIsolationAndroidTest)
+12-10 16:21:30.576  4432  4461 E TestRunner: ----- begin exception -----
+12-10 16:21:30.576  4432  4461 E TestRunner: java.lang.AssertionError: Expected msu_profile_5e9773fb2b0b45d2 to be deleted, remaining=[Default, msu_profile_2b6a83800d184b31, msu_profile_32b031c59bc14f8f, msu_profile_432f750716ad462c, msu_profile_5e9773fb2b0b45d2]
+12-10 16:21:30.576  4432  4461 E TestRunner: 	at org.junit.Assert.fail(Assert.java:89)
+12-10 16:21:30.576  4432  4461 E TestRunner: 	at org.junit.Assert.assertTrue(Assert.java:42)
+12-10 16:21:30.576  4432  4461 E TestRunner: 	at org.junit.Assert.assertFalse(Assert.java:65)
+12-10 16:21:30.576  4432  4461 E TestRunner: 	at com.motionsalt.upscaler.ColabProfileIsolationAndroidTest.multipleAccountsIsolateCookiesAndStorageAndWipeCleanly(ColabProfileIsolationAndroidTest.kt:86)
+12-10 16:21:30.576  4432  4461 E TestRunner: 	at java.lang.reflect.Method.invoke(Native Method)
+12-10 16:21:30.576  4432  4461 E TestRunner: 	at org.junit.runners.model.FrameworkMethod$1.runReflectiveCall(FrameworkMethod.java:59)
+12-10 16:21:30.576  4432  4461 E TestRunner: 	at org.junit.internal.runners.model.ReflectiveCallable.run(ReflectiveCallable.java:12)
+12-10 16:21:30.576  4432  4461 E TestRunner: 	at org.junit.runners.model.FrameworkMethod.invokeExplosively(FrameworkMethod.java:56)
+12-10 16:21:30.576  4432  4461 E TestRunner: 	at org.junit.internal.runners.statements.InvokeMethod.evaluate(InvokeMethod.java:17)
+12-10 16:21:30.576  4432  4461 E TestRunner: 	at androidx.test.internal.runner.junit4.statement.RunBefores.evaluate(RunBefores.java:80)
+12-10 16:21:30.576  4432  4461 E TestRunner: 	at androidx.test.internal.runner.junit4.statement.RunAfters.evaluate(RunAfters.java:61)
+12-10 16:21:30.576  4432  4461 E TestRunner: 	at org.junit.runners.ParentRunner$3.evaluate(ParentRunner.java:306)
+12-10 16:21:30.576  4432  4461 E TestRunner: 	at org.junit.runners.BlockJUnit4ClassRunner$1.evaluate(BlockJUnit4ClassRunner.java:100)
+12-10 16:21:30.576  4432  4461 E TestRunner: 	at org.junit.runners.ParentRunner.runLeaf(ParentRunner.java:366)
+12-10 16:21:30.576  4432  4461 E TestRunner: 	at org.junit.runners.BlockJUnit4ClassRunner.runChild(BlockJUnit4ClassRunner.java:103)
+12-10 16:21:30.576  4432  4461 E TestRunner: 	at org.junit.runners.BlockJUnit4ClassRunner.runChild(BlockJUnit4ClassRunner.java:63)
+12-10 16:21:30.576  4432  4461 E TestRunner: 	at org.junit.runners.ParentRunner$4.run(ParentRunner.java:331)
+12-10 16:21:30.576  4432  4461 E TestRunner: 	at org.junit.runners.ParentRunner$1.schedule(ParentRunner.java:79)
+12-10 16:21:30.576  4432  4461 E TestRunner: 	at org.junit.runners.ParentRunner.runChildren(ParentRunner.java:329)
+12-10 16:21:30.576  4432  4461 E TestRunner: 	at org.junit.runners.ParentRunner.access$100(ParentRunner.java:66)
+12-10 16:21:30.576  4432  4461 E TestRunner: 	at org.junit.runners.ParentRunner$2.evaluate(ParentRunner.java:293)
+12-10 16:21:30.576  4432  4461 E TestRunner: 	at org.junit.runners.ParentRunner$3.evaluate(ParentRunner.java:306)
+12-10 16:21:30.576  4432  4461 E TestRunner: 	at org.junit.runners.ParentRunner.run(ParentRunner.java:413)
+12-10 16:21:30.576  4432  4461 E TestRunner: 	at androidx.test.ext.junit.runners.AndroidJUnit4.run(AndroidJUnit4.java:162)
+12-10 16:21:30.576  4432  4461 E TestRunner: 	at org.junit.runners.Suite.runChild(Suite.java:128)
+12-10 16:21:30.576  4432  4461 E TestRunner: 	at org.junit.runners.Suite.runChild(Suite.java:27)
+12-10 16:21:30.576  4432  4461 E TestRunner: 	at org.junit.runners.ParentRunner$4.run(ParentRunner.java:331)
+12-10 16:21:30.576  4432  4461 E TestRunner: 	at org.junit.runners.ParentRunner$1.schedule(ParentRunner.java:79)
+12-10 16:21:30.576  4432  4461 E TestRunner: 	at org.junit.runners.ParentRunner.runChildren(ParentRunner.java:329)
+12-10 16:21:30.576  4432  4461 E TestRunner: 	at org.junit.runners.ParentRunner.access$100(ParentRunner.java:66)
+12-10 16:21:30.576  4432  4461 E TestRunner: 	at org.junit.runners.ParentRunner$2.evaluate(ParentRunner.java:293)
+12-10 16:21:30.576  4432  4461 E TestRunner: 	at org.junit.runners.ParentRunner$3.evaluate(ParentRunner.java:306)
+12-10 16:21:30.576  4432  4461 E TestRunner: 	at org.junit.runners.ParentRunner.run(ParentRunner.java:413)
+12-10 16:21:30.576  4432  4461 E TestRunner: 	at org.junit.runner.JUnitCore.run(JUnitCore.java:137)
+12-10 16:21:30.576  4432  4461 E TestRunner: 	at org.junit.runner.JUnitCore.run(JUnitCore.java:115)
+12-10 16:21:30.576  4432  4461 E TestRunner: 	at androidx.test.internal.runner.TestExecutor.execute(TestExecutor.java:68)
+12-10 16:21:30.576  4432  4461 E TestRunner: 	at androidx.test.internal.runner.TestExecutor.execute(TestExecutor.java:59)
+12-10 16:21:30.576  4432  4461 E TestRunner: 	at androidx.test.runner.AndroidJUnitRunner.onStart(AndroidJUnitRunner.java:463)
+12-10 16:21:30.576  4432  4461 E TestRunner: 	at android.app.Instrumentation$InstrumentationThread.run(Instrumentation.java:2594)
+12-10 16:21:30.576  4432  4461 E TestRunner: ----- end exception -----
+12-10 16:21:30.577  4432  4461 I TestRunner: finished: multipleAccountsIsolateCookiesAndStorageAndWipeCleanly(com.motionsalt.upscaler.ColabProfileIsolationAndroidTest)
+12-10 16:21:30.584  4432  4461 I TestRunner: run finished: 3 tests, 1 failed, 0 ignored
+12-10 16:21:30.604  4402  4402 I AndroidRuntime: VM exiting with result code 0.
+12-10 16:21:30.625   551   568 E ActivityManager: Unable to freeze binder for 4432: -11
+12-10 16:21:30.890   551  1010 W ActivityManager: Unable to start service Intent { cmp=com.google.android.apps.tachyon/.clientapi.ClientApiService } U=0: not found
+12-10 16:21:30.927   551   575 W ActivityManager: setHasOverlayUi called on unknown pid: 4432
+12-10 16:21:31.450   551   575 W ActivityManager: setHasOverlayUi called on unknown pid: 4557
+12-10 16:21:31.516   551   568 W ActivityManager: pid 2312 com.google.android.documentsui sent binder code 1 with flags 2 to frozen apps and got error -2147483646
