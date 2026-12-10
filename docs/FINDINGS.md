@@ -580,3 +580,9 @@ fix/tunnel-survival merged to main (8bd6aaa). Main: backend-tests 48491036600, w
   - Physical handset OEM battery/background limits (Android 14+ ongoing notification swipe, Doze reattach) and device-specific scoped storage / SAF document providers.
 
 
+
+## 2026-12-10T13:57Z Colab Host round started (E0)
+- Branch `feat/colab-host` created; `main` tagged `app-stable-2026-12-10-colabhost`. Prompt copy (credentials redacted) in `docs/COLAB_HOST_PROMPT.md`.
+- GitHub reachable via `git -c http.extraheader` (PAT via env var, never in remote URL); REST API GET repo -> 200. ForgeBuild public clone OK (HEAD `b170034`).
+- Earlier keep-alive round K0-K7 all `done`, shipped as `app-v1.2.77`. Not touched here.
+- Gradle root is `app/` (modules `:app`, `:core`); branch builds publish prerelease `app-ui-v1.1.N`, main publishes `app-v1.2.N`.
