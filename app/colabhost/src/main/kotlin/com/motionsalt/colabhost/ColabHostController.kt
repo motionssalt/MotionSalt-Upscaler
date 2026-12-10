@@ -347,7 +347,7 @@ class ColabHostController(
         }
     }
 
-    internal fun evaluateNavigationForTest(url: String, isMainFrame: Boolean, hasUserGesture: Boolean): Boolean {
+    fun evaluateNavigationForTest(url: String, isMainFrame: Boolean, hasUserGesture: Boolean): Boolean {
         return handleNavigationDecision(allowList.evaluate(url, isMainFrame, hasUserGesture))
     }
 
