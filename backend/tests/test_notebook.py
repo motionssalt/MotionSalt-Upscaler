@@ -118,6 +118,10 @@ class Fixture:
         # the one-line live status (keep-alive round) lives in its own display slot and has no data-state
         return [m.group(1) for m in (re.search(r'data-state="([^"]+)"', c) for c in self.cards) if m]
 
+    @property
+    def connected_card(self):
+        return next(c for c in reversed(self.cards) if 'data-state="connected"' in c)
+
     def run_cell(self, source=None):
         saved = {k: v for k, v in sys.modules.items() if k == "msu" or k.startswith(("msu.", "engine.")) or k == "engine"}
         try:
@@ -156,10 +160,10 @@ def test_notebook_json_is_valid_and_has_no_form_fields():
 
 def assert_clean_success(fx):
     assert fx.results and fx.results[0][1] == 200, (fx.states, re.sub(r"\s+", " ", re.sub(r"<[^>]+>", " ", re.sub(r"(?s)<style.*?</style>", "", fx.last_card)))[:1500] if fx.cards else None)
-    assert fx.states[0] == "starting" and fx.states[-1] == "connected" and "error" not in fx.states
+    assert fx.states[0] == "starting" and "connected" in fx.states and fx.states[-1] == "stopped" and "error" not in fx.states
     assert "connecting" in fx.states
     assert "Traceback" not in "".join(fx.cards)
-    final = fx.last_card
+    final = fx.connected_card
     assert "Continue to App" in final and "Connected through Test provider" in final
 
 
@@ -175,7 +179,7 @@ def test_no_gpu_warns_in_the_card_but_continues(fx):
     fx.gpu = False
     fx.run_cell()
     assert_clean_success(fx)
-    assert "No GPU found" in fx.last_card
+    assert "No GPU found" in fx.connected_card
 
 
 @pytest.mark.parametrize("value", [FILE_PATH_REF, "/content/video.mp4", "..", "a b", "x" * 400, "../../etc/passwd", "-rf"])
@@ -184,8 +188,8 @@ def test_junk_env_ref_falls_back_to_main(fx, monkeypatch, value):
     fx.run_cell()
     assert_clean_success(fx)
     assert fx.urls[0].endswith("/zip/main")
-    assert "latest version (main) is used" in fx.last_card
-    assert value[:20] not in fx.last_card or value == "a b"  # the junk is not echoed back
+    assert "latest version (main) is used" in fx.connected_card
+    assert value[:20] not in fx.connected_card or value == "a b"  # the junk is not echoed back
 
 
 @pytest.mark.parametrize("value", ["", "   ", "main"])
@@ -193,7 +197,7 @@ def test_empty_env_ref_is_silent(fx, monkeypatch, value):
     monkeypatch.setenv("MSU_REF", value)
     fx.run_cell()
     assert_clean_success(fx)
-    assert "developer" not in fx.last_card
+    assert "developer" not in fx.connected_card
 
 
 @pytest.mark.parametrize("constant", ['REF = ""', 'REF = "/content/some video.mp4"', "REF = None"])
@@ -208,7 +212,7 @@ def test_valid_but_missing_ref_falls_back_to_main_with_a_note(fx, monkeypatch):
     fx.bad_urls = lambda url: 404 if "feature%2Fdoes-not-exist" in url else None
     fx.run_cell()
     assert_clean_success(fx)
-    assert "was not found" in fx.last_card
+    assert "was not found" in fx.connected_card
     assert any(u.endswith("/zip/main") for u in fx.urls)
 
 

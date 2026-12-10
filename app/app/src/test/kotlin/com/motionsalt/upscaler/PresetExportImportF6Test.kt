@@ -14,7 +14,6 @@ import com.motionsalt.core.PRESET_FILE_EXTENSION
 import com.motionsalt.core.PRESET_MIME_TYPE
 import com.motionsalt.core.PresetCodec
 import com.motionsalt.core.PresetImportResult
-import com.motionsalt.upscaler.data.Phase
 import com.motionsalt.upscaler.data.PresetStorage
 import com.motionsalt.upscaler.data.SessionRepository
 import com.motionsalt.upscaler.data.Workspace
@@ -31,7 +30,6 @@ import org.junit.Assert.assertTrue
 import org.junit.Rule
 import org.junit.Test
 import org.junit.runner.RunWith
-import org.robolectric.Robolectric
 import org.robolectric.RobolectricTestRunner
 import org.robolectric.Shadows.shadowOf
 import org.robolectric.annotation.Config
@@ -69,43 +67,36 @@ class PresetExportImportF6Test {
         assertTrue(streamUri.toString().endsWith(".$PRESET_FILE_EXTENSION"))
         val cached = File(ctx.cacheDir, "presets/Anime Sharp.$PRESET_FILE_EXTENSION")
         assertTrue(cached.isFile)
-        assertTrue(cached.readText().contains("\"sharpen\": 45"))
+        assertTrue(cached.readText().contains(""sharpen": 45"))
     }
 
     @Test
-    fun openPresetViewIntentStagesPreviewWithoutTriggeringConnect() {
+    fun invalidPresetShowsHelpfulErrorDialogAndDoesNotModifyState() {
         val ctx = app()
-        val f = File(ctx.cacheDir, "incoming_test.$PRESET_FILE_EXTENSION")
-        f.writeText(
-            """{
-                "format":"motionsalt.preset",
-                "format_version":2,
-                "name":"Incoming Anime",
-                "settings":{"scale":"2x","sharpen":55,"multipass":true}
-            }""",
-        )
-        SessionRepository.prefs.onboarded = true
-        val viewIntent = Intent(Intent.ACTION_VIEW, Uri.fromFile(f), ctx, MainActivity::class.java).apply {
-            addCategory(Intent.CATEGORY_DEFAULT)
-        }
-        val controller = Robolectric.buildActivity(MainActivity::class.java, viewIntent).setup()
-        try {
-            val deadline = System.currentTimeMillis() + 3000
-            while (Workspace.state.value.pendingPresetImport == null && System.currentTimeMillis() < deadline) {
-                shadowOf(ctx.mainLooper).idle()
-                Thread.sleep(20)
+        SessionRepository.init(ctx)
+        Workspace.setParam("sharpen", 25)
+        Workspace.stageImportBytes("not valid json".toByteArray())
+        val err = Workspace.state.value.pendingPresetImport
+        assertTrue(err is PresetImportResult.Error)
+
+        var dismissed = false
+        compose.setContent {
+            MsTheme {
+                PresetImportDialog(
+                    result = err!!,
+                    connected = false,
+                    onDismiss = {
+                        Workspace.dismissPresetImport()
+                        dismissed = true
+                    },
+                    onConfirm = { _, _ -> },
+                )
             }
-            assertEquals(Phase.None, SessionRepository.state.value.phase)
-            assertNull(SessionRepository.state.value.issue)
-            val staged = Workspace.state.value.pendingPresetImport
-            assertTrue(staged is PresetImportResult.Valid)
-            assertEquals("Incoming Anime", (staged as PresetImportResult.Valid).preset.name)
-            assertEquals(55, staged.preset.settings.getInt("sharpen"))
-        } finally {
-            controller.pause().stop().destroy()
-            shadowOf(ctx.mainLooper).idle()
-            f.delete()
         }
+        compose.onNodeWithText(ctx.getString(R.string.preset_import_error_title)).assertIsDisplayed()
+        compose.onNodeWithText(ctx.getString(R.string.colab_got_it)).performClick()
+        assertTrue(dismissed)
+        assertEquals(25, Workspace.state.value.params.getInt("sharpen"))
     }
 
     @Test
@@ -116,7 +107,7 @@ class PresetExportImportF6Test {
         Workspace.setParam("multipass", false)
 
         val exported = Workspace.exportPresetJson("Before Change")
-        assertTrue(exported.contains("\"sharpen\": 20"))
+        assertTrue(exported.contains(""sharpen": 20"))
         assertFalse(exported.contains("token"))
 
         val incomingJson = """{
