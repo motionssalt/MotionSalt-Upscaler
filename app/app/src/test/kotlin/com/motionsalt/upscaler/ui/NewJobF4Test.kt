@@ -43,8 +43,10 @@ import org.junit.runner.RunWith
 import org.robolectric.RobolectricTestRunner
 import org.robolectric.Shadows.shadowOf
 import org.robolectric.annotation.Config
+import org.robolectric.annotation.GraphicsMode
 
 @RunWith(RobolectricTestRunner::class)
+@GraphicsMode(GraphicsMode.Mode.NATIVE)
 @Config(sdk = [35], qualifiers = "w390dp-h844dp-mdpi", application = MsuApp::class)
 class NewJobF4Test {
     @get:Rule val compose = createComposeRule()
@@ -212,10 +214,10 @@ class NewJobF4Test {
     private fun waitUntil(timeoutMs: Long = 10_000L, cond: () -> Boolean) {
         val deadline = System.currentTimeMillis() + timeoutMs
         while (System.currentTimeMillis() < deadline) {
-            shadowOf(app().mainLooper).idle()
+            shadowOf(app().mainLooper).idleFor(java.time.Duration.ofMillis(100))
             if (cond()) return
             Thread.sleep(20)
         }
-        assertTrue("Condition timed out", cond())
+        assertTrue("Condition timed out (phase=${SessionRepository.state.value.phase}, caps=${Workspace.state.value.caps}, src=${Workspace.state.value.source?.id}:${Workspace.state.value.source?.state}, busy=${Workspace.state.value.sourceBusy}, err=${Workspace.state.value.sourceError})", cond())
     }
 }

@@ -46,8 +46,10 @@ import org.robolectric.Robolectric
 import org.robolectric.RobolectricTestRunner
 import org.robolectric.Shadows.shadowOf
 import org.robolectric.annotation.Config
+import org.robolectric.annotation.GraphicsMode
 
 @RunWith(RobolectricTestRunner::class)
+@GraphicsMode(GraphicsMode.Mode.NATIVE)
 @Config(sdk = [35], qualifiers = "w390dp-h844dp-mdpi", application = MsuApp::class)
 class StopEverythingF5Test {
     @get:Rule val compose = createComposeRule()
@@ -248,7 +250,7 @@ class StopEverythingF5Test {
     private fun waitUntil(timeoutMs: Long = 12_000L, cond: () -> Boolean) {
         val deadline = System.currentTimeMillis() + timeoutMs
         while (System.currentTimeMillis() < deadline) {
-            shadowOf(app().mainLooper).idle()
+            shadowOf(app().mainLooper).idleFor(java.time.Duration.ofMillis(100))
             if (cond()) return
             Thread.sleep(20)
         }

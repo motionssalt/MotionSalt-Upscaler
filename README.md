@@ -1,3 +1,5 @@
+<p align="left"><img src="branding/icon-badge.svg" width="56" height="56" alt="MotionSalt Upscaler icon"></p>
+
 # MotionSalt Upscaler
 
 ## How to use the Android app
