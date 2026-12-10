@@ -726,8 +726,8 @@
       {
         "id": "F3",
         "title": "Connect screen",
-        "status": "pending",
-        "notes": ""
+        "status": "in_progress",
+        "notes": "Redesigned ConnectScreen to lead with Colab Host account picker + Open Colab in the app, auto-switch waiting state, Copy connection code fallback, secondary Open Colab in Chrome link, and updated ConnectScreenF3Test covering all 5 states. Pending CI pass."
       },
       {
         "id": "F4",
@@ -775,6 +775,11 @@
         "id": "F2-D1",
         "decision": "Save all finished upscales to fixed non-customizable DCIM/MotionSalt Upscaler (MediaStore.Video/Images on API 29+ without MANAGE_EXTERNAL_STORAGE; legacy DCIM/MotionSalt Upscaler + MediaScannerConnection on API 26-28 requiring WRITE_EXTERNAL_STORAGE maxSdkVersion=28); declare READ_MEDIA_VIDEO, READ_MEDIA_IMAGES, READ_MEDIA_VISUAL_USER_SELECTED, READ_EXTERNAL_STORAGE (maxSdkVersion=32) for real system Settings toggle & accurate in-app Granted/Limited/Denied reporting.",
         "reason": "Visible in both Gallery and File Manager across all supported Android versions (8.0 Oreo API 26 to Android 17 targetSdk 37) without dangerous All-files access and without faking permission state."
+      },
+      {
+        "id": "F3-D1",
+        "decision": "Retain R.string.go_to_colab as a compact secondary TextButton ('Open Colab in Chrome') inside the HeroCard while making account selection + 'Open Colab in the app' the primary flow, storing lastDetectedCode in ColabHostState for one-tap 'Copy connection code'.",
+        "reason": "Leads cleanly with Colab Host and gives an immediate manual copy fallback without breaking existing deep-link/integration tests or cluttering the primary path."
       }
     ],
     "known_issues": [],
@@ -791,7 +796,7 @@
         "ANDROID_KEY_PASSWORD"
       ]
     },
-    "last_updated": "2026-12-10T20:10:00Z",
-    "last_session_note": "F2 storage implementation complete on feat/fix-round-5; triggering Actions JVM + API 28/35 emulator verification."
+    "last_updated": "2026-12-10T20:14:00Z",
+    "last_session_note": "Fixed strings_colab_host.xml apostrophe escaping, updated ColabAutoConnectAndroidTest for F1, and implemented F3 (New Connect screen + ConnectScreenF3Test)."
   }
 }

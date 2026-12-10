@@ -23,14 +23,22 @@
     <!-- Connect -->
     <string name="connect_tagline">Free video upscaling on Colab</string>
     <string name="connect_hero_title">Start a Colab session</string>
-    <string name="connect_hero_body">Open the notebook, run the cell, then tap Continue to App.</string>
+    <string name="connect_hero_body">Choose a Google account, open Colab in the app, and run the cell. MotionSalt switches automatically when the code appears.</string>
     <string name="connect_hero_connecting">Connecting to Colab</string>
     <string name="connect_hero_connecting_body">Checking your session. This takes a few seconds.</string>
     <string name="connect_from_colab">Opening session from Colab</string>
-    <string name="go_to_colab">Go to Colab</string>
-    <string name="step_open">Open the notebook in your browser</string>
+    <string name="go_to_colab">Open Colab in Chrome</string>
+    <string name="step_open">Choose an account and tap Open Colab in the app</string>
     <string name="step_run">Run the cell and choose a T4 GPU if asked</string>
-    <string name="step_tap">Tap Continue to App, or paste the code below</string>
+    <string name="step_tap">Wait a moment — MotionSalt connects automatically when ready</string>
+    <string name="connect_no_account">No saved Google account yet</string>
+    <string name="connect_choose_account">Google account</string>
+    <string name="connect_manage_accounts">Manage</string>
+    <string name="connect_waiting_code">Waiting for the connection code from Colab…</string>
+    <string name="connect_code_ready_hint">Connection code detected. If MotionSalt did not switch automatically, copy it below and tap Connect.</string>
+    <string name="connect_copy_code">Copy connection code</string>
+    <string name="connect_code_copied">Connection code copied</string>
+    <string name="connect_open_colab_for_code">Open Colab to copy the code from the connection card</string>
     <string name="paste_title">Paste your connection code</string>
     <string name="field_code">Connection code</string>
     <string name="field_code_hint">MSU1…</string>
@@ -59,7 +67,7 @@
     <string name="onb1_title">Upscale video on your phone\'s schedule</string>
     <string name="onb1_body">MotionSalt runs the heavy work on a free Colab GPU. You control everything from here.</string>
     <string name="onb2_title">Pair in three taps</string>
-    <string name="onb2_body">Open Colab, run one cell, tap Continue to App. Nothing is uploaded from your phone.</string>
+    <string name="onb2_body">Choose a Google account, open Colab in the app, and run one cell. MotionSalt connects automatically.</string>
     <string name="onb3_title">Keep it running in the background</string>
     <string name="perm_notifications">Notifications</string>
     <string name="perm_battery">Battery</string>

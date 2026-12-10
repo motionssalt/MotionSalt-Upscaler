@@ -15,13 +15,13 @@
     <string name="colab_open_as_account">Open Colab</string>
     <string name="colab_sign_in_account">Sign in</string>
     <string name="colab_signin_done">Done</string>
-    <string name="colab_signin_saved_notice">Signed in and saved "%1$s".</string>
+    <string name="colab_signin_saved_notice">Signed in and saved \"%1$s\".</string>
     <string name="colab_rename">Rename</string>
     <string name="colab_remove">Remove</string>
     <string name="colab_remove_all">Remove all accounts</string>
     <string name="colab_remove_all_title">Remove all saved accounts?</string>
     <string name="colab_remove_all_body">This stops any active Colab session and clears every saved account profile, cookies, and site storage from this phone.</string>
-    <string name="colab_privacy_notice">Sign-in happens in Google's own page inside the app. MotionSalt does not see or store your Google password.</string>
+    <string name="colab_privacy_notice">Sign-in happens in Google\'s own page inside the app. MotionSalt does not see or store your Google password.</string>
     <string name="colab_got_it">Got it</string>
     <string name="colab_host_subtitle">Colab Host</string>
     <string name="colab_host_signin_subtitle">Google Sign-In</string>
@@ -31,7 +31,7 @@
     <string name="colab_stop_short">Stop</string>
     <string name="colab_session_active_label">Colab session active (%1$s)</string>
     <string name="colab_session_active_hint">Running in the background. Tap to open Colab.</string>
-    <string name="colab_gpu_unavailable_msg">This account's Colab GPU is unavailable. Try another account.</string>
+    <string name="colab_gpu_unavailable_msg">This account\'s Colab GPU is unavailable. Try another account.</string>
     <string name="colab_try_account">Try %1$s</string>
     <string name="colab_no_other_accounts">Add another Google account to switch GPUs quickly.</string>
     <string name="colab_disconnected_banner">Colab runtime disconnected. Open Colab to reconnect or restart the cell.</string>

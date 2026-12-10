@@ -80,10 +80,12 @@ fun AppRoot(vm: AppViewModel, onSystemBars: (Boolean) -> Unit) {
                                 onForget = { SessionRepository.forgetSaved(); SessionRepository.clearIssue() },
                                 onClearIssue = SessionRepository::clearIssue,
                                 colabHostState = ch,
-                                onOpenColabInApp = ColabHostManager::openAccountsSheet,
+                                onOpenColabInApp = ColabHostManager::openColabSelectedOrPrompt,
                                 onOpenColabBrowser = ColabHostManager::showBrowser,
                                 onStopColab = ColabHostManager::stopColabSession,
                                 onSwitchColabAccount = { ColabHostManager.openColab(it) },
+                                onManageAccounts = ColabHostManager::openAccountsSheet,
+                                onSelectAccount = { ColabHostManager.selectAccount(it.id) },
                             )
                         }
                     }

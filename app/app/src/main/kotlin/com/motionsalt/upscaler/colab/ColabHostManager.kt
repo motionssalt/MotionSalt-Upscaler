@@ -54,6 +54,7 @@ data class ColabHostState(
     val pendingNavChoice: PendingNavChoice? = null,
     val externalOpenFailed: Boolean = false,
     val autoPairedSessionId: String? = null,
+    val lastDetectedCode: String? = null,
 )
 
 /**
@@ -206,6 +207,19 @@ object ColabHostManager {
     val isWifiLockHeld: Boolean
         get() = initialized && controller.isWifiLockHeld
 
+    /** Opens Colab directly with the chosen account, or opens the account picker if none is saved. */
+    fun openColabSelectedOrPrompt() {
+        if (!initialized) return
+        val s = _state.value
+        val accounts = s.accounts.ifEmpty { store.listAccounts() }
+        if (accounts.isEmpty()) {
+            openAccountsSheet()
+            return
+        }
+        val chosen = accounts.firstOrNull { it.id == s.selectedAccountId } ?: accounts.first()
+        openColab(chosen)
+    }
+
     fun openAccountsSheet() {
         if (!initialized) return
         val accounts = store.listAccounts()
@@ -354,6 +368,7 @@ object ColabHostManager {
                 pendingNavChoice = null,
                 blockedHostNotice = null,
                 signInSavedNickname = null,
+                lastDetectedCode = null,
             )
         }
         SessionService.start(app)
@@ -452,6 +467,7 @@ object ColabHostManager {
                 gpuUnavailableReason = null,
                 runtimeDisconnectedReason = null,
                 autoPairedSessionId = null,
+                lastDetectedCode = null,
             )
         }
         val repoPhase = SessionRepository.state.value.phase
@@ -524,16 +540,23 @@ object ColabHostManager {
 
     private fun handlePairingDetected(rawCodeOrUri: String) {
         val pairing = ColabCardAndStatusDetector.extractPairingCode(rawCodeOrUri) ?: return
+        val encoded = Protocol.encode(pairing)
         val current = _state.value
-        if (current.autoPairedSessionId == pairing.id) return
+        if (current.autoPairedSessionId == pairing.id) {
+            if (current.lastDetectedCode != encoded) {
+                _state.update { it.copy(lastDetectedCode = encoded) }
+            }
+            return
+        }
         _state.update {
             it.copy(
                 autoPairedSessionId = pairing.id,
+                lastDetectedCode = encoded,
                 isBrowserVisible = false,
                 runtimeDisconnectedReason = null,
             )
         }
-        SessionRepository.connect(Protocol.encode(pairing), deepLink = false)
+        SessionRepository.connect(encoded, deepLink = false)
     }
 
     private fun handleSignals(signals: List<ColabPageSignal>) {
