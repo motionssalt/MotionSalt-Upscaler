@@ -180,21 +180,7 @@ jobs:
           heap-size: 512
           emulator-options: -no-snapshot -no-window -gpu swiftshader_indirect -noaudio -no-boot-anim
           disable-animations: true
-          script: |
-            set +e
-            mkdir -p emulator-artifacts
-            gradle -p app --no-daemon --console=plain :app:connectedDebugAndroidTest 2>&1 | tee emulator-artifacts/emulator.log
-            status=${PIPESTATUS[0]}
-            {
-              echo "=== METRICS JSON ==="
-              adb shell cat /sdcard/Android/data/com.motionsalt.upscaler/files/colab_keepalive_metrics.json 2>/dev/null | tee emulator-artifacts/colab_keepalive_metrics.json || true
-              echo "=== ANDROID TEST XML ==="
-              find app/app/build/reports/androidTests -name 'TEST-*.xml' -exec head -n 120 {} + 2>/dev/null || true
-              echo "=== LOGCAT ==="
-              adb logcat -d -s COLAB_KEEPALIVE_METRICS:* TestRunner:* System.err:* AndroidRuntime:* 2>/dev/null | tee emulator-artifacts/logcat.txt | tail -n 150 || true
-            } >> emulator-artifacts/emulator.log
-            cp -r app/app/build/reports/androidTests emulator-artifacts/ 2>/dev/null || true
-            exit "$status"
+          script: bash scripts/run_emulator_tests.sh
       - name: Publish CI log
         if: always()
         env:
