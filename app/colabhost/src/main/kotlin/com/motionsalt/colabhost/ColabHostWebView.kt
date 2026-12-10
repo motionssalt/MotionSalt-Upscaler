@@ -44,6 +44,7 @@ class ColabHostWebView(
         settings.apply {
             javaScriptEnabled = true
             domStorageEnabled = true
+            @Suppress("DEPRECATION")
             databaseEnabled = true
             loadsImagesAutomatically = true
             javaScriptCanOpenWindowsAutomatically = true
@@ -83,6 +84,7 @@ class ColabHostWebView(
                 settings.isAlgorithmicDarkeningAllowed = false
             }
             if (WebViewFeature.isFeatureSupported(WebViewFeature.FORCE_DARK_STRATEGY)) {
+                @Suppress("DEPRECATION")
                 WebSettingsCompat.setForceDarkStrategy(
                     settings,
                     WebSettingsCompat.DARK_STRATEGY_WEB_THEME_DARKENING_ONLY,
@@ -98,10 +100,18 @@ class ColabHostWebView(
         }
     }
 
+    internal var lastEffectiveWindowVisibility: Int = View.VISIBLE
+        private set
+
+    internal fun dispatchWindowVisibilityForTest(visibility: Int) {
+        onWindowVisibilityChanged(visibility)
+    }
+
     override fun onWindowVisibilityChanged(visibility: Int) {
         // Prevent Chromium WebContents from entering WasHidden / intensive JS timer throttling
         // while minimized or while the screen is off during an active Colab Host keep-alive session.
         val effective = if (keepAliveActive) View.VISIBLE else visibility
+        lastEffectiveWindowVisibility = effective
         super.onWindowVisibilityChanged(effective)
     }
 

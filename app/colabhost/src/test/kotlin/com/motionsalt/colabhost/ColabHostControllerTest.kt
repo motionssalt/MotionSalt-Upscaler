@@ -136,9 +136,11 @@ class ColabHostControllerTest {
 
         // When keepAliveActive is true, visibility guard keeps WebView visible without crashing
         wv.keepAliveActive = true
-        wv.onWindowVisibilityChanged(View.GONE)
+        wv.dispatchWindowVisibilityForTest(View.GONE)
+        assertEquals(View.VISIBLE, wv.lastEffectiveWindowVisibility)
         wv.keepAliveActive = false
-        wv.onWindowVisibilityChanged(View.GONE)
+        wv.dispatchWindowVisibilityForTest(View.GONE)
+        assertEquals(View.GONE, wv.lastEffectiveWindowVisibility)
         wv.destroy()
     }
 }
