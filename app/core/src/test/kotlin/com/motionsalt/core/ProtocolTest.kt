@@ -12,7 +12,7 @@ class ProtocolTest {
         val valid=v.getJSONArray("valid")
         for(i in 0 until valid.length()) {
             val item=valid.getJSONObject(i)
-            assertEquals(item.getString("name"), Pairing(item.getString("url"),item.getString("token"),item.getString("id")),Protocol.parse(item.getString("input")))
+            assertEquals(item.getString("name"), Pairing(item.getString("url"),item.getString("token"),item.getString("id"),if(item.has("rv")) item.getString("rv") else null),Protocol.parse(item.getString("input")))
         }
         val invalid=v.getJSONArray("invalid")
         for(i in 0 until invalid.length()) {

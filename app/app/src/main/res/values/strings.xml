@@ -108,6 +108,7 @@
     <string name="home_empty_title">Nothing running</string>
     <string name="home_empty_body">Add a video link to start your first upscale.</string>
     <!-- Session end / disconnect -->
+    <string name="copy_diagnostics">Copy diagnostics</string>
     <string name="ended_title">Colab session ended</string>
     <string name="ended_body">The cell stopped or the connection was lost. Your finished results on this phone are safe.</string>
     <string name="ended_still_cant">Still can\'t reach Colab. Check that the cell is running, or pair a new session.</string>

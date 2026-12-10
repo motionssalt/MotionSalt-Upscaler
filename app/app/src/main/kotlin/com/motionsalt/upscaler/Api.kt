@@ -23,6 +23,19 @@ object Api {
             throw ApiFailure("Could not reach Colab. Check your internet connection and that the cell is running.", offline = true)
         }
     }
+    /** Ask the rendezvous Worker for this session's current address; null when it cannot say. */
+    suspend fun rendezvous(pair: Pairing): com.motionsalt.core.RvAnswer? = withContext(Dispatchers.IO) {
+        val base = pair.rv ?: return@withContext null
+        runCatching {
+            val req = Request.Builder().url("$base/v1/s/${pair.id}").header("Authorization", "Bearer " + pair.token).build()
+            http.newBuilder().callTimeout(12, TimeUnit.SECONDS).build().newCall(req).execute().use { res ->
+                if (!res.isSuccessful) return@use null
+                val j = JSONObject(res.body!!.string())
+                val silent = ((j.getLong("server_time") - j.getLong("last_heartbeat_at")) / 1000).coerceAtLeast(0)
+                com.motionsalt.core.RvAnswer(j.getString("url").trimEnd('/'), silent, j.optJSONObject("diag"))
+            }
+        }.getOrNull()
+    }
     val http=OkHttpClient.Builder().followRedirects(false).followSslRedirects(false)
         .connectTimeout(12, TimeUnit.SECONDS).readTimeout(34, TimeUnit.SECONDS).build()
     fun request(pair: Pairing,path: String): Request.Builder = Request.Builder()

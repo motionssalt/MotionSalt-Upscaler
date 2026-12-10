@@ -50,7 +50,7 @@ jobs:
           export MSU_STORE_FILE="$RUNNER_TEMP/motionsalt-release.p12"
           trap 'rm -f "$MSU_STORE_FILE"' EXIT
           printf '%s' "$ANDROID_KEYSTORE_BASE64" | base64 --decode > "$MSU_STORE_FILE"
-          if [ "$GITHUB_REF" = refs/heads/main ]; then export MSU_VERSION_PREFIX=1.0; else export MSU_VERSION_PREFIX=1.1; fi
+          if [ "$GITHUB_REF" = refs/heads/main ]; then export MSU_VERSION_PREFIX=1.2; else export MSU_VERSION_PREFIX=1.1; fi
           echo "MSU_VERSION_PREFIX=$MSU_VERSION_PREFIX" >> "$GITHUB_ENV"
           set +e
           for attempt in 1 2 3; do
@@ -79,8 +79,8 @@ jobs:
           GH_TOKEN: ${{ github.token }}
         run: |
           if [ "$GITHUB_REF" = refs/heads/main ]; then
-            tag="app-v1.0.$GITHUB_RUN_NUMBER"
-            ver="1.0.$GITHUB_RUN_NUMBER"
+            tag="app-v1.2.$GITHUB_RUN_NUMBER"
+            ver="1.2.$GITHUB_RUN_NUMBER"
             flag=""
             notes="Signed release build from main. Universal plus arm64-v8a, armeabi-v7a, and x86_64 APKs. Installs over earlier builds. See docs/DEVICE_ACCEPTANCE.md for hardware acceptance checks."
           else

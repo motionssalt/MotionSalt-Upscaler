@@ -5,6 +5,12 @@ import com.motionsalt.core.Health
 import com.motionsalt.core.Job
 import com.motionsalt.core.Pairing
 import com.motionsalt.core.Protocol
+import com.motionsalt.core.ReconnectPolicy
+import com.motionsalt.core.RvAnswer
+import com.motionsalt.core.Step
+import com.motionsalt.core.Verdict
+import com.motionsalt.core.VerdictText
+import com.motionsalt.core.classify
 import com.motionsalt.core.SessionSnapshot
 import com.motionsalt.core.SetupStatus
 import com.motionsalt.core.a
@@ -53,6 +59,11 @@ data class SessionState(
     val reconnecting: Boolean = false,
     val reconnectFailed: Boolean = false,
     val canPause: Boolean? = null,
+    /** Filled when the session ends and the rendezvous service knows something. */
+    val verdict: Verdict? = null,
+    val lastSignalMs: Long? = null,
+    val lastState: String? = null,
+    val diagnostics: String? = null,
 ) {
     val activeJob: Job? get() = jobs?.firstOrNull { it.active }
     fun snapshot(nowMs: Long = System.currentTimeMillis()) = SessionSnapshot(
@@ -80,6 +91,7 @@ object SessionRepository {
     /** Tests point the app at a loopback HTTP fake backend. */
     @Volatile var allowInsecure = false
     @Volatile var pollMs = 2200L
+    @Volatile var rendezvousEveryMs = 10_000L
     @Volatile var startService = true
 
     fun init(application: Application) {
@@ -115,16 +127,25 @@ object SessionRepository {
     fun forgetSaved() { prefs.lastCode = null; prefs.sessionActive = false }
 
     fun connect(raw: String, deepLink: Boolean = false) {
-        val next = runCatching { Protocol.parse(raw) }.getOrElse { fail(ConnectIssue.Invalid, deep = deepLink); return }
+        var next = runCatching { Protocol.parse(raw) }.getOrElse { fail(ConnectIssue.Invalid, deep = deepLink); return }
         if (!next.url.startsWith("https://") && !allowInsecure) { fail(ConnectIssue.Insecure, deep = deepLink); return }
         loop?.cancel(); logJob?.cancel()
         _state.value = SessionState(phase = Phase.Connecting, pairing = next, fromDeepLink = deepLink)
         loop = scope.launch {
-            val first = try { handshake(next) } catch (e: CancellationException) { throw e } catch (e: ApiFailure) {
+            var saved = raw
+            val first = try {
+                try { handshake(next) } catch (e: ApiFailure) {
+                    // The saved address may be old: ask where this session is now before giving up.
+                    val moved = movedTo(next, Api.rendezvous(usable(next))) ?: throw e
+                    next = moved; saved = Protocol.encode(moved)
+                    _state.update { it.copy(pairing = moved) }
+                    handshake(moved)
+                }
+            } catch (e: CancellationException) { throw e } catch (e: ApiFailure) {
                 val kind = when (e.message) { WRONG -> ConnectIssue.WrongSession; APP_OLD -> ConnectIssue.AppOutdated; NB_OLD -> ConnectIssue.NotebookOutdated; else -> issueFor(e) }
                 fail(kind, e.message, deepLink); return@launch
             }
-            prefs.lastCode = raw; prefs.sessionActive = true
+            prefs.lastCode = saved; prefs.sessionActive = true
             _state.update { it.copy(phase = Phase.Connected, health = first, lastOkMs = System.currentTimeMillis(), reachable = true, failures = 0) }
             if (startService) SessionService.start(app)
             startLogs(next)
@@ -153,8 +174,16 @@ object SessionRepository {
         }
     }
 
-    private suspend fun poll(pair: Pairing) {
-        var failures = 0; var deadStreak = 0
+    /** A rendezvous address is only used when it is as safe as the one in a connection code. */
+    private fun usable(p: Pairing): Pairing = if (p.rv != null && !p.rv!!.startsWith("https://") && !allowInsecure) p.copy(rv = null) else p
+
+    private fun movedTo(p: Pairing, a: RvAnswer?): Pairing? =
+        a?.url?.takeIf { it != p.url && (it.startsWith("https://") || allowInsecure) }?.let { p.copy(url = it) }
+
+    private suspend fun poll(start: Pairing) {
+        var pair = usable(start)
+        var failures = 0; var deadStreak = 0; var lostAt = 0L; var askedAt = 0L
+        var known: RvAnswer? = null; var knownAt = 0L
         while (scope.isActive) {
             try {
                 val h = Health.parse(Api.call(pair, "/health"))
@@ -164,22 +193,52 @@ object SessionRepository {
                 val jobs = runCatching { Api.call(pair, "/jobs").a("jobs").map(Job::parse) }.getOrNull() ?: cur.jobs
                 val canPause = cur.canPause ?: runCatching { Api.call(pair, "/capabilities").optJSONObject("features")?.optBoolean("pause", false) }.getOrNull()
                 val finished = cur.activeJob?.id?.let { id -> jobs?.firstOrNull { it.id == id && it.state == "completed" }?.id } ?: cur.finishedJobId
-                failures = 0; deadStreak = 0
+                failures = 0; deadStreak = 0; lostAt = 0L
                 _state.update { it.copy(health = h, setup = setup, jobs = jobs, reachable = true, failures = 0, lastOkMs = System.currentTimeMillis(), finishedJobId = finished, canPause = canPause) }
             } catch (e: CancellationException) { throw e } catch (e: ApiFailure) {
                 failures++
                 deadStreak = if (e.http != null && e.http in DEAD_HTTP) deadStreak + 1 else 0
-                val dead = e.message == WRONG || deadStreak >= 4 || failures >= 20
+                val now = System.currentTimeMillis()
+                if (lostAt == 0L) lostAt = now
                 _state.update { it.copy(reachable = false, failures = failures) }
-                if (dead) { end(); return }
+                if (e.message == WRONG) { end(known, knownAt); return }
+                if (pair.rv == null) {
+                    // Notebook without a rendezvous service: same rules as before.
+                    if (deadStreak >= 4 || failures >= 20) { end(null, 0); return }
+                } else if (failures >= 3 && now - askedAt >= rendezvousEveryMs) {
+                    askedAt = now
+                    val answer = Api.rendezvous(pair)
+                    if (answer != null) { known = answer; knownAt = now }
+                    when (val step = ReconnectPolicy.decide(pair.url, answer, (now - lostAt) / 1000)) {
+                        is Step.Switch -> movedTo(pair, answer)?.let { moved ->
+                            pair = moved
+                            prefs.lastCode = Protocol.encode(moved)
+                            _state.update { it.copy(pairing = moved) }
+                            startLogs(moved) // resumes from the last stored sequence number
+                        }
+                        Step.End -> { end(known, knownAt); return }
+                        Step.Retry -> Unit
+                    }
+                }
             }
             withTimeoutOrNull(pollMs) { kicks.receive() }
         }
     }
 
-    private fun end() {
-        loop?.cancel(); logJob?.cancel(); prefs.sessionActive = false
-        _state.update { it.copy(phase = Phase.Ended, reachable = false, reconnecting = false, reconnectFailed = false) }
+    private fun end(known: RvAnswer?, knownAt: Long) {
+        logJob?.cancel(); prefs.sessionActive = false
+        val now = System.currentTimeMillis()
+        val silent = known?.let { it.silentS + (now - knownAt) / 1000 }
+        _state.update {
+            it.copy(
+                phase = Phase.Ended, reachable = false, reconnecting = false, reconnectFailed = false,
+                verdict = known?.let { k -> classify(k.diag, silent!!) },
+                lastSignalMs = silent?.let { s -> now - s * 1000 } ?: it.lastOkMs.takeIf { t -> t > 0 },
+                lastState = VerdictText.lastState(known?.diag),
+                diagnostics = known?.diag?.toString(2),
+            )
+        }
+        loop?.cancel()
     }
 
     /** Up to three quiet attempts to reach the same Colab session again. */
@@ -190,8 +249,9 @@ object SessionRepository {
         scope.launch {
             repeat(3) { attempt ->
                 try {
-                    handshake(pair)
-                    if (raw != null) connect(raw) else _state.update { it.copy(reconnecting = false, reconnectFailed = true) }
+                    val target = movedTo(pair, Api.rendezvous(usable(pair))) ?: pair
+                    handshake(target)
+                    if (target != pair) connect(Protocol.encode(target)) else if (raw != null) connect(raw) else _state.update { it.copy(reconnecting = false, reconnectFailed = true) }
                     return@launch
                 } catch (e: CancellationException) { throw e } catch (_: ApiFailure) { if (attempt < 2) delay(1500) }
             }

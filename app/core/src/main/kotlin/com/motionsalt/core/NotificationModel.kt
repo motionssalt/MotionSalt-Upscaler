@@ -25,7 +25,7 @@ data class NotificationModel(
         fun from(s: SessionSnapshot): NotificationModel {
             val h = s.health
             if (!s.reachable || s.failures >= 3) {
-                return NotificationModel(NotifKind.Lost, "Colab connection interrupted", "Retrying… last update ${s.secondsSinceUpdate} s ago", null, null, true,
+                return NotificationModel(NotifKind.Lost, "Reconnecting to Colab…", "Your job keeps running · last update ${s.secondsSinceUpdate} s ago", null, null, true,
                     NotifChannel.Progress, listOf(NotifAction.Reopen))
             }
             if (s.finishedJobId != null) {

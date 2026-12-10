@@ -45,8 +45,23 @@ class Downloads:Service() {
         prefs.edit().putString("pending_job",id).apply()
         task=scope.launch {
             try {
-                val output=Api.call(pair,"/jobs/$id").getJSONObject("output")
-                val uri=withContext(Dispatchers.IO){download(pair,id,key,output)}
+                // The address can change mid-download: re-read the saved session and resume with Range.
+                var attempt=0
+                var done:Pair<JSONObject,Uri>?=null
+                while(done==null) {
+                    val current=getSharedPreferences("msu_private",0).getString("last_code",null)
+                        ?.let{runCatching{Protocol.parse(it)}.getOrNull()}?.takeIf{it.id==pair.id} ?: pair
+                    try {
+                        val info=Api.call(current,"/jobs/$id").getJSONObject("output")
+                        done=info to withContext(Dispatchers.IO){download(current,id,key,info)}
+                    } catch(e:CancellationException){throw e}
+                    catch(e:Exception){
+                        val transient=e is java.io.IOException || (e is ApiFailure && (e.offline || e.http in listOf(502,503,504,530)))
+                        if(!transient || ++attempt>=30) throw e
+                        set(key,DownloadState(0,"Reconnecting…",running=true));delay(10_000)
+                    }
+                }
+                val (output,uri)=done
                 prefs.edit().remove("pending_job").putString("uri:$key",uri.toString()).apply()
                 set(key,DownloadState(100,"Saved to device",uri))
                 manager.notify(422,notification(100,"Download complete",uri,output.optString("mime","application/octet-stream")))

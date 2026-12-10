@@ -7,7 +7,8 @@ import org.json.JSONObject
 
 const val COLAB_NOTEBOOK = "https://colab.research.google.com/github/motionssalt/MotionSalt-Upscaler/blob/main/notebooks/MotionSalt_Upscaler_App.ipynb"
 
-data class Pairing(val url: String, val token: String, val id: String) {
+/** [rv] is the optional rendezvous Worker that knows the current address of this session. */
+data class Pairing(val url: String, val token: String, val id: String, val rv: String? = null) {
     override fun toString(): String = "Pairing(id=$id)"
 }
 
@@ -27,7 +28,15 @@ object Protocol {
         val token = json.getString("token")
         val id = json.getString("id")
         require(token.isNotBlank() && token.none(Char::isWhitespace) && id.matches(Regex("[A-Za-z0-9_-]{1,128}")))
-        return Pairing(url, token, id)
+        val rv = json.optString("rv").trimEnd('/').takeIf { v ->
+            runCatching { URI(v).let { it.scheme in listOf("https", "http") && !it.host.isNullOrBlank() && it.userInfo == null } }.getOrDefault(false)
+        }
+        return Pairing(url, token, id, rv)
+    }
+    fun encode(p: Pairing): String {
+        val json = JSONObject().put("v", 1).put("url", p.url).put("token", p.token).put("id", p.id)
+        p.rv?.let { json.put("rv", it) }
+        return "MSU1." + Base64.getUrlEncoder().withoutPadding().encodeToString(json.toString().toByteArray(Charsets.UTF_8))
     }
     private fun semver(v: String): List<Int> {
         val parts = v.substringBefore('-').split('.')
