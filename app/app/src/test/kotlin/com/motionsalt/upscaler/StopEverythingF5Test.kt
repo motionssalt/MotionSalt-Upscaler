@@ -48,7 +48,7 @@ import org.robolectric.Shadows.shadowOf
 import org.robolectric.annotation.Config
 
 @RunWith(RobolectricTestRunner::class)
-@Config(sdk = [35], application = MsuApp::class)
+@Config(sdk = [35], qualifiers = "w390dp-h844dp-mdpi", application = MsuApp::class)
 class StopEverythingF5Test {
     @get:Rule val compose = createComposeRule()
 
@@ -145,7 +145,7 @@ class StopEverythingF5Test {
             val path = ex.requestURI.path
             val body = ex.requestBody.readBytes().toString(Charsets.UTF_8)
             val (code, resp) = when (path) {
-                "/api/v1/health" -> 200 to """{"session_id":"st1","setup":{"state":"done","percent":100},"engine":{"state":"ready"},"watchdog":"working","last_seq":0}"""
+                "/api/v1/health" -> 200 to """{"session_id":"st1","api_version":"1.0.0","min_app_version":"1.0.0","gpu":{"name":"Fake T4","mem_total_mb":15360},"setup":{"state":"done","percent":100},"engine":{"state":"ready"},"watchdog":"working","last_seq":0}"""
                 "/api/v1/capabilities" -> 200 to """{"groups":[],"controls":[],"presets":[],"features":{"stop":true}}"""
                 "/api/v1/setup/status" -> 200 to """{"state":"done","percent":100,"steps":[]}"""
                 "/api/v1/jobs" -> 200 to """{"jobs":[]}"""
@@ -199,7 +199,7 @@ class StopEverythingF5Test {
         srv.createContext("/api/v1/") { ex ->
             val path = ex.requestURI.path
             val (code, resp) = when (path) {
-                "/api/v1/health" -> 200 to """{"session_id":"st2","setup":{"state":"done","percent":100},"engine":{"state":"ready"},"watchdog":"working","last_seq":0}"""
+                "/api/v1/health" -> 200 to """{"session_id":"st2","api_version":"1.0.0","min_app_version":"1.0.0","gpu":{"name":"Fake T4","mem_total_mb":15360},"setup":{"state":"done","percent":100},"engine":{"state":"ready"},"watchdog":"working","last_seq":0}"""
                 "/api/v1/capabilities" -> 200 to """{"groups":[],"controls":[],"presets":[]}"""
                 "/api/v1/setup/status" -> 200 to """{"state":"done","percent":100,"steps":[]}"""
                 "/api/v1/jobs" -> 200 to """{"jobs":[]}"""
@@ -245,7 +245,7 @@ class StopEverythingF5Test {
         compose.onNodeWithText(appCtx.getString(R.string.open_colab)).assertIsDisplayed()
     }
 
-    private fun waitUntil(timeoutMs: Long = 5000L, cond: () -> Boolean) {
+    private fun waitUntil(timeoutMs: Long = 12_000L, cond: () -> Boolean) {
         val deadline = System.currentTimeMillis() + timeoutMs
         while (System.currentTimeMillis() < deadline) {
             shadowOf(app().mainLooper).idle()

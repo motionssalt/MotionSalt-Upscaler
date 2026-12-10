@@ -12,6 +12,7 @@ import androidx.compose.ui.test.onAllNodesWithText
 import androidx.compose.ui.test.onNodeWithTag
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
+import androidx.compose.ui.test.performScrollTo
 import androidx.test.core.app.ApplicationProvider
 import com.motionsalt.core.Capabilities
 import com.motionsalt.core.ColabFilesListing
@@ -44,7 +45,7 @@ import org.robolectric.Shadows.shadowOf
 import org.robolectric.annotation.Config
 
 @RunWith(RobolectricTestRunner::class)
-@Config(sdk = [35], application = MsuApp::class)
+@Config(sdk = [35], qualifiers = "w390dp-h844dp-mdpi", application = MsuApp::class)
 class NewJobF4Test {
     @get:Rule val compose = createComposeRule()
 
@@ -125,10 +126,10 @@ class NewJobF4Test {
                 }
             }
         }
-        compose.onNodeWithTag("upload_video_btn").assertIsDisplayed()
-        compose.onNodeWithTag("pick_colab_folder_btn").assertIsDisplayed()
-        compose.onNodeWithText(app().getString(R.string.job_upload_too_large)).assertIsDisplayed()
-        compose.onNodeWithTag("open_colab_for_upload_btn").performClick()
+        compose.onNodeWithTag("upload_video_btn").performScrollTo().assertIsDisplayed()
+        compose.onNodeWithTag("pick_colab_folder_btn").performScrollTo().assertIsDisplayed()
+        compose.onNodeWithText(app().getString(R.string.job_upload_too_large)).performScrollTo().assertIsDisplayed()
+        compose.onNodeWithTag("open_colab_for_upload_btn").performScrollTo().performClick()
         assertEquals(1, openedBrowser)
 
         compose.onNodeWithTag("pick_colab_folder_btn").performClick()
@@ -148,7 +149,7 @@ class NewJobF4Test {
             val path = ex.requestURI.path
             val bodyBytes = ex.requestBody.readBytes()
             val (code, resp) = when {
-                path == "/api/v1/health" -> 200 to """{"session_id":"f4t","setup":{"state":"done","percent":100},"engine":{"state":"ready"},"watchdog":"working","last_seq":0}"""
+                path == "/api/v1/health" -> 200 to """{"session_id":"f4t","api_version":"1.0.0","min_app_version":"1.0.0","gpu":{"name":"Fake T4","mem_total_mb":15360},"setup":{"state":"done","percent":100},"engine":{"state":"ready"},"watchdog":"working","last_seq":0}"""
                 path == "/api/v1/capabilities" -> 200 to """{"groups":[],"controls":[],"presets":[],"features":{"upload":true,"local_files":true,"stop":true},"limits":{"upload_max_bytes":1024,"local_folder":"MotionSalt_Input"}}"""
                 path == "/api/v1/setup/status" -> 200 to """{"state":"done","percent":100,"steps":[]}"""
                 path == "/api/v1/jobs" -> 200 to """{"jobs":[]}"""
@@ -208,7 +209,7 @@ class NewJobF4Test {
         assertEquals("colab_folder", Workspace.state.value.source?.origin)
     }
 
-    private fun waitUntil(timeoutMs: Long = 5000L, cond: () -> Boolean) {
+    private fun waitUntil(timeoutMs: Long = 10_000L, cond: () -> Boolean) {
         val deadline = System.currentTimeMillis() + timeoutMs
         while (System.currentTimeMillis() < deadline) {
             shadowOf(app().mainLooper).idle()

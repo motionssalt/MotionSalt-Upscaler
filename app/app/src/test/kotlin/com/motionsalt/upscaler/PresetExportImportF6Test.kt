@@ -7,6 +7,7 @@ import androidx.compose.ui.test.junit4.createComposeRule
 import androidx.compose.ui.test.onNodeWithTag
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
+import androidx.compose.ui.test.performScrollTo
 import androidx.core.content.IntentCompat
 import androidx.test.core.app.ApplicationProvider
 import com.motionsalt.core.PRESET_FILE_EXTENSION
@@ -36,7 +37,7 @@ import org.robolectric.Shadows.shadowOf
 import org.robolectric.annotation.Config
 
 @RunWith(RobolectricTestRunner::class)
-@Config(sdk = [35], application = MsuApp::class)
+@Config(sdk = [35], qualifiers = "w390dp-h844dp-mdpi", application = MsuApp::class)
 class PresetExportImportF6Test {
     @get:Rule val compose = createComposeRule()
 
@@ -140,8 +141,8 @@ class PresetExportImportF6Test {
 
         // Preview shows changes & clamping before apply
         compose.onNodeWithText(ctx.getString(R.string.preset_import_title)).assertIsDisplayed()
-        compose.onNodeWithText("Sharpen: 20 -> 70").assertIsDisplayed()
-        compose.onNodeWithText("Multipass (2 passes): false -> true").assertIsDisplayed()
+        compose.onNodeWithText("Sharpen: 20 -> 70").performScrollTo().assertIsDisplayed()
+        compose.onNodeWithText("Multipass (2 passes): false -> true").performScrollTo().assertIsDisplayed()
         // Not applied yet!
         assertFalse(applied)
         assertEquals(20, Workspace.state.value.params.getInt("sharpen"))
