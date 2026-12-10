@@ -182,22 +182,28 @@ jobs:
           disable-animations: true
           script: |
             set +e
-            mkdir -p "$RUNNER_TEMP/emulator-artifacts"
-            gradle -p app --no-daemon --console=plain :app:connectedDebugAndroidTest 2>&1 | tee "$RUNNER_TEMP/emulator.log"
+            mkdir -p emulator-artifacts
+            gradle -p app --no-daemon --console=plain :app:connectedDebugAndroidTest 2>&1 | tee emulator-artifacts/emulator.log
             status=${PIPESTATUS[0]}
-            adb shell cat /sdcard/Android/data/com.motionsalt.upscaler/files/colab_keepalive_metrics.json > "$RUNNER_TEMP/emulator-artifacts/colab_keepalive_metrics.json" 2>/dev/null || true
-            adb logcat -d -s COLAB_KEEPALIVE_METRICS:* TestRunner:* > "$RUNNER_TEMP/emulator-artifacts/logcat.txt" 2>/dev/null || true
-            cp -r app/app/build/reports/androidTests "$RUNNER_TEMP/emulator-artifacts/" 2>/dev/null || true
+            {
+              echo "=== METRICS JSON ==="
+              adb shell cat /sdcard/Android/data/com.motionsalt.upscaler/files/colab_keepalive_metrics.json 2>/dev/null | tee emulator-artifacts/colab_keepalive_metrics.json || true
+              echo "=== ANDROID TEST XML ==="
+              find app/app/build/reports/androidTests -name 'TEST-*.xml' -exec head -n 120 {} + 2>/dev/null || true
+              echo "=== LOGCAT ==="
+              adb logcat -d -s COLAB_KEEPALIVE_METRICS:* TestRunner:* System.err:* AndroidRuntime:* 2>/dev/null | tee emulator-artifacts/logcat.txt | tail -n 150 || true
+            } >> emulator-artifacts/emulator.log
+            cp -r app/app/build/reports/androidTests emulator-artifacts/ 2>/dev/null || true
             exit "$status"
       - name: Publish CI log
         if: always()
         env:
           GITHUB_TOKEN: ${{ github.token }}
         run: |
-          scripts/ci_publish_log.sh "emulator-$GITHUB_RUN_ID-$GITHUB_RUN_ATTEMPT" "$RUNNER_TEMP/emulator.log" || true
+          scripts/ci_publish_log.sh "emulator-$GITHUB_RUN_ID-$GITHUB_RUN_ATTEMPT" "emulator-artifacts/emulator.log" || true
       - uses: actions/upload-artifact@v4
         if: always()
         with:
           name: colab-host-emulator-report
-          path: ${{ runner.temp }}/emulator-artifacts/
+          path: emulator-artifacts/
           if-no-files-found: warn
