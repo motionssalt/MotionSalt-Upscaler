@@ -714,8 +714,8 @@
       {
         "id": "F1",
         "title": "Google sign-in flow",
-        "status": "pending",
-        "notes": ""
+        "status": "in_progress",
+        "notes": "Implemented mode-aware Google country domain allow-list, Sign-In completion auto-close + manual Done fallback, draft-until-signed-in persistence, unknown host Allow-once/Open-in-browser choice, and multi-step flow tests; pending CI verification."
       },
       {
         "id": "F2",
@@ -760,7 +760,18 @@
         "notes": ""
       }
     ],
-    "decisions": [],
+    "decisions": [
+      {
+        "id": "F1-D1",
+        "decision": "Use mode-aware pattern matching (GOOGLE_DOMAIN_TAIL regex covering google.com, google.cat, google.<ccTLD>, google.<sld>.<ccTLD>) in SIGN_IN mode and auth subdomains + /accounts/ or /recaptcha/ root paths in COLAB mode, plus Sign-In URL completion detection (myaccount.google.* home excluding interstitials, or Colab).",
+        "reason": "Fixes country-specific Google redirects like accounts.google.pl and gds.google.pl without maintaining a brittle fixed country list and without allowing lookalike domains like google.evil.com."
+      },
+      {
+        "id": "F1-D2",
+        "decision": "Show interactive choice (Allow once / Open in your browser) for any unknown main-frame https:// navigation and hold new accounts as uncommitted drafts until Sign-In completes (auto-detect or manual Done).",
+        "reason": "Prevents silent dead-end blocking bars during unexpected multi-step prompts and avoids saving empty unauthenticated accounts if Sign-In is cancelled."
+      }
+    ],
     "known_issues": [],
     "next_steps": [
       "Read ColabHost and app sources, then implement F1 (Google sign-in flow)."
@@ -774,7 +785,7 @@
         "ANDROID_KEY_PASSWORD"
       ]
     },
-    "last_updated": "2026-12-10T19:55:00Z",
-    "last_session_note": "F0 complete on feat/fix-round-5; branding icons saved, tags pushed, ready for F1."
+    "last_updated": "2026-12-10T20:01:00Z",
+    "last_session_note": "F1 Google Sign-In flow implemented and pushed on feat/fix-round-5; starting F2 (Storage)."
   }
 }

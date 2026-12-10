@@ -18,6 +18,7 @@ import com.motionsalt.core.ColabCardAndStatusDetector
 import com.motionsalt.core.NotifChannel
 import com.motionsalt.core.Protocol
 import com.motionsalt.upscaler.colab.ColabHostManager
+import com.motionsalt.upscaler.colab.ColabHostMode
 import com.motionsalt.upscaler.data.Phase
 import com.motionsalt.upscaler.data.SessionRepository
 import com.motionsalt.upscaler.data.SessionState
@@ -218,5 +219,48 @@ class ColabHostManagerTest {
         assertFalse(ColabHostManager.state.value.isSessionActive)
         assertFalse(ColabHostManager.isWakeLockHeld)
         assertFalse(ColabHostManager.isWifiLockHeld)
+    }
+
+    @Test
+    fun googleSignInMultiStepCountryFlowAutoCompletesAndSavesAccount() {
+        val draft = ColabHostManager.addAccount("Poland VPN", openSignInImmediately = true)
+        assertTrue(ColabHostManager.state.value.isBrowserVisible)
+        assertEquals(ColabHostMode.SignIn, ColabHostManager.state.value.mode)
+        assertTrue(ColabHostManager.state.value.accounts.none { it.id == draft.id })
+
+        // Country redirect + home address interstitial must not be blocked and must not close sign-in
+        assertFalse(ColabHostManager.evaluateNavigationForTest("https://accounts.google.pl/ServiceLogin", isMainFrame = true, hasUserGesture = false))
+        assertFalse(ColabHostManager.evaluateNavigationForTest("https://gds.google.pl/web/homeaddress", isMainFrame = true, hasUserGesture = true))
+        ColabHostManager.processUrlChangeForTest("https://gds.google.pl/web/homeaddress")
+        assertTrue(ColabHostManager.state.value.isBrowserVisible)
+        assertNull(ColabHostManager.state.value.pendingNavChoice)
+
+        // Landing on Google Account home closes sign-in and persists + selects account
+        ColabHostManager.processUrlChangeForTest("https://myaccount.google.pl/?pli=1")
+        val state = ColabHostManager.state.value
+        assertFalse(state.isBrowserVisible)
+        assertEquals(ColabHostMode.Idle, state.mode)
+        assertTrue(state.accounts.any { it.id == draft.id && it.nickname == "Poland VPN" })
+        assertEquals(draft.id, state.selectedAccountId)
+    }
+
+    @Test
+    fun manualDoneFallbackSavesAccountAndUnknownHostOffersChoiceUi() {
+        val draft = ColabHostManager.addAccount("Manual Fallback", openSignInImmediately = true)
+        // Unknown host offers Allow once / Open in browser UI instead of dead-end block
+        assertTrue(ColabHostManager.evaluateNavigationForTest("https://external-check.example.org/verify", isMainFrame = true, hasUserGesture = false))
+        assertNotNull(ColabHostManager.state.value.pendingNavChoice)
+
+        compose.setContent {
+            ColabHostBrowserOverlay(ColabHostManager.state.value)
+        }
+        compose.onNodeWithTag("colab_unknown_host_choice").assertIsDisplayed()
+        compose.onNodeWithTag("colab_allow_once_btn").assertIsDisplayed()
+        compose.onNodeWithTag("colab_open_browser_btn").assertIsDisplayed()
+        compose.onNodeWithTag("colab_signin_done_btn").assertIsDisplayed().performClick()
+
+        val state = ColabHostManager.state.value
+        assertFalse(state.isBrowserVisible)
+        assertTrue(state.accounts.any { it.id == draft.id })
     }
 }

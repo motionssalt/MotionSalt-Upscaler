@@ -119,4 +119,64 @@ class ColabHostCoreTest {
 
         assertTrue(ColabCardAndStatusDetector.parseObserverMessage("not json").isEmpty())
     }
+
+    @Test
+    fun allowListPermitsCountryGoogleSignInDomainsAndRejectsLookalikes() {
+        val allowList = ColabHostAllowList()
+        val countryAuthUrls = listOf(
+            "https://accounts.google.pl/v3/signin/identifier",
+            "https://accounts.google.co.uk/ServiceLogin",
+            "https://accounts.google.com.br/signin/v2/challenge/pwd",
+            "https://accounts.google.co.jp/CheckCookie",
+            "https://accounts.google.de/ManageAccount",
+            "https://gds.google.pl/web/homeaddress",
+            "https://myaccount.google.pl/?pli=1",
+            "https://consent.google.fr/m",
+            "https://www.google.pl/accounts/SetSID",
+            "https://accounts.youtube.com/accounts/SetSID",
+            "https://www.recaptcha.net/recaptcha/api2/anchor",
+        )
+        for (url in countryAuthUrls) {
+            assertEquals("Expected Allow in SIGN_IN for $url", NavDecision.Allow, allowList.evaluate(url, isMainFrame = true, hasUserGesture = false, mode = ColabAllowMode.SIGN_IN))
+            assertEquals("Expected Allow in COLAB for $url", NavDecision.Allow, allowList.evaluate(url, isMainFrame = true, hasUserGesture = false, mode = ColabAllowMode.COLAB))
+        }
+
+        val lookalikes = listOf(
+            "https://google.evil.com/signin",
+            "https://accounts.google.com.evil.co/login",
+            "https://evilgoogle.com/accounts",
+            "https://accounts.google.evil.uk/login",
+        )
+        for (url in lookalikes) {
+            val d = allowList.evaluate(url, isMainFrame = true, hasUserGesture = false, mode = ColabAllowMode.SIGN_IN)
+            assertTrue("Expected Block for lookalike $url", d is NavDecision.Block)
+        }
+    }
+
+    @Test
+    fun multiStepSignInFixturesCompleteOnlyAtDestination() {
+        val allowList = ColabHostAllowList()
+        val root = org.json.JSONObject(fixture("google_signin_multistep_flow.json"))
+        val flows = root.getJSONArray("flows")
+        for (i in 0 until flows.length()) {
+            val flow = flows.getJSONObject(i)
+            val hops = flow.getJSONArray("hops")
+            for (j in 0 until hops.length()) {
+                val hop = hops.getJSONObject(j)
+                val url = hop.getString("url")
+                val gesture = hop.getBoolean("gesture")
+                val expectComplete = hop.getBoolean("complete")
+                assertEquals(
+                    "Flow ${flow.getString("name")} hop $j ($url) must be allowed",
+                    NavDecision.Allow,
+                    allowList.evaluate(url, isMainFrame = true, hasUserGesture = gesture, mode = ColabAllowMode.SIGN_IN),
+                )
+                assertEquals(
+                    "Completion mismatch at ${flow.getString("name")} hop $j ($url)",
+                    expectComplete,
+                    ColabSignInCompletionDetector.isSignInCompleteUrl(url),
+                )
+            }
+        }
+    }
 }

@@ -675,3 +675,10 @@ fix/tunnel-survival merged to main (8bd6aaa). Main: backend-tests 48491036600, w
 - Tagged `main` (`52a28e4`) as `notebook-stable-2026-12-10-5` and `app-stable-2026-12-10-5` before creating branch `feat/fix-round-5`.
 - Copied redacted task prompt to `docs/FIX_ROUND_5_PROMPT.md`.
 - Verified GitHub API connectivity (`GET /repos/motionssalt/MotionSalt-Upscaler` -> HTTP 200) and `host-frontend/index.html` present.
+
+## 2026-12-10T20:01Z F1: Google Sign-In country domains, auto-completion & unknown-host choice
+
+- **Root cause of `Blocked external navigation to accounts.google.pl`:** `ColabHostAllowList.EXACT_HOSTS` only listed `.com` Google hosts (`accounts.google.com`, `gds.google.com`, `myaccount.google.com`), and non-gesture HTTP/JS redirects (`hasUserGesture = false`) fell through to `NavDecision.Block` with a dead-end notice banner.
+- **Domain pattern choice:** Added `GOOGLE_DOMAIN_TAIL` regex (`google.(com|cat|((co|com|ne|or|ac|net|org|edu|gov).)?[a-z]{2})`) + `ColabAllowMode.SIGN_IN` vs `COLAB`. In `SIGN_IN`, all verified Google domains + `accounts.youtube.com` / `consent.youtube.com` / `*.recaptcha.net` / `*.gstatic.com` / `*.googleapis.com` / `*.googleusercontent.com` are permitted; in `COLAB`, strict Colab rules remain while country auth subdomains (`accounts|myaccount|gds|consent|ogs|signin|id`) and `/accounts/`/`/recaptcha/` paths on `google.<cc>` work.
+- **Completion & persistence:** `ColabSignInCompletionDetector` recognizes `myaccount.google.<cc>` home (filtering out `/interstitial`, `/signin`, `continue=`, etc.) and Colab origins, commits the draft account in `ColabAccountStore`, selects it, and closes the Sign-In WebView automatically. Manual `Done` fallback button is in the Sign-In top bar.
+- **Unknown host UX:** Any unknown main-frame `https://` navigation emits `PendingNavChoice` with **Allow once** (session-scoped host allow) and **Open in your browser**.

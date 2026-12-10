@@ -1,0 +1,74 @@
+{
+  "flows": [
+    {
+      "name": "poland_vpn_home_address_to_myaccount",
+      "hops": [
+        {
+          "url": "https://accounts.google.com/v3/signin/identifier?flowName=GlifWebSignIn",
+          "gesture": true,
+          "complete": false
+        },
+        {
+          "url": "https://accounts.google.pl/v3/signin/challenge/pwd",
+          "gesture": false,
+          "complete": false
+        },
+        {
+          "url": "https://accounts.google.pl/CheckCookie?continue=https%3A%2F%2Fmyaccount.google.com%2F",
+          "gesture": false,
+          "complete": false
+        },
+        {
+          "url": "https://accounts.youtube.com/accounts/SetSID?ssdc=1",
+          "gesture": false,
+          "complete": false
+        },
+        {
+          "url": "https://www.google.pl/accounts/SetSID?ssdc=1",
+          "gesture": false,
+          "complete": false
+        },
+        {
+          "url": "https://gds.google.pl/web/homeaddress?continue=https%3A%2F%2Fmyaccount.google.pl%2F",
+          "gesture": true,
+          "complete": false
+        },
+        {
+          "url": "https://myaccount.google.pl/interstitials/recovery?continue=https%3A%2F%2Fmyaccount.google.pl%2F",
+          "gesture": true,
+          "complete": false
+        },
+        {
+          "url": "https://myaccount.google.pl/?pli=1",
+          "gesture": false,
+          "complete": true
+        }
+      ]
+    },
+    {
+      "name": "uk_passkey_consent_to_colab",
+      "hops": [
+        {
+          "url": "https://accounts.google.co.uk/ServiceLogin",
+          "gesture": true,
+          "complete": false
+        },
+        {
+          "url": "https://consent.google.co.uk/m?continue=https%3A%2F%2Fcolab.research.google.com%2F",
+          "gesture": true,
+          "complete": false
+        },
+        {
+          "url": "https://accounts.google.com.br/accounts/SetOSID",
+          "gesture": false,
+          "complete": false
+        },
+        {
+          "url": "https://colab.research.google.com/github/motionssalt/MotionSalt-Upscaler/blob/main/notebooks/MotionSalt_Upscaler_App.ipynb",
+          "gesture": false,
+          "complete": true
+        }
+      ]
+    }
+  ]
+}

@@ -55,6 +55,52 @@ class ColabAccountStore(
 
     fun getAccount(id: String): ColabAccount? = listAccounts().firstOrNull { it.id == id }
 
+    fun createDraft(nickname: String): ColabAccount {
+        val draft = synchronized(lock) {
+            val existing = listAccountsLocked()
+            val now = clock()
+            val id = UUID.randomUUID().toString().replace("-", "").take(16)
+            val cleanNick = sanitizeNickname(nickname, existing.size + 1)
+            ColabAccount(
+                id = id,
+                nickname = cleanNick,
+                profileName = profileNameFor(id),
+                createdAtMs = now,
+                lastUsedAtMs = now,
+            )
+        }
+        profileEngine.ensureProfile(draft.profileName)
+        return draft
+    }
+
+    fun commitDraft(draft: ColabAccount): ColabAccount {
+        val saved = synchronized(lock) {
+            val existing = listAccountsLocked()
+            val now = clock()
+            val idx = existing.indexOfFirst { it.id == draft.id }
+            val updated = draft.copy(lastUsedAtMs = now)
+            if (idx >= 0) {
+                val mutable = existing.toMutableList()
+                mutable[idx] = updated
+                saveLocked(mutable)
+            } else {
+                saveLocked(existing + updated)
+            }
+            updated
+        }
+        profileEngine.ensureProfile(saved.profileName)
+        return saved
+    }
+
+    fun discardDraft(draft: ColabAccount) {
+        val existsInStore = synchronized(lock) {
+            listAccountsLocked().any { it.id == draft.id }
+        }
+        if (!existsInStore) {
+            profileEngine.deleteProfile(draft.profileName)
+        }
+    }
+
     fun addAccount(nickname: String): ColabAccount {
         val account = synchronized(lock) {
             val existing = listAccountsLocked()
