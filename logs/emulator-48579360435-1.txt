@@ -1,0 +1,345 @@
+To honour the JVM settings for this build a single-use Daemon process will be forked. For more on this, please refer to https://docs.gradle.org/9.7.1/userguide/gradle_daemon.html#sec:disabling_the_daemon in the Gradle documentation.
+Daemon will be stopped at the end of the build 
+> Task :core:checkKotlinGradlePluginConfigurationErrors SKIPPED
+> Task :core:processResources NO-SOURCE
+> Task :app:preBuild UP-TO-DATE
+> Task :app:preDebugBuild UP-TO-DATE
+> Task :app:generateDebugBuildConfig
+> Task :app:generateDebugResources
+> Task :app:packageDebugResources
+> Task :colabhost:preBuild UP-TO-DATE
+> Task :colabhost:preDebugBuild UP-TO-DATE
+> Task :colabhost:processDebugNavigationResources
+> Task :app:processDebugNavigationResources
+> Task :colabhost:generateDebugResources
+> Task :colabhost:packageDebugResources
+> Task :colabhost:parseDebugLocalResources
+> Task :colabhost:javaPreCompileDebug
+> Task :app:parseDebugLocalResources
+> Task :app:javaPreCompileDebug
+> Task :colabhost:generateDebugRFile
+> Task :colabhost:writeDebugAarMetadata
+> Task :app:generateDebugRFile
+> Task :app:mapDebugSourceSetPaths
+> Task :app:checkDebugAarMetadata
+> Task :app:compileDebugNavigationResources
+> Task :app:createDebugCompatibleScreenManifests
+> Task :app:extractDeepLinksDebug
+> Task :colabhost:extractDeepLinksDebug
+> Task :colabhost:mapDebugSourceSetPaths
+> Task :colabhost:compileDebugLibraryResources
+> Task :app:preDebugAndroidTestBuild SKIPPED
+> Task :app:generateDebugAndroidTestResources
+> Task :app:packageDebugAndroidTestResources
+> Task :app:processDebugAndroidTestNavigationResources
+> Task :app:parseDebugAndroidTestLocalResources
+> Task :app:generateDebugAndroidTestRFile
+> Task :app:javaPreCompileDebugAndroidTest
+> Task :app:generateDebugAssets UP-TO-DATE
+> Task :colabhost:generateDebugAssets UP-TO-DATE
+> Task :colabhost:mergeDebugAssets
+> Task :colabhost:processDebugManifest
+> Task :app:mergeDebugResources
+> Task :app:mergeDebugAssets
+> Task :app:processDebugMainManifest
+> Task :app:processDebugManifest
+> Task :app:mergeDebugAndroidTestManifest
+> Task :app:processDebugAndroidTestManifest
+> Task :app:generateDebugAndroidTestBuildConfig
+> Task :app:compressDebugAssets
+> Task :app:generateDebugGlobalSynthetics
+> Task :app:processDebugManifestForPackage
+> Task :app:checkDebugDuplicateClasses
+> Task :app:desugarDebugFileDependencies
+> Task :app:processDebugResources
+> Task :core:compileKotlin
+> Task :app:mergeExtDexDebug
+> Task :core:compileJava NO-SOURCE
+> Task :core:classes UP-TO-DATE
+> Task :core:jar
+> Task :app:mergeDebugJniLibFolders
+> Task :colabhost:mergeDebugJniLibFolders
+> Task :colabhost:mergeDebugNativeLibs NO-SOURCE
+> Task :colabhost:copyDebugJniLibsProjectOnly
+> Task :app:validateSigningDebug
+> Task :app:mergeDebugNativeLibs
+> Task :app:writeDebugAppMetadata
+> Task :app:writeDebugSigningConfigVersions
+> Task :app:generateDebugAndroidTestAssets UP-TO-DATE
+
+> Task :app:stripDebugDebugSymbols
+Unable to strip the following libraries, packaging them as they are: libandroidx.graphics.path.so. Run with --info option to learn more.
+
+> Task :app:mergeDebugAndroidTestAssets
+> Task :app:compressDebugAndroidTestAssets
+> Task :app:generateDebugAndroidTestGlobalSynthetics
+> Task :app:checkDebugAndroidTestDuplicateClasses
+> Task :app:desugarDebugAndroidTestFileDependencies
+> Task :colabhost:compileDebugKotlin
+> Task :colabhost:compileDebugJavaWithJavac NO-SOURCE
+> Task :colabhost:processDebugJavaRes
+> Task :colabhost:bundleLibCompileToJarDebug
+> Task :colabhost:bundleLibRuntimeToDirDebug
+> Task :app:mergeExtDexDebugAndroidTest
+> Task :app:checkDebugAndroidTestAarMetadata
+> Task :app:mapDebugAndroidTestSourceSetPaths
+> Task :app:compileDebugAndroidTestNavigationResources
+> Task :app:mergeDebugAndroidTestResources
+> Task :app:mergeLibDexDebugAndroidTest
+> Task :app:mergeLibDexDebug
+> Task :app:mergeDebugAndroidTestJniLibFolders
+> Task :app:mergeDebugAndroidTestNativeLibs NO-SOURCE
+> Task :app:stripDebugAndroidTestDebugSymbols NO-SOURCE
+> Task :app:validateSigningDebugAndroidTest
+> Task :app:writeDebugAndroidTestSigningConfigVersions
+> Task :app:processDebugAndroidTestResources
+
+> Task :app:compileDebugKotlin
+w: file:///home/runner/work/MotionSalt-Upscaler/MotionSalt-Upscaler/app/app/src/main/kotlin/com/motionsalt/upscaler/ui/NewJobScreen.kt:285:17 'fun Slider(value: Float, onValueChange: (Float) -> Unit, modifier: Modifier = ..., enabled: Boolean = ..., valueRange: ClosedFloatingPointRange<Float> = ..., steps: Int = ..., onValueChangeFinished: (() -> Unit)? = ..., colors: SliderColors = ..., interactionSource: MutableInteractionSource = ...): Unit' is deprecated. Use the Slider overload that accepts SliderState, onValueChange, and onValueChangeFinished instead.
+w: file:///home/runner/work/MotionSalt-Upscaler/MotionSalt-Upscaler/app/app/src/main/kotlin/com/motionsalt/upscaler/ui/SessionScreens.kt:44:33 'val LocalClipboardManager: ProvidableCompositionLocal<ClipboardManager>' is deprecated. Use LocalClipboard instead which supports suspend functions.
+
+> Task :app:compileDebugJavaWithJavac
+> Task :app:processDebugJavaRes
+> Task :app:bundleDebugClassesToCompileJar
+> Task :app:mergeDebugJavaResource
+> Task :app:compileDebugAndroidTestKotlin
+> Task :app:dexBuilderDebug
+> Task :app:compileDebugAndroidTestJavaWithJavac
+> Task :app:processDebugAndroidTestJavaRes
+> Task :app:mergeProjectDexDebug
+> Task :app:mergeDebugAndroidTestJavaResource
+> Task :app:dexBuilderDebugAndroidTest
+> Task :app:mergeProjectDexDebugAndroidTest
+> Task :app:packageDebugAndroidTest
+> Task :app:createDebugAndroidTestApkListingFileRedirect
+> Task :app:packageDebug
+> Task :app:createDebugApkListingFileRedirect
+
+> Task :app:connectedDebugAndroidTest
+Running tests on devices: test(AVD) - 15
+
+> Task :app:connectedDebugAndroidTest FAILED
+gradle/actions: Writing build results to /home/runner/work/_temp/.gradle-actions/build-results/__reactivecircus_android-emulator-runner-1796916231586.json
+
+[Incubating] Problems report is available at: file:///home/runner/work/MotionSalt-Upscaler/MotionSalt-Upscaler/app/build/reports/problems/problems-report.html
+
+FAILURE: Build failed with an exception.
+
+* What went wrong:
+Execution failed for task ':app:connectedDebugAndroidTest' (registered by plugin 'com.android.internal.application').
+> There were failing tests. See the report at: file:///home/runner/work/MotionSalt-Upscaler/MotionSalt-Upscaler/app/app/build/reports/androidTests/connected/debug/index.html
+
+* Try:
+> Run with --stacktrace option to get the stack trace.
+> Run with --info or --debug option to get more log output.
+> Run with --scan to get full insights from a Build Scan (powered by Develocity).
+> Get more help at https://help.gradle.org.
+
+BUILD FAILED in 3m 3s
+92 actionable tasks: 92 executed
+
+=== ANDROID TEST XML ===
+
+=== METRICS JSON ===
+
+=== LOGCAT ===
+12-10 15:23:54.792  1918  2523 W System.err: Seeding context with ref: 261869503
+12-10 15:23:54.792  1918  2523 W System.err: val in interceptor: null
+12-10 15:23:54.792  1918  2516 W System.err: Seeding context with ref: 190699148
+12-10 15:23:54.793  1918  2516 W System.err: val in interceptor: null
+12-10 15:23:54.793  1918  2512 W System.err: Seeding context with ref: 177942997
+12-10 15:23:54.793  1918  2512 W System.err: val in interceptor: null
+12-10 15:23:54.793  1918  2519 W System.err: Seeding context with ref: 218189290
+12-10 15:23:54.793  1918  2519 W System.err: val in interceptor: null
+12-10 15:23:54.793  1918  2069 W System.err: Seeding context with ref: 206022875
+12-10 15:23:54.793  1918  2069 W System.err: val in interceptor: null
+12-10 15:23:54.794  1918  2064 W System.err: Seeding context with ref: 72863608
+12-10 15:23:54.794  1918  2064 W System.err: val in interceptor: null
+12-10 15:23:55.048  1918  2064 W System.err: Seeding context with ref: 157947473
+12-10 15:23:55.049  1918  2064 W System.err: val in interceptor: null
+12-10 15:23:55.051  1918  2064 W System.err: Seeding context with ref: 144596662
+12-10 15:23:55.079  1918  2064 W System.err: val in interceptor: null
+12-10 15:23:55.206  1918  2064 W System.err: Seeding context with ref: 51247031
+12-10 15:23:55.207  1918  2064 W System.err: val in interceptor: null
+12-10 15:23:55.311  1918  2064 W System.err: Seeding context with ref: 217475876
+12-10 15:23:55.312  1918  2064 W System.err: val in interceptor: null
+12-10 15:23:55.798  1918  2064 W System.err: Seeding context with ref: 191415949
+12-10 15:23:55.798  1918  2064 W System.err: val in interceptor: null
+12-10 15:23:55.799  1918  2064 W System.err: Seeding context with ref: 103395394
+12-10 15:23:55.799  1918  2064 W System.err: val in interceptor: null
+12-10 15:23:55.800  1918  2064 W System.err: Seeding context with ref: 142628947
+12-10 15:23:55.800  1918  2064 W System.err: val in interceptor: null
+12-10 15:23:55.801  1918  2064 W System.err: Seeding context with ref: 213980560
+12-10 15:23:55.801  1918  2064 W System.err: val in interceptor: null
+12-10 15:23:55.801  1918  2064 W System.err: Seeding context with ref: 2637449
+12-10 15:23:55.802  1918  2064 W System.err: val in interceptor: null
+12-10 15:23:55.802  1918  2064 W System.err: Seeding context with ref: 187076238
+12-10 15:23:55.802  1918  2064 W System.err: val in interceptor: null
+12-10 15:23:55.803  1918  2064 W System.err: Seeding context with ref: 246294191
+12-10 15:23:55.803  1918  2064 W System.err: val in interceptor: null
+12-10 15:23:55.804  1918  2064 W System.err: Seeding context with ref: 172620476
+12-10 15:23:55.804  1918  2064 W System.err: val in interceptor: null
+12-10 15:23:55.807  1918  2064 W System.err: Seeding context with ref: 88947269
+12-10 15:23:55.808  1918  2064 W System.err: val in interceptor: null
+12-10 15:23:55.808  1918  2064 W System.err: Seeding context with ref: 66970
+12-10 15:23:55.808  1918  2064 W System.err: val in interceptor: null
+12-10 15:23:55.809  1918  2064 W System.err: Seeding context with ref: 255885003
+12-10 15:23:55.810  1918  2064 W System.err: val in interceptor: null
+12-10 15:23:55.810  1918  2064 W System.err: Seeding context with ref: 18482856
+12-10 15:23:55.811  1918  2064 W System.err: val in interceptor: null
+12-10 15:23:55.811  1918  2064 W System.err: Seeding context with ref: 67909057
+12-10 15:23:55.812  1918  2064 W System.err: val in interceptor: null
+12-10 15:23:55.814  1918  2064 W System.err: Seeding context with ref: 98165094
+12-10 15:23:55.814  1918  2064 W System.err: val in interceptor: null
+12-10 15:23:55.815  1918  2064 W System.err: Seeding context with ref: 190200999
+12-10 15:23:55.819  1918  2064 W System.err: val in interceptor: null
+12-10 15:23:55.819  1918  2064 W System.err: Seeding context with ref: 173860180
+12-10 15:23:55.820  1918  2064 W System.err: val in interceptor: null
+12-10 15:23:55.820  1918  2064 W System.err: Seeding context with ref: 174419197
+12-10 15:23:55.820  1918  2064 W System.err: val in interceptor: null
+12-10 15:23:55.821  1918  2064 W System.err: Seeding context with ref: 219327986
+12-10 15:23:55.822  1918  2064 W System.err: val in interceptor: null
+12-10 15:23:55.822  1918  2064 W System.err: Seeding context with ref: 220200003
+12-10 15:23:55.823  1918  2064 W System.err: val in interceptor: null
+12-10 15:23:55.823  1918  2064 W System.err: Seeding context with ref: 72155840
+12-10 15:23:55.824  1918  2064 W System.err: val in interceptor: null
+12-10 15:23:55.824  1918  2064 W System.err: Seeding context with ref: 203480057
+12-10 15:23:55.825  1918  2064 W System.err: val in interceptor: null
+12-10 15:23:55.825  1918  2064 W System.err: Seeding context with ref: 144291646
+12-10 15:23:55.825  1918  2064 W System.err: val in interceptor: null
+12-10 15:23:55.826  1918  2064 W System.err: Seeding context with ref: 121379231
+12-10 15:23:55.826  1918  2064 W System.err: val in interceptor: null
+12-10 15:23:55.827  1918  2069 W System.err: Seeding context with ref: 73370348
+12-10 15:23:55.827  1918  2069 W System.err: val in interceptor: null
+12-10 15:23:55.833  1918  2069 W System.err: Seeding context with ref: 126500533
+12-10 15:23:55.833  1918  2069 W System.err: val in interceptor: null
+12-10 15:23:55.847  1918  2069 W System.err: Seeding context with ref: 167119178
+12-10 15:23:55.847  1918  2069 W System.err: val in interceptor: null
+12-10 15:23:55.849  1918  2069 W System.err: Seeding context with ref: 231911611
+12-10 15:23:55.849  1918  2069 W System.err: val in interceptor: null
+12-10 15:23:55.851  1918  2069 W System.err: Seeding context with ref: 3172824
+12-10 15:23:55.851  1918  2069 W System.err: val in interceptor: null
+12-10 15:23:55.853  1918  2069 W System.err: Seeding context with ref: 166531377
+12-10 15:23:55.854  1918  2069 W System.err: val in interceptor: null
+12-10 15:23:55.854  1918  2522 W System.err: Seeding context with ref: 34828310
+12-10 15:23:55.854  1918  2522 W System.err: val in interceptor: null
+12-10 15:23:55.854  1918  2518 W System.err: Seeding context with ref: 91331991
+12-10 15:23:55.855  1918  2518 W System.err: val in interceptor: null
+12-10 15:23:55.855  1918  2064 W System.err: Seeding context with ref: 154028932
+12-10 15:23:55.855  1918  2064 W System.err: val in interceptor: null
+12-10 15:23:55.864  1918  2519 W System.err: Seeding context with ref: 265326445
+12-10 15:23:55.864  1918  2519 W System.err: val in interceptor: null
+12-10 15:23:59.396  1918  2519 W System.err: Seeding context with ref: 117873648
+12-10 15:23:59.844  1918  2842 W System.err: val in interceptor: null
+12-10 15:24:06.113  1918  2519 W System.err: Seeding context with ref: 130994768
+12-10 15:24:06.671  1918  2842 W System.err: val in interceptor: null
+12-10 15:24:06.754  1918  2519 W System.err: Seeding context with ref: 148142414
+12-10 15:24:13.547  1918  2842 W System.err: val in interceptor: null
+12-10 15:24:44.044  1918  2519 W System.err: Seeding context with ref: 8576090
+12-10 15:24:44.088  1918  2842 W System.err: val in interceptor: null
+12-10 15:24:49.217  1918  2519 W System.err: Seeding context with ref: 118135656
+12-10 15:25:07.148  1918  2842 W System.err: val in interceptor: null
+12-10 15:25:07.162  1918  2519 W System.err: Seeding context with ref: 8545318
+12-10 15:25:09.477  1918  2842 W System.err: val in interceptor: null
+12-10 15:26:20.619  4437  4437 D AndroidRuntime: >>>>>> START com.android.internal.os.RuntimeInit uid 2000 <<<<<<
+12-10 15:26:20.625  4437  4437 I AndroidRuntime: Using default boot image
+12-10 15:26:20.625  4437  4437 I AndroidRuntime: Leaving lock profiling enabled
+12-10 15:26:20.894  4437  4437 D AndroidRuntime: Calling main entry com.android.commands.am.Am
+12-10 15:26:22.262  4489  4504 I TestRunner: run started: 3 tests
+12-10 15:26:22.263  4489  4504 I TestRunner: started: fakeColabCardAutoConnectsMinimizesAndEnforcesAllowList(com.motionsalt.upscaler.ColabAutoConnectAndroidTest)
+12-10 15:26:27.048  4489  4504 I TestRunner: finished: fakeColabCardAutoConnectsMinimizesAndEnforcesAllowList(com.motionsalt.upscaler.ColabAutoConnectAndroidTest)
+12-10 15:26:27.050  4489  4504 I TestRunner: started: hiddenWebViewContinuesOneSecondPingsThroughHomeAndScreenOffForFiveMinutes(com.motionsalt.upscaler.ColabKeepAliveBackgroundAndroidTest)
+12-10 15:26:43.347  4489  4504 E TestRunner: failed: hiddenWebViewContinuesOneSecondPingsThroughHomeAndScreenOffForFiveMinutes(com.motionsalt.upscaler.ColabKeepAliveBackgroundAndroidTest)
+12-10 15:26:43.348  4489  4504 E TestRunner: ----- begin exception -----
+12-10 15:26:43.348  4489  4504 E TestRunner: java.lang.AssertionError: Expected active SessionService foreground notification
+12-10 15:26:43.348  4489  4504 E TestRunner: 	at org.junit.Assert.fail(Assert.java:89)
+12-10 15:26:43.348  4489  4504 E TestRunner: 	at org.junit.Assert.assertTrue(Assert.java:42)
+12-10 15:26:43.348  4489  4504 E TestRunner: 	at org.junit.Assert.assertNotNull(Assert.java:713)
+12-10 15:26:43.348  4489  4504 E TestRunner: 	at com.motionsalt.upscaler.ColabKeepAliveBackgroundAndroidTest.hiddenWebViewContinuesOneSecondPingsThroughHomeAndScreenOffForFiveMinutes(ColabKeepAliveBackgroundAndroidTest.kt:94)
+12-10 15:26:43.348  4489  4504 E TestRunner: 	at java.lang.reflect.Method.invoke(Native Method)
+12-10 15:26:43.348  4489  4504 E TestRunner: 	at org.junit.runners.model.FrameworkMethod$1.runReflectiveCall(FrameworkMethod.java:59)
+12-10 15:26:43.348  4489  4504 E TestRunner: 	at org.junit.internal.runners.model.ReflectiveCallable.run(ReflectiveCallable.java:12)
+12-10 15:26:43.348  4489  4504 E TestRunner: 	at org.junit.runners.model.FrameworkMethod.invokeExplosively(FrameworkMethod.java:56)
+12-10 15:26:43.348  4489  4504 E TestRunner: 	at org.junit.internal.runners.statements.InvokeMethod.evaluate(InvokeMethod.java:17)
+12-10 15:26:43.348  4489  4504 E TestRunner: 	at androidx.test.internal.runner.junit4.statement.RunBefores.evaluate(RunBefores.java:80)
+12-10 15:26:43.348  4489  4504 E TestRunner: 	at androidx.test.internal.runner.junit4.statement.RunAfters.evaluate(RunAfters.java:61)
+12-10 15:26:43.348  4489  4504 E TestRunner: 	at androidx.test.rule.GrantPermissionRule$RequestPermissionStatement.evaluate(GrantPermissionRule.java:150)
+12-10 15:26:43.348  4489  4504 E TestRunner: 	at org.junit.runners.ParentRunner$3.evaluate(ParentRunner.java:306)
+12-10 15:26:43.348  4489  4504 E TestRunner: 	at org.junit.runners.BlockJUnit4ClassRunner$1.evaluate(BlockJUnit4ClassRunner.java:100)
+12-10 15:26:43.348  4489  4504 E TestRunner: 	at org.junit.runners.ParentRunner.runLeaf(ParentRunner.java:366)
+12-10 15:26:43.348  4489  4504 E TestRunner: 	at org.junit.runners.BlockJUnit4ClassRunner.runChild(BlockJUnit4ClassRunner.java:103)
+12-10 15:26:43.348  4489  4504 E TestRunner: 	at org.junit.runners.BlockJUnit4ClassRunner.runChild(BlockJUnit4ClassRunner.java:63)
+12-10 15:26:43.348  4489  4504 E TestRunner: 	at org.junit.runners.ParentRunner$4.run(ParentRunner.java:331)
+12-10 15:26:43.348  4489  4504 E TestRunner: 	at org.junit.runners.ParentRunner$1.schedule(ParentRunner.java:79)
+12-10 15:26:43.348  4489  4504 E TestRunner: 	at org.junit.runners.ParentRunner.runChildren(ParentRunner.java:329)
+12-10 15:26:43.348  4489  4504 E TestRunner: 	at org.junit.runners.ParentRunner.access$100(ParentRunner.java:66)
+12-10 15:26:43.348  4489  4504 E TestRunner: 	at org.junit.runners.ParentRunner$2.evaluate(ParentRunner.java:293)
+12-10 15:26:43.348  4489  4504 E TestRunner: 	at org.junit.runners.ParentRunner$3.evaluate(ParentRunner.java:306)
+12-10 15:26:43.348  4489  4504 E TestRunner: 	at org.junit.runners.ParentRunner.run(ParentRunner.java:413)
+12-10 15:26:43.348  4489  4504 E TestRunner: 	at androidx.test.ext.junit.runners.AndroidJUnit4.run(AndroidJUnit4.java:162)
+12-10 15:26:43.348  4489  4504 E TestRunner: 	at org.junit.runners.Suite.runChild(Suite.java:128)
+12-10 15:26:43.348  4489  4504 E TestRunner: 	at org.junit.runners.Suite.runChild(Suite.java:27)
+12-10 15:26:43.348  4489  4504 E TestRunner: 	at org.junit.runners.ParentRunner$4.run(ParentRunner.java:331)
+12-10 15:26:43.348  4489  4504 E TestRunner: 	at org.junit.runners.ParentRunner$1.schedule(ParentRunner.java:79)
+12-10 15:26:43.348  4489  4504 E TestRunner: 	at org.junit.runners.ParentRunner.runChildren(ParentRunner.java:329)
+12-10 15:26:43.348  4489  4504 E TestRunner: 	at org.junit.runners.ParentRunner.access$100(ParentRunner.java:66)
+12-10 15:26:43.348  4489  4504 E TestRunner: 	at org.junit.runners.ParentRunner$2.evaluate(ParentRunner.java:293)
+12-10 15:26:43.348  4489  4504 E TestRunner: 	at org.junit.runners.ParentRunner$3.evaluate(ParentRunner.java:306)
+12-10 15:26:43.348  4489  4504 E TestRunner: 	at org.junit.runners.ParentRunner.run(ParentRunner.java:413)
+12-10 15:26:43.348  4489  4504 E TestRunner: 	at org.junit.runner.JUnitCore.run(JUnitCore.java:137)
+12-10 15:26:43.348  4489  4504 E TestRunner: 	at org.junit.runner.JUnitCore.run(JUnitCore.java:115)
+12-10 15:26:43.348  4489  4504 E TestRunner: 	at androidx.test.internal.runner.TestExecutor.execute(TestExecutor.java:68)
+12-10 15:26:43.348  4489  4504 E TestRunner: 	at androidx.test.internal.runner.TestExecutor.execute(TestExecutor.java:59)
+12-10 15:26:43.348  4489  4504 E TestRunner: 	at androidx.test.runner.AndroidJUnitRunner.onStart(AndroidJUnitRunner.java:463)
+12-10 15:26:43.348  4489  4504 E TestRunner: 	at android.app.Instrumentation$InstrumentationThread.run(Instrumentation.java:2594)
+12-10 15:26:43.348  4489  4504 E TestRunner: ----- end exception -----
+12-10 15:26:43.349  4489  4504 I TestRunner: finished: hiddenWebViewContinuesOneSecondPingsThroughHomeAndScreenOffForFiveMinutes(com.motionsalt.upscaler.ColabKeepAliveBackgroundAndroidTest)
+12-10 15:26:43.365  4489  4504 I TestRunner: started: multipleAccountsIsolateCookiesAndStorageAndWipeCleanly(com.motionsalt.upscaler.ColabProfileIsolationAndroidTest)
+12-10 15:26:43.726  4489  4504 I COLAB_KEEPALIVE_METRICS: webviewPkg=com.google.android.webview version=124.0.6367.219 multiProfile=true
+12-10 15:26:48.313  4489  4504 E TestRunner: failed: multipleAccountsIsolateCookiesAndStorageAndWipeCleanly(com.motionsalt.upscaler.ColabProfileIsolationAndroidTest)
+12-10 15:26:48.313  4489  4504 E TestRunner: ----- begin exception -----
+12-10 15:26:48.313  4489  4504 E TestRunner: java.lang.AssertionError
+12-10 15:26:48.313  4489  4504 E TestRunner: 	at org.junit.Assert.fail(Assert.java:87)
+12-10 15:26:48.313  4489  4504 E TestRunner: 	at org.junit.Assert.assertTrue(Assert.java:42)
+12-10 15:26:48.313  4489  4504 E TestRunner: 	at org.junit.Assert.assertFalse(Assert.java:65)
+12-10 15:26:48.313  4489  4504 E TestRunner: 	at org.junit.Assert.assertFalse(Assert.java:75)
+12-10 15:26:48.313  4489  4504 E TestRunner: 	at com.motionsalt.upscaler.ColabProfileIsolationAndroidTest.multipleAccountsIsolateCookiesAndStorageAndWipeCleanly(ColabProfileIsolationAndroidTest.kt:86)
+12-10 15:26:48.313  4489  4504 E TestRunner: 	at java.lang.reflect.Method.invoke(Native Method)
+12-10 15:26:48.313  4489  4504 E TestRunner: 	at org.junit.runners.model.FrameworkMethod$1.runReflectiveCall(FrameworkMethod.java:59)
+12-10 15:26:48.313  4489  4504 E TestRunner: 	at org.junit.internal.runners.model.ReflectiveCallable.run(ReflectiveCallable.java:12)
+12-10 15:26:48.313  4489  4504 E TestRunner: 	at org.junit.runners.model.FrameworkMethod.invokeExplosively(FrameworkMethod.java:56)
+12-10 15:26:48.313  4489  4504 E TestRunner: 	at org.junit.internal.runners.statements.InvokeMethod.evaluate(InvokeMethod.java:17)
+12-10 15:26:48.313  4489  4504 E TestRunner: 	at androidx.test.internal.runner.junit4.statement.RunBefores.evaluate(RunBefores.java:80)
+12-10 15:26:48.313  4489  4504 E TestRunner: 	at androidx.test.internal.runner.junit4.statement.RunAfters.evaluate(RunAfters.java:61)
+12-10 15:26:48.313  4489  4504 E TestRunner: 	at org.junit.runners.ParentRunner$3.evaluate(ParentRunner.java:306)
+12-10 15:26:48.313  4489  4504 E TestRunner: 	at org.junit.runners.BlockJUnit4ClassRunner$1.evaluate(BlockJUnit4ClassRunner.java:100)
+12-10 15:26:48.313  4489  4504 E TestRunner: 	at org.junit.runners.ParentRunner.runLeaf(ParentRunner.java:366)
+12-10 15:26:48.313  4489  4504 E TestRunner: 	at org.junit.runners.BlockJUnit4ClassRunner.runChild(BlockJUnit4ClassRunner.java:103)
+12-10 15:26:48.313  4489  4504 E TestRunner: 	at org.junit.runners.BlockJUnit4ClassRunner.runChild(BlockJUnit4ClassRunner.java:63)
+12-10 15:26:48.313  4489  4504 E TestRunner: 	at org.junit.runners.ParentRunner$4.run(ParentRunner.java:331)
+12-10 15:26:48.313  4489  4504 E TestRunner: 	at org.junit.runners.ParentRunner$1.schedule(ParentRunner.java:79)
+12-10 15:26:48.313  4489  4504 E TestRunner: 	at org.junit.runners.ParentRunner.runChildren(ParentRunner.java:329)
+12-10 15:26:48.313  4489  4504 E TestRunner: 	at org.junit.runners.ParentRunner.access$100(ParentRunner.java:66)
+12-10 15:26:48.313  4489  4504 E TestRunner: 	at org.junit.runners.ParentRunner$2.evaluate(ParentRunner.java:293)
+12-10 15:26:48.313  4489  4504 E TestRunner: 	at org.junit.runners.ParentRunner$3.evaluate(ParentRunner.java:306)
+12-10 15:26:48.313  4489  4504 E TestRunner: 	at org.junit.runners.ParentRunner.run(ParentRunner.java:413)
+12-10 15:26:48.313  4489  4504 E TestRunner: 	at androidx.test.ext.junit.runners.AndroidJUnit4.run(AndroidJUnit4.java:162)
+12-10 15:26:48.313  4489  4504 E TestRunner: 	at org.junit.runners.Suite.runChild(Suite.java:128)
+12-10 15:26:48.313  4489  4504 E TestRunner: 	at org.junit.runners.Suite.runChild(Suite.java:27)
+12-10 15:26:48.313  4489  4504 E TestRunner: 	at org.junit.runners.ParentRunner$4.run(ParentRunner.java:331)
+12-10 15:26:48.313  4489  4504 E TestRunner: 	at org.junit.runners.ParentRunner$1.schedule(ParentRunner.java:79)
+12-10 15:26:48.313  4489  4504 E TestRunner: 	at org.junit.runners.ParentRunner.runChildren(ParentRunner.java:329)
+12-10 15:26:48.313  4489  4504 E TestRunner: 	at org.junit.runners.ParentRunner.access$100(ParentRunner.java:66)
+12-10 15:26:48.313  4489  4504 E TestRunner: 	at org.junit.runners.ParentRunner$2.evaluate(ParentRunner.java:293)
+12-10 15:26:48.313  4489  4504 E TestRunner: 	at org.junit.runners.ParentRunner$3.evaluate(ParentRunner.java:306)
+12-10 15:26:48.313  4489  4504 E TestRunner: 	at org.junit.runners.ParentRunner.run(ParentRunner.java:413)
+12-10 15:26:48.313  4489  4504 E TestRunner: 	at org.junit.runner.JUnitCore.run(JUnitCore.java:137)
+12-10 15:26:48.313  4489  4504 E TestRunner: 	at org.junit.runner.JUnitCore.run(JUnitCore.java:115)
+12-10 15:26:48.313  4489  4504 E TestRunner: 	at androidx.test.internal.runner.TestExecutor.execute(TestExecutor.java:68)
+12-10 15:26:48.313  4489  4504 E TestRunner: 	at androidx.test.internal.runner.TestExecutor.execute(TestExecutor.java:59)
+12-10 15:26:48.313  4489  4504 E TestRunner: 	at androidx.test.runner.AndroidJUnitRunner.onStart(AndroidJUnitRunner.java:463)
+12-10 15:26:48.313  4489  4504 E TestRunner: 	at android.app.Instrumentation$InstrumentationThread.run(Instrumentation.java:2594)
+12-10 15:26:48.313  4489  4504 E TestRunner: ----- end exception -----
+12-10 15:26:48.314  4489  4504 I TestRunner: finished: multipleAccountsIsolateCookiesAndStorageAndWipeCleanly(com.motionsalt.upscaler.ColabProfileIsolationAndroidTest)
+12-10 15:26:48.334  4489  4504 I TestRunner: run finished: 3 tests, 2 failed, 0 ignored
+12-10 15:26:48.383  4437  4437 I AndroidRuntime: VM exiting with result code 0.
