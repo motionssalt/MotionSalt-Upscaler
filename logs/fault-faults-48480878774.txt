@@ -1,0 +1,12 @@
+# Fault injection: faults
+Runner with a simulated engine; not a Colab T4.
+
+kill -9 cloudflared: new address verified after 19.0s
+client followed the Worker and finished the 96 MiB Range download (73s after the kill)
+job completed; log replay from seq 5 has no gap (157 events)
+FAIL: 
+Worker unreachable: no rv in code, job completed normally
+backend killed (normal, SIGTERM): last snapshot classifies as RUNTIME_STOPPED
+backend killed (normal, SIGKILL): last snapshot classifies as NO_SIGNAL
+backend killed (oom, SIGKILL): last snapshot classifies as OUT_OF_MEMORY
+RESULT: FAIL
