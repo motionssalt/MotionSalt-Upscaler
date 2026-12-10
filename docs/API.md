@@ -11,6 +11,13 @@ Deep link: `motionsalt-upscaler://connect?code=<code>`. Parsers must accept: the
 `intent://connect?code=...#Intent;scheme=motionsalt-upscaler;...;end` string, surrounding whitespace/newlines/quotes and trailing punctuation.
 Shared test vectors: `backend/tests/vectors/connection_codes.json` (also copied into the Android `core` test resources).
 
+Optional field `rv`: base URL of the rendezvous Worker. Clients that do not know it ignore it. Vectors with and without it are in `backend/tests/vectors/connection_codes.json`.
+
+### Rendezvous Worker (https://msu-rendezvous.motionssalt.workers.dev)
+Both calls need `Authorization: Bearer <session token>`; a wrong or missing token gives 403 and reveals nothing.
+- `PUT /v1/s/{id}` body `{"url", "ts", "diag"?}`. The first write binds the id to the token hash. URL changes and last words (`diag.final`) are stored at once; other diagnostics are throttled. Body limit 8 KB, TTL 24 h.
+- `GET /v1/s/{id}` returns `{"url","updated_at","last_heartbeat_at","diag","server_time"}` (milliseconds).
+
 ## 2. Auth
 
 Every request needs `Authorization: Bearer <token>` **or** `X-Upscaler-Token: <token>`. WebSocket also accepts `?token=<token>`.
