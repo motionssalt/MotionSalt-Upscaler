@@ -128,30 +128,39 @@ object SessionRepository {
 
     fun restore() {
         if (_state.value.phase != Phase.None || !prefs.sessionActive) return
-        prefs.lastCode?.let { connect(it) }
+        prefs.lastCode?.let { connect(it, restoring = true) }
     }
 
     fun reconnect() { prefs.lastCode?.let { connect(it) } }
 
     fun forgetSaved() { prefs.lastCode = null; prefs.sessionActive = false }
 
-    fun connect(raw: String, deepLink: Boolean = false) {
+    fun connect(raw: String, deepLink: Boolean = false, restoring: Boolean = false) {
         var next = runCatching { Protocol.parse(raw) }.getOrElse { fail(ConnectIssue.Invalid, deep = deepLink); return }
         if (!next.url.startsWith("https://") && !allowInsecure) { fail(ConnectIssue.Insecure, deep = deepLink); return }
         loop?.cancel(); logJob?.cancel()
         _state.value = SessionState(phase = Phase.Connecting, pairing = next, fromDeepLink = deepLink)
         loop = scope.launch {
             var saved = raw
+            var rvAnswer: RvAnswer? = null
+            var rvAt = 0L
             val first = try {
                 try { handshake(next) } catch (e: ApiFailure) {
                     // The saved address may be old: ask where this session is now before giving up.
-                    val moved = movedTo(next, Api.rendezvous(usable(next))) ?: throw e
+                    rvAnswer = Api.rendezvous(usable(next))
+                    rvAt = System.currentTimeMillis()
+                    val moved = movedTo(next, rvAnswer) ?: throw e
                     next = moved; saved = Protocol.encode(moved)
                     _state.update { it.copy(pairing = moved) }
                     handshake(moved)
                 }
             } catch (e: CancellationException) { throw e } catch (e: ApiFailure) {
                 val kind = when (e.message) { WRONG -> ConnectIssue.WrongSession; APP_OLD -> ConnectIssue.AppOutdated; NB_OLD -> ConnectIssue.NotebookOutdated; else -> issueFor(e) }
+                if (restoring && kind == ConnectIssue.Unreachable) {
+                    vitals.open(next.id)
+                    end(rvAnswer, rvAt)
+                    return@launch
+                }
                 fail(kind, e.message, deepLink); return@launch
             }
             prefs.lastCode = saved; prefs.sessionActive = true

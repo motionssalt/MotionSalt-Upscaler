@@ -96,4 +96,39 @@ class VitalsFlowTest {
             SessionRepository.pollMs = 2200L
         }
     }
+
+    @Test fun restoreWhenColabDiedShowsPersistedVitalsVerdict() {
+        val app = ApplicationProvider.getApplicationContext<MsuApp>()
+        fun waitFor(what: String, done: () -> Boolean) {
+            val end = System.currentTimeMillis() + 15_000
+            while (!done()) {
+                if (System.currentTimeMillis() >= end) error("timed out: $what phase=${SessionRepository.state.value.phase}")
+                shadowOf(app.mainLooper).idleFor(java.time.Duration.ofMillis(50))
+                Thread.sleep(20)
+            }
+        }
+        try {
+            SessionRepository.init(app)
+            SessionRepository.allowInsecure = true
+            SessionRepository.startService = false
+            val code = Protocol.encode(Pairing("http://127.0.0.1:1", "tok", "vitdead1"))
+            val store = VitalsStore(SessionRepository.vitals.dir).open("vitdead1")
+            store.append(com.motionsalt.core.VitalsSample.fromFrame(org.json.JSONObject(frame(1)), 1_700_000_000_000L)!!)
+            store.close()
+            SessionRepository.prefs.lastCode = code
+            SessionRepository.prefs.sessionActive = true
+            SessionRepository.toConnect()
+            SessionRepository.restore()
+            waitFor("ended on restore") { SessionRepository.state.value.phase == Phase.Ended }
+            val s = SessionRepository.state.value
+            assertEquals(LossKind.HEALTHY_SILENT, s.loss!!.kind)
+            assertTrue(diagnosticsText(s).contains("Last 30 seconds"))
+        } finally {
+            SessionRepository.disconnect()
+            SessionRepository.toConnect()
+            SessionRepository.forgetSaved()
+            SessionRepository.allowInsecure = false
+            SessionRepository.startService = true
+        }
+    }
 }

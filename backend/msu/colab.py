@@ -13,7 +13,7 @@ from contextlib import ExitStack
 
 from . import failure
 from . import pairing_card as cards
-from .blackbox import BlackBox, Rendezvous, rv_url_from_env
+from .blackbox import BlackBox, INTERVAL_S as BLACKBOX_INTERVAL, Rendezvous, rv_url_from_env
 from .connection import encode_code
 from .keepalive import STATUS_EVERY, KeepAlive
 from .context import Context
@@ -60,7 +60,7 @@ def usable_dir(preferred, fallback_prefix="msu-content-"):
 
 def run(binary=None, *, content_dir="/content", log_dir="/content/logs", display_card=None, wait=True,
         boot=None, started=None, timeouts=None, opener=None, ensure_binary=None, probe=None,
-        poll_every=1.0, rv_url=None, heartbeat_every=25.0, display_status=None, status_every=STATUS_EVERY):
+        poll_every=1.0, rv_url=None, heartbeat_every=BLACKBOX_INTERVAL, display_status=None, status_every=STATUS_EVERY):
     """Start the API, open a public tunnel, show the connection card and keep it alive.
 
     binary: path of a cloudflared program the notebook already fetched (verified again before use).
@@ -182,6 +182,7 @@ def run(binary=None, *, content_dir="/content", log_dir="/content/logs", display
             if not wait:
                 return
             if base:
+                ctx.on_job_change = box.poke
                 box.install_handlers()
                 box.start()
                 stack.callback(box.stop)

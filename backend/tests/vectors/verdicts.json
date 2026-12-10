@@ -201,7 +201,7 @@
    },
    "oom": false
   },
-  "silent_s": 600,
+  "silent_s": 800,
   "verdict": "NO_SIGNAL"
  }
 ]

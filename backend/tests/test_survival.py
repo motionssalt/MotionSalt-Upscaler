@@ -7,7 +7,7 @@ from pathlib import Path
 
 import pytest
 
-from msu.blackbox import BlackBox, Rendezvous, MAX_DIAG, clean_line
+from msu.blackbox import BlackBox, INTERVAL_S, Rendezvous, MAX_DIAG, clean_line
 from msu.connection import decode_code, encode_code
 from msu.context import Context
 from msu.supervisor import Supervisor
@@ -134,3 +134,23 @@ VERDICTS = json.loads((Path(__file__).parent / "vectors" / "verdicts.json").read
 @pytest.mark.parametrize("case", VERDICTS, ids=[c["name"] for c in VERDICTS])
 def test_verdict_vectors(case):
     assert classify(case["diag"], case["silent_s"]) == case["verdict"]
+
+
+def test_blackbox_kv_budget_and_job_poke(ctx):
+    assert INTERVAL_S >= 600.0
+    pokes = []
+    ctx.on_job_change = lambda: pokes.append("poke")
+    class FakeRow:
+        pass
+    ctx.sources.root.mkdir(parents=True, exist_ok=True)
+    src = ctx.sources.root / "clip.mp4"
+    src.write_bytes(b"x")
+    ctx.sources.pin = lambda sid: src
+    ctx.sources.unpin = lambda sid: None
+    ctx.engine.run = lambda ident, payload, cb, cancellation=None: (_ for _ in ()).throw(RuntimeError("boom"))
+    ctx.setup.status = lambda: {"state": "done"}
+    ident = ctx.jobs.create("s1", {})["id"]
+    deadline = time.monotonic() + 5.0
+    while ctx.jobs.get(ident)["state"] in ("queued", "running") and time.monotonic() < deadline:
+        time.sleep(0.05)
+    assert len(pokes) >= 2  # once on start, once on finish

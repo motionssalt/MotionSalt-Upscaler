@@ -167,6 +167,11 @@ class Jobs:
         work=self.root/ident
         self.ctx.activity.begin('job:'+ident,'Starting job')
         self.ctx.bus.state('job',ident,'running')
+        if getattr(self.ctx, 'on_job_change', None):
+            try:
+                self.ctx.on_job_change()
+            except Exception:  # noqa: BLE001
+                pass
         try:
             work.mkdir(parents=True,exist_ok=True)
             payload=dict(op='run',source=str(row['_source']),params=row['params'],output_dir=str(work))
@@ -215,6 +220,11 @@ class Jobs:
                 row['progress']['elapsed_s']=round(row['finished_at']-row['started_at'],1)
             self.ctx.activity.end('job:'+ident)
             self.ctx.bus.state('job',ident,row['state'])
+            if getattr(self.ctx, 'on_job_change', None):
+                try:
+                    self.ctx.on_job_change()
+                except Exception:  # noqa: BLE001
+                    pass
 
     def cancel(self,ident):
         with self.lock:

@@ -1,7 +1,7 @@
 """Why was the session lost? Same rules as the app's classifier; both are tested against
 tests/vectors/verdicts.json. Rules are documented in docs/TROUBLESHOOTING.md."""
 
-SILENT_AFTER_S = 300  # idle writes every ~145 s plus up to 60 s of KV propagation
+SILENT_AFTER_S = 720  # 10-minute KV heartbeat plus up to 60 s propagation and margin
 
 
 def classify(diag, silent_s):

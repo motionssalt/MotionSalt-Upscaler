@@ -508,3 +508,13 @@ fix/tunnel-survival merged to main (8bd6aaa). Main: backend-tests 48491036600, w
 
 ## 2026-12-10T10:39:17Z K1 verified done
 - Run 48515353716 on bb048dd green: report committed as reports/keepalive-load-48515353716.md. After-fix: status line updates every 25.0 s under saturation, kernel control p95 <= 11.3 ms, tunnel unchanged. Before (tag): no status output. Heartbeat latency itself was fine in both, so starvation was not reproduced on the runner; the keep-alive is genuine cell work + niced children. Real Colab verdict still needs a real session.
+
+## 2026-12-10T11:12Z K2 Worker KV audit & redeploy, 1-s diagnostics & restore verdict
+- **Worker KV write audit (`worker/src/index.js`, `backend/msu/blackbox.py`)**:
+  - Previous code had `DIAG_INTERVAL_BUSY_MS = 60_000` and `DIAG_INTERVAL_IDLE_MS = 120_000` (plus `BlackBox.INTERVAL_S = 25.0`), consuming ~60 KV writes/hour busy (~16 session-hours/day across all users before hitting the 1,000 writes/day free-tier limit).
+  - Updated `worker/src/index.js` to `HEARTBEAT_INTERVAL_MS = 600_000` (at most 1 periodic heartbeat KV write per 10 minutes), plus immediate KV writes only on first registration, address change (`urlChanged`), job start/finish (`jobChanged`), and last words (`diag.final === true`). Per-second `vitals`/`samples` keys are explicitly rejected (HTTP 400).
+  - Updated `BlackBox.INTERVAL_S = 600.0` in `blackbox.py`, wired `Context.on_job_change -> box.poke` in `colab.py` / `jobs.py`, and updated `SILENT_AFTER_S` from 300 s to 720 s in `verdict.py` and `Reconnect.kt` (matching 600 s heartbeat + 60 s KV propagation + 60 s margin).
+  - **Free-tier KV write math**: 1 registration + ~4 writes per 2 jobs (start + finish) + 6 periodic 10-min heartbeats + 1 last-words = **~12 writes/session-hour** busy (or **~8 writes/session-hour** idle). At 1,000 KV writes/day free tier, the account supports **~83 busy session-hours/day** or **~125 idle session-hours/day** across all users (5x improvement over the previous 16 busy session-hours/day).
+  - Redeployed `msu-rendezvous` Worker (`https://msu-rendezvous.motionssalt.workers.dev`); `node --test worker/test/worker.test.mjs` (9/9) and `scripts/worker_live_test.py` (16/16 checks) all PASS.
+- **App restore when Colab died while app killed (`SessionRepository.kt`)**:
+  - Updated `SessionRepository.restore()` -> `connect(..., restoring = true)` so if a previously active session is unreachable on app relaunch, the app loads the persisted 1-s vitals ring (`vitals.open(next.id)`) and transitions directly to `SessionEndedScreen` with `LossVerdicts.decide` + redacted `DiagnosticsReport` instead of dropping to `Phase.None`.

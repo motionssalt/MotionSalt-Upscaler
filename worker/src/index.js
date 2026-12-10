@@ -1,17 +1,20 @@
 // MotionSalt rendezvous Worker.
 // Stores, per session id: sha256 of the caller's proof (never the token), the current public
 // address, the time of the last heartbeat and a small diagnostics snapshot. 24 h TTL.
-// No logging, no analytics, no CORS. See docs/ARCHITECTURE.md.
+// Free-tier KV budget (1,000 writes/day across all users): write only on first registration,
+// address change, job start/finish, last words, and at most one heartbeat per 10 minutes.
+// Never store per-second vitals here; those live on the phone.
 
 export const TTL_SECONDS = 86400;
 export const MAX_BODY = 8192;
-export const DIAG_INTERVAL_BUSY_MS = 60_000;   // KV write budget: see docs/FINDINGS.md
-export const DIAG_INTERVAL_IDLE_MS = 120_000;
+export const HEARTBEAT_INTERVAL_MS = 600_000;   // at most 1 periodic KV write per 10 minutes
+export const DIAG_INTERVAL_BUSY_MS = HEARTBEAT_INTERVAL_MS;
+export const DIAG_INTERVAL_IDLE_MS = HEARTBEAT_INTERVAL_MS;
 export const RATE_WINDOW_MS = 10_000;
 export const RATE_MAX = 8;
+
 const ID_RE = /^[A-Za-z0-9_-]{6,64}$/;
 const URL_RE = /^https:\/\/[A-Za-z0-9.-]+(:\d+)?(\/[^\s]*)?$/;
-
 const rate = new Map(); // per isolate, best effort
 
 const JSON_HEADERS = { 'content-type': 'application/json', 'cache-control': 'no-store' };
@@ -47,8 +50,18 @@ function bearer(request) {
 function cleanDiag(d) {
   if (d === undefined || d === null) return undefined;
   if (typeof d !== 'object' || Array.isArray(d)) return null;
+  if ('vitals' in d || 'samples' in d) return null; // per-second vitals belong on the phone, never KV
   const s = JSON.stringify(d);
   return s.length > 6000 ? null : d;
+}
+
+function jobChangedBetween(prevDiag, nextDiag) {
+  if (nextDiag === undefined) return false;
+  const prevId = prevDiag && prevDiag.job ? prevDiag.job.id || null : null;
+  const nextId = nextDiag && nextDiag.job ? nextDiag.job.id || null : null;
+  const prevBusy = Boolean(prevDiag && prevDiag.busy);
+  const nextBusy = Boolean(nextDiag && nextDiag.busy);
+  return prevId !== nextId || prevBusy !== nextBusy;
 }
 
 export async function handle(request, env, now = Date.now()) {
@@ -56,6 +69,7 @@ export async function handle(request, env, now = Date.now()) {
   const m = /^\/v1\/s\/([^/]+)$/.exec(url.pathname);
   if (url.pathname === '/' || url.pathname === '/v1/health') return json({ ok: true, service: 'msu-rendezvous' });
   if (!m) return json({ error: 'not_found' }, 404);
+
   const id = m[1];
   if (!ID_RE.test(id)) return forbidden();
   const proof = bearer(request);
@@ -81,6 +95,7 @@ export async function handle(request, env, now = Date.now()) {
   if (!body || typeof body !== 'object' || Array.isArray(body)) return json({ error: 'bad_json' }, 400);
   if (rec && !timingSafeEqual(rec.h, hash)) return forbidden();
   if (body.token_proof !== undefined && body.token_proof !== hash) return forbidden();
+
   const diag = cleanDiag(body.diag);
   if (diag === null) return json({ error: 'bad_diag' }, 400);
   const newUrl = body.url === undefined ? undefined : String(body.url).replace(/\/+$/, '');
@@ -94,17 +109,17 @@ export async function handle(request, env, now = Date.now()) {
   }
 
   const urlChanged = newUrl !== undefined && newUrl !== rec.url;
-  const busy = !!(diag && (diag.busy || diag.final));
-  const interval = busy ? DIAG_INTERVAL_BUSY_MS : DIAG_INTERVAL_IDLE_MS;
-  const due = now - (rec.diag_at || 0) >= interval;
+  const jobChanged = jobChangedBetween(rec.diag, diag);
+  const due = now - (rec.diag_at || 0) >= HEARTBEAT_INTERVAL_MS;
   const last = diag && diag.final === true;   // last words are always stored
-  if (!urlChanged && !due && !last) return json({ ok: true, stored: false });
+  if (!urlChanged && !jobChanged && !due && !last) return json({ ok: true, stored: false });
+
   const next = { ...rec };
   if (urlChanged) { next.url = newUrl; next.updated_at = now; }
   next.hb_at = now;
   if (diag !== undefined) { next.diag = diag; next.diag_at = now; }
   await env.MSU_RV.put(key, JSON.stringify(next), { expirationTtl: TTL_SECONDS });
-  return json({ ok: true, stored: true, url_changed: urlChanged });
+  return json({ ok: true, stored: true, url_changed: urlChanged, job_changed: jobChanged });
 }
 
 export default {

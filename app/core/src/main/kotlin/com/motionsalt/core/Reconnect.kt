@@ -5,7 +5,7 @@ import org.json.JSONObject
 /** Why the session was lost. Same rules as backend/msu/verdict.py; both run tests/vectors/verdicts.json. */
 enum class Verdict { ALIVE, TUNNEL_DOWN, OUT_OF_MEMORY, RUNTIME_STOPPED, CELL_STOPPED, STOPPED_BY_USER, CRASHED, NO_SIGNAL }
 
-const val SILENT_AFTER_S = 300L
+const val SILENT_AFTER_S = 720L
 /** With no usable answer from the rendezvous service, keep trying this long before concluding anything. */
 const val GIVE_UP_UNKNOWN_S = 480L
 

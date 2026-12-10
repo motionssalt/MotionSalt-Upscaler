@@ -35,6 +35,7 @@ class Context:
         from .selftest import SelfTest
         self.selftest = SelfTest(self)
         self.shutdown_cb = None
+        self.on_job_change = None
         self.features = {"pause": False, "temp_link": True, "upload": False,
                          "preview": True, "selftest": True}
         self.limits = {"max_queue": 3}

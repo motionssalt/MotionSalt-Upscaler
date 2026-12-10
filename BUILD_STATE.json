@@ -535,14 +535,14 @@
    {
     "id": "K2",
     "title": "One-second diagnostics on the phone and the verdict",
-    "status": "pending",
-    "notes": ""
+    "status": "in_progress",
+    "notes": "1s vitals sampler + ephemeral stream/logs channel, phone persisted ring buffer (VitalsStore), LossVerdicts.decide, redacted DiagnosticsReport, restore-after-kill verdict, and Worker KV budget tightened to 10-min heartbeat + URL/job/final writes (~12 writes/hr -> ~83 busy session-hours/day on 1000/day free tier). Worker unit tests (9/9) and live test (16/16) pass against redeployed msu-rendezvous. Pending: backend-tests & Android JVM verification on Actions."
    },
    {
     "id": "K3",
     "title": "Notifications",
-    "status": "pending",
-    "notes": ""
+    "status": "in_progress",
+    "notes": "Core AlertPlanner + NotifyLedger + AlertsTest committed (ebd7438). Next: wire IMPORTANCE_HIGH channel, Download action, deep links, and SessionService/MainActivity JVM tests."
    },
    {
     "id": "K4",
@@ -574,11 +574,17 @@
     "id": "D1",
     "decision": "No faked activity, no 'keep tab open' advice; document Colab Pro+ background execution as the supported way to run browserless.",
     "reason": "Victor ruled out faked activity; Colab FAQ lists bypassing the notebook UI as disallowed on free runtimes."
+   },
+   {
+    "id": "D2",
+    "decision": "Raise SILENT_AFTER_S from 300 s to 720 s alongside the 10-minute KV heartbeat interval.",
+    "reason": "With periodic KV heartbeats throttled to 600 s to fit the 1,000/day free-tier limit, a 300 s threshold would misclassify a healthy session as dead."
    }
   ],
   "known_issues": [],
   "next_steps": [
-   "K2"
+   "Verify K2 backend/Android tests on Actions",
+   "Finish K3 notifications & deep links"
   ],
   "deployment": {
    "release_tag": null,
@@ -592,7 +598,7 @@
     "ANDROID_KEY_PASSWORD"
    ]
   },
-  "last_updated": "2026-12-10T10:39:17Z",
-  "last_session_note": "K1 verified done (run 48515353716). Starting K2."
+  "last_updated": "2026-12-10T11:12:00Z",
+  "last_session_note": "K2 Worker KV audit fixed & redeployed (live tests PASS), restore-after-kill vitals verdict added. Starting K3 wiring."
  }
 }
