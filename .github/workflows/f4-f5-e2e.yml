@@ -2,6 +2,9 @@ name: f4-f5-e2e
 # Real cloudflared quick tunnel + real backend (fake engine): uploads, Colab-folder pick, size cap, one Stop.
 on:
   workflow_dispatch:
+  push:
+    branches: [feat/fix-round-5]
+    paths: ['scripts/f4_f5_e2e.py', '.github/workflows/f4-f5-e2e.yml']
 permissions:
   contents: write
 jobs:
