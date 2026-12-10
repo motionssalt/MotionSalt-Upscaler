@@ -12,6 +12,7 @@ import com.motionsalt.core.LossKind
 import com.motionsalt.core.LossVerdict
 import com.motionsalt.core.NotifChannel
 import com.motionsalt.core.Pairing
+import com.motionsalt.upscaler.colab.ColabHostManager
 import com.motionsalt.upscaler.data.Phase
 import com.motionsalt.upscaler.data.SessionRepository
 import com.motionsalt.upscaler.data.SessionState
