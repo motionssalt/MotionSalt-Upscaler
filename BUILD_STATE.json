@@ -434,7 +434,7 @@
     "last_session_note": "Complete: live watchdog removed, startup behavior and Android compatibility verified on GitHub Actions; real Colab T4 not verified."
   },
   "tunnel_survival": {
-    "status": "in_progress",
+    "status": "complete",
     "branch": "fix/tunnel-survival",
     "rollback_tag": "notebook-stable-20261207-3",
     "queue": [
@@ -489,19 +489,20 @@
       {
         "id": "S7",
         "title": "Merge, release, verify",
-        "status": "pending",
-        "notes": ""
+        "status": "done",
+        "notes": "Merged 8bd6aaa to main. Main runs green: backend-tests 48491036600, worker-deploy 48491036836, tunnel-smoke 48491078393 (real Cloudflare), android-build-release 48491036756. Release app-v1.2.72 (versionCode 72) with universal + 3 ABI APKs; earlier releases untouched. Signing cert SHA-256 b80aedd1413f8675be84b3c76d78cb7f93207585df98a21dcc7215d4923e7029 identical to app-v1.0.61; applicationId com.motionsalt.upscaler unchanged. Compatibility (with/without rv) covered by pairing vectors + tests in backend-tests and android-build-release."
       }
     ],
     "decisions": [],
-    "known_issues": [],
-    "next_steps": [
-      "S7"
+    "known_issues": [
+      "Not provable off Colab: real RAM/GPU pressure on a T4 and Colab runtime recycling. The black box (Worker snapshots + app verdict) will name the cause on the next real death.",
+      "Colab T4 and physical-phone pairing not verified by runner tests."
     ],
+    "next_steps": [],
     "deployment": {
       "worker_url": "https://msu-rendezvous.motionssalt.workers.dev",
       "kv_namespace": "MSU_RV",
-      "release_tag": null,
+      "release_tag": "app-v1.2.72",
       "secret_names": [
         "CLOUDFLARE_API_TOKEN",
         "CLOUDFLARE_ACCOUNT_ID",
@@ -512,6 +513,6 @@
       ]
     },
     "last_updated": "2026-12-10T05:26:37Z",
-    "last_session_note": "New session resumed from branch; verified S0b/S1 from CI logs"
+    "last_session_note": "S7 complete: merged, main green, app-v1.2.72 released, fingerprint unchanged."
   }
 }
