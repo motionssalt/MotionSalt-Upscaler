@@ -1,0 +1,13 @@
+# Cloudflare Quick-Tunnel Upload Limit Measurement
+cloudflared: cloudflared version 2026.12.0 (built 2026-12-03-14:52 UTC)
+tunnel: Opening tunnel with Cloudflare (HTTP/2) (attempt 1/1)...
+tunnel: Tunnel ready via Cloudflare (HTTP/2).
+tunnel opened via Cloudflare (HTTP/2)
+public DNS resolved cleveland-evaluation-experiences-graphics.trycloudflare.com -> ['104.16.231.132', '104.16.230.132']
+- 50_MB (50000000 bytes / 47.68 MiB): HTTP 200 in 1.3s -> {"received": 50000000}
+- 85_MiB (89128960 bytes / 85.00 MiB): HTTP 200 in 1.5s -> {"received": 89128960}
+- 95_MB (95000000 bytes / 90.60 MiB): HTTP 200 in 1.7s -> {"received": 95000000}
+- 100_MB_minus_1k (99999000 bytes / 95.37 MiB): HTTP 200 in 1.8s -> {"received": 99999000}
+- 100_MB_plus_100k (100100000 bytes / 95.46 MiB): HTTP 200 in 1.7s -> {"received": 100100000}
+- 100_MiB_minus_1k (104856576 bytes / 100.00 MiB): HTTP 200 in 2.0s -> {"received": 104856576}
+- 100_MiB_plus_100k (104960000 bytes / 100.10 MiB): HTTP 200 in 2.0s -> {"received": 104960000}
