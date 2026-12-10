@@ -3,18 +3,16 @@ package com.motionsalt.core
 import java.security.MessageDigest
 
 const val DEFAULT_SAVE_FOLDER_NAME = "MotionSalt Upscaler"
+const val FIXED_SAVE_DISPLAY_PATH = "DCIM/MotionSalt Upscaler"
 
-enum class SaveTarget { SafTree, MediaStoreDownloads, LegacyDownloads }
-
-enum class FallbackReason { None, UnwritableTree }
-
-enum class StorageFixReason { RequestLegacyPermission }
+enum class SaveTarget { MediaStoreMedia, MediaStoreDownloads, LegacyMedia }
+enum class MediaAccessStatus { Granted, Limited, Denied }
+enum class StorageFixReason { RequestLegacyWritePermission }
 
 data class SavePlan(
     val target: SaveTarget,
     val folderName: String,
-    val treeUri: String?,
-    val fallbackReason: FallbackReason,
+    val displayPath: String,
 )
 
 sealed interface StorageReadiness {
@@ -23,54 +21,105 @@ sealed interface StorageReadiness {
 }
 
 /**
- * Pure save-destination and fallback rules for outputs across Android versions.
- * - Android 10+ (API >= 29): saves to public Downloads/MotionSalt Upscaler via MediaStore without broad permission.
- * - Android 8–9 (API <= 28): saves to Downloads/MotionSalt Upscaler via legacy storage if WRITE_EXTERNAL_STORAGE is granted.
- * - Optional SAF tree grant overrides default while valid; if revoked/unwritable, falls back to the default folder instead of failing.
+ * Pure storage permission and fixed-folder save policy across all supported Android versions (minSdk 26..37):
+ * - Dedicated fixed folder: DCIM/MotionSalt Upscaler (visible in Gallery and File Manager; non-customizable).
+ * - API 34+ (Android 14+): READ_MEDIA_VIDEO + READ_MEDIA_IMAGES (or READ_MEDIA_VISUAL_USER_SELECTED -> Limited).
+ *   MediaStore inserts to DCIM/MotionSalt Upscaler work under Scoped Storage without MANAGE_EXTERNAL_STORAGE.
+ * - API 33 (Android 13): READ_MEDIA_VIDEO + READ_MEDIA_IMAGES.
+ * - API 29-32 (Android 10-12L): READ_EXTERNAL_STORAGE (maxSdkVersion=32); MediaStore writes without WRITE_EXTERNAL_STORAGE.
+ * - API 26-28 (Android 8-9): READ_EXTERNAL_STORAGE + WRITE_EXTERNAL_STORAGE (maxSdkVersion=28) required to write to DCIM/MotionSalt Upscaler.
  */
 object SavePolicy {
-    fun evaluate(
+    fun evaluateWrite(
         sdkInt: Int,
-        savedTreeUri: String?,
-        treeWritable: Boolean,
         legacyWriteGranted: Boolean,
+        mime: String = "video/mp4",
+        filename: String = "output.mp4",
     ): StorageReadiness {
-        val hadSavedTree = !savedTreeUri.isNullOrBlank()
-        if (hadSavedTree && treeWritable) {
-            return StorageReadiness.Ready(
-                SavePlan(
-                    target = SaveTarget.SafTree,
-                    folderName = DEFAULT_SAVE_FOLDER_NAME,
-                    treeUri = savedTreeUri,
-                    fallbackReason = FallbackReason.None,
-                )
-            )
-        }
-        val fallback = if (hadSavedTree) FallbackReason.UnwritableTree else FallbackReason.None
         if (sdkInt >= 29) {
+            val target = if (isMediaOutput(mime, filename)) {
+                SaveTarget.MediaStoreMedia
+            } else {
+                SaveTarget.MediaStoreDownloads
+            }
+            val display = if (target == SaveTarget.MediaStoreMedia) {
+                FIXED_SAVE_DISPLAY_PATH
+            } else {
+                "Download/$DEFAULT_SAVE_FOLDER_NAME"
+            }
             return StorageReadiness.Ready(
                 SavePlan(
-                    target = SaveTarget.MediaStoreDownloads,
+                    target = target,
                     folderName = DEFAULT_SAVE_FOLDER_NAME,
-                    treeUri = null,
-                    fallbackReason = fallback,
-                )
+                    displayPath = display,
+                ),
             )
         }
         if (legacyWriteGranted) {
             return StorageReadiness.Ready(
                 SavePlan(
-                    target = SaveTarget.LegacyDownloads,
+                    target = SaveTarget.LegacyMedia,
                     folderName = DEFAULT_SAVE_FOLDER_NAME,
-                    treeUri = null,
-                    fallbackReason = fallback,
-                )
+                    displayPath = FIXED_SAVE_DISPLAY_PATH,
+                ),
             )
         }
-        return StorageReadiness.NeedsFix(StorageFixReason.RequestLegacyPermission)
+        return StorageReadiness.NeedsFix(StorageFixReason.RequestLegacyWritePermission)
     }
 
-    /** Generates a non-colliding filename (e.g. `clip (1).mp4`) for SAF / legacy directories. */
+    fun evaluateMediaAccess(
+        sdkInt: Int,
+        readMediaVideo: Boolean,
+        readMediaImages: Boolean,
+        visualUserSelected: Boolean,
+        readExternal: Boolean,
+        writeExternal: Boolean,
+    ): MediaAccessStatus {
+        return when {
+            sdkInt >= 34 -> when {
+                readMediaVideo && readMediaImages -> MediaAccessStatus.Granted
+                visualUserSelected -> MediaAccessStatus.Limited
+                else -> MediaAccessStatus.Denied
+            }
+            sdkInt == 33 -> if (readMediaVideo && readMediaImages) MediaAccessStatus.Granted else MediaAccessStatus.Denied
+            sdkInt in 29..32 -> if (readExternal) MediaAccessStatus.Granted else MediaAccessStatus.Denied
+            else -> if (writeExternal && readExternal) MediaAccessStatus.Granted else MediaAccessStatus.Denied
+        }
+    }
+
+    fun requiredPermissionsForApi(sdkInt: Int): List<String> = when {
+        sdkInt >= 33 -> listOf(
+            "android.permission.READ_MEDIA_VIDEO",
+            "android.permission.READ_MEDIA_IMAGES",
+        )
+        sdkInt in 29..32 -> listOf("android.permission.READ_EXTERNAL_STORAGE")
+        else -> listOf(
+            "android.permission.READ_EXTERNAL_STORAGE",
+            "android.permission.WRITE_EXTERNAL_STORAGE",
+        )
+    }
+
+    fun isMediaOutput(mime: String, filename: String): Boolean {
+        val m = mime.lowercase()
+        if (m.startsWith("video/") || m.startsWith("image/")) return true
+        val lowerName = filename.lowercase()
+        return lowerName.endsWith(".mp4") || lowerName.endsWith(".mkv") || lowerName.endsWith(".webm") ||
+            lowerName.endsWith(".mov") || lowerName.endsWith(".avi") || lowerName.endsWith(".m4v") ||
+            lowerName.endsWith(".png") || lowerName.endsWith(".jpg") || lowerName.endsWith(".jpeg") ||
+            lowerName.endsWith(".webp") || lowerName.endsWith(".tif") || lowerName.endsWith(".tiff") ||
+            lowerName.endsWith(".avif") || lowerName.endsWith(".bmp")
+    }
+
+    fun isVideoOutput(mime: String, filename: String): Boolean {
+        val m = mime.lowercase()
+        if (m.startsWith("video/")) return true
+        if (m.startsWith("image/")) return false
+        val lowerName = filename.lowercase()
+        return lowerName.endsWith(".mp4") || lowerName.endsWith(".mkv") || lowerName.endsWith(".webm") ||
+            lowerName.endsWith(".mov") || lowerName.endsWith(".avi") || lowerName.endsWith(".m4v")
+    }
+
+    /** Generates a non-colliding filename (e.g. `clip (1).mp4`) for MediaStore / legacy directories. */
     fun uniqueFileName(desired: String, existingLower: Set<String>): String {
         val clean = desired.trim().ifBlank { "MotionSalt-result" }
         val normalized = existingLower.mapTo(HashSet(existingLower.size)) { it.lowercase() }

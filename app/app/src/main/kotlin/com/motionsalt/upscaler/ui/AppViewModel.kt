@@ -56,6 +56,7 @@ class AppViewModel(app: Application, private val savedState: SavedStateHandle) :
             is AlertTarget.Log -> go(Dest.Logs)
             AlertTarget.Ended -> reset()
             AlertTarget.ColabHost -> ColabHostManager.showBrowser()
+            AlertTarget.ConfirmStop -> SessionRepository.requestStopConfirmation()
         }
     }
     private fun saveNavigation() {

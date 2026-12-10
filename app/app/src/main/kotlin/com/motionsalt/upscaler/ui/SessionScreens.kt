@@ -10,6 +10,7 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.hapticfeedback.HapticFeedbackType
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
 import com.motionsalt.core.COLAB_NOTEBOOK
@@ -59,13 +60,41 @@ fun endedBody(s: SessionState, generic: String): String {
 fun diagnosticsText(s: SessionState): String = s.diagnostics
     ?: "No diagnostics from Colab. Verdict: ${s.verdict ?: "unknown"}; last signal (ms): ${s.lastSignalMs ?: "unknown"}"
 
-/** Calm end state after the user disconnects. */
+/** Calm end state after stopping everything or leaving the session. */
 @Composable
-fun DisconnectedScreen(canReconnect: Boolean, onPairNew: () -> Unit, onReconnect: () -> Unit) {
+fun DisconnectedScreen(
+    canReconnect: Boolean,
+    onPairNew: () -> Unit,
+    onReconnect: () -> Unit,
+    unreachableColab: Boolean = false,
+    noPairing: Boolean = false,
+    onOpenColab: (() -> Unit)? = null,
+) {
+    val ctx = LocalContext.current
+    val bodyRes = when {
+        unreachableColab -> R.string.disc_body_unreachable
+        noPairing -> R.string.disc_body_no_pairing
+        canReconnect -> R.string.disc_body_left_running
+        else -> R.string.disc_body
+    }
     Scaffold(containerColor = MaterialTheme.colorScheme.surface, contentWindowInsets = WindowInsets.safeDrawing) { pad ->
         CenteredColumn(Modifier.padding(pad)) {
-            Column(Modifier.fillMaxSize().padding(16.dp), horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.Center) {
-                StateBlock(Icons.Rounded.CheckCircle, stringResource(R.string.disc_title), stringResource(R.string.disc_body), primary = stringResource(R.string.pair_new_session) to onPairNew)
+            Column(Modifier.fillMaxSize().padding(16.dp), horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.spacedBy(8.dp, Alignment.CenterVertically)) {
+                StateBlock(
+                    if (unreachableColab) Icons.Rounded.Warning else Icons.Rounded.CheckCircle,
+                    stringResource(R.string.disc_title),
+                    stringResource(bodyRes),
+                    tone = if (unreachableColab) Tone.Warning else Tone.Success,
+                    primary = stringResource(R.string.pair_new_session) to onPairNew,
+                )
+                if (unreachableColab || noPairing) {
+                    MsButton(
+                        stringResource(R.string.open_colab),
+                        { onOpenColab?.invoke() ?: openUrl(ctx, COLAB_NOTEBOOK) },
+                        style = BtnStyle.Tonal,
+                        icon = MsIcons.OpenInNew,
+                    )
+                }
                 if (canReconnect) MsButton(stringResource(R.string.reconnect), onReconnect, style = BtnStyle.Text)
             }
         }
@@ -73,16 +102,44 @@ fun DisconnectedScreen(canReconnect: Boolean, onPairNew: () -> Unit, onReconnect
 }
 
 @Composable
-fun DisconnectSheet(onDismiss: () -> Unit) {
-    var stopColab by remember { mutableStateOf(false) }
-    var working by remember { mutableStateOf(false) }
+fun StopEverythingSheet(
+    s: SessionState,
+    onDismiss: () -> Unit,
+    onConfirmStop: () -> Unit,
+    onLeaveRunning: () -> Unit,
+) {
     val haptic = rememberHaptics()
+    val hasActiveJob = s.activeJob != null
+    val working = s.stopInProgress
     MsSheet(onDismiss, stringResource(R.string.disc_sheet_title), stringResource(R.string.disc_sheet_body)) {
-        Row(Modifier.fillMaxWidth().heightIn(min = 48.dp), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(12.dp)) {
-            Text(stringResource(R.string.disc_also_stop), Modifier.weight(1f), style = MaterialTheme.typography.bodyMedium)
-            Switch(stopColab, { stopColab = it }, enabled = !working)
+        if (hasActiveJob) {
+            InfoRow(stringResource(R.string.stop_all_job_running), icon = Icons.Rounded.Warning, tone = Tone.Error)
         }
-        MsButton(stringResource(R.string.disconnect), { working = true; haptic(HapticFeedbackType.Confirm); SessionRepository.disconnect(stopColab); if (stopColab) ColabHostManager.stopColabSession() }, Modifier.fillMaxWidth(), BtnStyle.Tonal, danger = true, loading = working, loadingText = stringResource(R.string.disconnecting), large = true)
-        MsButton(stringResource(R.string.stay_connected), onDismiss, Modifier.fillMaxWidth(), BtnStyle.Text, enabled = !working)
+        MsButton(
+            stringResource(R.string.stop_all_confirm),
+            { haptic(HapticFeedbackType.Confirm); onConfirmStop() },
+            Modifier.fillMaxWidth().testTag("confirm_stop_everything_btn"),
+            BtnStyle.Tonal,
+            danger = true,
+            loading = working,
+            loadingText = stringResource(R.string.disconnecting),
+            large = true,
+        )
+        MsButton(
+            stringResource(R.string.stop_all_cancel),
+            onDismiss,
+            Modifier.fillMaxWidth().testTag("cancel_stop_btn"),
+            BtnStyle.Text,
+            enabled = !working,
+        )
+        if (s.pairing != null) {
+            MsButton(
+                stringResource(R.string.stop_all_leave_running),
+                { onLeaveRunning() },
+                Modifier.fillMaxWidth().testTag("leave_session_running_btn"),
+                BtnStyle.Text,
+                enabled = !working,
+            )
+        }
     }
 }

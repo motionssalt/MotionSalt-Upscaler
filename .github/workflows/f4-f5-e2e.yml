@@ -1,0 +1,36 @@
+name: f4-f5-e2e
+
+# Real cloudflared quick tunnel + real backend (fake engine): uploads, Colab-folder pick, size cap, one Stop.
+on:
+  workflow_dispatch:
+  push:
+    branches: [feat/fix-round-5]
+    paths: ['scripts/f4_f5_e2e.py', '.github/workflows/f4-f5-e2e.yml', 'backend/**']
+
+permissions:
+  contents: write
+
+jobs:
+  e2e:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 25
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - name: Install ffmpeg
+        run: command -v ffmpeg && command -v ffprobe || (sudo apt-get -o Acquire::Retries=2 update -qq && sudo apt-get install -y -qq ffmpeg)
+      - run: pip install -r backend/requirements-dev.txt ipython opencv-python-headless requests
+      - name: Backend unit tests for F4/F5
+        run: cd backend && python -m pytest -q -p no:warnings tests/test_inputs.py tests/test_stop.py tests/test_sources.py tests/test_jobs.py tests/test_schema.py tests/test_colab.py
+      - name: End to end through a real quick tunnel
+        run: python scripts/f4_f5_e2e.py "$RUNNER_TEMP/e2e.md"
+      - name: Publish report to ci-logs
+        if: always()
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          if [ -f "$RUNNER_TEMP/e2e.md" ]; then
+            bash scripts/ci_publish_log.sh "f4-f5-e2e-${GITHUB_RUN_ID}" "$RUNNER_TEMP/e2e.md"
+          fi

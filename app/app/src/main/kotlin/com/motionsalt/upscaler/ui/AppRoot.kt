@@ -15,16 +15,23 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.luminance
 import androidx.compose.ui.platform.testTag
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import com.motionsalt.upscaler.R
 import com.motionsalt.upscaler.colab.ColabHostManager
 import com.motionsalt.upscaler.data.Phase
+import com.motionsalt.upscaler.data.Loadable
 import com.motionsalt.upscaler.data.SessionRepository
+import com.motionsalt.upscaler.data.Workspace
+import kotlinx.coroutines.launch
 import com.motionsalt.upscaler.ui.theme.MsTheme
 
 @Composable
 fun AppRoot(vm: AppViewModel, onSystemBars: (Boolean) -> Unit) {
     val s by SessionRepository.state.collectAsStateWithLifecycle()
     val ch by ColabHostManager.state.collectAsStateWithLifecycle()
+    val work by Workspace.state.collectAsStateWithLifecycle()
     val snack = remember { SnackbarHostState() }
+    val scope = rememberCoroutineScope()
+    val ctx = androidx.compose.ui.platform.LocalContext.current
     LaunchedEffect(s.phase) { if (s.phase == Phase.Disconnected) vm.reset() }
     MsTheme(vm.theme, vm.dynamic) {
         val lightBars = MaterialTheme.colorScheme.surface.luminance() > .5f
@@ -60,7 +67,7 @@ fun AppRoot(vm: AppViewModel, onSystemBars: (Boolean) -> Unit) {
                                 s = s,
                                 colabHostState = ch,
                                 onOpenColab = ColabHostManager::showBrowser,
-                                onStopColab = ColabHostManager::stopColabSession,
+                                onStopColab = SessionRepository::requestStopConfirmation,
                                 onSwitchAccount = { ColabHostManager.openColab(it) },
                                 onManageAccounts = ColabHostManager::openAccountsSheet,
                             )
@@ -68,9 +75,11 @@ fun AppRoot(vm: AppViewModel, onSystemBars: (Boolean) -> Unit) {
                                 vm.reset(); SessionRepository.toConnect()
                             }
                             s.phase == Phase.Disconnected -> DisconnectedScreen(
-                                SessionRepository.hasSaved,
-                                { vm.reset(); SessionRepository.toConnect() },
-                                { vm.reset(); SessionRepository.reconnect() },
+                                canReconnect = SessionRepository.hasSaved,
+                                onPairNew = { vm.reset(); SessionRepository.toConnect() },
+                                onReconnect = { vm.reset(); SessionRepository.reconnect() },
+                                unreachableColab = s.stoppedWithUnreachableColab,
+                                noPairing = s.stoppedWithNoPairing,
                             )
                             else -> ConnectScreen(
                                 state = s,
@@ -80,10 +89,12 @@ fun AppRoot(vm: AppViewModel, onSystemBars: (Boolean) -> Unit) {
                                 onForget = { SessionRepository.forgetSaved(); SessionRepository.clearIssue() },
                                 onClearIssue = SessionRepository::clearIssue,
                                 colabHostState = ch,
-                                onOpenColabInApp = ColabHostManager::openAccountsSheet,
+                                onOpenColabInApp = ColabHostManager::openColabSelectedOrPrompt,
                                 onOpenColabBrowser = ColabHostManager::showBrowser,
-                                onStopColab = ColabHostManager::stopColabSession,
+                                onStopColab = SessionRepository::requestStopConfirmation,
                                 onSwitchColabAccount = { ColabHostManager.openColab(it) },
+                                onManageAccounts = ColabHostManager::openAccountsSheet,
+                                onSelectAccount = { ColabHostManager.selectAccount(it.id) },
                             )
                         }
                     }
@@ -92,6 +103,29 @@ fun AppRoot(vm: AppViewModel, onSystemBars: (Boolean) -> Unit) {
                     ColabAccountsSheet(
                         state = ch,
                         onDismiss = ColabHostManager::closeAccountsSheet,
+                    )
+                }
+                if (s.stopConfirmVisible) {
+                    StopEverythingSheet(
+                        s = s,
+                        onDismiss = SessionRepository::dismissStopConfirmation,
+                        onConfirmStop = SessionRepository::stopEverything,
+                        onLeaveRunning = SessionRepository::leaveSessionRunning,
+                    )
+                }
+                work.pendingPresetImport?.let { res ->
+                    PresetImportDialog(
+                        result = res,
+                        connected = work.caps is Loadable.Ready,
+                        onDismiss = Workspace::dismissPresetImport,
+                        onConfirm = { name, applyNow ->
+                            val savedName = Workspace.confirmImportPreset(name, applyNow)
+                            if (savedName != null) {
+                                scope.launch {
+                                    snack.showSnackbar(ctx.getString(R.string.preset_imported_notice, savedName))
+                                }
+                            }
+                        },
                     )
                 }
             }

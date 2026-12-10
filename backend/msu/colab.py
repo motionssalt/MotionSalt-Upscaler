@@ -44,6 +44,28 @@ def _default_status_display():
         return lambda html: None
 
 
+def colab_unassign():
+    """Release this Colab runtime (GPU, RAM, disk and the usage quota stop being consumed).
+
+    `google.colab.runtime.unassign()` is Colab's documented call for a notebook to disconnect and delete its own
+    runtime. It never returns on success: the virtual machine is gone, so everything must be flushed first.
+    Raises ImportError outside Colab."""
+    from google.colab import runtime  # noqa: PLC0415 - only exists inside Colab
+    runtime.unassign()
+
+
+def release_runtime(releaser=None, log=lambda message: None):
+    """-> 'released' (call made) | 'unavailable' (not in Colab) | 'failed' (call raised). Never raises."""
+    try:
+        (releaser or colab_unassign)()
+        return "released"
+    except ImportError:
+        return "unavailable"
+    except Exception as exc:  # noqa: BLE001
+        log(f"Releasing the Colab runtime failed: {type(exc).__name__}: {str(exc)[:160]}")
+        return "failed"
+
+
 def usable_dir(preferred, fallback_prefix="msu-content-"):
     """`preferred` if it can be created and written, else a private temp dir (so a missing or read-only
     /content, e.g. outside Colab, never stops the session)."""
@@ -60,7 +82,8 @@ def usable_dir(preferred, fallback_prefix="msu-content-"):
 
 def run(binary=None, *, content_dir="/content", log_dir="/content/logs", display_card=None, wait=True,
         boot=None, started=None, timeouts=None, opener=None, ensure_binary=None, probe=None,
-        poll_every=1.0, rv_url=None, heartbeat_every=BLACKBOX_INTERVAL, display_status=None, status_every=STATUS_EVERY):
+        poll_every=1.0, rv_url=None, heartbeat_every=BLACKBOX_INTERVAL, display_status=None, status_every=STATUS_EVERY,
+        releaser=None):
     """Start the API, open a public tunnel, show the connection card and keep it alive.
 
     binary: path of a cloudflared program the notebook already fetched (verified again before use).
@@ -258,3 +281,12 @@ def run(binary=None, *, content_dir="/content", log_dir="/content/logs", display
             fail(UNKNOWN, headline="MotionSalt hit an unexpected problem while starting.",
                  likely="An internal step failed. This is usually temporary.",
                  extra=[f"error: {type(exc).__name__}: {str(exc)[:240]}"])
+    # The user pressed Stop in the app: everything above is closed (jobs cancelled, tunnel and server stopped,
+    # final status sent). Only now is it safe to release the runtime, because that destroys this machine.
+    ended = state["ctx"]
+    if ended is not None and ended.stopping and ended.release_runtime:
+        show(cards.session_ended_card(True))
+        outcome = release_runtime(releaser, log=lambda m: None)
+        if outcome != "released":
+            show(cards.session_ended_card(False, outcome))
+        return outcome

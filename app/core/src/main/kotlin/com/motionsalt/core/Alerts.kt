@@ -10,6 +10,7 @@ sealed interface AlertTarget {
     data class Log(val jobId: String?) : AlertTarget
     data object Ended : AlertTarget
     data object ColabHost : AlertTarget
+    data object ConfirmStop : AlertTarget
 
     fun encode(): String = when (this) {
         Setup -> "setup"
@@ -17,6 +18,7 @@ sealed interface AlertTarget {
         is Log -> if (jobId == null) "log" else "log:$jobId"
         Ended -> "ended"
         ColabHost -> "colab_host"
+        ConfirmStop -> "confirm_stop"
     }
 
     companion object {
@@ -26,6 +28,7 @@ sealed interface AlertTarget {
             v == "setup" -> Setup
             v == "ended" -> Ended
             v == "colab_host" -> ColabHost
+            v == "confirm_stop" -> ConfirmStop
             v == "log" -> Log(null)
             v.startsWith("log:") -> v.removePrefix("log:").takeIf { id.matches(it) }?.let { Log(it) }
             v.startsWith("result:") -> v.removePrefix("result:").takeIf { id.matches(it) }?.let { Result(it) }

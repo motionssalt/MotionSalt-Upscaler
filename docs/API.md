@@ -58,7 +58,7 @@ One event bus carries everything. Event object:
 
 ### Health and capabilities
 - `GET /health` -> `{api_version, min_app_version, session_id, uptime_s, server_time, gpu:{available,name,mem_total_mb,mem_used_mb,util,temp_c}|null, setup:{state,percent,current_step}, engine:{state:"unloaded|loading|ready|failed", mode:"tensorrt|onnx|fake|null", message}, active_job:<job id|null>, queue_length:int, disk_free_gb, watchdog:"idle|working|quiet|stalled|dead", last_seq}`
-- `GET /capabilities` -> schema driven settings (see section 6) + `{api_version,min_app_version,features:{pause:bool,temp_link:true,upload:false,preview:true,selftest:true}, limits:{max_queue:int}}`
+- `GET /capabilities` -> schema driven settings (see section 6) + `{api_version,min_app_version,features:{pause:bool,temp_link:true,upload:true,local_files:true,preview:true,selftest:true,stop:true}, limits:{max_queue:int,upload_max_bytes:int,local_folder:"MotionSalt_Input"}}`
 
 ### Setup
 - `POST /setup/start` `{"warmup": true}` -> 202 + setup status. 409 `busy` if already running; no-op returning status when already done.
@@ -67,10 +67,14 @@ One event bus carries everything. Event object:
   Step ids in order: `gpu_check`, `pip_cache`, `dependencies` (sub: `numpy`,`opencv`,`tensorrt_cu12`,`tensorrt`,`onnxruntime_gpu`,`utilities`,`pycuda`), `ffmpeg`, `weights`, `engine_load`, `warmup`.
 - `POST /setup/retry` `{"step":"<optional step id>"}` -> 202. Resumes from the failed step (or the named one).
 
-### Sources (public links only)
+### Sources (public links, direct app upload, and Colab folder)
 - `POST /sources` `{"url": "..."}` -> 202 `Source`. Drive links are converted, direct links streamed, hosted pages use yt-dlp.
-- `GET /sources` -> `{sources:[Source]}`; `GET /sources/{id}` -> `Source`; `DELETE /sources/{id}`.
-- `Source = {id, url, state:"queued|downloading|probing|ready|failed", progress:{bytes,total,pct,speed_bps,eta_s}, error:{code,message}|null, filename, meta:{kind:"video|image", width,height,fps,duration_s,codec,size_bytes,has_audio,nb_frames}|null, created_at}`.
+- `POST /sources/upload?filename=<name>` (raw body stream) -> 201 `Source`. Streams a file from the phone up to `limits.upload_max_bytes` (`209715200` / 200 MiB); enforces limit on `Content-Length` and live byte count (413 `upload_too_large` over cap). Saved in runtime source storage.
+- `GET /colab-files` -> `{folder:"MotionSalt_Input", path:"/content/MotionSalt_Input", disk_free_gb, total_bytes, max_upload_bytes, files:[{name,size_bytes,modified_at,age_s,settled:bool,in_use:bool}]}`. Files modified `< 3 s` ago report `settled:false` until upload finishes.
+- `POST /sources/local` `{"name": "<filename>"}` -> 202 `Source`. Validates against traversal/symlinks and unsettled writes, then registers the `/content/MotionSalt_Input/<filename>` file **in place** (no copy, never deleted on cleanup).
+- `DELETE /colab-files?name=<filename>` -> 204 (user-initiated delete from `MotionSalt_Input`, rejected with 409 if an active job uses it).
+- `GET /sources` -> `{sources:[Source]}`; `GET /sources/{id}` -> `Source`; `DELETE /sources/{id}` (removes downloaded/uploaded source data; leaves `colab_folder` user files intact).
+- `Source = {id, url, origin:"url|upload|colab_folder", state:"queued|downloading|probing|ready|failed", progress:{bytes,total,pct,speed_bps,eta_s}, error:{code,message}|null, filename, meta:{kind:"video|image", width,height,fps,duration_s,codec,size_bytes,has_audio,nb_frames}|null, created_at}`.
 - `GET /sources/{id}/frame?t=<seconds>&w=<max width, default 960>` -> `image/jpeg` (ffmpeg extraction; images ignore `t`).
 - `GET /sources/{id}/thumbnail` -> first-frame JPEG.
 
@@ -97,7 +101,7 @@ One event bus carries everything. Event object:
 
 ### Maintenance
 - `DELETE /storage` `{"sources":true,"outputs":false}` clean old sources/outputs; `GET /storage` -> `{disk_free_gb, sources_mb, outputs_mb, low_disk:bool}`.
-- `POST /shutdown` -> 202, stops the server and the Colab cell.
+- `POST /shutdown` `{"release_runtime": true}` (optional body; empty body also defaults `release_runtime=true` for older apps) -> 202 `{"state":"stopping","jobs_cancelled":int,"release_runtime":bool}`. Cancels running/queued jobs, waits ~0.6 s so the reply reaches the phone, flushes final diagnostics, stops server/tunnel, and calls `google.colab.runtime.unassign()` when `release_runtime=true` (returns 501 outside `colab.run`).
 - `POST /selftest` -> 202 starts the self-test; `GET /selftest` -> `{state:"idle|running|done|failed", started_at, checks:[{id,title,state:"pending|running|pass|fail|skip", message, took_s}], timings:{...}, quiet_gaps:[{from_seq,to_seq,gap_s}], summary}`.
 
 ## 6. Capabilities schema and Params
@@ -112,4 +116,6 @@ All settings are defined once in `backend/engine/schema.py`. Pass 2 sliders are 
 
 ## 7. Compatibility
 
-The app reads `/health.api_version` and `min_app_version`. If the app version < `min_app_version` it shows "update the app"; if `api_version` major differs from the app's supported major it shows "re-run the notebook / update the app".
+- **Version check:** The app reads `/health.api_version` and `min_app_version`. If the app version < `min_app_version` it shows "update the app"; if `api_version` major differs from the app's supported major it shows "re-run the notebook / update the app".
+- **New app + old notebook:** Missing `features.upload`, `features.local_files`, `features.stop`, `limits.upload_max_bytes`, or `limits.local_folder` in `/capabilities` default safely (`uploadSupported=false`, `localFilesSupported=false`, `stopSupported=false`, `uploadMaxBytes=200 MiB`). The UI hides unsupported direct upload / Colab-folder inputs without crashing, and Stop cleans up the local app + Colab Host session even when `/shutdown` is unavailable or unreachable.
+- **Old app + new notebook:** All v1 endpoints remain backward-compatible (`POST /sources`, preview `?w=&fmt=`, `GET /jobs`, `POST /shutdown` with no request body defaults to `release_runtime=true`, and new fields like `origin`, `sha256`, `features.upload`, `limits.upload_max_bytes` are additive).

@@ -167,20 +167,37 @@ fun ColabHostChromeAndBanners(state: ColabHostState) {
                             contentDescription = stringResource(R.string.colab_reload),
                         )
                     }
-                    IconButton(onClick = { ColabHostManager.openAccountsSheet() }) {
-                        Icon(
-                            Icons.Rounded.Person,
-                            contentDescription = stringResource(R.string.colab_accounts_manage),
-                        )
-                    }
-                    TextButton(
-                        onClick = { ColabHostManager.stopColabSession() },
-                        colors = ButtonDefaults.textButtonColors(contentColor = MaterialTheme.colorScheme.error),
-                        modifier = Modifier.testTag("colab_stop_btn"),
-                    ) {
-                        Icon(MsIcons.Stop, contentDescription = null, modifier = Modifier.size(18.dp))
+                    if (state.mode == ColabHostMode.SignIn) {
+                        FilledTonalButton(
+                            onClick = { ColabHostManager.completeSignIn() },
+                            modifier = Modifier.testTag("colab_signin_done_btn"),
+                        ) {
+                            Text(stringResource(R.string.colab_signin_done))
+                        }
                         Spacer(Modifier.width(4.dp))
-                        Text(stringResource(R.string.colab_stop_short))
+                        TextButton(
+                            onClick = { ColabHostManager.stopColabSession() },
+                            colors = ButtonDefaults.textButtonColors(contentColor = MaterialTheme.colorScheme.error),
+                            modifier = Modifier.testTag("colab_stop_btn"),
+                        ) {
+                            Text(stringResource(R.string.colab_cancel))
+                        }
+                    } else {
+                        IconButton(onClick = { ColabHostManager.openAccountsSheet() }) {
+                            Icon(
+                                Icons.Rounded.Person,
+                                contentDescription = stringResource(R.string.colab_accounts_manage),
+                            )
+                        }
+                        TextButton(
+                            onClick = { com.motionsalt.upscaler.data.SessionRepository.requestStopConfirmation() },
+                            colors = ButtonDefaults.textButtonColors(contentColor = MaterialTheme.colorScheme.error),
+                            modifier = Modifier.testTag("colab_stop_btn"),
+                        ) {
+                            Icon(MsIcons.Stop, contentDescription = null, modifier = Modifier.size(18.dp))
+                            Spacer(Modifier.width(4.dp))
+                            Text(stringResource(R.string.colab_stop_short))
+                        }
                     }
                 }
                 if (state.isLoading && state.progress in 1..99) {
@@ -253,8 +270,46 @@ fun ColabHostChromeAndBanners(state: ColabHostState) {
             }
         }
 
-        val blocked = state.blockedHostNotice
-        if (blocked != null || state.externalOpenFailed) {
+        val choice = state.pendingNavChoice
+        if (choice != null) {
+            Surface(
+                color = MaterialTheme.colorScheme.surfaceContainerHighest,
+                modifier = Modifier.fillMaxWidth().testTag("colab_unknown_host_choice"),
+            ) {
+                Column(
+                    modifier = Modifier.padding(horizontal = 16.dp, vertical = 10.dp),
+                    verticalArrangement = Arrangement.spacedBy(8.dp),
+                ) {
+                    Row(verticalAlignment = Alignment.CenterVertically) {
+                        Text(
+                            text = stringResource(R.string.colab_unknown_host_prompt, choice.host),
+                            style = MaterialTheme.typography.bodySmall,
+                            modifier = Modifier.weight(1f),
+                        )
+                        IconButton(
+                            onClick = { ColabHostManager.dismissBlockedNotice() },
+                            modifier = Modifier.size(32.dp),
+                        ) {
+                            Icon(Icons.Rounded.Close, contentDescription = null, modifier = Modifier.size(18.dp))
+                        }
+                    }
+                    Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                        FilledTonalButton(
+                            onClick = { ColabHostManager.allowPendingHostOnce() },
+                            modifier = Modifier.testTag("colab_allow_once_btn"),
+                        ) {
+                            Text(stringResource(R.string.colab_allow_once))
+                        }
+                        OutlinedButton(
+                            onClick = { ColabHostManager.openPendingHostInBrowser() },
+                            modifier = Modifier.testTag("colab_open_browser_btn"),
+                        ) {
+                            Text(stringResource(R.string.colab_open_in_browser))
+                        }
+                    }
+                }
+            }
+        } else if (state.blockedHostNotice != null || state.externalOpenFailed) {
             Surface(
                 color = MaterialTheme.colorScheme.surfaceContainerHighest,
                 modifier = Modifier.fillMaxWidth(),
@@ -267,7 +322,7 @@ fun ColabHostChromeAndBanners(state: ColabHostState) {
                         text = if (state.externalOpenFailed) {
                             stringResource(R.string.colab_no_browser)
                         } else {
-                            stringResource(R.string.colab_blocked_host, blocked.orEmpty())
+                            stringResource(R.string.colab_blocked_host, state.blockedHostNotice.orEmpty())
                         },
                         style = MaterialTheme.typography.labelMedium,
                         modifier = Modifier.weight(1f),
@@ -505,6 +560,12 @@ fun ColabAccountsSheet(
                 style = MaterialTheme.typography.titleLarge,
             )
 
+            state.signInSavedNickname?.let { nick ->
+                InfoRow(
+                    text = stringResource(R.string.colab_signin_saved_notice, nick),
+                    tone = Tone.Success,
+                )
+            }
             InfoRow(
                 text = stringResource(R.string.colab_privacy_notice),
                 icon = Icons.Rounded.Lock,

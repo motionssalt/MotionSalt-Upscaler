@@ -102,6 +102,8 @@ class Jobs:
         if self.ctx.setup.status()['state']!='done':
             raise not_ready('Complete setup before starting a job.')
         with self.lock:
+            if getattr(self.ctx,'stopping',False):
+                raise busy('This session is stopping.')
             if self.closed or len(self.pending)>=self.ctx.limits['max_queue'] or len(self.rows)>=200:
                 raise busy('Job queue is full or session is closing.')
             path=self.ctx.sources.pin(source_id)
@@ -238,6 +240,18 @@ class Jobs:
                     self.ctx.on_job_change()
                 except Exception:  # noqa: BLE001
                     pass
+
+    def cancel_all(self):
+        """Cancel the running job and everything queued. Returns how many jobs were cancelled."""
+        n=0
+        with self.lock:
+            for ident in list(self.pending):
+                self.cancel(ident)
+                n+=1
+            if self.active:
+                self.cancel(self.active)
+                n+=1
+        return n
 
     def cancel(self,ident):
         with self.lock:

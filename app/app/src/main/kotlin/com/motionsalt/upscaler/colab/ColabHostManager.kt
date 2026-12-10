@@ -1,7 +1,6 @@
 package com.motionsalt.upscaler.colab
 
 import android.app.Application
-import android.content.Context
 import android.content.Intent
 import android.net.Uri
 import android.webkit.WebView
@@ -10,20 +9,22 @@ import com.motionsalt.colabhost.ColabAccountStore
 import com.motionsalt.colabhost.ColabHostController
 import com.motionsalt.colabhost.ColabHostWebView
 import com.motionsalt.colabhost.ColabProfileEngine
+import com.motionsalt.colabhost.PendingNavChoice
 import com.motionsalt.core.COLAB_NOTEBOOK
+import com.motionsalt.core.ColabAllowMode
 import com.motionsalt.core.ColabCardAndStatusDetector
 import com.motionsalt.core.ColabPageSignal
 import com.motionsalt.core.Protocol
 import com.motionsalt.upscaler.SessionService
 import com.motionsalt.upscaler.data.Phase
 import com.motionsalt.upscaler.data.SessionRepository
-import kotlinx.coroutines.flow.MutableStateFlow
-import kotlinx.coroutines.flow.StateFlow
-import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.SupervisorJob
+import kotlinx.coroutines.flow.MutableStateFlow
+import kotlinx.coroutines.flow.StateFlow
+import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
 
@@ -32,6 +33,7 @@ enum class ColabHostMode { Idle, SignIn, Colab }
 data class ColabHostState(
     val accounts: List<ColabAccount> = emptyList(),
     val activeAccount: ColabAccount? = null,
+    val selectedAccountId: String? = null,
     val mode: ColabHostMode = ColabHostMode.Idle,
     val isBrowserVisible: Boolean = false,
     val isSessionActive: Boolean = false,
@@ -44,16 +46,20 @@ data class ColabHostState(
     val multiProfileSupported: Boolean = true,
     val privacyNoticeAccepted: Boolean = false,
     val showAccountsSheet: Boolean = false,
+    val pendingSignInDraft: Boolean = false,
+    val signInSavedNickname: String? = null,
     val gpuUnavailableReason: String? = null,
     val runtimeDisconnectedReason: String? = null,
     val blockedHostNotice: String? = null,
+    val pendingNavChoice: PendingNavChoice? = null,
     val externalOpenFailed: Boolean = false,
     val autoPairedSessionId: String? = null,
+    val lastDetectedCode: String? = null,
 )
 
 /**
  * Application-scoped coordinator for the embedded Colab Host browser, saved isolated accounts,
- * auto-pairing, GPU-limit helper, disconnect alerts, and foreground keep-alive service lifecycle.
+ * Google Sign-In flow completion, auto-pairing, GPU-limit helper, disconnect alerts, and keep-alive.
  */
 object ColabHostManager {
     private lateinit var app: Application
@@ -63,6 +69,8 @@ object ColabHostManager {
     private var extraTestOrigins: Set<String> = emptySet()
     private var defaultNotebookUrl: String = COLAB_NOTEBOOK
     private var initialized = false
+    private var pendingDraftAccount: ColabAccount? = null
+
     private val scope = CoroutineScope(SupervisorJob() + Dispatchers.Main.immediate)
     private var snapshotJob: Job? = null
 
@@ -81,9 +89,11 @@ object ColabHostManager {
         controller = buildController()
         observeController()
         initialized = true
+        val initialAccounts = store.listAccounts()
         _state.update {
             it.copy(
-                accounts = store.listAccounts(),
+                accounts = initialAccounts,
+                selectedAccountId = initialAccounts.firstOrNull()?.id,
                 multiProfileSupported = profileEngine.isMultiProfileSupported(),
                 privacyNoticeAccepted = SessionRepository.prefs.colabPrivacyAccepted,
             )
@@ -98,13 +108,16 @@ object ColabHostManager {
     ) {
         if (!initialized) init(application)
         controller.stopSession()
+        pendingDraftAccount = null
         extraTestOrigins = extraAllowedOrigins
         defaultNotebookUrl = notebookUrl
         controller = buildController()
         observeController()
+        val accounts = store.listAccounts()
         _state.update {
             ColabHostState(
-                accounts = store.listAccounts(),
+                accounts = accounts,
+                selectedAccountId = accounts.firstOrNull()?.id,
                 multiProfileSupported = profileEngine.isMultiProfileSupported(),
                 privacyNoticeAccepted = SessionRepository.prefs.colabPrivacyAccepted,
             )
@@ -114,13 +127,16 @@ object ColabHostManager {
     fun resetTestOverrides() {
         extraTestOrigins = emptySet()
         defaultNotebookUrl = COLAB_NOTEBOOK
+        pendingDraftAccount = null
         if (initialized) {
             controller.stopSession()
             controller = buildController()
-        observeController()
+            observeController()
+            val accounts = store.listAccounts()
             _state.update {
                 ColabHostState(
-                    accounts = store.listAccounts(),
+                    accounts = accounts,
+                    selectedAccountId = accounts.firstOrNull()?.id,
                     multiProfileSupported = profileEngine.isMultiProfileSupported(),
                     privacyNoticeAccepted = SessionRepository.prefs.colabPrivacyAccepted,
                 )
@@ -156,10 +172,22 @@ object ColabHostManager {
             callbacks = ColabHostController.Callbacks(
                 onPairingDetected = { raw -> handlePairingDetected(raw) },
                 onSignals = { signals -> handleSignals(signals) },
-                onExternalLink = { uri, _ -> openExternalInSystemBrowser(uri) },
+                onExternalLink = { _, _ -> },
                 onBlockedNavigation = { ev ->
-                    _state.update { it.copy(blockedHostNotice = ev.host) }
+                    if (!ev.uri.startsWith("https://", ignoreCase = true) || ev.host == "unknown") {
+                        _state.update { it.copy(blockedHostNotice = ev.host) }
+                    }
                 },
+                onExternalChoiceRequested = { choice ->
+                    _state.update {
+                        it.copy(
+                            pendingNavChoice = choice,
+                            blockedHostNotice = null,
+                            externalOpenFailed = false,
+                        )
+                    }
+                },
+                onSignInCompleted = { _ -> completeSignIn() },
                 onKeepAliveChanged = { active ->
                     _state.update { it.copy(isSessionActive = active) }
                 },
@@ -179,11 +207,37 @@ object ColabHostManager {
     val isWifiLockHeld: Boolean
         get() = initialized && controller.isWifiLockHeld
 
+    /** Shows the active Colab browser, or starts Colab with the chosen account / prompts for one. */
+    fun openColabOrShowBrowser() {
+        if (!initialized) return
+        if (_state.value.isSessionActive) {
+            showBrowser()
+        } else {
+            openColabSelectedOrPrompt()
+        }
+    }
+
+    /** Opens Colab directly with the chosen account, or opens the account picker if none is saved. */
+    fun openColabSelectedOrPrompt() {
+        if (!initialized) return
+        val s = _state.value
+        val accounts = s.accounts.ifEmpty { store.listAccounts() }
+        if (accounts.isEmpty()) {
+            openAccountsSheet()
+            return
+        }
+        val chosen = accounts.firstOrNull { it.id == s.selectedAccountId } ?: accounts.first()
+        openColab(chosen)
+    }
+
     fun openAccountsSheet() {
         if (!initialized) return
+        val accounts = store.listAccounts()
         _state.update {
             it.copy(
-                accounts = store.listAccounts(),
+                accounts = accounts,
+                selectedAccountId = it.selectedAccountId?.takeIf { sid -> accounts.any { a -> a.id == sid } }
+                    ?: accounts.firstOrNull()?.id,
                 showAccountsSheet = true,
                 multiProfileSupported = profileEngine.isMultiProfileSupported(),
             )
@@ -194,13 +248,28 @@ object ColabHostManager {
         _state.update { it.copy(showAccountsSheet = false) }
     }
 
-    fun addAccount(nickname: String, openSignInImmediately: Boolean = true): ColabAccount {
-        val created = store.addAccount(nickname)
-        _state.update { it.copy(accounts = store.listAccounts()) }
-        if (openSignInImmediately) {
-            openSignIn(created)
+    fun selectAccount(accountId: String) {
+        _state.update { s ->
+            if (s.accounts.any { it.id == accountId }) s.copy(selectedAccountId = accountId) else s
         }
-        return created
+    }
+
+    fun addAccount(nickname: String, openSignInImmediately: Boolean = true): ColabAccount {
+        if (!openSignInImmediately) {
+            val created = store.addAccount(nickname)
+            _state.update {
+                it.copy(
+                    accounts = store.listAccounts(),
+                    selectedAccountId = created.id,
+                    signInSavedNickname = null,
+                )
+            }
+            return created
+        }
+        val draft = store.createDraft(nickname)
+        pendingDraftAccount = draft
+        openSignInInternal(draft, isDraft = true)
+        return draft
     }
 
     fun renameAccount(accountId: String, newNickname: String) {
@@ -215,29 +284,103 @@ object ColabHostManager {
 
     fun openSignIn(account: ColabAccount) {
         if (!initialized) return
+        pendingDraftAccount = null
         store.markUsed(account.id)
+        openSignInInternal(store.getAccount(account.id) ?: account, isDraft = false)
+    }
+
+    private fun openSignInInternal(account: ColabAccount, isDraft: Boolean) {
+        if (!initialized) return
         controller.openSignIn(account)
         syncSnapshot(
-            account = store.getAccount(account.id) ?: account,
+            account = account,
             mode = ColabHostMode.SignIn,
             browserVisible = true,
             sessionActive = false,
             closeSheet = true,
+            clearAlerts = true,
         )
+        _state.update {
+            it.copy(
+                pendingSignInDraft = isDraft,
+                pendingNavChoice = null,
+                blockedHostNotice = null,
+                signInSavedNickname = null,
+            )
+        }
+    }
+
+    /**
+     * Completes the sign-in flow (either automatically upon landing on Google Account/Colab
+     * or via the manual "Done" fallback), persists the account, and closes the sign-in view.
+     */
+    fun completeSignIn() {
+        if (!initialized) return
+        val draft = pendingDraftAccount
+        val active = _state.value.activeAccount
+        val saved = when {
+            draft != null -> {
+                pendingDraftAccount = null
+                store.commitDraft(draft)
+            }
+            active != null -> {
+                store.markUsed(active.id) ?: active
+            }
+            else -> null
+        }
+        controller.stopSession()
+        val accounts = store.listAccounts()
+        _state.update {
+            it.copy(
+                accounts = accounts,
+                activeAccount = null,
+                selectedAccountId = saved?.id ?: it.selectedAccountId ?: accounts.firstOrNull()?.id,
+                mode = ColabHostMode.Idle,
+                isBrowserVisible = false,
+                isSessionActive = false,
+                hasWebView = false,
+                currentUrl = "",
+                pageTitle = "",
+                progress = 0,
+                isLoading = false,
+                hasPopup = false,
+                pendingSignInDraft = false,
+                pendingNavChoice = null,
+                blockedHostNotice = null,
+                signInSavedNickname = saved?.nickname,
+            )
+        }
+    }
+
+    fun clearSignInSavedNotice() {
+        _state.update { it.copy(signInSavedNickname = null) }
     }
 
     fun openColab(account: ColabAccount, notebookUrl: String = defaultNotebookUrl) {
         if (!initialized) return
+        pendingDraftAccount?.let { store.discardDraft(it) }
+        pendingDraftAccount = null
         store.markUsed(account.id)
-        controller.openColab(account, notebookUrl)
+        val fresh = store.getAccount(account.id) ?: account
+        controller.openColab(fresh, notebookUrl)
         syncSnapshot(
-            account = store.getAccount(account.id) ?: account,
+            account = fresh,
             mode = ColabHostMode.Colab,
             browserVisible = true,
             sessionActive = true,
             closeSheet = true,
             clearAlerts = true,
         )
+        _state.update {
+            it.copy(
+                selectedAccountId = fresh.id,
+                pendingSignInDraft = false,
+                pendingNavChoice = null,
+                blockedHostNotice = null,
+                signInSavedNickname = null,
+                lastDetectedCode = null,
+            )
+        }
         SessionService.start(app)
     }
 
@@ -255,7 +398,14 @@ object ColabHostManager {
 
     fun reload() {
         if (!initialized) return
-        _state.update { it.copy(runtimeDisconnectedReason = null, gpuUnavailableReason = null) }
+        _state.update {
+            it.copy(
+                runtimeDisconnectedReason = null,
+                gpuUnavailableReason = null,
+                pendingNavChoice = null,
+                blockedHostNotice = null,
+            )
+        }
         controller.reload()
         syncFromController()
     }
@@ -268,7 +418,11 @@ object ColabHostManager {
             syncFromController()
             return true
         }
-        minimizeBrowser()
+        if (s.mode == ColabHostMode.SignIn && s.pendingSignInDraft) {
+            stopColabSession()
+        } else {
+            minimizeBrowser()
+        }
         return true
     }
 
@@ -278,11 +432,35 @@ object ColabHostManager {
         syncFromController()
     }
 
+    fun allowPendingHostOnce() {
+        if (!initialized) return
+        val choice = _state.value.pendingNavChoice ?: return
+        _state.update { it.copy(pendingNavChoice = null, blockedHostNotice = null, externalOpenFailed = false) }
+        controller.allowHostOnceAndLoad(choice.host, choice.uri)
+    }
+
+    fun openPendingHostInBrowser() {
+        if (!initialized) return
+        val choice = _state.value.pendingNavChoice ?: return
+        _state.update { it.copy(pendingNavChoice = null, blockedHostNotice = null) }
+        openExternalInSystemBrowser(choice.uri)
+    }
+
+    fun dismissBlockedNotice() {
+        _state.update { it.copy(blockedHostNotice = null, pendingNavChoice = null, externalOpenFailed = false) }
+    }
+
     fun stopColabSession() {
         if (!initialized) return
+        val draft = pendingDraftAccount
+        pendingDraftAccount = null
         controller.stopSession()
+        if (draft != null) {
+            store.discardDraft(draft)
+        }
         _state.update {
             it.copy(
+                accounts = store.listAccounts(),
                 activeAccount = null,
                 mode = ColabHostMode.Idle,
                 isBrowserVisible = false,
@@ -293,9 +471,13 @@ object ColabHostManager {
                 progress = 0,
                 isLoading = false,
                 hasPopup = false,
+                pendingSignInDraft = false,
+                pendingNavChoice = null,
+                blockedHostNotice = null,
                 gpuUnavailableReason = null,
                 runtimeDisconnectedReason = null,
                 autoPairedSessionId = null,
+                lastDetectedCode = null,
             )
         }
         val repoPhase = SessionRepository.state.value.phase
@@ -311,7 +493,14 @@ object ColabHostManager {
             stopColabSession()
         }
         store.removeAccount(accountId)
-        _state.update { it.copy(accounts = store.listAccounts()) }
+        val remaining = store.listAccounts()
+        _state.update {
+            it.copy(
+                accounts = remaining,
+                selectedAccountId = it.selectedAccountId?.takeIf { sid -> remaining.any { a -> a.id == sid } }
+                    ?: remaining.firstOrNull()?.id,
+            )
+        }
     }
 
     fun removeAllAccounts() {
@@ -320,17 +509,13 @@ object ColabHostManager {
         stopColabSession()
         controller.clearAllProfiles(current)
         store.removeAllAccounts()
-        _state.update { it.copy(accounts = emptyList(), activeAccount = null) }
+        _state.update { it.copy(accounts = emptyList(), activeAccount = null, selectedAccountId = null) }
     }
 
     fun acceptPrivacyNotice() {
         if (!initialized) return
         SessionRepository.prefs.colabPrivacyAccepted = true
         _state.update { it.copy(privacyNoticeAccepted = true) }
-    }
-
-    fun dismissBlockedNotice() {
-        _state.update { it.copy(blockedHostNotice = null, externalOpenFailed = false) }
     }
 
     fun dismissGpuBanner() {
@@ -345,23 +530,43 @@ object ColabHostManager {
     internal fun handleSignalsForTest(signals: List<ColabPageSignal>) = handleSignals(signals)
 
     /** Exposed for tests to verify navigation allow-list behavior on live controller. */
-    internal fun evaluateNavigationForTest(url: String, isMainFrame: Boolean, hasUserGesture: Boolean): Boolean {
-        return controller.evaluateNavigationForTest(url, isMainFrame, hasUserGesture)
+    internal fun evaluateNavigationForTest(
+        url: String,
+        isMainFrame: Boolean,
+        hasUserGesture: Boolean,
+        mode: ColabAllowMode? = null,
+    ): Boolean {
+        return if (mode != null) {
+            controller.evaluateNavigationForTest(url, isMainFrame, hasUserGesture, mode)
+        } else {
+            controller.evaluateNavigationForTest(url, isMainFrame, hasUserGesture)
+        }
+    }
+
+    /** Exposed for tests to simulate multi-step sign-in URL hops and completion detection. */
+    internal fun processUrlChangeForTest(url: String) {
+        controller.processUrlChangeForTest(url)
     }
 
     private fun handlePairingDetected(rawCodeOrUri: String) {
         val pairing = ColabCardAndStatusDetector.extractPairingCode(rawCodeOrUri) ?: return
+        val encoded = Protocol.encode(pairing)
         val current = _state.value
-        if (current.autoPairedSessionId == pairing.id) return
-
+        if (current.autoPairedSessionId == pairing.id) {
+            if (current.lastDetectedCode != encoded) {
+                _state.update { it.copy(lastDetectedCode = encoded) }
+            }
+            return
+        }
         _state.update {
             it.copy(
                 autoPairedSessionId = pairing.id,
+                lastDetectedCode = encoded,
                 isBrowserVisible = false,
                 runtimeDisconnectedReason = null,
             )
         }
-        SessionRepository.connect(Protocol.encode(pairing), deepLink = false)
+        SessionRepository.connect(encoded, deepLink = false)
     }
 
     private fun handleSignals(signals: List<ColabPageSignal>) {

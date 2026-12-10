@@ -20,6 +20,7 @@ import androidx.compose.ui.semantics.heading
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
+import com.motionsalt.core.MediaAccessStatus
 import com.motionsalt.upscaler.R
 import com.motionsalt.upscaler.ui.components.*
 import kotlinx.coroutines.launch
@@ -48,7 +49,9 @@ fun OnboardingScreen(onDone: () -> Unit) {
                         else Column(Modifier.fillMaxWidth().verticalScroll(rememberScrollState()), verticalArrangement = Arrangement.spacedBy(12.dp)) {
                             PermissionRow(stringResource(R.string.perm_notifications), bg.notifications, stringResource(R.string.perm_allowed), stringResource(R.string.perm_needed), stringResource(R.string.allow_notifications), bg.askNotifications)
                             PermissionRow(stringResource(R.string.perm_battery), bg.battery, stringResource(R.string.perm_unrestricted), stringResource(R.string.perm_recommended), stringResource(R.string.allow_background), bg.askBattery)
-                            PermissionRow(stringResource(R.string.perm_storage), bg.storageReady, stringResource(R.string.perm_allowed), stringResource(R.string.perm_needed), stringResource(R.string.allow_storage), bg.fixStorage)
+                            val mediaNeed = stringResource(if (bg.mediaAccess == MediaAccessStatus.Limited) R.string.perm_limited else R.string.perm_needed)
+                            PermissionRow(stringResource(bg.mediaLabelRes), bg.mediaAccess == MediaAccessStatus.Granted, stringResource(R.string.perm_allowed), mediaNeed, stringResource(R.string.allow_storage), bg.fixMediaAccess)
+                            Text(stringResource(R.string.perm_storage_hint), style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
                             Text(stringResource(oemTipRes()), style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
                         }
                     }

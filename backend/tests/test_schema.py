@@ -7,7 +7,7 @@ from engine import schema as S
 def test_capabilities_endpoint_matches_schema(client):
     c = client.get("/api/v1/capabilities").json()
     assert [x["key"] for x in c["controls"]] == [x["key"] for x in S.CONTROLS]
-    assert c["features"]["upload"] is False
+    assert c["features"]["upload"] is True  # F4: direct upload is advertised so new apps can enable it
     assert {p["name"] for p in c["presets"]} == set(S.PRESET_NAMES) - {"Custom"}
 
 

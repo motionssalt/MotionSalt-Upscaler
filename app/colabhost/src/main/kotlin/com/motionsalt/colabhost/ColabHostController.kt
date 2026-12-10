@@ -10,8 +10,10 @@ import android.webkit.WebResourceRequest
 import android.webkit.WebView
 import android.webkit.WebViewClient
 import com.motionsalt.core.COLAB_NOTEBOOK
+import com.motionsalt.core.ColabAllowMode
 import com.motionsalt.core.ColabHostAllowList
 import com.motionsalt.core.ColabPageSignal
+import com.motionsalt.core.ColabSignInCompletionDetector
 import com.motionsalt.core.NavDecision
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
@@ -22,6 +24,13 @@ data class BlockedNavEvent(
     val host: String,
     val reason: String,
     val timestampMs: Long,
+    val uri: String = "",
+)
+
+data class PendingNavChoice(
+    val uri: String,
+    val host: String,
+    val reason: String,
 )
 
 data class ColabHostUiSnapshot(
@@ -39,7 +48,8 @@ data class ColabHostUiSnapshot(
 /**
  * Clean facade for the :colabhost module:
  * - Create/restore/clear isolated per-account WebView profiles
- * - Load Colab / Google Sign-In URLs under a strict navigation allow-list
+ * - Load Colab / Google Sign-In URLs under a mode-aware navigation allow-list
+ * - Detect Sign-In completion automatically so the account is saved and the view closes
  * - Observe connection card and Colab GPU/disconnect status (never scraping auth pages)
  * - Control background keep-alive (wake lock, Wi-Fi lock, WebView visibility guard)
  */
@@ -55,15 +65,19 @@ class ColabHostController(
         val onSignals: (List<ColabPageSignal>) -> Unit = {},
         val onExternalLink: (uri: String, host: String) -> Unit = { _, _ -> },
         val onBlockedNavigation: (BlockedNavEvent) -> Unit = {},
+        val onExternalChoiceRequested: (PendingNavChoice) -> Unit = {},
+        val onSignInCompleted: (finalUrl: String) -> Unit = {},
         val onKeepAliveChanged: (active: Boolean) -> Unit = {},
     )
 
     private val appContext = context.applicationContext
     private val allowList = ColabHostAllowList(extraAllowedOrigins)
     private val extraOrigins = extraAllowedOrigins
-
     private var mainWebView: ColabHostWebView? = null
     private var popupWebView: ColabHostWebView? = null
+    private var allowMode: ColabAllowMode = ColabAllowMode.COLAB
+    private val sessionAllowedHosts = linkedSetOf<String>()
+    private var signInCompletionDispatched = false
 
     private val _snapshot = MutableStateFlow(
         ColabHostUiSnapshot(multiProfileSupported = profileEngine.isMultiProfileSupported()),
@@ -86,11 +100,17 @@ class ColabHostController(
         return profileEngine.ensureProfile(account.profileName)
     }
 
-    fun openSignIn(account: ColabAccount) {
-        openUrlForAccount(account, GOOGLE_SIGNIN_URL, keepAlive = false)
+    fun openSignIn(account: ColabAccount, startUrl: String = GOOGLE_SIGNIN_URL) {
+        allowMode = ColabAllowMode.SIGN_IN
+        signInCompletionDispatched = false
+        sessionAllowedHosts.clear()
+        openUrlForAccount(account, startUrl, keepAlive = false)
     }
 
     fun openColab(account: ColabAccount, notebookUrl: String = COLAB_NOTEBOOK) {
+        allowMode = ColabAllowMode.COLAB
+        signInCompletionDispatched = false
+        sessionAllowedHosts.clear()
         openUrlForAccount(account, notebookUrl, keepAlive = true)
     }
 
@@ -103,9 +123,25 @@ class ColabHostController(
         loadUrl(url)
     }
 
+    fun allowHostOnceAndLoad(host: String, url: String) {
+        val normalized = host.lowercase().trimEnd('.')
+        if (normalized.isNotEmpty()) {
+            sessionAllowedHosts += normalized
+        }
+        loadUrl(url)
+    }
+
     fun loadUrl(url: String) {
         val wv = mainWebView ?: return
-        when (val decision = allowList.evaluate(url, isMainFrame = true, hasUserGesture = true)) {
+        when (
+            val decision = allowList.evaluate(
+                rawUrl = url,
+                isMainFrame = true,
+                hasUserGesture = true,
+                mode = allowMode,
+                sessionAllowedHosts = sessionAllowedHosts,
+            )
+        ) {
             NavDecision.Allow -> {
                 _snapshot.update { it.copy(currentUrl = url, isLoading = true, progress = 10) }
                 wv.loadUrl(url)
@@ -115,9 +151,10 @@ class ColabHostController(
             }
             is NavDecision.OpenExternal -> {
                 callbacks.onExternalLink(decision.uri, decision.host)
+                callbacks.onExternalChoiceRequested(PendingNavChoice(decision.uri, decision.host, "external_link"))
             }
             is NavDecision.Block -> {
-                recordBlocked(decision.host, decision.reason)
+                recordBlocked(decision.host, decision.reason, decision.uri, isMainFrame = true)
             }
         }
     }
@@ -185,6 +222,9 @@ class ColabHostController(
     fun stopSession() {
         closePopup()
         setKeepAlive(false)
+        sessionAllowedHosts.clear()
+        signInCompletionDispatched = false
+        allowMode = ColabAllowMode.COLAB
         mainWebView?.let(::destroyWebView)
         mainWebView = null
         _snapshot.update {
@@ -195,7 +235,6 @@ class ColabHostController(
     private fun rebuildWebViewFor(account: ColabAccount) {
         closePopup()
         mainWebView?.let(::destroyWebView)
-
         val wv = ColabHostWebView(appContext)
         if (!profileEngine.isMultiProfileSupported() &&
             _snapshot.value.activeAccount != null &&
@@ -235,7 +274,6 @@ class ColabHostController(
         ColabPageObserver.install(wv, extraOrigins) { signals ->
             dispatchSignals(signals)
         }
-
         wv.webViewClient = object : WebViewClient() {
             override fun shouldOverrideUrlLoading(view: WebView, request: WebResourceRequest): Boolean {
                 val url = request.url?.toString().orEmpty()
@@ -244,12 +282,24 @@ class ColabHostController(
                         rawUrl = url,
                         isMainFrame = request.isForMainFrame,
                         hasUserGesture = request.hasGesture(),
+                        mode = allowMode,
+                        sessionAllowedHosts = sessionAllowedHosts,
                     ),
+                    isMainFrame = request.isForMainFrame,
                 )
             }
 
             override fun onPageStarted(view: WebView, url: String, favicon: Bitmap?) {
                 _snapshot.update { it.copy(currentUrl = url, isLoading = true, progress = 15) }
+                checkSignInCompletion(url)
+            }
+
+            override fun doUpdateVisitedHistory(view: WebView, url: String, isReload: Boolean) {
+                super.doUpdateVisitedHistory(view, url, isReload)
+                if (!url.isNullOrBlank()) {
+                    _snapshot.update { it.copy(currentUrl = url) }
+                    checkSignInCompletion(url)
+                }
             }
 
             override fun onPageFinished(view: WebView, url: String) {
@@ -261,12 +311,12 @@ class ColabHostController(
                         progress = 100,
                     )
                 }
+                checkSignInCompletion(url)
                 ColabPageObserver.runFallbackScanIfAllowed(view, url, allowList) { signals ->
                     dispatchSignals(signals)
                 }
             }
         }
-
         wv.webChromeClient = object : WebChromeClient() {
             override fun onProgressChanged(view: WebView, newProgress: Int) {
                 _snapshot.update { it.copy(progress = newProgress, isLoading = newProgress < 100) }
@@ -279,7 +329,6 @@ class ColabHostController(
             }
 
             override fun onPermissionRequest(request: PermissionRequest?) {
-                // Deny invasive media/camera/mic permissions; Colab notebook does not need them.
                 request?.deny()
             }
 
@@ -290,7 +339,7 @@ class ColabHostController(
                 resultMsg: Message?,
             ): Boolean {
                 if (resultMsg == null || !isUserGesture) {
-                    recordBlocked("popup", "unsolicited_popup_blocked")
+                    recordBlocked("popup", "unsolicited_popup_blocked", "", isMainFrame = false)
                     return false
                 }
                 closePopup()
@@ -299,7 +348,15 @@ class ColabHostController(
                 popup.webViewClient = object : WebViewClient() {
                     override fun shouldOverrideUrlLoading(v: WebView, request: WebResourceRequest): Boolean {
                         val url = request.url?.toString().orEmpty()
-                        return when (val d = allowList.evaluate(url, isMainFrame = true, hasUserGesture = request.hasGesture())) {
+                        return when (
+                            val d = allowList.evaluate(
+                                rawUrl = url,
+                                isMainFrame = true,
+                                hasUserGesture = request.hasGesture(),
+                                mode = allowMode,
+                                sessionAllowedHosts = sessionAllowedHosts,
+                            )
+                        ) {
                             NavDecision.Allow -> false
                             is NavDecision.InterceptPairing -> {
                                 callbacks.onPairingDetected(d.rawUri)
@@ -308,15 +365,20 @@ class ColabHostController(
                             }
                             is NavDecision.OpenExternal -> {
                                 callbacks.onExternalLink(d.uri, d.host)
+                                callbacks.onExternalChoiceRequested(PendingNavChoice(d.uri, d.host, "external_link"))
                                 closePopup()
                                 true
                             }
                             is NavDecision.Block -> {
-                                recordBlocked(d.host, d.reason)
+                                recordBlocked(d.host, d.reason, d.uri, isMainFrame = true)
                                 closePopup()
                                 true
                             }
                         }
+                    }
+
+                    override fun onPageFinished(v: WebView, url: String) {
+                        checkSignInCompletion(url)
                     }
                 }
                 popup.webChromeClient = object : WebChromeClient() {
@@ -338,11 +400,38 @@ class ColabHostController(
         }
     }
 
-    fun evaluateNavigationForTest(url: String, isMainFrame: Boolean, hasUserGesture: Boolean): Boolean {
-        return handleNavigationDecision(allowList.evaluate(url, isMainFrame, hasUserGesture))
+    fun evaluateNavigationForTest(
+        url: String,
+        isMainFrame: Boolean,
+        hasUserGesture: Boolean,
+        mode: ColabAllowMode = allowMode,
+    ): Boolean {
+        return handleNavigationDecision(
+            allowList.evaluate(
+                rawUrl = url,
+                isMainFrame = isMainFrame,
+                hasUserGesture = hasUserGesture,
+                mode = mode,
+                sessionAllowedHosts = sessionAllowedHosts,
+            ),
+            isMainFrame = isMainFrame,
+        )
     }
 
-    private fun handleNavigationDecision(decision: NavDecision): Boolean {
+    fun processUrlChangeForTest(url: String) {
+        _snapshot.update { it.copy(currentUrl = url) }
+        checkSignInCompletion(url)
+    }
+
+    private fun checkSignInCompletion(url: String) {
+        if (allowMode != ColabAllowMode.SIGN_IN || signInCompletionDispatched) return
+        if (ColabSignInCompletionDetector.isSignInCompleteUrl(url)) {
+            signInCompletionDispatched = true
+            callbacks.onSignInCompleted(url)
+        }
+    }
+
+    private fun handleNavigationDecision(decision: NavDecision, isMainFrame: Boolean): Boolean {
         return when (decision) {
             NavDecision.Allow -> false
             is NavDecision.InterceptPairing -> {
@@ -351,10 +440,11 @@ class ColabHostController(
             }
             is NavDecision.OpenExternal -> {
                 callbacks.onExternalLink(decision.uri, decision.host)
+                callbacks.onExternalChoiceRequested(PendingNavChoice(decision.uri, decision.host, "external_link"))
                 true
             }
             is NavDecision.Block -> {
-                recordBlocked(decision.host, decision.reason)
+                recordBlocked(decision.host, decision.reason, decision.uri, isMainFrame)
                 true
             }
         }
@@ -367,13 +457,21 @@ class ColabHostController(
         callbacks.onSignals(signals)
     }
 
-    private fun recordBlocked(host: String, reason: String) {
-        val ev = BlockedNavEvent(host = host.ifBlank { "unknown" }, reason = reason, timestampMs = System.currentTimeMillis())
+    private fun recordBlocked(host: String, reason: String, uri: String, isMainFrame: Boolean) {
+        val ev = BlockedNavEvent(
+            host = host.ifBlank { "unknown" },
+            reason = reason,
+            timestampMs = System.currentTimeMillis(),
+            uri = uri,
+        )
         Log.i(TAG, "Blocked navigation host=${ev.host} reason=${ev.reason}")
         _snapshot.update { state ->
             state.copy(blockedEvents = (state.blockedEvents + ev).takeLast(20))
         }
         callbacks.onBlockedNavigation(ev)
+        if (isMainFrame && uri.startsWith("https://", ignoreCase = true) && ev.host != "unknown") {
+            callbacks.onExternalChoiceRequested(PendingNavChoice(uri, ev.host, reason))
+        }
     }
 
     companion object {

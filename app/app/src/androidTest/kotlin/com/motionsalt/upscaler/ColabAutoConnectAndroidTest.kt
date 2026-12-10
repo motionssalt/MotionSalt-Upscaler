@@ -95,7 +95,7 @@ class ColabAutoConnectAndroidTest {
 
         val blocked = ColabHostManager.evaluateNavigationForTest("https://evil.example.com/phish", isMainFrame = true, hasUserGesture = false)
         assertTrue(blocked)
-        assertEquals("evil.example.com", ColabHostManager.state.value.blockedHostNotice)
+        assertEquals("evil.example.com", ColabHostManager.state.value.pendingNavChoice?.host)
 
         val allowed = ColabHostManager.evaluateNavigationForTest("https://colab.research.google.com/drive/123", isMainFrame = true, hasUserGesture = true)
         assertFalse(allowed)

@@ -16,6 +16,7 @@ import com.motionsalt.upscaler.Api
 import com.motionsalt.upscaler.ApiFailure
 import com.motionsalt.upscaler.BuildConfig
 import com.motionsalt.upscaler.R
+import com.motionsalt.core.MediaAccessStatus
 import com.motionsalt.upscaler.data.SessionState
 import com.motionsalt.upscaler.colab.ColabHostManager
 import com.motionsalt.upscaler.ui.components.*
@@ -67,25 +68,24 @@ fun SettingsScreen(vm: AppViewModel, s: SessionState, onSelfTest: () -> Unit, on
                     CardTitle(stringResource(R.string.set_background))
                     BgRow(stringResource(R.string.perm_notifications), bg.notifications, stringResource(R.string.perm_allowed), stringResource(R.string.perm_needed), stringResource(R.string.allow), bg.askNotifications)
                     BgRow(stringResource(R.string.perm_battery), bg.battery, stringResource(R.string.perm_unrestricted), stringResource(R.string.perm_restricted), stringResource(R.string.allow_background), bg.askBattery)
-                    BgRow(stringResource(R.string.perm_storage), bg.storageReady, stringResource(R.string.perm_allowed), stringResource(R.string.perm_needed), stringResource(R.string.fix), bg.fixStorage)
+                    val mediaNeedLabel = stringResource(
+                        if (bg.mediaAccess == MediaAccessStatus.Limited) R.string.perm_limited else R.string.perm_needed,
+                    )
+                    BgRow(
+                        stringResource(bg.mediaLabelRes),
+                        bg.mediaAccess == MediaAccessStatus.Granted,
+                        stringResource(R.string.perm_allowed),
+                        mediaNeedLabel,
+                        stringResource(R.string.fix),
+                        bg.fixMediaAccess,
+                    )
                     MsButton(stringResource(R.string.colab_accounts_manage), { ColabHostManager.openAccountsSheet() }, Modifier.fillMaxWidth(), BtnStyle.Tonal)
                     TextButton({ tips = !tips }, Modifier.heightIn(min = 48.dp)) { Text(stringResource(R.string.phone_tips)) }
                     if (tips) Text(stringResource(oemTipRes()), style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
                 }
                 MsCard {
                     CardTitle(stringResource(R.string.set_save_folder))
-                    val folderText = bg.customFolderName?.let { stringResource(R.string.set_save_folder_custom, it) }
-                        ?: stringResource(R.string.set_save_folder_default)
-                    Text(folderText, style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
-                    if (bg.folderFallbackNotice) {
-                        InfoRow(stringResource(R.string.set_save_folder_fallback), tone = Tone.Warning)
-                    }
-                    Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                        MsButton(stringResource(R.string.set_save_folder_change), bg.pickSaveFolder, Modifier.weight(1f), BtnStyle.Tonal, MsIcons.Folder)
-                        if (bg.customFolderName != null) {
-                            MsButton(stringResource(R.string.set_save_folder_reset), bg.resetSaveFolder, Modifier.weight(1f), BtnStyle.Outlined)
-                        }
-                    }
+                    Text(stringResource(R.string.set_save_folder_default), style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
                 }
                 MsCard {
                     CardTitle(stringResource(R.string.set_session))

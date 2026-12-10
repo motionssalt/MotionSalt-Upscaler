@@ -10,11 +10,11 @@ import android.os.Build
 import android.os.Environment
 import android.os.IBinder
 import android.os.StatFs
-import android.provider.DocumentsContract
 import android.provider.MediaStore
 import androidx.core.content.ContextCompat
 import com.motionsalt.core.DEFAULT_SAVE_FOLDER_NAME
-import com.motionsalt.core.FallbackReason
+import com.motionsalt.core.FIXED_SAVE_DISPLAY_PATH
+import com.motionsalt.core.MediaAccessStatus
 import com.motionsalt.core.NotifChannel
 import com.motionsalt.core.Pairing
 import com.motionsalt.core.Protocol
@@ -33,8 +33,8 @@ import kotlinx.coroutines.flow.update
 import org.json.JSONObject
 
 private const val DOWNLOAD_PREFS = "msu_downloads"
-private const val PREF_FOLDER = "folder"
-private const val PREF_FALLBACK = "folder_fallback"
+private const val PREF_LEGACY_FOLDER = "folder"
+private const val PREF_LEGACY_FALLBACK = "folder_fallback"
 
 data class DownloadState(
     val progress: Int,
@@ -50,6 +50,7 @@ class Downloads : Service() {
     private val manager get() = getSystemService(NotificationManager::class.java)
     private var task: Job? = null
     private var runningKey: String? = null
+
     override fun onBind(intent: Intent?): IBinder? = null
 
     override fun onStartCommand(intent: Intent?, flags: Int, startId: Int): Int {
@@ -68,7 +69,7 @@ class Downloads : Service() {
             return START_REDELIVER_INTENT
         }
         if (currentReadiness(this) is StorageReadiness.NeedsFix) {
-            set(key, DownloadState(0, "Storage access is needed to save to Downloads/$DEFAULT_SAVE_FOLDER_NAME.", needsStorageFix = true))
+            set(key, DownloadState(0, "Storage access is needed to save to $FIXED_SAVE_DISPLAY_PATH.", needsStorageFix = true))
             stopSelf()
             return START_NOT_STICKY
         }
@@ -123,12 +124,10 @@ class Downloads : Service() {
         val filename = out.optString("filename", "MotionSalt-result").substringAfterLast('/').ifBlank { "MotionSalt-result" }.take(180)
         val mime = out.optString("mime", "application/octet-stream")
         val expectedSha = out.optString("sha256", "").takeIf { it.isNotBlank() }
-
         val internalAvail = runCatching { StatFs(filesDir.absolutePath).availableBytes }.getOrDefault(Long.MAX_VALUE)
         if (!SavePolicy.hasEnoughSpace(internalAvail, bytes)) {
             error("Not enough free storage on this phone (${humanBytes(bytes)} needed, ${humanBytes(internalAvail)} free).")
         }
-
         if (file.length() > bytes) file.delete()
         val offset = file.length()
         if (offset != bytes) {
@@ -176,129 +175,10 @@ class Downloads : Service() {
             }
         }
         set(key, DownloadState(100, "Saving result", running = true))
-        val result = publish(file, filename, mime, bytes)
+        val result = saveToFixedFolder(this, file, filename, mime, bytes)
         file.delete()
         prefs.edit().remove("etag:$key").apply()
         return result
-    }
-
-    private fun publish(file: File, name: String, mime: String, bytes: Long): Pair<Uri, String> {
-        val extAvail = runCatching { StatFs(Environment.getExternalStorageDirectory().absolutePath).availableBytes }.getOrDefault(Long.MAX_VALUE)
-        if (!SavePolicy.hasEnoughSpace(extAvail, bytes)) {
-            error("Not enough free storage on this phone (${humanBytes(bytes)} needed, ${humanBytes(extAvail)} free).")
-        }
-        val readiness = currentReadiness(this)
-        val plan = when (readiness) {
-            is StorageReadiness.NeedsFix -> throw StoragePermissionRequiredException("Storage access is needed to save to Downloads/$DEFAULT_SAVE_FOLDER_NAME.")
-            is StorageReadiness.Ready -> readiness.plan
-        }
-        var fallbackFromInvalidSaf = plan.fallbackReason == FallbackReason.UnwritableTree
-        if (plan.target == SaveTarget.SafTree && plan.treeUri != null) {
-            val safAttempt = runCatching { writeToSafTree(Uri.parse(plan.treeUri), file, name, mime) }.getOrNull()
-            if (safAttempt != null) {
-                prefs.edit().remove(PREF_FALLBACK).apply()
-                return safAttempt to "Saved to chosen folder"
-            }
-            // Saved folder grant was lost/revoked/deleted: clear stale pref and fall back cleanly.
-            prefs.edit().remove(PREF_FOLDER).putBoolean(PREF_FALLBACK, true).apply()
-            fallbackFromInvalidSaf = true
-            val fallbackPlan = SavePolicy.evaluate(Build.VERSION.SDK_INT, null, false, legacyWriteAllowed(this))
-            return when (fallbackPlan) {
-                is StorageReadiness.NeedsFix -> throw StoragePermissionRequiredException("Custom folder access was lost; allow storage access to save to Downloads/$DEFAULT_SAVE_FOLDER_NAME.")
-                is StorageReadiness.Ready -> writeDefault(fallbackPlan.plan, file, name, mime, fallbackNotified = true)
-            }
-        }
-        if (fallbackFromInvalidSaf) {
-            prefs.edit().remove(PREF_FOLDER).putBoolean(PREF_FALLBACK, true).apply()
-        }
-        return writeDefault(plan, file, name, mime, fallbackFromInvalidSaf)
-    }
-
-    private fun writeDefault(plan: SavePlan, file: File, name: String, mime: String, fallbackNotified: Boolean): Pair<Uri, String> {
-        val uri = when (plan.target) {
-            SaveTarget.MediaStoreDownloads -> writeToMediaStore(file, name, mime)
-            SaveTarget.LegacyDownloads -> writeToLegacyDownloads(file, name, mime)
-            SaveTarget.SafTree -> error("Unexpected SAF target in fallback")
-        }
-        val msg = if (fallbackNotified) {
-            "Saved to Downloads/$DEFAULT_SAVE_FOLDER_NAME (previous custom folder access was lost)"
-        } else {
-            "Saved to Downloads/$DEFAULT_SAVE_FOLDER_NAME"
-        }
-        return uri to msg
-    }
-
-    private fun writeToSafTree(tree: Uri, file: File, name: String, mime: String): Uri {
-        val parentId = DocumentsContract.getTreeDocumentId(tree)
-        val parent = DocumentsContract.buildDocumentUriUsingTree(tree, parentId)
-        val existing = listSafChildNames(contentResolver, tree, parentId)
-        val uniqueName = SavePolicy.uniqueFileName(name, existing)
-        val uri = DocumentsContract.createDocument(contentResolver, parent, mime, uniqueName)
-            ?: error("Could not create file in custom folder")
-        try {
-            val size = file.inputStream().use { input ->
-                contentResolver.openOutputStream(uri, "w")?.use { input.copyTo(it) } ?: error("Could not write destination")
-            }
-            RangeResume.verify(size, file.length())
-            return uri
-        } catch (e: Exception) {
-            runCatching { contentResolver.delete(uri, null, null) }
-            throw e
-        }
-    }
-
-    private fun writeToMediaStore(file: File, name: String, mime: String): Uri {
-        val uri = contentResolver.insert(
-            MediaStore.Downloads.EXTERNAL_CONTENT_URI,
-            ContentValues().apply {
-                put(MediaStore.Downloads.DISPLAY_NAME, name)
-                put(MediaStore.Downloads.MIME_TYPE, mime)
-                put(MediaStore.Downloads.RELATIVE_PATH, Environment.DIRECTORY_DOWNLOADS + "/" + DEFAULT_SAVE_FOLDER_NAME)
-                put(MediaStore.Downloads.IS_PENDING, 1)
-            },
-        ) ?: error("Could not create a file in Downloads/$DEFAULT_SAVE_FOLDER_NAME")
-        try {
-            val size = file.inputStream().use { input ->
-                contentResolver.openOutputStream(uri, "w")?.use { input.copyTo(it) } ?: error("Could not write destination")
-            }
-            RangeResume.verify(size, file.length())
-            contentResolver.update(uri, ContentValues().apply { put(MediaStore.Downloads.IS_PENDING, 0) }, null, null)
-            return uri
-        } catch (e: Exception) {
-            runCatching { contentResolver.delete(uri, null, null) }
-            throw e
-        }
-    }
-
-    @Suppress("DEPRECATION")
-    private fun writeToLegacyDownloads(file: File, name: String, mime: String): Uri {
-        val downloadsDir = Environment.getExternalStoragePublicDirectory(Environment.DIRECTORY_DOWNLOADS)
-        val targetDir = File(downloadsDir, DEFAULT_SAVE_FOLDER_NAME)
-        if (!targetDir.exists() && !targetDir.mkdirs()) {
-            error("Could not create Downloads/$DEFAULT_SAVE_FOLDER_NAME")
-        }
-        val existing = targetDir.list()?.map { it.lowercase() }?.toSet().orEmpty()
-        val uniqueName = SavePolicy.uniqueFileName(name, existing)
-        val dest = File(targetDir, uniqueName)
-        try {
-            file.inputStream().use { input ->
-                dest.outputStream().use { output -> input.copyTo(output) }
-            }
-            RangeResume.verify(dest.length(), file.length())
-            var scanned: Uri? = null
-            val latch = CountDownLatch(1)
-            runCatching {
-                MediaScannerConnection.scanFile(this, arrayOf(dest.absolutePath), arrayOf(mime)) { _, contentUri ->
-                    scanned = contentUri
-                    latch.countDown()
-                }
-                latch.await(2, TimeUnit.SECONDS)
-            }
-            return scanned ?: Uri.fromFile(dest)
-        } catch (e: Exception) {
-            runCatching { dest.delete() }
-            throw e
-        }
     }
 
     private fun progressNotification(pct: Int, msg: String): Notification {
@@ -332,84 +212,215 @@ class Downloads : Service() {
 
     companion object {
         val states = MutableStateFlow<Map<String, DownloadState>>(emptyMap())
+
         fun key(pair: Pairing, id: String) = "${pair.id}:$id"
         private fun set(key: String, value: DownloadState) { states.update { it + mapOf(key to value) } }
+
         fun start(ctx: Context, id: String) {
             ContextCompat.startForegroundService(ctx, Intent(ctx, Downloads::class.java).putExtra("job", id))
         }
+
         fun saved(ctx: Context, pair: Pairing, id: String): Uri? =
             ctx.getSharedPreferences(DOWNLOAD_PREFS, 0).getString("uri:${key(pair, id)}", null)?.let(Uri::parse)
+
         fun savedMessage(ctx: Context, pair: Pairing, id: String): String? =
             ctx.getSharedPreferences(DOWNLOAD_PREFS, 0).getString("msg:${key(pair, id)}", null)
 
-        fun savedFolderUri(ctx: Context): String? =
-            ctx.getSharedPreferences(DOWNLOAD_PREFS, 0).getString(PREF_FOLDER, null)
-
-        fun fallbackNotice(ctx: Context): Boolean =
-            ctx.getSharedPreferences(DOWNLOAD_PREFS, 0).getBoolean(PREF_FALLBACK, false)
-
-        fun clearFallbackNotice(ctx: Context) {
-            ctx.getSharedPreferences(DOWNLOAD_PREFS, 0).edit().remove(PREF_FALLBACK).apply()
+        fun legacyWriteAllowed(ctx: Context, sdkInt: Int = Build.VERSION.SDK_INT): Boolean {
+            return sdkInt >= 29 ||
+                ContextCompat.checkSelfPermission(ctx, Manifest.permission.WRITE_EXTERNAL_STORAGE) == PackageManager.PERMISSION_GRANTED
         }
 
-        fun folder(ctx: Context, uri: Uri) {
-            ctx.contentResolver.takePersistableUriPermission(
-                uri,
-                Intent.FLAG_GRANT_READ_URI_PERMISSION or Intent.FLAG_GRANT_WRITE_URI_PERMISSION,
+        fun mediaAccessStatus(ctx: Context, sdkInt: Int = Build.VERSION.SDK_INT): MediaAccessStatus {
+            val readVideo = sdkInt < 33 || ContextCompat.checkSelfPermission(ctx, Manifest.permission.READ_MEDIA_VIDEO) == PackageManager.PERMISSION_GRANTED
+            val readImages = sdkInt < 33 || ContextCompat.checkSelfPermission(ctx, Manifest.permission.READ_MEDIA_IMAGES) == PackageManager.PERMISSION_GRANTED
+            val userSelected = sdkInt >= 34 && ContextCompat.checkSelfPermission(ctx, Manifest.permission.READ_MEDIA_VISUAL_USER_SELECTED) == PackageManager.PERMISSION_GRANTED
+            val readExternal = sdkInt >= 33 || ContextCompat.checkSelfPermission(ctx, Manifest.permission.READ_EXTERNAL_STORAGE) == PackageManager.PERMISSION_GRANTED
+            val writeExternal = sdkInt >= 29 || ContextCompat.checkSelfPermission(ctx, Manifest.permission.WRITE_EXTERNAL_STORAGE) == PackageManager.PERMISSION_GRANTED
+            return SavePolicy.evaluateMediaAccess(
+                sdkInt = sdkInt,
+                readMediaVideo = readVideo,
+                readMediaImages = readImages,
+                visualUserSelected = userSelected,
+                readExternal = readExternal,
+                writeExternal = writeExternal,
             )
-            ctx.getSharedPreferences(DOWNLOAD_PREFS, 0).edit()
-                .putString(PREF_FOLDER, uri.toString())
-                .remove(PREF_FALLBACK)
-                .apply()
         }
 
-        fun clearFolder(ctx: Context) {
-            val sp = ctx.getSharedPreferences(DOWNLOAD_PREFS, 0)
-            val prev = sp.getString(PREF_FOLDER, null)?.let(Uri::parse)
-            if (prev != null) {
-                runCatching {
-                    ctx.contentResolver.releasePersistableUriPermission(
-                        prev,
-                        Intent.FLAG_GRANT_READ_URI_PERMISSION or Intent.FLAG_GRANT_WRITE_URI_PERMISSION,
-                    )
+        fun currentReadiness(
+            ctx: Context,
+            sdkInt: Int = Build.VERSION.SDK_INT,
+            mime: String = "video/mp4",
+            filename: String = "output.mp4",
+        ): StorageReadiness {
+            // Clear any legacy custom-folder prefs from older releases; save location is always fixed.
+            val prefs = ctx.getSharedPreferences(DOWNLOAD_PREFS, 0)
+            if (prefs.contains(PREF_LEGACY_FOLDER) || prefs.contains(PREF_LEGACY_FALLBACK)) {
+                prefs.edit().remove(PREF_LEGACY_FOLDER).remove(PREF_LEGACY_FALLBACK).apply()
+            }
+            return SavePolicy.evaluateWrite(
+                sdkInt = sdkInt,
+                legacyWriteGranted = legacyWriteAllowed(ctx, sdkInt),
+                mime = mime,
+                filename = filename,
+            )
+        }
+
+        fun saveToFixedFolder(
+            ctx: Context,
+            sourceFile: File,
+            name: String,
+            mime: String,
+            bytes: Long = sourceFile.length(),
+            sdkInt: Int = Build.VERSION.SDK_INT,
+        ): Pair<Uri, String> {
+            val extAvail = runCatching { StatFs(Environment.getExternalStorageDirectory().absolutePath).availableBytes }.getOrDefault(Long.MAX_VALUE)
+            if (!SavePolicy.hasEnoughSpace(extAvail, bytes)) {
+                error("Not enough free storage on this phone (${humanBytes(bytes)} needed, ${humanBytes(extAvail)} free).")
+            }
+            val readiness = currentReadiness(ctx, sdkInt = sdkInt, mime = mime, filename = name)
+            val plan = when (readiness) {
+                is StorageReadiness.NeedsFix -> throw StoragePermissionRequiredException("Storage access is needed to save to $FIXED_SAVE_DISPLAY_PATH.")
+                is StorageReadiness.Ready -> readiness.plan
+            }
+            val uri = when (plan.target) {
+                SaveTarget.MediaStoreMedia -> writeToMediaStoreMedia(ctx, sourceFile, name, mime)
+                SaveTarget.MediaStoreDownloads -> writeToMediaStoreDownloads(ctx, sourceFile, name, mime)
+                SaveTarget.LegacyMedia -> writeToLegacyMedia(ctx, sourceFile, name, mime)
+            }
+            return uri to "Saved to ${plan.displayPath}"
+        }
+
+        private fun writeToMediaStoreMedia(ctx: Context, file: File, name: String, mime: String): Uri {
+            val isVideo = SavePolicy.isVideoOutput(mime, name)
+            val collection = if (isVideo) {
+                MediaStore.Video.Media.EXTERNAL_CONTENT_URI
+            } else {
+                MediaStore.Images.Media.EXTERNAL_CONTENT_URI
+            }
+            val relativePath = Environment.DIRECTORY_DCIM + "/" + DEFAULT_SAVE_FOLDER_NAME
+            val existing = queryExistingMediaNames(ctx, collection, relativePath)
+            val uniqueName = SavePolicy.uniqueFileName(name, existing)
+            val resolvedMime = when {
+                mime.startsWith("video/") || mime.startsWith("image/") -> mime
+                isVideo -> "video/mp4"
+                else -> "image/png"
+            }
+            val values = ContentValues().apply {
+                put(MediaStore.MediaColumns.DISPLAY_NAME, uniqueName)
+                put(MediaStore.MediaColumns.MIME_TYPE, resolvedMime)
+                put(MediaStore.MediaColumns.RELATIVE_PATH, relativePath)
+                put(MediaStore.MediaColumns.IS_PENDING, 1)
+            }
+            val uri = ctx.contentResolver.insert(collection, values)
+                ?: error("Could not create file in $FIXED_SAVE_DISPLAY_PATH")
+            try {
+                val size = file.inputStream().use { input ->
+                    ctx.contentResolver.openOutputStream(uri, "w")?.use { input.copyTo(it) }
+                        ?: error("Could not write destination")
+                }
+                RangeResume.verify(size, file.length())
+                ctx.contentResolver.update(
+                    uri,
+                    ContentValues().apply { put(MediaStore.MediaColumns.IS_PENDING, 0) },
+                    null,
+                    null,
+                )
+                return uri
+            } catch (e: Exception) {
+                runCatching { ctx.contentResolver.delete(uri, null, null) }
+                throw e
+            }
+        }
+
+        private fun writeToMediaStoreDownloads(ctx: Context, file: File, name: String, mime: String): Uri {
+            val relativePath = Environment.DIRECTORY_DOWNLOADS + "/" + DEFAULT_SAVE_FOLDER_NAME
+            val existing = queryExistingMediaNames(ctx, MediaStore.Downloads.EXTERNAL_CONTENT_URI, relativePath)
+            val uniqueName = SavePolicy.uniqueFileName(name, existing)
+            val uri = ctx.contentResolver.insert(
+                MediaStore.Downloads.EXTERNAL_CONTENT_URI,
+                ContentValues().apply {
+                    put(MediaStore.Downloads.DISPLAY_NAME, uniqueName)
+                    put(MediaStore.Downloads.MIME_TYPE, mime)
+                    put(MediaStore.Downloads.RELATIVE_PATH, relativePath)
+                    put(MediaStore.Downloads.IS_PENDING, 1)
+                },
+            ) ?: error("Could not create a file in Download/$DEFAULT_SAVE_FOLDER_NAME")
+            try {
+                val size = file.inputStream().use { input ->
+                    ctx.contentResolver.openOutputStream(uri, "w")?.use { input.copyTo(it) }
+                        ?: error("Could not write destination")
+                }
+                RangeResume.verify(size, file.length())
+                ctx.contentResolver.update(uri, ContentValues().apply { put(MediaStore.Downloads.IS_PENDING, 0) }, null, null)
+                return uri
+            } catch (e: Exception) {
+                runCatching { ctx.contentResolver.delete(uri, null, null) }
+                throw e
+            }
+        }
+
+        private fun queryExistingMediaNames(ctx: Context, collection: Uri, relativePath: String): Set<String> {
+            val out = mutableSetOf<String>()
+            runCatching {
+                val proj = arrayOf(MediaStore.MediaColumns.DISPLAY_NAME)
+                val sel = "${MediaStore.MediaColumns.RELATIVE_PATH} LIKE ?"
+                val args = arrayOf("$relativePath%")
+                ctx.contentResolver.query(collection, proj, sel, args, null)?.use { c ->
+                    val idx = c.getColumnIndex(MediaStore.MediaColumns.DISPLAY_NAME)
+                    if (idx >= 0) {
+                        while (c.moveToNext()) {
+                            c.getString(idx)?.let { out += it.lowercase() }
+                        }
+                    }
                 }
             }
-            sp.edit().remove(PREF_FOLDER).remove(PREF_FALLBACK).apply()
+            return out
         }
 
-        fun legacyWriteAllowed(ctx: Context, sdkInt: Int = Build.VERSION.SDK_INT): Boolean =
-            sdkInt >= 29 || ContextCompat.checkSelfPermission(ctx, Manifest.permission.WRITE_EXTERNAL_STORAGE) == PackageManager.PERMISSION_GRANTED
-
-        fun isSafTreeWritable(ctx: Context, uriString: String?): Boolean {
-            if (uriString.isNullOrBlank()) return false
-            return runCatching {
-                val uri = Uri.parse(uriString)
-                val persisted = ctx.contentResolver.persistedUriPermissions.any { it.uri == uri && it.isWritePermission }
-                if (!persisted) return@runCatching false
-                val docUri = DocumentsContract.buildDocumentUriUsingTree(uri, DocumentsContract.getTreeDocumentId(uri))
-                ctx.contentResolver.query(docUri, arrayOf(DocumentsContract.Document.COLUMN_DOCUMENT_ID), null, null, null)?.use { c ->
-                    c.moveToFirst()
-                } == true
-            }.getOrDefault(false)
-        }
-
-        fun currentReadiness(ctx: Context, sdkInt: Int = Build.VERSION.SDK_INT): StorageReadiness {
-            val savedTree = savedFolderUri(ctx)
-            val treeOk = isSafTreeWritable(ctx, savedTree)
-            if (savedTree != null && !treeOk) {
-                // Saved custom grant was lost/revoked: clear stale URI and flag notice for UI.
-                ctx.getSharedPreferences(DOWNLOAD_PREFS, 0).edit()
-                    .remove(PREF_FOLDER)
-                    .putBoolean(PREF_FALLBACK, true)
-                    .apply()
+        @Suppress("DEPRECATION")
+        private fun writeToLegacyMedia(ctx: Context, file: File, name: String, mime: String): Uri {
+            val dcimDir = Environment.getExternalStoragePublicDirectory(Environment.DIRECTORY_DCIM)
+            val targetDir = File(dcimDir, DEFAULT_SAVE_FOLDER_NAME)
+            if (!targetDir.exists() && !targetDir.mkdirs()) {
+                error("Could not create $FIXED_SAVE_DISPLAY_PATH")
             }
-            return SavePolicy.evaluate(sdkInt, if (treeOk) savedTree else null, treeOk, legacyWriteAllowed(ctx, sdkInt))
+            val existing = targetDir.list()?.map { it.lowercase() }?.toSet().orEmpty()
+            val uniqueName = SavePolicy.uniqueFileName(name, existing)
+            val dest = File(targetDir, uniqueName)
+            try {
+                file.inputStream().use { input ->
+                    dest.outputStream().use { output -> input.copyTo(output) }
+                }
+                RangeResume.verify(dest.length(), file.length())
+                var scanned: Uri? = null
+                val latch = CountDownLatch(1)
+                runCatching {
+                    MediaScannerConnection.scanFile(ctx, arrayOf(dest.absolutePath), arrayOf(mime)) { _, contentUri ->
+                        scanned = contentUri
+                        latch.countDown()
+                    }
+                    latch.await(3, TimeUnit.SECONDS)
+                }
+                return scanned ?: Uri.fromFile(dest)
+            } catch (e: Exception) {
+                runCatching { dest.delete() }
+                throw e
+            }
         }
 
         fun openSavedIntent(uri: Uri, mime: String?): Intent {
             return if (uri.scheme == "file") {
-                Intent(DownloadManager.ACTION_VIEW_DOWNLOADS)
-                    .addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
+                val mediaUri = when {
+                    mime?.startsWith("image/") == true -> MediaStore.Images.Media.EXTERNAL_CONTENT_URI
+                    mime?.startsWith("video/") == true -> MediaStore.Video.Media.EXTERNAL_CONTENT_URI
+                    else -> null
+                }
+                if (mediaUri != null) {
+                    Intent(Intent.ACTION_VIEW, mediaUri).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
+                } else {
+                    Intent(DownloadManager.ACTION_VIEW_DOWNLOADS).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
+                }
             } else {
                 Intent(Intent.ACTION_VIEW)
                     .setDataAndType(uri, mime ?: "*/*")
@@ -420,20 +431,6 @@ class Downloads : Service() {
 }
 
 private class StoragePermissionRequiredException(message: String) : IllegalStateException(message)
-
-private fun listSafChildNames(resolver: ContentResolver, tree: Uri, parentId: String): Set<String> {
-    val out = mutableSetOf<String>()
-    val children = DocumentsContract.buildChildDocumentsUriUsingTree(tree, parentId)
-    runCatching {
-        resolver.query(children, arrayOf(DocumentsContract.Document.COLUMN_DISPLAY_NAME), null, null, null)?.use { c ->
-            val idx = c.getColumnIndex(DocumentsContract.Document.COLUMN_DISPLAY_NAME)
-            if (idx >= 0) while (c.moveToNext()) {
-                c.getString(idx)?.let { out += it.lowercase() }
-            }
-        }
-    }
-    return out
-}
 
 private fun fileSha256(file: File): String {
     val md = MessageDigest.getInstance("SHA-256")

@@ -1,12 +1,16 @@
 import threading
 
-from fastapi import APIRouter, Depends, Query
+from fastapi import APIRouter, Depends, Query, Request
 from fastapi.responses import FileResponse, Response
 from pydantic import BaseModel, Field
 
 
 class SourceInput(BaseModel):
     url: str = Field(min_length=1,max_length=4096)
+
+
+class LocalInput(BaseModel):
+    name: str = Field(min_length=1,max_length=255)
 
 
 class PreviewInput(BaseModel):
@@ -42,6 +46,18 @@ def build_router(ctx, require_auth):
     @router.post('/sources', status_code=202)
     def add(body: SourceInput):
         return ctx.sources.add(body.url.strip())
+    @router.post('/sources/upload', status_code=201)
+    async def upload(request: Request,filename: str=Query(...,min_length=1,max_length=255)):
+        return await ctx.sources.upload(request,filename)
+    @router.post('/sources/local', status_code=202)
+    def add_local(body: LocalInput):
+        return ctx.sources.add_local(body.name)
+    @router.get('/colab-files')
+    def colab_files():
+        return ctx.sources.input_files()
+    @router.delete('/colab-files', status_code=204)
+    def delete_colab_file(name: str=Query(...,min_length=1,max_length=255)):
+        ctx.sources.delete_input_file(name)
     @router.get('/sources')
     def listing():
         return {'sources':ctx.sources.list()}

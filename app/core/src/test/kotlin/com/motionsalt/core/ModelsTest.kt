@@ -76,4 +76,37 @@ class ModelsTest {
         assertTrue(pairedIdle.text.contains("Colab session active (Main T4)"))
         assertTrue(NotifAction.OpenColab in pairedIdle.actions)
     }
+
+    @Test fun capabilitiesF4CompatibilityAndUploadPolicy() {
+        val oldNb = Capabilities.parse(JSONObject("{\"groups\":[],\"controls\":[],\"presets\":[],\"features\":{\"pause\":false}}"))
+        assertFalse(oldNb.uploadSupported)
+        assertFalse(oldNb.localFilesSupported)
+        assertFalse(oldNb.stopSupported)
+        assertEquals(DEFAULT_UPLOAD_MAX_BYTES, oldNb.uploadMaxBytes)
+
+        val newNb = Capabilities.parse(JSONObject("{\"groups\":[],\"controls\":[],\"presets\":[],\"features\":{\"upload\":true,\"local_files\":true,\"stop\":true},\"limits\":{\"upload_max_bytes\":209715200,\"local_folder\":\"MotionSalt_Input\"}}"))
+        assertTrue(newNb.uploadSupported)
+        assertTrue(newNb.localFilesSupported)
+        assertTrue(newNb.stopSupported)
+        assertEquals(209715200L, newNb.uploadMaxBytes)
+        assertEquals("MotionSalt_Input", newNb.localFolderName)
+
+        assertEquals(UploadSizeCheck.Allowed, UploadPolicy.checkSize(209715200L, 209715200L))
+        assertEquals(UploadSizeCheck.Allowed, UploadPolicy.checkSize(null, 209715200L))
+        val over = UploadPolicy.checkSize(209715201L, 209715200L)
+        assertTrue(over is UploadSizeCheck.TooLarge)
+    }
+
+    @Test fun colabFilesListingAndSourceOriginParse() {
+        val listing = ColabFilesListing.parse(JSONObject("{\"folder\":\"MotionSalt_Input\",\"path\":\"/content/MotionSalt_Input\",\"disk_free_gb\":42.5,\"total_bytes\":1024,\"max_upload_bytes\":209715200,\"files\":[{\"name\":\"big.mp4\",\"size_bytes\":1024,\"modified_at\":1000.0,\"age_s\":10.0,\"settled\":true,\"in_use\":false}]}"))
+        assertEquals("MotionSalt_Input", listing.folder)
+        assertEquals(42.5, listing.diskFreeGb, 0.01)
+        assertEquals(1, listing.files.size)
+        assertEquals("big.mp4", listing.files[0].name)
+        assertTrue(listing.files[0].settled)
+        assertFalse(listing.files[0].inUse)
+
+        val src = Source.parse(JSONObject("{\"id\":\"s1\",\"url\":\"colab folder\",\"origin\":\"colab_folder\",\"state\":\"ready\",\"progress\":{},\"filename\":\"big.mp4\"}"))
+        assertEquals("colab_folder", src.origin)
+    }
 }

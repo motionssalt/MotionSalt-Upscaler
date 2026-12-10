@@ -35,10 +35,15 @@ class Context:
         from .selftest import SelfTest
         self.selftest = SelfTest(self)
         self.shutdown_cb = None
+        self.stopping = False          # set by POST /shutdown: no new jobs, the session is ending
+        self.release_runtime = False   # the user asked for the Colab runtime to be released after cleanup
         self.on_job_change = None
-        self.features = {"pause": False, "temp_link": True, "upload": False,
-                         "preview": True, "selftest": True}
-        self.limits = {"max_queue": 3}
+        self.features = {"pause": False, "temp_link": True, "upload": True,
+                         "local_files": True, "preview": True, "selftest": True, "stop": True}
+        from . import inputs
+        inputs.ensure_input_dir(content_dir)
+        self.limits = {"max_queue": 3, "upload_max_bytes": inputs.UPLOAD_MAX_BYTES,
+                       "local_folder": inputs.INPUT_FOLDER_NAME}
         from .memguard import MemoryGuard
         self.memguard = MemoryGuard(self)
         if start_heartbeat if start_memguard is None else start_memguard:

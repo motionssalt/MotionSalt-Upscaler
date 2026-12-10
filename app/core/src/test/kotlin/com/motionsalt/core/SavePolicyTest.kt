@@ -2,54 +2,99 @@ package com.motionsalt.core
 
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
-import org.junit.Assert.assertNull
 import org.junit.Assert.assertTrue
 import org.junit.Test
 
 class SavePolicyTest {
-    @Test fun android10PlusUsesMediaStoreDefaultWithoutLegacyPermission() {
-        val res = SavePolicy.evaluate(sdkInt = 29, savedTreeUri = null, treeWritable = false, legacyWriteGranted = false)
-        assertTrue(res is StorageReadiness.Ready)
-        val plan = (res as StorageReadiness.Ready).plan
-        assertEquals(SaveTarget.MediaStoreDownloads, plan.target)
-        assertEquals("MotionSalt Upscaler", plan.folderName)
-        assertEquals(FallbackReason.None, plan.fallbackReason)
-        assertNull(plan.treeUri)
+    @Test fun android10PlusSavesMediaToFixedDcimFolderAndNonMediaToDownloads() {
+        for (sdk in listOf(29, 30, 33, 34, 35, 37)) {
+            val videoRes = SavePolicy.evaluateWrite(sdkInt = sdk, legacyWriteGranted = false, mime = "video/mp4", filename = "out.mp4")
+            val videoPlan = (videoRes as StorageReadiness.Ready).plan
+            assertEquals(SaveTarget.MediaStoreMedia, videoPlan.target)
+            assertEquals("MotionSalt Upscaler", videoPlan.folderName)
+            assertEquals("DCIM/MotionSalt Upscaler", videoPlan.displayPath)
+
+            val imageRes = SavePolicy.evaluateWrite(sdkInt = sdk, legacyWriteGranted = false, mime = "image/png", filename = "out.png")
+            val imagePlan = (imageRes as StorageReadiness.Ready).plan
+            assertEquals(SaveTarget.MediaStoreMedia, imagePlan.target)
+            assertEquals("DCIM/MotionSalt Upscaler", imagePlan.displayPath)
+
+            val otherRes = SavePolicy.evaluateWrite(sdkInt = sdk, legacyWriteGranted = false, mime = "application/json", filename = "meta.json")
+            val otherPlan = (otherRes as StorageReadiness.Ready).plan
+            assertEquals(SaveTarget.MediaStoreDownloads, otherPlan.target)
+            assertEquals("Download/MotionSalt Upscaler", otherPlan.displayPath)
+        }
     }
 
-    @Test fun android9AndBelowRequireWritePermissionUnlessSafTreeValid() {
-        val blocked = SavePolicy.evaluate(sdkInt = 28, savedTreeUri = null, treeWritable = false, legacyWriteGranted = false)
-        assertEquals(StorageReadiness.NeedsFix(StorageFixReason.RequestLegacyPermission), blocked)
+    @Test fun android9AndBelowRequireWritePermissionForLegacyDcimFolder() {
+        for (sdk in listOf(26, 27, 28)) {
+            val blocked = SavePolicy.evaluateWrite(sdkInt = sdk, legacyWriteGranted = false, mime = "video/mp4", filename = "out.mp4")
+            assertEquals(StorageReadiness.NeedsFix(StorageFixReason.RequestLegacyWritePermission), blocked)
 
-        val granted = SavePolicy.evaluate(sdkInt = 28, savedTreeUri = null, treeWritable = false, legacyWriteGranted = true)
-        val plan = (granted as StorageReadiness.Ready).plan
-        assertEquals(SaveTarget.LegacyDownloads, plan.target)
-        assertEquals("MotionSalt Upscaler", plan.folderName)
-        assertEquals(FallbackReason.None, plan.fallbackReason)
+            val granted = SavePolicy.evaluateWrite(sdkInt = sdk, legacyWriteGranted = true, mime = "video/mp4", filename = "out.mp4")
+            val plan = (granted as StorageReadiness.Ready).plan
+            assertEquals(SaveTarget.LegacyMedia, plan.target)
+            assertEquals("MotionSalt Upscaler", plan.folderName)
+            assertEquals("DCIM/MotionSalt Upscaler", plan.displayPath)
+        }
     }
 
-    @Test fun validSafTreeWinsOnAnyApiLevel() {
-        val res = SavePolicy.evaluate(sdkInt = 35, savedTreeUri = "content://tree/abc", treeWritable = true, legacyWriteGranted = false)
-        val plan = (res as StorageReadiness.Ready).plan
-        assertEquals(SaveTarget.SafTree, plan.target)
-        assertEquals("content://tree/abc", plan.treeUri)
-        assertEquals(FallbackReason.None, plan.fallbackReason)
+    @Test fun mediaAccessStatusMatchesRealAndroidPermissionsAcrossAllApiLevels() {
+        // API 34+: full photos+videos -> Granted; visual user selected -> Limited; neither -> Denied
+        assertEquals(
+            MediaAccessStatus.Granted,
+            SavePolicy.evaluateMediaAccess(35, readMediaVideo = true, readMediaImages = true, visualUserSelected = false, readExternal = false, writeExternal = false),
+        )
+        assertEquals(
+            MediaAccessStatus.Limited,
+            SavePolicy.evaluateMediaAccess(35, readMediaVideo = false, readMediaImages = false, visualUserSelected = true, readExternal = false, writeExternal = false),
+        )
+        assertEquals(
+            MediaAccessStatus.Limited,
+            SavePolicy.evaluateMediaAccess(34, readMediaVideo = true, readMediaImages = false, visualUserSelected = true, readExternal = false, writeExternal = false),
+        )
+        assertEquals(
+            MediaAccessStatus.Denied,
+            SavePolicy.evaluateMediaAccess(35, readMediaVideo = false, readMediaImages = false, visualUserSelected = false, readExternal = false, writeExternal = false),
+        )
+
+        // API 33: READ_MEDIA_VIDEO + READ_MEDIA_IMAGES
+        assertEquals(
+            MediaAccessStatus.Granted,
+            SavePolicy.evaluateMediaAccess(33, readMediaVideo = true, readMediaImages = true, visualUserSelected = false, readExternal = false, writeExternal = false),
+        )
+        assertEquals(
+            MediaAccessStatus.Denied,
+            SavePolicy.evaluateMediaAccess(33, readMediaVideo = true, readMediaImages = false, visualUserSelected = false, readExternal = false, writeExternal = false),
+        )
+
+        // API 29-32: READ_EXTERNAL_STORAGE
+        assertEquals(
+            MediaAccessStatus.Granted,
+            SavePolicy.evaluateMediaAccess(30, readMediaVideo = false, readMediaImages = false, visualUserSelected = false, readExternal = true, writeExternal = false),
+        )
+        assertEquals(
+            MediaAccessStatus.Denied,
+            SavePolicy.evaluateMediaAccess(30, readMediaVideo = false, readMediaImages = false, visualUserSelected = false, readExternal = false, writeExternal = false),
+        )
+
+        // API 26-28: READ_EXTERNAL_STORAGE + WRITE_EXTERNAL_STORAGE
+        assertEquals(
+            MediaAccessStatus.Granted,
+            SavePolicy.evaluateMediaAccess(28, readMediaVideo = false, readMediaImages = false, visualUserSelected = false, readExternal = true, writeExternal = true),
+        )
+        assertEquals(
+            MediaAccessStatus.Denied,
+            SavePolicy.evaluateMediaAccess(28, readMediaVideo = false, readMediaImages = false, visualUserSelected = false, readExternal = true, writeExternal = false),
+        )
     }
 
-    @Test fun invalidSafTreeFallsBackToDefaultFolderAndReportsReason() {
-        val api33Fallback = SavePolicy.evaluate(sdkInt = 33, savedTreeUri = "content://tree/lost", treeWritable = false, legacyWriteGranted = false)
-        val plan33 = (api33Fallback as StorageReadiness.Ready).plan
-        assertEquals(SaveTarget.MediaStoreDownloads, plan33.target)
-        assertEquals(FallbackReason.UnwritableTree, plan33.fallbackReason)
-        assertNull(plan33.treeUri)
-
-        val api28Fallback = SavePolicy.evaluate(sdkInt = 28, savedTreeUri = "content://tree/lost", treeWritable = false, legacyWriteGranted = true)
-        val plan28 = (api28Fallback as StorageReadiness.Ready).plan
-        assertEquals(SaveTarget.LegacyDownloads, plan28.target)
-        assertEquals(FallbackReason.UnwritableTree, plan28.fallbackReason)
-
-        val api28NoPerm = SavePolicy.evaluate(sdkInt = 28, savedTreeUri = "content://tree/lost", treeWritable = false, legacyWriteGranted = false)
-        assertEquals(StorageReadiness.NeedsFix(StorageFixReason.RequestLegacyPermission), api28NoPerm)
+    @Test fun requiredPermissionsForApiDoesNotIncludeAllFilesAccess() {
+        for (sdk in listOf(26, 28, 29, 32, 33, 34, 35, 37)) {
+            val perms = SavePolicy.requiredPermissionsForApi(sdk)
+            assertFalse(perms.contains("android.permission.MANAGE_EXTERNAL_STORAGE"))
+            assertTrue(perms.isNotEmpty())
+        }
     }
 
     @Test fun uniqueFileNameAvoidsDuplicatesCaseInsensitively() {

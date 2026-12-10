@@ -14,6 +14,8 @@
     <string name="colab_account_active">Active</string>
     <string name="colab_open_as_account">Open Colab</string>
     <string name="colab_sign_in_account">Sign in</string>
+    <string name="colab_signin_done">Done</string>
+    <string name="colab_signin_saved_notice">Signed in and saved \"%1$s\".</string>
     <string name="colab_rename">Rename</string>
     <string name="colab_remove">Remove</string>
     <string name="colab_remove_all">Remove all accounts</string>
@@ -35,7 +37,10 @@
     <string name="colab_disconnected_banner">Colab runtime disconnected. Open Colab to reconnect or restart the cell.</string>
     <string name="colab_disconnected_notif_title">Colab runtime disconnected</string>
     <string name="colab_disconnected_notif_title_acct">Colab disconnected (%1$s)</string>
-    <string name="colab_blocked_host">Blocked external navigation to %1$s</string>
+    <string name="colab_blocked_host">Paused navigation to %1$s</string>
+    <string name="colab_unknown_host_prompt">Navigation to %1$s is outside the usual Colab pages.</string>
+    <string name="colab_allow_once">Allow once</string>
+    <string name="colab_open_in_browser">Open in your browser</string>
     <string name="colab_no_browser">No system browser available to open external link</string>
     <string name="colab_multiprofile_old_webview">Your Android System WebView does not support simultaneous isolated profiles. Update Android System WebView to keep multiple accounts signed in at once.</string>
     <string name="colab_bg_limits_title">Background keep-alive &amp; phone limits</string>

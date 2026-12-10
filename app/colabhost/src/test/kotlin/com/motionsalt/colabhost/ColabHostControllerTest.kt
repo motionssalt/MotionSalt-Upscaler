@@ -145,4 +145,40 @@ class ColabHostControllerTest {
         assertEquals(View.GONE, wv.lastEffectiveWindowVisibility)
         wv.destroy()
     }
+
+    @Test
+    fun signInFlowAllowsCountryRedirectsAndFiresCompletionOnce() {
+        val ctx = ApplicationProvider.getApplicationContext<Context>()
+        val backend = RecordingProfileBackend()
+        val engine = ColabProfileEngine(backend)
+        val store = ColabAccountStore(ctx.getSharedPreferences("test_signin_accounts", Context.MODE_PRIVATE), engine)
+        val acc = store.createDraft("Poland Account")
+        val completedUrls = mutableListOf<String>()
+        val choices = mutableListOf<PendingNavChoice>()
+        val controller = ColabHostController(
+            ctx,
+            profileEngine = engine,
+            callbacks = ColabHostController.Callbacks(
+                onExternalChoiceRequested = { choices += it },
+                onSignInCompleted = { completedUrls += it },
+            ),
+        )
+        controller.openSignIn(acc)
+        // Exact failing host from Victor's report + home address prompt
+        assertFalse(controller.evaluateNavigationForTest("https://accounts.google.pl/v3/signin/identifier", isMainFrame = true, hasUserGesture = false))
+        assertFalse(controller.evaluateNavigationForTest("https://gds.google.pl/web/homeaddress", isMainFrame = true, hasUserGesture = true))
+        controller.processUrlChangeForTest("https://gds.google.pl/web/homeaddress")
+        assertTrue(completedUrls.isEmpty())
+
+        // Landing on Google Account page fires completion once
+        controller.processUrlChangeForTest("https://myaccount.google.pl/?pli=1")
+        assertEquals(listOf("https://myaccount.google.pl/?pli=1"), completedUrls)
+
+        // Unknown main-frame host offers choice instead of silent dead end
+        assertTrue(controller.evaluateNavigationForTest("https://unknown-idp.example.net/auth", isMainFrame = true, hasUserGesture = false))
+        assertEquals("unknown-idp.example.net", choices.last().host)
+        controller.allowHostOnceAndLoad("unknown-idp.example.net", "https://unknown-idp.example.net/auth")
+        assertFalse(controller.evaluateNavigationForTest("https://unknown-idp.example.net/auth", isMainFrame = true, hasUserGesture = false))
+        controller.stopSession()
+    }
 }
