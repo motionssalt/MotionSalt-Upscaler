@@ -172,6 +172,9 @@ def run(binary=None, *, content_dir="/content", log_dir="/content/logs", display
                                   "exit_code": current["tunnel"].exit_code()}
             box.cf_lines = lambda: (current["sup"].last_exit_lines if current["sup"] else []) + \
                 current["tunnel"].live_tail()
+            # One-second vitals for the phone: reads counters only (see msu/vitals.py).
+            ctx.vitals.redact = redact
+            ctx.vitals.tunnel = box.tunnel
             # `rv` goes into the code only if the Worker really took the registration.
             registered = bool(base) and rendezvous.put(tunnel.url, box.snapshot())
             code = encode_code(tunnel.url, ctx.token, ctx.session_id, rv=base if registered else None)

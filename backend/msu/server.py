@@ -73,7 +73,7 @@ def create_app(ctx):
         return out
 
     @api.get("/logs")
-    async def logs(after: int = 0, limit: int = 500, wait: float = 0):
+    async def logs(after: int = 0, limit: int = 500, wait: float = 0, vafter: int = -1):
         limit = max(1, min(5000, limit))
         wait = max(0.0, min(25.0, wait))
         # since() can replay from the JSONL file: never run it on the event loop thread.
@@ -82,8 +82,12 @@ def create_app(ctx):
             await ctx.bus.wait_new(after, wait)
             evs = await asyncio.to_thread(ctx.bus.since, after, limit)
         last = evs[-1]["seq"] if evs else after
-        return {"events": evs, "last_seq": ctx.bus.last_seq, "has_more": last < ctx.bus.last_seq,
-                "session_id": ctx.session_id}
+        out = {"events": evs, "last_seq": ctx.bus.last_seq, "has_more": last < ctx.bus.last_seq,
+               "session_id": ctx.session_id}
+        if vafter >= 0:  # optional: the polling fallback can fetch vitals too (old apps never ask)
+            out["vitals"] = ctx.bus.vitals_since(vafter, 30)
+            out["last_vseq"] = ctx.bus.last_vseq
+        return out
 
     app.include_router(api)
 
@@ -107,6 +111,10 @@ def create_app(ctx):
             after = max(0, int(ws.query_params.get("after", "0")))
         except ValueError:
             after = 0
+        try:
+            vlast = int(ws.query_params.get("vafter", ctx.bus.last_vseq - 1))
+        except ValueError:
+            vlast = ctx.bus.last_vseq - 1
         last = after
         try:
             await ws.send_json({"kind": "hello", "last_seq": ctx.bus.last_seq,
@@ -117,6 +125,12 @@ def create_app(ctx):
                     for e in evs:
                         await ws.send_json(e)
                     last = evs[-1]["seq"]
+                    continue
+                vit = ctx.bus.vitals_since(vlast, 30)  # in memory, bounded, no lock held across I/O
+                if vit:
+                    for v in vit:
+                        await ws.send_json(v)
+                    vlast = vit[-1]["vseq"]
                     continue
                 if not await ctx.bus.wait_new(last, 15):
                     await ws.send_json({"kind": "ping", "ts": time.time()})
