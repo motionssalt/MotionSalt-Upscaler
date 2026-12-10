@@ -1,0 +1,336 @@
+To honour the JVM settings for this build a single-use Daemon process will be forked. For more on this, please refer to https://docs.gradle.org/9.7.1/userguide/gradle_daemon.html#sec:disabling_the_daemon in the Gradle documentation.
+Daemon will be stopped at the end of the build 
+> Task :core:checkKotlinGradlePluginConfigurationErrors SKIPPED
+> Task :core:processResources NO-SOURCE
+> Task :app:preBuild UP-TO-DATE
+> Task :app:preDebugBuild UP-TO-DATE
+> Task :app:generateDebugBuildConfig
+> Task :app:generateDebugResources
+> Task :app:packageDebugResources
+> Task :colabhost:preBuild UP-TO-DATE
+> Task :colabhost:preDebugBuild UP-TO-DATE
+> Task :colabhost:processDebugNavigationResources
+> Task :app:processDebugNavigationResources
+> Task :colabhost:generateDebugResources
+> Task :colabhost:packageDebugResources
+> Task :colabhost:javaPreCompileDebug
+> Task :app:javaPreCompileDebug
+> Task :colabhost:parseDebugLocalResources
+> Task :colabhost:writeDebugAarMetadata
+> Task :app:parseDebugLocalResources
+> Task :colabhost:generateDebugRFile
+> Task :app:mapDebugSourceSetPaths
+> Task :app:checkDebugAarMetadata
+> Task :app:compileDebugNavigationResources
+> Task :app:generateDebugRFile
+> Task :app:createDebugCompatibleScreenManifests
+> Task :app:extractDeepLinksDebug
+> Task :colabhost:extractDeepLinksDebug
+> Task :colabhost:mapDebugSourceSetPaths
+> Task :colabhost:compileDebugLibraryResources
+> Task :app:preDebugAndroidTestBuild SKIPPED
+> Task :colabhost:processDebugManifest
+> Task :app:generateDebugAndroidTestResources
+> Task :app:mergeDebugResources
+> Task :app:processDebugMainManifest
+> Task :app:processDebugManifest
+> Task :app:mergeDebugAndroidTestManifest
+> Task :app:processDebugAndroidTestManifest
+> Task :app:generateDebugAndroidTestBuildConfig
+> Task :app:packageDebugAndroidTestResources
+> Task :app:processDebugAndroidTestNavigationResources
+> Task :app:processDebugManifestForPackage
+> Task :app:javaPreCompileDebugAndroidTest
+> Task :app:parseDebugAndroidTestLocalResources
+> Task :app:generateDebugAssets UP-TO-DATE
+> Task :colabhost:generateDebugAssets UP-TO-DATE
+> Task :app:generateDebugAndroidTestRFile
+> Task :colabhost:mergeDebugAssets
+> Task :app:mergeDebugAssets
+> Task :app:compressDebugAssets
+> Task :app:processDebugResources
+> Task :app:generateDebugGlobalSynthetics
+> Task :app:desugarDebugFileDependencies
+> Task :app:mergeDebugJniLibFolders
+> Task :colabhost:mergeDebugJniLibFolders
+> Task :colabhost:mergeDebugNativeLibs NO-SOURCE
+> Task :app:checkDebugDuplicateClasses
+> Task :colabhost:copyDebugJniLibsProjectOnly
+> Task :app:validateSigningDebug
+> Task :core:compileKotlin
+> Task :app:mergeExtDexDebug
+> Task :core:compileJava NO-SOURCE
+> Task :core:classes UP-TO-DATE
+> Task :core:jar
+> Task :app:writeDebugAppMetadata
+> Task :app:mergeDebugNativeLibs
+> Task :app:writeDebugSigningConfigVersions
+> Task :app:generateDebugAndroidTestAssets UP-TO-DATE
+
+> Task :app:stripDebugDebugSymbols
+Unable to strip the following libraries, packaging them as they are: libandroidx.graphics.path.so. Run with --info option to learn more.
+
+> Task :app:mergeDebugAndroidTestAssets
+> Task :app:compressDebugAndroidTestAssets
+> Task :app:generateDebugAndroidTestGlobalSynthetics
+> Task :app:checkDebugAndroidTestDuplicateClasses
+> Task :app:desugarDebugAndroidTestFileDependencies
+> Task :app:checkDebugAndroidTestAarMetadata
+> Task :app:mapDebugAndroidTestSourceSetPaths
+> Task :app:compileDebugAndroidTestNavigationResources
+> Task :app:mergeExtDexDebugAndroidTest
+> Task :app:mergeDebugAndroidTestJniLibFolders
+> Task :app:mergeDebugAndroidTestNativeLibs NO-SOURCE
+> Task :app:stripDebugAndroidTestDebugSymbols NO-SOURCE
+> Task :app:validateSigningDebugAndroidTest
+> Task :app:writeDebugAndroidTestSigningConfigVersions
+> Task :app:mergeDebugAndroidTestResources
+> Task :colabhost:compileDebugKotlin
+> Task :colabhost:compileDebugJavaWithJavac NO-SOURCE
+> Task :colabhost:processDebugJavaRes
+> Task :app:processDebugAndroidTestResources
+> Task :colabhost:bundleLibCompileToJarDebug
+> Task :colabhost:bundleLibRuntimeToDirDebug
+> Task :app:mergeLibDexDebugAndroidTest
+> Task :app:mergeLibDexDebug
+> Task :app:compileDebugKotlin
+w: file:///home/runner/work/MotionSalt-Upscaler/MotionSalt-Upscaler/app/app/src/main/kotlin/com/motionsalt/upscaler/ui/NewJobScreen.kt:148:82 Unnecessary non-null assertion (!!) on a non-null receiver of type 'Capabilities'.
+w: file:///home/runner/work/MotionSalt-Upscaler/MotionSalt-Upscaler/app/app/src/main/kotlin/com/motionsalt/upscaler/ui/NewJobScreen.kt:658:17 'fun Slider(value: Float, onValueChange: (Float) -> Unit, modifier: Modifier = ..., enabled: Boolean = ..., valueRange: ClosedFloatingPointRange<Float> = ..., steps: Int = ..., onValueChangeFinished: (() -> Unit)? = ..., colors: SliderColors = ..., interactionSource: MutableInteractionSource = ...): Unit' is deprecated. Use the Slider overload that accepts SliderState, onValueChange, and onValueChangeFinished instead.
+w: file:///home/runner/work/MotionSalt-Upscaler/MotionSalt-Upscaler/app/app/src/main/kotlin/com/motionsalt/upscaler/ui/SessionScreens.kt:45:33 'val LocalClipboardManager: ProvidableCompositionLocal<ClipboardManager>' is deprecated. Use LocalClipboard instead which supports suspend functions.
+
+> Task :app:compileDebugJavaWithJavac
+> Task :app:processDebugJavaRes
+> Task :app:bundleDebugClassesToCompileJar
+> Task :app:mergeDebugJavaResource
+
+> Task :app:compileDebugAndroidTestKotlin
+w: file:///home/runner/work/MotionSalt-Upscaler/MotionSalt-Upscaler/app/app/src/androidTest/kotlin/com/motionsalt/upscaler/ColabAutoConnectAndroidTest.kt:77:44 Unnecessary non-null assertion (!!) on a non-null receiver of type 'ColabAccount'.
+w: file:///home/runner/work/MotionSalt-Upscaler/MotionSalt-Upscaler/app/app/src/androidTest/kotlin/com/motionsalt/upscaler/ColabKeepAliveBackgroundAndroidTest.kt:81:44 Unnecessary non-null assertion (!!) on a non-null receiver of type 'ColabAccount'.
+
+> Task :app:dexBuilderDebug
+> Task :app:compileDebugAndroidTestJavaWithJavac
+> Task :app:processDebugAndroidTestJavaRes
+> Task :app:mergeDebugAndroidTestJavaResource
+> Task :app:mergeProjectDexDebug
+> Task :app:dexBuilderDebugAndroidTest
+> Task :app:mergeProjectDexDebugAndroidTest
+> Task :app:packageDebugAndroidTest
+> Task :app:createDebugAndroidTestApkListingFileRedirect
+> Task :app:packageDebug
+> Task :app:createDebugApkListingFileRedirect
+
+> Task :app:connectedDebugAndroidTest
+Running tests on devices: test(AVD) - 9
+gradle/actions: Writing build results to /home/runner/work/_temp/.gradle-actions/build-results/__reactivecircus_android-emulator-runner-1796943637929.json
+
+[Incubating] Problems report is available at: file:///home/runner/work/MotionSalt-Upscaler/MotionSalt-Upscaler/app/build/reports/problems/problems-report.html
+
+BUILD SUCCESSFUL in 3m 53s
+92 actionable tasks: 92 executed
+Consider enabling configuration cache to speed up this build: https://docs.gradle.org/9.7.1/userguide/configuration_cache_enabling.html
+
+=== ANDROID TEST XML ===
+
+=== LOGCAT ===
+12-10 23:00:31.275  2033  2060 E ActivityManager: 	at android.os.Binder.execTransact(Binder.java:731)
+12-10 23:00:31.281  2033  2066 W ActivityManager: Slow operation: 294ms so far, now at startProcess: asking zygote to start proc
+12-10 23:00:31.381  2033  2066 W ActivityManager: Slow operation: 393ms so far, now at startProcess: returned from zygote!
+12-10 23:00:31.458  2033  2078 W ActivityManager: Scheduling restart of crashed service com.google.android.inputmethod.latin/com.android.inputmethod.latin.LatinIME in 1000ms
+12-10 23:00:31.604  2033  2066 W ActivityManager: Slow operation: 616ms so far, now at startProcess: done updating battery stats
+12-10 23:00:31.604  2033  2066 W ActivityManager: Slow operation: 616ms so far, now at startProcess: building log message
+12-10 23:00:31.604  2033  2066 W ActivityManager: Slow operation: 617ms so far, now at startProcess: starting to update pids map
+12-10 23:00:31.604  2033  2066 W ActivityManager: Slow operation: 617ms so far, now at startProcess: done updating pids map
+12-10 23:00:31.604  2033  2066 W ActivityManager: Slow operation: 520ms so far, now at startProcess: asking zygote to start proc
+12-10 23:00:31.620  2033  2066 W ActivityManager: Slow operation: 536ms so far, now at startProcess: returned from zygote!
+12-10 23:00:31.676  2033  2066 W ActivityManager: Slow operation: 591ms so far, now at startProcess: done updating battery stats
+12-10 23:00:31.676  2033  2066 W ActivityManager: Slow operation: 591ms so far, now at startProcess: building log message
+12-10 23:00:31.676  2033  2066 W ActivityManager: Slow operation: 592ms so far, now at startProcess: starting to update pids map
+12-10 23:00:31.676  2033  2066 W ActivityManager: Slow operation: 592ms so far, now at startProcess: done updating pids map
+12-10 23:00:31.676  2033  2066 W ActivityManager: Slow operation: 394ms so far, now at startProcess: asking zygote to start proc
+12-10 23:00:31.752  2033  2066 W ActivityManager: Slow operation: 469ms so far, now at startProcess: returned from zygote!
+12-10 23:00:31.779  2033  2066 W ActivityManager: Slow operation: 494ms so far, now at startProcess: done updating battery stats
+12-10 23:00:31.779  2033  2066 W ActivityManager: Slow operation: 496ms so far, now at startProcess: building log message
+12-10 23:00:31.779  2033  2066 W ActivityManager: Slow operation: 497ms so far, now at startProcess: starting to update pids map
+12-10 23:00:31.779  2033  2066 W ActivityManager: Slow operation: 497ms so far, now at startProcess: done updating pids map
+12-10 23:00:31.958  2033  2066 W ActivityManager: Slow operation: 98ms so far, now at startProcess: returned from zygote!
+12-10 23:00:31.973  2033  2066 W ActivityManager: Slow operation: 114ms so far, now at startProcess: done updating battery stats
+12-10 23:00:31.973  2033  2066 W ActivityManager: Slow operation: 114ms so far, now at startProcess: building log message
+12-10 23:00:31.973  2033  2066 W ActivityManager: Slow operation: 114ms so far, now at startProcess: starting to update pids map
+12-10 23:00:31.974  2033  2066 W ActivityManager: Slow operation: 114ms so far, now at startProcess: done updating pids map
+12-10 23:00:32.150  2033  2066 W ActivityManager: Slow operation: 84ms so far, now at startProcess: returned from zygote!
+12-10 23:00:32.151  2033  2066 W ActivityManager: Slow operation: 84ms so far, now at startProcess: done updating battery stats
+12-10 23:00:32.151  2033  2066 W ActivityManager: Slow operation: 84ms so far, now at startProcess: building log message
+12-10 23:00:32.151  2033  2066 W ActivityManager: Slow operation: 84ms so far, now at startProcess: starting to update pids map
+12-10 23:00:32.151  2033  2066 W ActivityManager: Slow operation: 84ms so far, now at startProcess: done updating pids map
+12-10 23:00:32.151  2033  2066 W ActivityManager: Slow operation: 75ms so far, now at startProcess: asking zygote to start proc
+12-10 23:00:32.283  2033  2066 W ActivityManager: Slow operation: 208ms so far, now at startProcess: returned from zygote!
+12-10 23:00:32.284  2033  2066 W ActivityManager: Slow operation: 208ms so far, now at startProcess: done updating battery stats
+12-10 23:00:32.284  2033  2066 W ActivityManager: Slow operation: 209ms so far, now at startProcess: building log message
+12-10 23:00:32.284  2033  2066 W ActivityManager: Slow operation: 209ms so far, now at startProcess: starting to update pids map
+12-10 23:00:32.284  2033  2066 W ActivityManager: Slow operation: 209ms so far, now at startProcess: done updating pids map
+12-10 23:00:32.411  2033  2743 W ActivityManager: Unable to start service Intent { act=com.google.android.apps.miphone.aiai.matchmaker.api.IScreenMatchmaker cmp=com.google.android.as/com.google.android.apps.miphone.aiai.matchmaker.MatchmakerService2 } U=0: not found
+12-10 23:00:32.932  2033  2466 W ActivityManager: Finishing task with all activities already finished
+12-10 23:00:32.932  2033  2466 W ActivityManager: Duplicate finish request for ActivityRecord{ddf1ae2 u0 com.google.android.sdksetup/.DefaultActivity t4 f}
+12-10 23:00:33.089  2033  2066 W ActivityManager: Slow operation: 224ms so far, now at startProcess: asking zygote to start proc
+12-10 23:00:33.230  2033  2066 W ActivityManager: Slow operation: 364ms so far, now at startProcess: returned from zygote!
+12-10 23:00:33.230  2033  2066 W ActivityManager: Slow operation: 364ms so far, now at startProcess: done updating battery stats
+12-10 23:00:33.230  2033  2066 W ActivityManager: Slow operation: 364ms so far, now at startProcess: building log message
+12-10 23:00:33.230  2033  2066 W ActivityManager: Slow operation: 364ms so far, now at startProcess: starting to update pids map
+12-10 23:00:33.230  2033  2066 W ActivityManager: Slow operation: 364ms so far, now at startProcess: done updating pids map
+12-10 23:00:35.415  2033  2066 W ActivityManager: Slow operation: 167ms so far, now at startProcess: returned from zygote!
+12-10 23:00:35.515  2033  3080 W ActivityManager: Slow operation: 102ms so far, now at getContentProviderImpl: incProviderCountLocked
+12-10 23:00:35.515  2033  3080 W ActivityManager: Slow operation: 102ms so far, now at getContentProviderImpl: before updateLruProcess
+12-10 23:00:35.515  2033  3080 W ActivityManager: Slow operation: 102ms so far, now at getContentProviderImpl: after updateLruProcess
+12-10 23:00:35.515  2033  3080 W ActivityManager: Slow operation: 102ms so far, now at getContentProviderImpl: before updateOomAdj
+12-10 23:00:35.515  2033  3080 W ActivityManager: Slow operation: 103ms so far, now at getContentProviderImpl: after updateOomAdj
+12-10 23:00:35.515  2033  3080 W ActivityManager: Slow operation: 103ms so far, now at getContentProviderImpl: done!
+12-10 23:00:35.556  2033  2066 W ActivityManager: Slow operation: 308ms so far, now at startProcess: done updating battery stats
+12-10 23:00:35.556  2033  2066 W ActivityManager: Slow operation: 309ms so far, now at startProcess: building log message
+12-10 23:00:35.556  2033  2066 W ActivityManager: Slow operation: 309ms so far, now at startProcess: starting to update pids map
+12-10 23:00:35.559  2033  2066 W ActivityManager: Slow operation: 309ms so far, now at startProcess: done updating pids map
+12-10 23:00:41.970  2033  2241 W ActivityManager: Background start not allowed: service Intent { act=com.google.firebase.INSTANCE_ID_EVENT pkg=com.google.android.gm cmp=com.google.android.gm/com.google.firebase.iid.FirebaseInstanceIdService (has extras) } to com.google.android.gm/com.google.firebase.iid.FirebaseInstanceIdService from pid=3301 uid=10083 pkg=com.google.android.gm startFg?=false
+12-10 23:00:44.016  2033  2066 W ActivityManager: Slow operation: 196ms so far, now at startProcess: returned from zygote!
+12-10 23:00:44.016  2033  2066 W ActivityManager: Slow operation: 197ms so far, now at startProcess: done updating battery stats
+12-10 23:00:44.017  2033  2066 W ActivityManager: Slow operation: 197ms so far, now at startProcess: building log message
+12-10 23:00:44.017  2033  2066 W ActivityManager: Slow operation: 197ms so far, now at startProcess: starting to update pids map
+12-10 23:00:44.017  2033  2066 W ActivityManager: Slow operation: 197ms so far, now at startProcess: done updating pids map
+12-10 23:00:44.705  2033  2066 W ActivityManager: Slow operation: 112ms so far, now at startProcess: returned from zygote!
+12-10 23:00:44.732  2033  2743 W ActivityManager: Slow operation: 90ms so far, now at attachApplicationLocked: after sendPendingBroadcastsLocked
+12-10 23:00:44.745  2033  2066 W ActivityManager: Slow operation: 153ms so far, now at startProcess: done updating battery stats
+12-10 23:00:44.745  2033  2066 W ActivityManager: Slow operation: 153ms so far, now at startProcess: building log message
+12-10 23:00:44.745  2033  2066 W ActivityManager: Slow operation: 153ms so far, now at startProcess: starting to update pids map
+12-10 23:00:44.746  2033  2066 W ActivityManager: Slow operation: 153ms so far, now at startProcess: done updating pids map
+12-10 23:00:45.346  2033  2066 W ActivityManager: Slow operation: 58ms so far, now at startProcess: done updating battery stats
+12-10 23:00:45.346  2033  2066 W ActivityManager: Slow operation: 58ms so far, now at startProcess: building log message
+12-10 23:00:45.347  2033  2066 W ActivityManager: Slow operation: 58ms so far, now at startProcess: starting to update pids map
+12-10 23:00:45.347  2033  2066 W ActivityManager: Slow operation: 58ms so far, now at startProcess: done updating pids map
+12-10 23:00:45.475  2033  2066 W ActivityManager: Slow operation: 155ms so far, now at startProcess: returned from zygote!
+12-10 23:00:45.582  2033  3080 W ActivityManager: Slow operation: 63ms so far, now at attachApplicationLocked: after mServices.attachApplicationLocked
+12-10 23:00:45.583  2033  2066 W ActivityManager: Slow operation: 263ms so far, now at startProcess: done updating battery stats
+12-10 23:00:45.583  2033  2066 W ActivityManager: Slow operation: 263ms so far, now at startProcess: building log message
+12-10 23:00:45.583  2033  2066 W ActivityManager: Slow operation: 264ms so far, now at startProcess: starting to update pids map
+12-10 23:00:45.583  2033  2066 W ActivityManager: Slow operation: 264ms so far, now at startProcess: done updating pids map
+12-10 23:00:45.886  2033  2066 W ActivityManager: Slow operation: 55ms so far, now at startProcess: done updating battery stats
+12-10 23:00:45.886  2033  2066 W ActivityManager: Slow operation: 55ms so far, now at startProcess: building log message
+12-10 23:00:45.886  2033  2066 W ActivityManager: Slow operation: 55ms so far, now at startProcess: starting to update pids map
+12-10 23:00:45.887  2033  2066 W ActivityManager: Slow operation: 55ms so far, now at startProcess: done updating pids map
+12-10 23:00:46.076  2033  2752 W ActivityManager: Slow operation: 84ms so far, now at attachApplicationLocked: after sendPendingBroadcastsLocked
+12-10 23:00:46.490  2033  3061 W ActivityManager: Unable to start service Intent { cmp=com.google.android.gm/com.android.email.service.AttachmentService } U=0: not found
+12-10 23:00:47.727  2033  2746 W ActivityManager: Background start not allowed: service Intent { cmp=com.google.android.apps.messaging/.shared.datamodel.action.ActionExecutorImpl$EmptyService } to com.google.android.apps.messaging/.shared.datamodel.action.ActionExecutorImpl$EmptyService from pid=3531 uid=10079 pkg=com.google.android.apps.messaging startFg?=false
+12-10 23:00:47.972  2033  2466 W ActivityManager: Background start not allowed: service Intent { act=com.google.firebase.INSTANCE_ID_EVENT pkg=com.google.android.apps.messaging cmp=com.google.android.apps.messaging/com.google.firebase.iid.FirebaseInstanceIdService (has extras) } to com.google.android.apps.messaging/com.google.firebase.iid.FirebaseInstanceIdService from pid=3531 uid=10079 pkg=com.google.android.apps.messaging startFg?=false
+12-10 23:00:49.271  2033  3567 W ActivityManager: Background start not allowed: service Intent { cmp=com.google.android.apps.messaging/.shared.datamodel.action.ActionExecutorImpl$EmptyService } to com.google.android.apps.messaging/.shared.datamodel.action.ActionExecutorImpl$EmptyService from pid=3531 uid=10079 pkg=com.google.android.apps.messaging startFg?=false
+12-10 23:00:52.578  2033  2783 W ActivityManager: Background start not allowed: service Intent { cmp=com.google.android.apps.messaging/.shared.datamodel.action.ActionExecutorImpl$EmptyService } to com.google.android.apps.messaging/.shared.datamodel.action.ActionExecutorImpl$EmptyService from pid=3531 uid=10079 pkg=com.google.android.apps.messaging startFg?=false
+12-10 23:00:53.284  2033  2442 W ActivityManager: Unable to start service Intent { act=com.google.android.gms.auth.key.retrieval.service.START pkg=com.google.android.gms } U=0: not found
+12-10 23:00:53.285  2033  2442 W ActivityManager: Unbind failed: could not find connection for android.os.BinderProxy@4642670
+12-10 23:00:53.579  2033  3080 W ActivityManager: Background start not allowed: service Intent { cmp=com.google.android.apps.messaging/.shared.datamodel.action.ActionExecutorImpl$EmptyService } to com.google.android.apps.messaging/.shared.datamodel.action.ActionExecutorImpl$EmptyService from pid=3531 uid=10079 pkg=com.google.android.apps.messaging startFg?=false
+12-10 23:00:53.583  2033  2746 W ActivityManager: Background start not allowed: service Intent { cmp=com.google.android.apps.messaging/.shared.datamodel.action.ActionExecutorImpl$EmptyService } to com.google.android.apps.messaging/.shared.datamodel.action.ActionExecutorImpl$EmptyService from pid=3531 uid=10079 pkg=com.google.android.apps.messaging startFg?=false
+12-10 23:00:55.765  2033  3082 W ActivityManager: Background start not allowed: service Intent { cmp=com.google.android.apps.messaging/.shared.datamodel.action.ActionExecutorImpl$EmptyService } to com.google.android.apps.messaging/.shared.datamodel.action.ActionExecutorImpl$EmptyService from pid=3531 uid=10079 pkg=com.google.android.apps.messaging startFg?=false
+12-10 23:00:57.789  2033  3567 W ActivityManager: Background start not allowed: service Intent { cmp=com.google.android.apps.messaging/.shared.datamodel.action.ActionExecutorImpl$EmptyService } to com.google.android.apps.messaging/.shared.datamodel.action.ActionExecutorImpl$EmptyService from pid=3531 uid=10079 pkg=com.google.android.apps.messaging startFg?=false
+12-10 23:00:58.685  2033  2783 W ActivityManager: Unable to start service Intent { act=com.google.android.gms.nearby.discovery:ACTION_INIT_MESSAGES_PATH cmp=com.google.android.gms/.nearby.discovery.service.DiscoveryService } U=0: not found
+12-10 23:00:58.790  2033  3882 W ActivityManager: Background start not allowed: service Intent { cmp=com.google.android.apps.messaging/.shared.datamodel.action.ActionExecutorImpl$EmptyService } to com.google.android.apps.messaging/.shared.datamodel.action.ActionExecutorImpl$EmptyService from pid=3531 uid=10079 pkg=com.google.android.apps.messaging startFg?=false
+12-10 23:01:00.447  2033  2066 W ActivityManager: Slow operation: 62ms so far, now at startProcess: returned from zygote!
+12-10 23:01:00.450  2033  2066 W ActivityManager: Slow operation: 64ms so far, now at startProcess: done updating battery stats
+12-10 23:01:00.450  2033  2066 W ActivityManager: Slow operation: 64ms so far, now at startProcess: building log message
+12-10 23:01:00.453  2033  2066 W ActivityManager: Slow operation: 64ms so far, now at startProcess: starting to update pids map
+12-10 23:01:00.453  2033  2066 W ActivityManager: Slow operation: 67ms so far, now at startProcess: done updating pids map
+12-10 23:01:03.007  2033  2059 W ActivityManager: Background start not allowed: service Intent { cmp=com.google.android.apps.messaging/.shared.datamodel.action.ActionExecutorImpl$EmptyService } to com.google.android.apps.messaging/.shared.datamodel.action.ActionExecutorImpl$EmptyService from pid=3531 uid=10079 pkg=com.google.android.apps.messaging startFg?=false
+12-10 23:01:03.209  2033  2744 W ActivityManager: Background start not allowed: service Intent { cmp=com.google.android.apps.messaging/.shared.datamodel.action.ActionExecutorImpl$EmptyService } to com.google.android.apps.messaging/.shared.datamodel.action.ActionExecutorImpl$EmptyService from pid=3531 uid=10079 pkg=com.google.android.apps.messaging startFg?=false
+12-10 23:01:07.479  2033  4139 W ActivityManager: Slow operation: 83ms so far, now at getContentProviderImpl: before updateOomAdj
+12-10 23:01:07.480  2033  4139 W ActivityManager: Slow operation: 83ms so far, now at getContentProviderImpl: after updateOomAdj
+12-10 23:01:07.480  2033  4139 W ActivityManager: Slow operation: 83ms so far, now at getContentProviderImpl: done!
+12-10 23:01:16.044  2033  4172 W ActivityManager: Unable to start service Intent { act=com.android.vending.setup.IPlaySetupServiceV2.BIND pkg=com.android.vending } U=0: not found
+12-10 23:01:16.144  2033  4235 W ActivityManager: Unable to start service Intent { act=com.android.vending.setup.IPlaySetupServiceV2.BIND pkg=com.android.vending } U=0: not found
+12-10 23:01:16.149  2033  2060 W ActivityManager: Unable to start service Intent { act=com.android.vending.setup.IPlaySetupServiceV2.BIND pkg=com.android.vending } U=0: not found
+12-10 23:01:16.152  2033  2466 W ActivityManager: Unable to start service Intent { act=com.android.vending.setup.IPlaySetupServiceV2.BIND pkg=com.android.vending } U=0: not found
+12-10 23:01:18.123  2033  2746 W ActivityManager: Slow operation: 102ms so far, now at getContentProviderImpl: incProviderCountLocked
+12-10 23:01:18.123  2033  2746 W ActivityManager: Slow operation: 102ms so far, now at getContentProviderImpl: before updateLruProcess
+12-10 23:01:18.123  2033  2746 W ActivityManager: Slow operation: 102ms so far, now at getContentProviderImpl: after updateLruProcess
+12-10 23:01:18.124  2033  2746 W ActivityManager: Slow operation: 102ms so far, now at getContentProviderImpl: before updateOomAdj
+12-10 23:01:18.125  2033  2746 W ActivityManager: Slow operation: 103ms so far, now at getContentProviderImpl: after updateOomAdj
+12-10 23:01:18.125  2033  2746 W ActivityManager: Slow operation: 103ms so far, now at getContentProviderImpl: done!
+12-10 23:01:20.276  2033  2442 W ActivityManager: Background start not allowed: service Intent { cmp=com.google.android.apps.messaging/.shared.datamodel.action.ActionExecutorImpl$EmptyService } to com.google.android.apps.messaging/.shared.datamodel.action.ActionExecutorImpl$EmptyService from pid=3531 uid=10079 pkg=com.google.android.apps.messaging startFg?=false
+12-10 23:01:29.242  2033  2782 W ActivityManager: Slow operation: 72ms so far, now at getContentProviderImpl: incProviderCountLocked
+12-10 23:01:29.245  2033  2782 W ActivityManager: Slow operation: 72ms so far, now at getContentProviderImpl: before updateLruProcess
+12-10 23:01:29.245  2033  2782 W ActivityManager: Slow operation: 74ms so far, now at getContentProviderImpl: after updateLruProcess
+12-10 23:01:29.245  2033  2782 W ActivityManager: Slow operation: 74ms so far, now at getContentProviderImpl: before updateOomAdj
+12-10 23:01:29.248  2033  2782 W ActivityManager: Slow operation: 78ms so far, now at getContentProviderImpl: after updateOomAdj
+12-10 23:01:29.248  2033  2782 W ActivityManager: Slow operation: 78ms so far, now at getContentProviderImpl: done!
+12-10 23:01:40.267  2033  4320 W ActivityManager: Background start not allowed: service Intent { cmp=com.google.android.apps.messaging/.shared.datamodel.action.ActionExecutorImpl$EmptyService } to com.google.android.apps.messaging/.shared.datamodel.action.ActionExecutorImpl$EmptyService from pid=3531 uid=10079 pkg=com.google.android.apps.messaging startFg?=false
+12-10 23:01:43.364  2033  3324 W ActivityManager: stopServiceToken startId 4 is last, but have 2 remaining args
+12-10 23:02:07.373  2033  3061 W ActivityManager: Unable to start service Intent { act=com.google.android.gms.auth.key.retrieval.service.START pkg=com.google.android.gms } U=0: not found
+12-10 23:02:07.436  2033  4139 W ActivityManager: Unbind failed: could not find connection for android.os.BinderProxy@107596b
+12-10 23:02:10.181  2033  4235 W ActivityManager: Slow operation: 61ms so far, now at attachApplicationLocked: after sendPendingBroadcastsLocked
+12-10 23:02:18.654  2033  2066 W ActivityManager: Slow operation: 51ms so far, now at startProcess: returned from zygote!
+12-10 23:02:18.654  2033  2066 W ActivityManager: Slow operation: 51ms so far, now at startProcess: done updating battery stats
+12-10 23:02:18.654  2033  2066 W ActivityManager: Slow operation: 51ms so far, now at startProcess: building log message
+12-10 23:02:18.655  2033  2066 W ActivityManager: Slow operation: 52ms so far, now at startProcess: starting to update pids map
+12-10 23:02:18.655  2033  2066 W ActivityManager: Slow operation: 52ms so far, now at startProcess: done updating pids map
+12-10 23:02:19.157  2033  2066 W ActivityManager: Slow operation: 82ms so far, now at startProcess: returned from zygote!
+12-10 23:02:19.157  2033  2066 W ActivityManager: Slow operation: 82ms so far, now at startProcess: done updating battery stats
+12-10 23:02:19.157  2033  2066 W ActivityManager: Slow operation: 82ms so far, now at startProcess: building log message
+12-10 23:02:19.157  2033  2066 W ActivityManager: Slow operation: 83ms so far, now at startProcess: starting to update pids map
+12-10 23:02:19.157  2033  2066 W ActivityManager: Slow operation: 83ms so far, now at startProcess: done updating pids map
+12-10 23:02:30.432  2033  3882 W ActivityManager: Slow operation: 61ms so far, now at attachApplicationLocked: after sendPendingBroadcastsLocked
+12-10 23:02:32.332  2033  2066 W ActivityManager: Slow operation: 62ms so far, now at startProcess: returned from zygote!
+12-10 23:02:32.333  2033  2066 W ActivityManager: Slow operation: 63ms so far, now at startProcess: done updating battery stats
+12-10 23:02:32.333  2033  2066 W ActivityManager: Slow operation: 63ms so far, now at startProcess: building log message
+12-10 23:02:32.333  2033  2066 W ActivityManager: Slow operation: 63ms so far, now at startProcess: starting to update pids map
+12-10 23:02:32.333  2033  2066 W ActivityManager: Slow operation: 63ms so far, now at startProcess: done updating pids map
+12-10 23:02:33.120  2033  4305 W ActivityManager: Background start not allowed: service Intent { act=com.google.firebase.INSTANCE_ID_EVENT pkg=com.google.android.gm cmp=com.google.android.gm/com.google.firebase.iid.FirebaseInstanceIdService (has extras) } to com.google.android.gm/com.google.firebase.iid.FirebaseInstanceIdService from pid=5077 uid=10083 pkg=com.google.android.gm startFg?=false
+12-10 23:02:34.162  2033  2060 W ActivityManager: Unable to start service Intent { cmp=com.google.android.gm/com.android.email.service.AttachmentService } U=0: not found
+12-10 23:02:35.298  2033  2059 W ActivityManager: Background start not allowed: service Intent { act=com.google.firebase.INSTANCE_ID_EVENT pkg=com.google.android.gm cmp=com.google.android.gm/com.google.firebase.iid.FirebaseInstanceIdService (has extras) } to com.google.android.gm/com.google.firebase.iid.FirebaseInstanceIdService from pid=5123 uid=10083 pkg=com.google.android.gm startFg?=false
+12-10 23:02:35.397  2033  2466 W ActivityManager: Unable to start service Intent { act=com.google.android.gms.auth.key.retrieval.service.START pkg=com.google.android.gms } U=0: not found
+12-10 23:02:35.459  2033  2752 W ActivityManager: Unbind failed: could not find connection for android.os.BinderProxy@7a4cc4e
+12-10 23:02:36.175  2033  2066 W ActivityManager: Slow operation: 141ms so far, now at startProcess: returned from zygote!
+12-10 23:02:36.176  2033  2066 W ActivityManager: Slow operation: 141ms so far, now at startProcess: done updating battery stats
+12-10 23:02:36.176  2033  2066 W ActivityManager: Slow operation: 141ms so far, now at startProcess: building log message
+12-10 23:02:36.176  2033  2066 W ActivityManager: Slow operation: 141ms so far, now at startProcess: starting to update pids map
+12-10 23:02:36.176  2033  2066 W ActivityManager: Slow operation: 141ms so far, now at startProcess: done updating pids map
+12-10 23:02:37.628  2033  3569 W ActivityManager: Unable to start service Intent { cmp=com.google.android.gm/com.android.email.service.AttachmentService } U=0: not found
+12-10 23:02:38.772  2033  2066 W ActivityManager: Slow operation: 67ms so far, now at startProcess: returned from zygote!
+12-10 23:02:38.772  2033  2066 W ActivityManager: Slow operation: 68ms so far, now at startProcess: done updating battery stats
+12-10 23:02:38.772  2033  2066 W ActivityManager: Slow operation: 68ms so far, now at startProcess: building log message
+12-10 23:02:38.772  2033  2066 W ActivityManager: Slow operation: 68ms so far, now at startProcess: starting to update pids map
+12-10 23:02:38.772  2033  2066 W ActivityManager: Slow operation: 68ms so far, now at startProcess: done updating pids map
+12-10 23:02:39.168  2033  2066 W ActivityManager: Slow operation: 63ms so far, now at startProcess: returned from zygote!
+12-10 23:02:39.169  2033  2066 W ActivityManager: Slow operation: 64ms so far, now at startProcess: done updating battery stats
+12-10 23:02:39.169  2033  2066 W ActivityManager: Slow operation: 65ms so far, now at startProcess: building log message
+12-10 23:02:39.169  2033  2066 W ActivityManager: Slow operation: 65ms so far, now at startProcess: starting to update pids map
+12-10 23:02:39.169  2033  2066 W ActivityManager: Slow operation: 65ms so far, now at startProcess: done updating pids map
+12-10 23:02:40.038  2033  4595 W ActivityManager: Unable to start service Intent { act=com.android.vending.contentfilters.IContentFiltersService.BIND pkg=com.android.vending } U=0: not found
+12-10 23:02:40.116  2033  4595 W ActivityManager: Background start not allowed: service Intent { cmp=com.google.android.videos/.service.pinning.TransferService (has extras) } to com.google.android.videos/.service.pinning.TransferService from pid=5302 uid=10070 pkg=com.google.android.videos startFg?=false
+12-10 23:02:40.231  2033  2783 W ActivityManager: Background start not allowed: service Intent { cmp=com.google.android.videos/.service.pinning.TransferService (has extras) } to com.google.android.videos/.service.pinning.TransferService from pid=5302 uid=10070 pkg=com.google.android.videos startFg?=false
+12-10 23:02:40.663  2033  2072 W ActivityManager: setHasOverlayUi called on unknown pid: 2503
+12-10 23:02:44.307  2033  2120 W ActivityManager: Unable to start service Intent { act=com.google.android.gms.drive.ApiService.RESET_AFTER_BOOT flg=0x4 cmp=com.google.android.gms/.drive.api.ApiService (has extras) } U=0: not found
+12-10 23:02:46.332  2033  2746 W ActivityManager: Slow operation: 66ms so far, now at getContentProviderImpl: after updateOomAdj
+12-10 23:02:46.332  2033  2746 W ActivityManager: Slow operation: 66ms so far, now at getContentProviderImpl: done!
+12-10 23:02:50.885  2033  2466 W ActivityManager: Unable to start service Intent { act=com.google.android.gms.nearby.discovery:ACTION_INIT_MESSAGES_PATH cmp=com.google.android.gms/.nearby.discovery.service.DiscoveryService } U=0: not found
+12-10 23:03:42.713  2033  2059 W ActivityManager: Unable to start service Intent { act=com.google.android.gms.auth.key.retrieval.service.START pkg=com.google.android.gms } U=0: not found
+12-10 23:03:42.718  2033  2241 W ActivityManager: Unbind failed: could not find connection for android.os.BinderProxy@fa148b6
+12-10 23:03:53.728  2033  4320 W ActivityManager: Unable to start service Intent { act=com.google.android.gms.auth.key.retrieval.service.START pkg=com.google.android.gms } U=0: not found
+12-10 23:03:53.746  2033  2241 W ActivityManager: Unbind failed: could not find connection for android.os.BinderProxy@321407
+12-10 23:03:54.335  2033  2241 W ActivityManager: Unable to start service Intent { act=com.google.android.gms.auth.key.retrieval.service.START pkg=com.google.android.gms } U=0: not found
+12-10 23:03:54.337  2033  2241 W ActivityManager: Unbind failed: could not find connection for android.os.BinderProxy@8c5c115
+12-10 23:03:55.892  2033  3882 W ActivityManager: Unable to start service Intent { act=com.google.android.gms.auth.key.retrieval.service.START pkg=com.google.android.gms } U=0: not found
+12-10 23:03:56.000  2033  3882 W ActivityManager: Unbind failed: could not find connection for android.os.BinderProxy@bb952d7
+12-10 23:03:59.259  2033  3569 W ActivityManager: Unable to start service Intent { act=com.google.android.gms.auth.key.retrieval.service.START pkg=com.google.android.gms } U=0: not found
+12-10 23:03:59.261  2033  3569 W ActivityManager: Unbind failed: could not find connection for android.os.BinderProxy@ed57c29
+12-10 23:04:02.647  2033  3882 W ActivityManager: Unable to start service Intent { act=com.google.android.gms.auth.key.retrieval.service.START pkg=com.google.android.gms } U=0: not found
+12-10 23:04:02.648  2033  3882 W ActivityManager: Unbind failed: could not find connection for android.os.BinderProxy@f1d63d4
+12-10 23:04:15.281  5888  5888 D AndroidRuntime: >>>>>> START com.android.internal.os.RuntimeInit uid 2000 <<<<<<
+12-10 23:04:15.338  5888  5888 D AndroidRuntime: Calling main entry com.android.commands.content.Content
+12-10 23:04:15.353  5888  5888 D AndroidRuntime: Shutting down VM
+12-10 23:04:18.513  5973  5973 D AndroidRuntime: >>>>>> START com.android.internal.os.RuntimeInit uid 2000 <<<<<<
+12-10 23:04:18.659  5973  5973 D AndroidRuntime: Calling main entry com.android.commands.am.Am
+12-10 23:04:21.728  5990  6020 I TestRunner: run started: 1 tests
+12-10 23:04:21.731  5990  6020 I TestRunner: started: savesVideoAndImageIntoFixedDcimMotionSaltUpscalerAndAvoidsCollisions(com.motionsalt.upscaler.StorageSaveAndroidTest)
+12-10 23:04:22.489  5990  6020 I TestRunner: finished: savesVideoAndImageIntoFixedDcimMotionSaltUpscalerAndAvoidsCollisions(com.motionsalt.upscaler.StorageSaveAndroidTest)
+12-10 23:04:22.494  5990  6020 I TestRunner: run finished: 1 tests, 0 failed, 0 ignored
+12-10 23:04:22.517  5973  5973 D AndroidRuntime: Shutting down VM
+12-10 23:04:23.279  2033  2066 W ActivityManager: Slow operation: 62ms so far, now at startProcess: returned from zygote!
+12-10 23:04:23.279  2033  2066 W ActivityManager: Slow operation: 62ms so far, now at startProcess: done updating battery stats
+12-10 23:04:23.279  2033  2066 W ActivityManager: Slow operation: 62ms so far, now at startProcess: building log message
+12-10 23:04:23.279  2033  2066 W ActivityManager: Slow operation: 62ms so far, now at startProcess: starting to update pids map
+12-10 23:04:23.279  2033  2066 W ActivityManager: Slow operation: 63ms so far, now at startProcess: done updating pids map
+
+=== METRICS JSON ===
