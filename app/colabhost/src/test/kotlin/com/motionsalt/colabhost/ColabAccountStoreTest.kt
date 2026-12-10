@@ -21,6 +21,7 @@ class ColabAccountStoreTest {
         val created = linkedSetOf<String>()
         val deleted = mutableListOf<String>()
         val applied = mutableListOf<String>()
+        val purgedKeepSets = mutableListOf<Set<String>>()
         var fallbackClearedCount = 0
 
         override fun isMultiProfileSupported(): Boolean = true
@@ -41,10 +42,15 @@ class ColabAccountStoreTest {
         override fun clearFallbackStorage() {
             fallbackClearedCount++
         }
+        override fun purgeUnownedProfiles(keepProfileNames: Set<String>) {
+            purgedKeepSets += keepProfileNames
+            created.removeAll { it.startsWith("msu_profile_") && it !in keepProfileNames }
+        }
     }
 
     private lateinit var ctx: Context
     private lateinit var backend: FakeProfileBackend
+    private lateinit var engine: ColabProfileEngine
     private lateinit var store: ColabAccountStore
     private var nowMs = 1_000L
 
@@ -53,9 +59,10 @@ class ColabAccountStoreTest {
         ctx = ApplicationProvider.getApplicationContext()
         ctx.getSharedPreferences(ColabAccountStore.PREFS_NAME, Context.MODE_PRIVATE).edit().clear().commit()
         backend = FakeProfileBackend()
+        engine = ColabProfileEngine(backend)
         store = ColabAccountStore(
             ctx.getSharedPreferences(ColabAccountStore.PREFS_NAME, Context.MODE_PRIVATE),
-            ColabProfileEngine(backend),
+            engine,
             clock = { nowMs },
         )
     }
@@ -99,5 +106,18 @@ class ColabAccountStoreTest {
         assertTrue(store.listAccounts().isEmpty())
         assertTrue(a2.profileName in backend.deleted)
         assertEquals(1, backend.fallbackClearedCount)
+    }
+
+    @Test
+    fun purgeUnownedProfilesRemovesOrphansAndKeepsActiveAccounts() {
+        val active = store.addAccount("Active")
+        val orphan = "msu_profile_orphaned123"
+        backend.ensureProfile(orphan)
+
+        engine.purgeUnownedProfiles(store.listAccounts().map { it.profileName }.toSet())
+
+        assertTrue(active.profileName in backend.created)
+        assertFalse(orphan in backend.created)
+        assertEquals(setOf(active.profileName), backend.purgedKeepSets.last())
     }
 }

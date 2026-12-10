@@ -29,8 +29,11 @@ class ColabAccountStore(
         profileEngine,
     )
 
-    @Synchronized
-    fun listAccounts(): List<ColabAccount> {
+    private val lock = Any()
+
+    fun listAccounts(): List<ColabAccount> = synchronized(lock) { listAccountsLocked() }
+
+    private fun listAccountsLocked(): List<ColabAccount> {
         val raw = prefs.getString(KEY_ACCOUNTS, null) ?: return emptyList()
         val arr = runCatching { JSONArray(raw) }.getOrNull() ?: return emptyList()
         val out = ArrayList<ColabAccount>(arr.length())
@@ -50,68 +53,71 @@ class ColabAccountStore(
         return out.sortedByDescending { it.lastUsedAtMs }
     }
 
-    @Synchronized
     fun getAccount(id: String): ColabAccount? = listAccounts().firstOrNull { it.id == id }
 
-    @Synchronized
     fun addAccount(nickname: String): ColabAccount {
-        val existing = listAccounts()
-        val now = clock()
-        val id = UUID.randomUUID().toString().replace("-", "").take(16)
-        val cleanNick = sanitizeNickname(nickname, existing.size + 1)
-        val account = ColabAccount(
-            id = id,
-            nickname = cleanNick,
-            profileName = profileNameFor(id),
-            createdAtMs = now,
-            lastUsedAtMs = now,
-        )
+        val account = synchronized(lock) {
+            val existing = listAccountsLocked()
+            val now = clock()
+            val id = UUID.randomUUID().toString().replace("-", "").take(16)
+            val cleanNick = sanitizeNickname(nickname, existing.size + 1)
+            val created = ColabAccount(
+                id = id,
+                nickname = cleanNick,
+                profileName = profileNameFor(id),
+                createdAtMs = now,
+                lastUsedAtMs = now,
+            )
+            saveLocked(existing + created)
+            created
+        }
         profileEngine.ensureProfile(account.profileName)
-        save(existing + account)
         return account
     }
 
-    @Synchronized
-    fun renameAccount(id: String, newNickname: String): ColabAccount? {
-        val list = listAccounts()
+    fun renameAccount(id: String, newNickname: String): ColabAccount? = synchronized(lock) {
+        val list = listAccountsLocked()
         val idx = list.indexOfFirst { it.id == id }
         if (idx < 0) return null
         val updated = list[idx].copy(nickname = sanitizeNickname(newNickname, idx + 1))
         val mutable = list.toMutableList()
         mutable[idx] = updated
-        save(mutable)
-        return updated
+        saveLocked(mutable)
+        updated
     }
 
-    @Synchronized
-    fun markUsed(id: String): ColabAccount? {
-        val list = listAccounts()
+    fun markUsed(id: String): ColabAccount? = synchronized(lock) {
+        val list = listAccountsLocked()
         val idx = list.indexOfFirst { it.id == id }
         if (idx < 0) return null
         val updated = list[idx].copy(lastUsedAtMs = clock())
         val mutable = list.toMutableList()
         mutable[idx] = updated
-        save(mutable)
-        return updated
+        saveLocked(mutable)
+        updated
     }
 
-    @Synchronized
     fun removeAccount(id: String): Boolean {
-        val list = listAccounts()
-        val target = list.firstOrNull { it.id == id } ?: return false
-        save(list.filterNot { it.id == id })
+        val target = synchronized(lock) {
+            val list = listAccountsLocked()
+            val found = list.firstOrNull { it.id == id } ?: return false
+            saveLocked(list.filterNot { it.id == id })
+            found
+        }
         profileEngine.deleteProfile(target.profileName)
         return true
     }
 
-    @Synchronized
     fun removeAllAccounts() {
-        val list = listAccounts()
-        prefs.edit().remove(KEY_ACCOUNTS).commit()
+        val list = synchronized(lock) {
+            val existing = listAccountsLocked()
+            prefs.edit().remove(KEY_ACCOUNTS).commit()
+            existing
+        }
         profileEngine.deleteAllProfiles(list.map { it.profileName })
     }
 
-    private fun save(list: List<ColabAccount>) {
+    private fun saveLocked(list: List<ColabAccount>) {
         val arr = JSONArray()
         for (a in list) {
             arr.put(

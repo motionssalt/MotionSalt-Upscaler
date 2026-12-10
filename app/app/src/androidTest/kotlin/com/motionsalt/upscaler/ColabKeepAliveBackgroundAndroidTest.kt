@@ -68,9 +68,10 @@ class ColabKeepAliveBackgroundAndroidTest {
         val power = app.getSystemService(PowerManager::class.java)
         val nm = app.getSystemService(NotificationManager::class.java)
 
-        val acct = ColabHostManager.addAccount("KeepAlive GPU", openSignInImmediately = false)
+        var acct: com.motionsalt.colabhost.ColabAccount? = null
         InstrumentationRegistry.getInstrumentation().runOnMainSync {
-            ColabHostManager.openColab(acct)
+            acct = ColabHostManager.addAccount("KeepAlive GPU", openSignInImmediately = false)
+            ColabHostManager.openColab(acct!!)
         }
 
         val wsDeadline = System.currentTimeMillis() + 20_000

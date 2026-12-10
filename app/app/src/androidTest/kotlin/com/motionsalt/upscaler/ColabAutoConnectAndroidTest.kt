@@ -71,9 +71,10 @@ class ColabAutoConnectAndroidTest {
         assertNotNull(device.wait(Until.findObject(By.text(app.getString(R.string.colab_open_in_app))), 10_000))
         assertNotNull(device.findObject(By.text(app.getString(R.string.go_to_colab))))
 
-        val acct = ColabHostManager.addAccount("Emulator T4", openSignInImmediately = false)
+        var acct: com.motionsalt.colabhost.ColabAccount? = null
         InstrumentationRegistry.getInstrumentation().runOnMainSync {
-            ColabHostManager.openColab(acct)
+            acct = ColabHostManager.addAccount("Emulator T4", openSignInImmediately = false)
+            ColabHostManager.openColab(acct!!)
         }
 
         val deadline = System.currentTimeMillis() + 20_000

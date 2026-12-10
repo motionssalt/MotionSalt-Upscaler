@@ -16,7 +16,10 @@ import java.util.concurrent.TimeUnit
 import org.json.JSONObject
 import org.json.JSONTokener
 import org.junit.After
-import org.junit.Assert.*
+import org.junit.Assert.assertEquals
+import org.junit.Assert.assertFalse
+import org.junit.Assert.assertTrue
+import org.junit.Assert.fail
 import org.junit.Before
 import org.junit.Test
 import org.junit.runner.RunWith
@@ -64,8 +67,9 @@ class ColabProfileIsolationAndroidTest {
             WebViewFeature.isFeatureSupported(WebViewFeature.MULTI_PROFILE),
         )
 
-        val alpha = ColabHostManager.addAccount("Alpha", openSignInImmediately = false)
-        val beta = ColabHostManager.addAccount("Beta", openSignInImmediately = false)
+        val alpha = runOnMainSyncResult { ColabHostManager.addAccount("Alpha", openSignInImmediately = false) }
+        val beta = runOnMainSyncResult { ColabHostManager.addAccount("Beta", openSignInImmediately = false) }
+        // Intentionally call addAccount from instrumentation thread to verify main-looper marshaling in ProfileBackend
         val unusedGamma = ColabHostManager.addAccount("Gamma Unused", openSignInImmediately = false)
 
         // 1. Unopened profile directory is deleted immediately by ProfileStore.deleteProfile
@@ -99,7 +103,7 @@ class ColabProfileIsolationAndroidTest {
 
         // 5. Remove Alpha: account disappears, Alpha's cookies & storage are wiped, Beta remains intact
         runOnMainSync { ColabHostManager.removeAccount(alpha.id) }
-        Thread.sleep(400)
+        Thread.sleep(900)
         assertTrue(ColabHostManager.state.value.accounts.none { it.id == alpha.id })
         assertTrue(ColabHostManager.state.value.accounts.any { it.id == beta.id })
 
@@ -118,7 +122,7 @@ class ColabProfileIsolationAndroidTest {
 
         // 6. Remove all accounts: account list empty & Beta's cookies & storage wiped
         runOnMainSync { ColabHostManager.removeAllAccounts() }
-        Thread.sleep(400)
+        Thread.sleep(900)
         assertTrue(ColabHostManager.state.value.accounts.isEmpty())
         runOnMainSync { ColabHostManager.openColab(beta, "${server.baseOrigin}/profile-test") }
         val resBetaAfterRemoveAll = awaitProfileResult("")

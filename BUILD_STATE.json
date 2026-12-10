@@ -690,7 +690,7 @@
         "ANDROID_KEY_PASSWORD"
       ]
     },
-    "last_updated": "2026-12-10T16:25:00Z",
-    "last_session_note": "Run 48589515412 passed E3 & E4 (315/315 1s pings screen-off); updated E2 profile wipe + cold-start purge for Chromium 124 AwBrowserContextStore and re-running emulator suite."
+    "last_updated": "2026-12-10T16:38:40Z",
+    "last_session_note": "Run 48592363321 passed E3 & E4 (315/315 pings screen-off); fixed @UiThread ProfileStore marshaling in WebKitProfileBackend and re-running emulator suite."
   }
 }

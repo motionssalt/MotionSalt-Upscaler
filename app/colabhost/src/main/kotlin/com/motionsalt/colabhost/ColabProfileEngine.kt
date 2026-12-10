@@ -12,6 +12,8 @@ import android.webkit.WebViewDatabase
 import androidx.webkit.ProfileStore
 import androidx.webkit.WebViewCompat
 import androidx.webkit.WebViewFeature
+import java.util.concurrent.CountDownLatch
+import java.util.concurrent.TimeUnit
 
 /**
  * Manages isolated browser profiles using AndroidX WebKit ProfileStore (MULTI_PROFILE).
@@ -42,27 +44,37 @@ class WebKitProfileBackend(
         if (!isMultiProfileSupported()) return false
         removePendingDelete(profileName)
         return runCatching {
-            ProfileStore.getInstance().getOrCreateProfile(profileName)
-            true
+            runOnMainThread {
+                ProfileStore.getInstance().getOrCreateProfile(profileName)
+                true
+            }
+        }.onFailure { t ->
+            Log.w(TAG, "ensureProfile($profileName) failed: ${t.javaClass.simpleName}: ${t.message}")
         }.getOrDefault(false)
     }
 
     override fun applyProfile(webView: WebView, profileName: String): Boolean {
         if (!isMultiProfileSupported()) {
-            val cm = CookieManager.getInstance()
-            cm.setAcceptCookie(true)
-            cm.setAcceptThirdPartyCookies(webView, true)
+            runOnMainThread {
+                val cm = CookieManager.getInstance()
+                cm.setAcceptCookie(true)
+                cm.setAcceptThirdPartyCookies(webView, true)
+            }
             return false
         }
         removePendingDelete(profileName)
         return runCatching {
-            val store = ProfileStore.getInstance()
-            store.getOrCreateProfile(profileName)
-            WebViewCompat.setProfile(webView, profileName)
-            val profile = WebViewCompat.getProfile(webView)
-            profile.cookieManager.setAcceptCookie(true)
-            profile.cookieManager.setAcceptThirdPartyCookies(webView, true)
-            true
+            runOnMainThread {
+                val store = ProfileStore.getInstance()
+                store.getOrCreateProfile(profileName)
+                WebViewCompat.setProfile(webView, profileName)
+                val profile = WebViewCompat.getProfile(webView)
+                profile.cookieManager.setAcceptCookie(true)
+                profile.cookieManager.setAcceptThirdPartyCookies(webView, true)
+                true
+            }
+        }.onFailure { t ->
+            Log.w(TAG, "applyProfile($profileName) failed: ${t.javaClass.simpleName}: ${t.message}")
         }.getOrDefault(false)
     }
 
@@ -71,43 +83,57 @@ class WebKitProfileBackend(
             clearFallbackStorage()
             return true
         }
-        val store = runCatching { ProfileStore.getInstance() }.getOrNull() ?: return false
-        val dataWiped = wipeProfileData(store, profileName)
-        val deletedNow = tryDeleteProfile(store, profileName)
-        if (deletedNow || store.getProfile(profileName) == null) {
-            removePendingDelete(profileName)
-            return true
-        }
-        // Chromium AwBrowserContextStore keeps entry->instance non-null for the process lifetime once
-        // a profile is opened in-process, rejecting deleteProfile() as in-use until the next cold start.
-        // Cookies and WebStorage are already wiped above; queue directory deletion for next startup.
-        addPendingDelete(profileName)
-        for (delayMs in longArrayOf(50L, 250L)) {
-            mainHandler.postDelayed({
-                if (tryDeleteProfile(store, profileName)) {
+        return runCatching {
+            runOnMainThread {
+                val store = ProfileStore.getInstance()
+                val dataWiped = wipeProfileData(store, profileName)
+                val deletedNow = tryDeleteProfile(store, profileName)
+                if (deletedNow || store.getProfile(profileName) == null) {
                     removePendingDelete(profileName)
+                    return@runOnMainThread true
                 }
-            }, delayMs)
-        }
-        return dataWiped
+                // Chromium AwBrowserContextStore keeps entry->instance non-null for the process lifetime once
+                // a profile is opened in-process, rejecting deleteProfile() as in-use until the next cold start.
+                // Cookies and WebStorage are already wiped above; queue directory deletion for next startup.
+                addPendingDelete(profileName)
+                for (delayMs in longArrayOf(50L, 250L)) {
+                    mainHandler.postDelayed({
+                        if (tryDeleteProfile(store, profileName)) {
+                            removePendingDelete(profileName)
+                        }
+                    }, delayMs)
+                }
+                dataWiped
+            }
+        }.onFailure { t ->
+            Log.w(TAG, "deleteProfile($profileName) failed: ${t.javaClass.simpleName}: ${t.message}")
+        }.getOrDefault(false)
     }
 
     override fun purgeUnownedProfiles(keepProfileNames: Set<String>) {
         if (!isMultiProfileSupported()) return
-        val store = runCatching { ProfileStore.getInstance() }.getOrNull() ?: return
-        val candidates = linkedSetOf<String>()
-        candidates += getPendingDeletes()
-        runCatching { store.getAllProfileNames() }.getOrDefault(emptyList())
-            .filter { it.startsWith(PROFILE_PREFIX) && it !in keepProfileNames }
-            .forEach { candidates += it }
-        for (name in candidates) {
-            if (name in keepProfileNames) continue
-            wipeProfileData(store, name)
-            if (tryDeleteProfile(store, name) || !runCatching { store.getAllProfileNames() }.getOrDefault(emptyList()).contains(name)) {
-                removePendingDelete(name)
-            } else {
-                addPendingDelete(name)
+        runCatching {
+            runOnMainThread {
+                val store = ProfileStore.getInstance()
+                val candidates = linkedSetOf<String>()
+                candidates += getPendingDeletes()
+                runCatching { store.getAllProfileNames() }.getOrDefault(emptyList())
+                    .filter { it.startsWith(PROFILE_PREFIX) && it !in keepProfileNames }
+                    .forEach { candidates += it }
+                for (name in candidates) {
+                    if (name in keepProfileNames) continue
+                    wipeProfileData(store, name)
+                    if (tryDeleteProfile(store, name) ||
+                        !runCatching { store.getAllProfileNames() }.getOrDefault(emptyList()).contains(name)
+                    ) {
+                        removePendingDelete(name)
+                    } else {
+                        addPendingDelete(name)
+                    }
+                }
             }
+        }.onFailure { t ->
+            Log.w(TAG, "purgeUnownedProfiles failed: ${t.javaClass.simpleName}: ${t.message}")
         }
     }
 
@@ -115,10 +141,15 @@ class WebKitProfileBackend(
         return runCatching {
             val profile = store.getProfile(profileName) ?: return false
             val cm = profile.cookieManager
-            cm.removeAllCookies { cm.flush() }
+            cm.removeAllCookies {
+                cm.flush()
+                Log.i(TAG, "wipeProfileData($profileName) cookiesCleared=true")
+            }
             cm.flush()
             profile.webStorage.deleteAllData()
             true
+        }.onFailure { t ->
+            Log.w(TAG, "wipeProfileData($profileName) failed: ${t.javaClass.simpleName}: ${t.message}")
         }.getOrDefault(false)
     }
 
@@ -131,6 +162,20 @@ class WebKitProfileBackend(
             Log.w(TAG, "deleteProfile($profileName) deferred: ${t.javaClass.simpleName}: ${t.message}")
             false
         }
+    }
+
+    private fun <T> runOnMainThread(block: () -> T): T {
+        if (Looper.myLooper() == Looper.getMainLooper()) {
+            return block()
+        }
+        val latch = CountDownLatch(1)
+        var outcome: Result<T>? = null
+        check(mainHandler.post {
+            outcome = runCatching(block)
+            latch.countDown()
+        }) { "Main looper unavailable" }
+        check(latch.await(10, TimeUnit.SECONDS)) { "Timed out waiting for main looper" }
+        return outcome!!.getOrThrow()
     }
 
     private fun getPendingDeletes(): Set<String> =
@@ -151,12 +196,16 @@ class WebKitProfileBackend(
 
     override fun clearFallbackStorage() {
         runCatching {
-            val cm = CookieManager.getInstance()
-            cm.removeAllCookies { cm.flush() }
-            cm.flush()
+            runOnMainThread {
+                runCatching {
+                    val cm = CookieManager.getInstance()
+                    cm.removeAllCookies { cm.flush() }
+                    cm.flush()
+                }
+                runCatching { WebStorage.getInstance().deleteAllData() }
+                runCatching { WebViewDatabase.getInstance(context).clearHttpAuthUsernamePassword() }
+            }
         }
-        runCatching { WebStorage.getInstance().deleteAllData() }
-        runCatching { WebViewDatabase.getInstance(context).clearHttpAuthUsernamePassword() }
     }
 
     companion object {

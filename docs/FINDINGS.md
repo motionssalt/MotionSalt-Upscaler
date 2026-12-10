@@ -628,3 +628,15 @@ fix/tunnel-survival merged to main (8bd6aaa). Main: backend-tests 48491036600, w
 - **Why `ColabProfileIsolationAndroidTest` failed at `ProfileStore.deleteProfile` (`IllegalStateException: Cannot delete in-use profile`):**
   - Inspected Chromium `124.0.6367.219` `android_webview/browser/aw_browser_context_store.cc`: once `AwBrowserContextStore::Get(name, true)` instantiates `entry->instance` (`std::unique_ptr<AwBrowserContext>`) in the current OS process, nothing in Chromium 124 clears `entry->instance` until process exit, so `AwBrowserContextStore::Delete(name)` always returns `kInUse` (`IllegalStateException`) for any profile opened in the current process.
   - **Fix (Decision D3):** On `removeAccount` / `removeAllAccounts`, immediately wipe the profile's `CookieManager` (`removeAllCookies` + `flush`) and `WebStorage` (`deleteAllData`), clear WebView cache/history on destroy, try `ProfileStore.deleteProfile` (which succeeds immediately for never-opened profiles or newer WebViews), and persist any still-in-use profile name to `pending_delete_profiles_v1` inside `msu_colab_accounts` (excluded from backups). On app startup (`ColabHostManager.init`), `ColabProfileEngine.purgeUnownedProfiles` runs **before** any WebView opens a profile (`entry->instance == nullptr`), permanently deleting the Chromium profile directories from disk.
+## 2026-12-10T16:40Z Run `48592363321` diagnosis & main-looper fix for `ProfileStore`
+
+- **Run `48592363321` (`9093aa0`):**
+  - `ColabAutoConnectAndroidTest` (E3): **PASSED**.
+  - `ColabKeepAliveBackgroundAndroidTest` (E4): **PASSED** (`315/315` pings over `315.05s` screen-off, `gap_min/median/p95/max = 999/1000/1000/1001 ms`, `10` resume pings, `0` post-stop pings, locks released).
+  - `ColabProfileIsolationAndroidTest` (E2): **FAILED** at line 72 (`ProfileStore.getInstance().getAllProfileNames().contains(unusedGamma.profileName)`).
+- **Root cause:** AndroidX WebKit `ProfileStore.getInstance()` is `@UiThread` and threw inside `WebKitProfileBackend.ensureProfile`'s `runCatching { ... }.getOrDefault(false)` when `ColabHostManager.addAccount()` was called from a non-main thread (`TestRunner` instrumentation thread).
+- **Fix:**
+  - `WebKitProfileBackend` (`ColabProfileEngine.kt`) now marshals all `ProfileStore` / `WebViewCompat` / `CookieManager` / `WebStorage` calls onto `Looper.getMainLooper()` (`runOnMainThread`) and logs caught exceptions via `Log.w`.
+  - `ColabAccountStore` (`ColabAccount.kt`) decouples its internal `lock` around `prefs` from `profileEngine` calls to prevent lock-inversion deadlocks with the main looper.
+  - Added unit test in `ColabAccountStoreTest` for `purgeUnownedProfiles`.
+  - `ColabProfileIsolationAndroidTest` extends async cookie-wipe wait to `900ms`, and `scripts/run_emulator_tests.sh` extracts `colab_keepalive_metrics.json` from `COLAB_KEEPALIVE_METRICS` in `logcat.txt` if `run-as` returns empty.
