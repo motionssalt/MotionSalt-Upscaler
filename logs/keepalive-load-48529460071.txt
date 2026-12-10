@@ -1,0 +1,15 @@
+# Keep-alive CPU-saturation test (Docker, real ipykernel, real cloudflared)
+
+Kernel in a container limited like free Colab (12 GB; `cpuset` = pinned to 2 cores like a 2-vCPU VM, `quota` = `--cpus=2` CFS quota). Load: setup-like (pip install numpy/scipy/pandas, then 3 busy processes) and job-like (engine worker with ffmpeg x264 4 threads + 3 busy processes + 4K frames) applied through the production `ctx.setup.command` and `ctx.engine.run`, plus two parallel 64 MiB downloads through the real tunnel. Measured from the host on other cores. Not a Colab test: a real Colab VM, its idle policy and the browser are not involved.
+
+| code | cpu model | heartbeat ms p50/p99/max | control ms p50/p95/max | status updates | max loop lag ms | tunnel | container CPU % | downloads |
+|---|---|---|---|---|---|---|---|---|
+| after | cpuset | 0.5 / 3.3 / 6.2 | 2.7 / 6.8 / 20.3 | 14 (gap 25.0 / 25.0 s) | 0 | 64/64, cards 1, pids same=True | 205 | 843 ok / 2 fail |
+| after | quota | 2.6 / 55.3 / 60.0 | 3.5 / 54.2 / 59.9 | 14 (gap 25.0 / 25.1 s) | 1 | 62/64, cards 1, pids same=True | 202 | 353 ok / 2 fail |
+| before | cpuset | driver problem |  |  |  |  |  |  |  |
+| before | quota | 1.1 / 57.3 / 61.9 | 6.9 / 56.2 / 150.9 | 0 (gap None / None s) | None | 58/63, cards 1, pids same=True | 202 | 206 ok / 2 fail |
+
+## Verdict
+- after / cpuset: PASS
+- after / quota: PASS
+  - before vs after (quota): heartbeat p99 57.3 -> 55.3 ms, control p95 56.2 -> 54.2 ms; no clear difference in these metrics on this runner
