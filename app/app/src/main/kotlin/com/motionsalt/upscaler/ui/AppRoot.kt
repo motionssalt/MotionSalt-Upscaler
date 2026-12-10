@@ -15,6 +15,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.luminance
 import androidx.compose.ui.platform.testTag
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import com.motionsalt.upscaler.R
 import com.motionsalt.upscaler.colab.ColabHostManager
 import com.motionsalt.upscaler.data.Phase
 import com.motionsalt.upscaler.data.Loadable
