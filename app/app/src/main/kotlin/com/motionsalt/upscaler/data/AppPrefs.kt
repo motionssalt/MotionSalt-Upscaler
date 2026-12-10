@@ -16,6 +16,7 @@ class AppPrefs(ctx: Context) {
     var dynamicColor: Boolean get() = sp.getBoolean("dynamic", false); set(v) { sp.edit().putBoolean("dynamic", v).apply() }
     var navStyle: NavStyle get() = runCatching { NavStyle.valueOf(sp.getString("nav_style", "Docked") ?: "Docked") }.getOrDefault(NavStyle.Docked); set(v) { sp.edit().putString("nav_style", v.name).apply() }
     var showHeartbeats: Boolean get() = sp.getBoolean("show_heartbeats", false); set(v) { sp.edit().putBoolean("show_heartbeats", v).apply() }
+    var notifyLedger: String? get() = sp.getString("notify_ledger", null); set(v) { sp.edit().putString("notify_ledger", v).apply() }
     fun selectedJob(session: String): String? = sp.getString("job:$session", null)
     fun selectJob(session: String, id: String?) { sp.edit().putString("job:$session", id).apply() }
 }

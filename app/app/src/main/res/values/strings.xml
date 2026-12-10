@@ -3,13 +3,14 @@
     <!-- Notification channels and texts -->
     <string name="chan_idle">Colab session</string>
     <string name="chan_progress">Job progress</string>
-    <string name="chan_alert">Job finished or lost</string>
+    <string name="chan_alert">Session and job alerts</string>
     <string name="notif_done_title">Upscale finished</string>
     <string name="notif_done_text">Tap to view and download your result</string>
     <string name="notif_ended_title">Colab session ended</string>
     <string name="notif_ended_text">The connection was lost. Open the app to reconnect.</string>
     <string name="action_open">Open</string>
     <string name="action_reopen">Reopen</string>
+    <string name="action_download">Download</string>
     <string name="action_cancel_job">Cancel job</string>
     <string name="action_disconnect">Disconnect</string>
     <!-- Phone specific background tips -->

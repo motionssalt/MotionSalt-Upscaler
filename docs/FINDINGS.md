@@ -518,3 +518,8 @@ fix/tunnel-survival merged to main (8bd6aaa). Main: backend-tests 48491036600, w
   - Redeployed `msu-rendezvous` Worker (`https://msu-rendezvous.motionssalt.workers.dev`); `node --test worker/test/worker.test.mjs` (9/9) and `scripts/worker_live_test.py` (16/16 checks) all PASS.
 - **App restore when Colab died while app killed (`SessionRepository.kt`)**:
   - Updated `SessionRepository.restore()` -> `connect(..., restoring = true)` so if a previously active session is unreachable on app relaunch, the app loads the persisted 1-s vitals ring (`vitals.open(next.id)`) and transitions directly to `SessionEndedScreen` with `LossVerdicts.decide` + redacted `DiagnosticsReport` instead of dropping to `Phase.None`.
+
+## 2026-12-10T11:20Z K3 notifications & deep links
+- Added `session_events` (`IMPORTANCE_HIGH`, vibration enabled) as `NotifChannel.Alert` so upgraded installs get high-importance alerts without altering `session_idle` / `session_progress` (`IMPORTANCE_LOW`), and removed the old `session_alert` channel.
+- Wired `AlertPlanner` + persisted `NotifyLedger` (`AppPrefs.notifyLedger`) into `SessionService.processAlerts()` for SetupDone, JobDone (includes output filename + `"Download"` action targeting `Downloads` FGS), JobFailed (short error -> Log), SessionLost (K2 verdict text -> Ended), and SessionRecovered (-> Log).
+- Routed `SessionService.EXTRA_ALERT_TARGET` in `MainActivity` to `AppViewModel.openTarget()` and added Robolectric tests in `SessionServiceTest` and `MainActivityIntentTest`.

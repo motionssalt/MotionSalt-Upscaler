@@ -542,12 +542,12 @@
     "id": "K3",
     "title": "Notifications",
     "status": "in_progress",
-    "notes": "Core AlertPlanner + NotifyLedger + AlertsTest committed (ebd7438). Next: wire IMPORTANCE_HIGH channel, Download action, deep links, and SessionService/MainActivity JVM tests."
+    "notes": "Wired AlertPlanner + persisted NotifyLedger into SessionService on IMPORTANCE_HIGH channel session_events, with Download action on JobDone, deep links in MainActivity, and JVM tests in SessionServiceTest + MainActivityIntentTest. Pending: Android JVM test run on Actions."
    },
    {
     "id": "K4",
     "title": "Preview slider fix",
-    "status": "pending",
+    "status": "in_progress",
     "notes": ""
    },
    {

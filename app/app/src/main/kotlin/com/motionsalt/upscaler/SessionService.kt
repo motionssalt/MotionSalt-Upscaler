@@ -13,13 +13,19 @@ import android.os.Build
 import android.os.IBinder
 import android.os.PowerManager
 import androidx.core.content.ContextCompat
+import com.motionsalt.core.Alert
+import com.motionsalt.core.AlertInput
+import com.motionsalt.core.AlertKind
+import com.motionsalt.core.AlertPlanner
+import com.motionsalt.core.AlertTarget
 import com.motionsalt.core.NotifAction
 import com.motionsalt.core.NotifChannel
-import com.motionsalt.core.NotifKind
 import com.motionsalt.core.NotificationModel
+import com.motionsalt.core.NotifyLedger
 import com.motionsalt.upscaler.data.Phase
 import com.motionsalt.upscaler.data.SessionRepository
-import kotlinx.coroutines.CancellationException
+import com.motionsalt.upscaler.data.SessionState
+import com.motionsalt.upscaler.ui.endedBody
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.Job
@@ -38,17 +44,16 @@ class SessionService : Service() {
     private var render: Job? = null
     private var wake: PowerManager.WakeLock? = null
     private var foreground = false
-    private var alertedFor: String? = null
     private val manager get() = getSystemService(NotificationManager::class.java)
+    private val ledger by lazy { NotifyLedger(SessionRepository.prefs.notifyLedger) { SessionRepository.prefs.notifyLedger = it } }
+    private val planner by lazy { AlertPlanner(ledger) }
 
     override fun onBind(intent: Intent?): IBinder? = null
 
     override fun onCreate() {
         super.onCreate()
         SessionRepository.init(application)
-        manager.createNotificationChannel(NotificationChannel(NotifChannel.Idle.id, getString(R.string.chan_idle), NotificationManager.IMPORTANCE_LOW).apply { setShowBadge(false) })
-        manager.createNotificationChannel(NotificationChannel(NotifChannel.Progress.id, getString(R.string.chan_progress), NotificationManager.IMPORTANCE_LOW).apply { setShowBadge(false) })
-        manager.createNotificationChannel(NotificationChannel(NotifChannel.Alert.id, getString(R.string.chan_alert), NotificationManager.IMPORTANCE_DEFAULT))
+        ensureChannels(this)
     }
 
     override fun onStartCommand(intent: Intent?, flags: Int, startId: Int): Int {
@@ -81,24 +86,39 @@ class SessionService : Service() {
     }
 
     private suspend fun loop() {
-        var lastAlertFinished: String? = null
         launchTicker()
         SessionRepository.state.collect { s ->
+            processAlerts(s)
             when (s.phase) {
                 Phase.Connected, Phase.Connecting -> {
                     val model = NotificationModel.from(s.snapshot())
-                    if (model.kind == NotifKind.Done && s.finishedJobId != null && s.finishedJobId != lastAlertFinished) {
-                        lastAlertFinished = s.finishedJobId
-                        postAlert(getString(R.string.notif_done_title), getString(R.string.notif_done_text))
-                        SessionRepository.ackFinished()
-                    }
+                    if (s.finishedJobId != null) SessionRepository.ackFinished()
                     wakeIf(s.activeJob?.state == "running")
                     manager.notify(ID, build(model))
                 }
-                Phase.Ended -> { postAlert(getString(R.string.notif_ended_title), getString(R.string.notif_ended_text)); shutDown() }
+                Phase.Ended -> shutDown()
                 Phase.Disconnected, Phase.None -> if (SessionRepository.prefs.sessionActive.not()) shutDown()
             }
         }
+    }
+
+    internal fun processAlerts(s: SessionState, nowMs: Long = System.currentTimeMillis()) {
+        val sid = s.pairing?.id ?: return
+        val endedText = if (s.phase == Phase.Ended) s.loss?.text ?: endedBody(s, getString(R.string.notif_ended_text)) else null
+        val alerts = planner.plan(
+            AlertInput(
+                sessionId = sid,
+                connected = s.phase == Phase.Connected,
+                ended = s.phase == Phase.Ended,
+                endedText = endedText,
+                reachable = s.reachable,
+                failures = s.failures,
+                setupState = s.health?.setupState,
+                jobs = s.jobs,
+                nowMs = nowMs,
+            )
+        )
+        alerts.forEach(::postAlert)
     }
 
     /** Refreshes "last update Ns ago" while the connection is lost, when no state change would trigger a render. */
@@ -117,13 +137,34 @@ class SessionService : Service() {
         }
     }
 
-    private fun postAlert(title: String, text: String) {
-        val n = Notification.Builder(this, NotifChannel.Alert.id).setSmallIcon(R.drawable.ic_stat_brand).setColor(ACCENT)
-            .setContentTitle(title).setContentText(text).setAutoCancel(true).setContentIntent(openIntent()).build()
-        manager.notify(ID_ALERT, n)
+    internal fun postAlert(alert: Alert) {
+        val b = Notification.Builder(this, NotifChannel.Alert.id)
+            .setSmallIcon(R.drawable.ic_stat_brand)
+            .setColor(ACCENT)
+            .setContentTitle(alert.title)
+            .setContentText(alert.text)
+            .setStyle(Notification.BigTextStyle().bigText(alert.text))
+            .setAutoCancel(true)
+            .setCategory(Notification.CATEGORY_STATUS)
+            .setContentIntent(targetIntent(alert.target, alert.id.hashCode()))
+        if (alert.kind == AlertKind.JobDone && alert.jobId != null) {
+            val dl = Intent(this, Downloads::class.java).putExtra("job", alert.jobId)
+            val code = ("dl:" + alert.id).hashCode()
+            val flags = PendingIntent.FLAG_IMMUTABLE or PendingIntent.FLAG_UPDATE_CURRENT
+            val pi = if (Build.VERSION.SDK_INT >= 26) PendingIntent.getForegroundService(this, code, dl, flags)
+            else PendingIntent.getService(this, code, dl, flags)
+            b.addAction(Notification.Action.Builder(null, getString(R.string.action_download), pi).build())
+        }
+        manager.notify(alertNotifId(alert.id), b.build())
     }
 
     private fun openIntent(): PendingIntent = PendingIntent.getActivity(this, 0, Intent(this, MainActivity::class.java).addFlags(Intent.FLAG_ACTIVITY_SINGLE_TOP or Intent.FLAG_ACTIVITY_NEW_TASK), PendingIntent.FLAG_IMMUTABLE or PendingIntent.FLAG_UPDATE_CURRENT)
+    private fun targetIntent(target: AlertTarget, code: Int): PendingIntent {
+        val i = Intent(this, MainActivity::class.java)
+            .putExtra(EXTRA_ALERT_TARGET, target.encode())
+            .addFlags(Intent.FLAG_ACTIVITY_SINGLE_TOP or Intent.FLAG_ACTIVITY_NEW_TASK)
+        return PendingIntent.getActivity(this, code, i, PendingIntent.FLAG_IMMUTABLE or PendingIntent.FLAG_UPDATE_CURRENT)
+    }
     private fun serviceIntent(action: String, code: Int): PendingIntent = PendingIntent.getService(this, code, Intent(this, SessionService::class.java).setAction(action), PendingIntent.FLAG_IMMUTABLE or PendingIntent.FLAG_UPDATE_CURRENT)
 
     private fun build(m: NotificationModel): Notification {
@@ -167,9 +208,23 @@ class SessionService : Service() {
     override fun onDestroy() { scope.cancel(); wakeIf(false); super.onDestroy() }
 
     companion object {
-        const val ID = 410; const val ID_ALERT = 411
-        const val ACTION_CANCEL = "com.motionsalt.upscaler.CANCEL"; const val ACTION_DISCONNECT = "com.motionsalt.upscaler.DISCONNECT"; const val ACTION_REPOST = "com.motionsalt.upscaler.REPOST"
+        const val ID = 410
+        const val ID_ALERT_BASE = 420
+        const val EXTRA_ALERT_TARGET = "alert_target"
+        const val ACTION_CANCEL = "com.motionsalt.upscaler.CANCEL"
+        const val ACTION_DISCONNECT = "com.motionsalt.upscaler.DISCONNECT"
+        const val ACTION_REPOST = "com.motionsalt.upscaler.REPOST"
         private val ACCENT = Color.parseColor("#1FA39A")
+        fun alertNotifId(id: String): Int = ID_ALERT_BASE + (id.hashCode() and 0x0FFF)
+        fun ensureChannels(ctx: Context) {
+            val mgr = ctx.getSystemService(NotificationManager::class.java)
+            mgr.createNotificationChannel(NotificationChannel(NotifChannel.Idle.id, ctx.getString(R.string.chan_idle), NotificationManager.IMPORTANCE_LOW).apply { setShowBadge(false) })
+            mgr.createNotificationChannel(NotificationChannel(NotifChannel.Progress.id, ctx.getString(R.string.chan_progress), NotificationManager.IMPORTANCE_LOW).apply { setShowBadge(false) })
+            mgr.createNotificationChannel(NotificationChannel(NotifChannel.Alert.id, ctx.getString(R.string.chan_alert), NotificationManager.IMPORTANCE_HIGH).apply {
+                enableVibration(true)
+            })
+            runCatching { mgr.deleteNotificationChannel("session_alert") }
+        }
         fun start(ctx: Context) { runCatching { ContextCompat.startForegroundService(ctx, Intent(ctx, SessionService::class.java)) } }
         fun stop(ctx: Context) { runCatching { ctx.stopService(Intent(ctx, SessionService::class.java)) } }
     }
