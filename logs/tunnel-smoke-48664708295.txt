@@ -1,0 +1,26 @@
+# Tunnel smoke test
+
+runner: Linux x86_64, python 3.12.16
+
+binary: cloudflared version 2026.12.0 (built 2026-12-03-14:52 UTC) (0.4s download+verify)
+  Opening tunnel with Cloudflare (HTTP/2) (attempt 1/1)...
+  Tunnel ready via Cloudflare (HTTP/2).
+- cloudflared-http2: PASS in 42.4s: 401 without token (via public-dns), 200 with token (via public-dns), websocket hello + 'log' (public-dns); stopped cleanly=True
+  Opening tunnel with Cloudflare (QUIC) (attempt 1/1)...
+  Tunnel ready via Cloudflare (QUIC).
+- cloudflared-quic: PASS in 6.7s: 401 without token (via public-dns), 200 with token (via public-dns), websocket hello + 'log' (public-dns); stopped cleanly=True
+  Opening tunnel with Pinggy (attempt 1/1)...
+  Tunnel ready via Pinggy.
+- pinggy: PASS in 1.2s: 401 without token (via system), 200 with token (via system), websocket hello + 'log' (system); stopped cleanly=True
+  Opening tunnel with localhost.run (attempt 1/1)...
+  Tunnel ready via localhost.run.
+- localhost.run: PASS in 0.9s: 401 without token (via system), 200 with token (via system), websocket hello + 'log' (system); stopped cleanly=True
+  Opening tunnel with Serveo (attempt 1/1)...
+  Serveo failed (unknown): runner@serveo.net: Permission denied (publickey,keyboard-interactive).
+- serveo: FAIL TunnelFailure: No tunnel provider could be opened (unknown). runner@serveo.net: Permission denied (publickey,keyboard-interactive). | unknown: Warning: Permanently added 'serveo.net' (ED25519) to the list of known hosts. / runner@serveo.net: Permission denied (publickey,keyboard-interactive).
+  Opening tunnel with Cloudflare (HTTP/2) (attempt 1/8)...
+  Tunnel ready via Cloudflare (HTTP/2).
+- chain: PASS via Cloudflare (HTTP/2) in 6.4s: 401 without token (via public-dns), 200 with token (via public-dns), websocket hello + 'log' (public-dns)
+
+leftover registered tunnel processes: 0
+required failures: none
