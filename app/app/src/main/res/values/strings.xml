@@ -64,7 +64,10 @@
     <string name="perm_notifications">Notifications</string>
     <string name="perm_battery">Battery</string>
     <string name="perm_storage">Storage</string>
+    <string name="perm_media_photos_videos">Photos and videos</string>
+    <string name="perm_files_media">Files and media</string>
     <string name="perm_allowed">Allowed</string>
+    <string name="perm_limited">Limited</string>
     <string name="perm_needed">Needed</string>
     <string name="perm_unrestricted">Unrestricted</string>
     <string name="perm_restricted">Restricted</string>
@@ -74,7 +77,7 @@
     <string name="allow_notifications">Allow notifications</string>
     <string name="allow_background">Allow background activity</string>
     <string name="allow_storage">Allow storage access</string>
-    <string name="perm_storage_hint">Needed to save finished videos into Downloads/MotionSalt Upscaler.</string>
+    <string name="perm_storage_hint">Needed to save and pick videos in DCIM/MotionSalt Upscaler.</string>
     <string name="onb_next">Next</string>
     <string name="onb_get_started">Get started</string>
     <string name="onb_skip_for_now">Skip for now</string>
@@ -146,11 +149,7 @@
     <string name="storage_cleaned">Old sources removed</string>
     <string name="storage_failed">Could not clean storage</string>
     <string name="set_save_folder">Save folder on this phone</string>
-    <string name="set_save_folder_default">Downloads/MotionSalt Upscaler</string>
-    <string name="set_save_folder_custom">Custom folder: %1$s</string>
-    <string name="set_save_folder_fallback">Previous folder access was lost; using Downloads/MotionSalt Upscaler.</string>
-    <string name="set_save_folder_change">Change save folder</string>
-    <string name="set_save_folder_reset">Use default folder</string>
+    <string name="set_save_folder_default">Saved automatically to DCIM/MotionSalt Upscaler (visible in Gallery and File Manager).</string>
     <string name="set_about">About</string>
     <string name="about_version">Version %1$s</string>
     <string name="about_project">A MOTIONSALT project by Victor.</string>

@@ -83,9 +83,10 @@ private fun ResultBody(job: Job, pair: Pairing) {
             savedUri = saved,
             savedMsg = savedMsg,
             storageReady = bg.storageReady,
-            onFixStorage = bg.fixStorage,
+            onFixStorage = bg.fixMediaAccess,
             onDownload = {
-                if (!bg.storageReady) bg.fixStorage() else Downloads.start(ctx, job.id)
+                if (!bg.storageReady) bg.fixMediaAccess()
+                else bg.requestMediaAccessIfNeeded { Downloads.start(ctx, job.id) }
             },
             onOpen = { u -> openFile(ctx, u, job.outputMime) },
         )

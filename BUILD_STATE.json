@@ -720,8 +720,8 @@
       {
         "id": "F2",
         "title": "Storage",
-        "status": "pending",
-        "notes": ""
+        "status": "in_progress",
+        "notes": "Removed SAF folder picker; saving all media into fixed DCIM/MotionSalt Upscaler (MediaStore on API 29+, legacy File + MediaScannerConnection on API 26-28); declared real media/storage permissions per API level; updated Settings/Onboarding/Result; added unit + Robolectric + API 28/35 emulator tests. Pending CI verification."
       },
       {
         "id": "F3",
@@ -770,11 +770,17 @@
         "id": "F1-D2",
         "decision": "Show interactive choice (Allow once / Open in your browser) for any unknown main-frame https:// navigation and hold new accounts as uncommitted drafts until Sign-In completes (auto-detect or manual Done).",
         "reason": "Prevents silent dead-end blocking bars during unexpected multi-step prompts and avoids saving empty unauthenticated accounts if Sign-In is cancelled."
+      },
+      {
+        "id": "F2-D1",
+        "decision": "Save all finished upscales to fixed non-customizable DCIM/MotionSalt Upscaler (MediaStore.Video/Images on API 29+ without MANAGE_EXTERNAL_STORAGE; legacy DCIM/MotionSalt Upscaler + MediaScannerConnection on API 26-28 requiring WRITE_EXTERNAL_STORAGE maxSdkVersion=28); declare READ_MEDIA_VIDEO, READ_MEDIA_IMAGES, READ_MEDIA_VISUAL_USER_SELECTED, READ_EXTERNAL_STORAGE (maxSdkVersion=32) for real system Settings toggle & accurate in-app Granted/Limited/Denied reporting.",
+        "reason": "Visible in both Gallery and File Manager across all supported Android versions (8.0 Oreo API 26 to Android 17 targetSdk 37) without dangerous All-files access and without faking permission state."
       }
     ],
     "known_issues": [],
     "next_steps": [
-      "Read ColabHost and app sources, then implement F1 (Google sign-in flow)."
+      "Verify F1 and F2 in GitHub Actions (JVM tests + API 28 & API 35 emulators).",
+      "Implement F3 (New Connect screen), F4 (Two upload methods + real quick-tunnel limit test), F5 (One confirmed Stop + runtime release), F6 (Preset export/import), F7 (New adaptive/monochrome app icon + preview sheet), F8 (Docs, full verification, merge, signed release)."
     ],
     "deployment": {
       "release_tag": "pending",
@@ -785,7 +791,7 @@
         "ANDROID_KEY_PASSWORD"
       ]
     },
-    "last_updated": "2026-12-10T20:01:00Z",
-    "last_session_note": "F1 Google Sign-In flow implemented and pushed on feat/fix-round-5; starting F2 (Storage)."
+    "last_updated": "2026-12-10T20:10:00Z",
+    "last_session_note": "F2 storage implementation complete on feat/fix-round-5; triggering Actions JVM + API 28/35 emulator verification."
   }
 }
