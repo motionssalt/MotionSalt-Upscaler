@@ -1,592 +1,598 @@
 {
-  "project": "MotionSalt Upscaler v2",
-  "repo": "motionssalt/MotionSalt-Upscaler",
-  "goal": "Colab backend with fast tunnel connect + native Android app that runs setup, previews, upscaling, logging and downloads",
-  "status": "blocked",
-  "current_phase": "P12",
-  "phases": [
-    {
-      "id": "P0",
-      "title": "Repo preparation and legacy preservation",
-      "status": "done",
-      "notes": "Tag legacy-v15.5 pushed; layout, host-frontend, BUILD_STATE, FINDINGS (quiet spots, preview design), DECISIONS, redacted BUILD_PROMPT, legacy/README, README sections. Verified: tag exists on origin, proteus_core.py sha256 unchanged (git diff empty), legacy notebook untouched."
-    },
-    {
-      "id": "P1",
-      "title": "API contract, server skeleton, event bus, logger, heartbeat",
-      "status": "done",
-      "notes": "GitHub Actions run 47191769245 completed successfully for 157d7a9; legacy notebook and engine unchanged versus legacy-v15.5."
-    },
-    {
-      "id": "P2",
-      "title": "Tunnel and the new connect notebook",
-      "status": "done",
-      "notes": "55 tests passed locally and GitHub Actions run 47194217355 succeeded; real Colab timing and Android deep links are not yet measured."
-    },
-    {
-      "id": "P3",
-      "title": "Setup manager",
-      "status": "done",
-      "notes": "56 local tests passed; backend Actions run 47194560835 succeeded. Actual T4 installation remains to be verified by P12."
-    },
-    {
-      "id": "P4",
-      "title": "Engine worker and instrumented engine (no silent gaps)",
-      "status": "done",
-      "notes": "58 tests passed locally and Actions passed for worker commit: 47194857986\tsuccess; T4 inference remains unverified."
-    },
-    {
-      "id": "P5",
-      "title": "Sources and previews",
-      "status": "done",
-      "notes": "60 local tests and GitHub Actions run 47195205268 passed; external hosted fetch not live tested."
-    },
-    {
-      "id": "P6",
-      "title": "Jobs and outputs",
-      "status": "done",
-      "notes": "Job lifecycle and Range/temp-host mocks pass; final backend Actions 47197135205 succeeded with 62 tests, including P6 coverage."
-    },
-    {
-      "id": "P7",
-      "title": "Android foundation (+ signing/versioning/release workflow)",
-      "status": "done",
-      "notes": "Android Actions run 47197240932 passed tests, debug, signed release and published universal plus three ABI assets. Android SDK 37 not available on runner; used 36."
-    },
-    {
-      "id": "P8",
-      "title": "App: Setup and Logs screens",
-      "status": "blocked",
-      "notes": "Setup/logs implemented and release/JVM log parser checks green; 50,000-line UI smoothness and replay/SQLite verification require runtime instrumentation or a physical phone; not measured here."
-    },
-    {
-      "id": "P9",
-      "title": "App: New job, Preview, Settings",
-      "status": "blocked",
-      "notes": "Settings, presets, preview and new-job screens built; JVM conditions/preset overlay green, but Compose/device interactions and actual preview parity have not been verified."
-    },
-    {
-      "id": "P10",
-      "title": "App: Job screen, foreground service, notification, permissions",
-      "status": "blocked",
-      "notes": "Foreground services and reconnect built; validating Android notifications, process-kill reattach, timeouts and manufacturer-specific behavior needs a real device."
-    },
-    {
-      "id": "P11",
-      "title": "App: Result player, downloads, history",
-      "status": "blocked",
-      "notes": "Media3/SAF/MediaStore and partial downloads built; synthetic byte resume checks green, but interrupted download and provider write verification remain untested on Android."
-    },
-    {
-      "id": "P12",
-      "title": "Self-test, docs, end-to-end verification, release",
-      "status": "blocked",
-      "notes": "Signed prerelease exists and mocked backend/Android CI passed. No Colab T4 runtime or physical Android phone is available in this environment to measure cold-start, real inference, background behavior, and end-to-end device transfer."
-    }
+ "project": "MotionSalt Upscaler v2",
+ "repo": "motionssalt/MotionSalt-Upscaler",
+ "goal": "Colab backend with fast tunnel connect + native Android app that runs setup, previews, upscaling, logging and downloads",
+ "status": "blocked",
+ "current_phase": "P12",
+ "phases": [
+  {
+   "id": "P0",
+   "title": "Repo preparation and legacy preservation",
+   "status": "done",
+   "notes": "Tag legacy-v15.5 pushed; layout, host-frontend, BUILD_STATE, FINDINGS (quiet spots, preview design), DECISIONS, redacted BUILD_PROMPT, legacy/README, README sections. Verified: tag exists on origin, proteus_core.py sha256 unchanged (git diff empty), legacy notebook untouched."
+  },
+  {
+   "id": "P1",
+   "title": "API contract, server skeleton, event bus, logger, heartbeat",
+   "status": "done",
+   "notes": "GitHub Actions run 47191769245 completed successfully for 157d7a9; legacy notebook and engine unchanged versus legacy-v15.5."
+  },
+  {
+   "id": "P2",
+   "title": "Tunnel and the new connect notebook",
+   "status": "done",
+   "notes": "55 tests passed locally and GitHub Actions run 47194217355 succeeded; real Colab timing and Android deep links are not yet measured."
+  },
+  {
+   "id": "P3",
+   "title": "Setup manager",
+   "status": "done",
+   "notes": "56 local tests passed; backend Actions run 47194560835 succeeded. Actual T4 installation remains to be verified by P12."
+  },
+  {
+   "id": "P4",
+   "title": "Engine worker and instrumented engine (no silent gaps)",
+   "status": "done",
+   "notes": "58 tests passed locally and Actions passed for worker commit: 47194857986\tsuccess; T4 inference remains unverified."
+  },
+  {
+   "id": "P5",
+   "title": "Sources and previews",
+   "status": "done",
+   "notes": "60 local tests and GitHub Actions run 47195205268 passed; external hosted fetch not live tested."
+  },
+  {
+   "id": "P6",
+   "title": "Jobs and outputs",
+   "status": "done",
+   "notes": "Job lifecycle and Range/temp-host mocks pass; final backend Actions 47197135205 succeeded with 62 tests, including P6 coverage."
+  },
+  {
+   "id": "P7",
+   "title": "Android foundation (+ signing/versioning/release workflow)",
+   "status": "done",
+   "notes": "Android Actions run 47197240932 passed tests, debug, signed release and published universal plus three ABI assets. Android SDK 37 not available on runner; used 36."
+  },
+  {
+   "id": "P8",
+   "title": "App: Setup and Logs screens",
+   "status": "blocked",
+   "notes": "Setup/logs implemented and release/JVM log parser checks green; 50,000-line UI smoothness and replay/SQLite verification require runtime instrumentation or a physical phone; not measured here."
+  },
+  {
+   "id": "P9",
+   "title": "App: New job, Preview, Settings",
+   "status": "blocked",
+   "notes": "Settings, presets, preview and new-job screens built; JVM conditions/preset overlay green, but Compose/device interactions and actual preview parity have not been verified."
+  },
+  {
+   "id": "P10",
+   "title": "App: Job screen, foreground service, notification, permissions",
+   "status": "blocked",
+   "notes": "Foreground services and reconnect built; validating Android notifications, process-kill reattach, timeouts and manufacturer-specific behavior needs a real device."
+  },
+  {
+   "id": "P11",
+   "title": "App: Result player, downloads, history",
+   "status": "blocked",
+   "notes": "Media3/SAF/MediaStore and partial downloads built; synthetic byte resume checks green, but interrupted download and provider write verification remain untested on Android."
+  },
+  {
+   "id": "P12",
+   "title": "Self-test, docs, end-to-end verification, release",
+   "status": "blocked",
+   "notes": "Signed prerelease exists and mocked backend/Android CI passed. No Colab T4 runtime or physical Android phone is available in this environment to measure cold-start, real inference, background behavior, and end-to-end device transfer."
+  }
+ ],
+ "queue": [
+  {
+   "id": "P0",
+   "title": "Repo preparation and legacy preservation",
+   "status": "done",
+   "notes": "Tag legacy-v15.5 pushed; layout, host-frontend, BUILD_STATE, FINDINGS (quiet spots, preview design), DECISIONS, redacted BUILD_PROMPT, legacy/README, README sections. Verified: tag exists on origin, proteus_core.py sha256 unchanged (git diff empty), legacy notebook untouched."
+  },
+  {
+   "id": "P1",
+   "title": "API contract, server skeleton, event bus, logger, heartbeat",
+   "status": "done",
+   "notes": "GitHub Actions run 47191769245 completed successfully for 157d7a9; legacy notebook and engine unchanged versus legacy-v15.5."
+  },
+  {
+   "id": "P2",
+   "title": "Tunnel and the new connect notebook",
+   "status": "done",
+   "notes": "55 tests passed locally and GitHub Actions run 47194217355 succeeded; real Colab timing and Android deep links are not yet measured."
+  },
+  {
+   "id": "P3",
+   "title": "Setup manager",
+   "status": "done",
+   "notes": "56 local tests passed; backend Actions run 47194560835 succeeded. Actual T4 installation remains to be verified by P12."
+  },
+  {
+   "id": "P4",
+   "title": "Engine worker and instrumented engine (no silent gaps)",
+   "status": "done",
+   "notes": "58 tests passed locally and Actions passed for worker commit: 47194857986\tsuccess; T4 inference remains unverified."
+  },
+  {
+   "id": "P5",
+   "title": "Sources and previews",
+   "status": "done",
+   "notes": "60 local tests and GitHub Actions run 47195205268 passed; external hosted fetch not live tested."
+  },
+  {
+   "id": "P6",
+   "title": "Jobs and outputs",
+   "status": "done",
+   "notes": "Job lifecycle and Range/temp-host mocks pass; final backend Actions 47197135205 succeeded with 62 tests, including P6 coverage."
+  },
+  {
+   "id": "P7",
+   "title": "Android foundation (+ signing/versioning/release workflow)",
+   "status": "done",
+   "notes": "Android Actions run 47197240932 passed tests, debug, signed release and published universal plus three ABI assets. Android SDK 37 not available on runner; used 36."
+  },
+  {
+   "id": "P8",
+   "title": "App: Setup and Logs screens",
+   "status": "blocked",
+   "notes": "Setup/logs implemented and release/JVM log parser checks green; 50,000-line UI smoothness and replay/SQLite verification require runtime instrumentation or a physical phone; not measured here."
+  },
+  {
+   "id": "P9",
+   "title": "App: New job, Preview, Settings",
+   "status": "blocked",
+   "notes": "Settings, presets, preview and new-job screens built; JVM conditions/preset overlay green, but Compose/device interactions and actual preview parity have not been verified."
+  },
+  {
+   "id": "P10",
+   "title": "App: Job screen, foreground service, notification, permissions",
+   "status": "blocked",
+   "notes": "Foreground services and reconnect built; validating Android notifications, process-kill reattach, timeouts and manufacturer-specific behavior needs a real device."
+  },
+  {
+   "id": "P11",
+   "title": "App: Result player, downloads, history",
+   "status": "blocked",
+   "notes": "Media3/SAF/MediaStore and partial downloads built; synthetic byte resume checks green, but interrupted download and provider write verification remain untested on Android."
+  },
+  {
+   "id": "P12",
+   "title": "Self-test, docs, end-to-end verification, release",
+   "status": "blocked",
+   "notes": "Signed prerelease exists and mocked backend/Android CI passed. No Colab T4 runtime or physical Android phone is available in this environment to measure cold-start, real inference, background behavior, and end-to-end device transfer."
+  }
+ ],
+ "completed": [
+  "P1 backend core: API.md contract, token-gated FastAPI, event bus (ring+JSONL+seq), WS/REST log replay, heartbeat <=5s, watchdog, shared connection code + vectors, schema (53 pytest tests)"
+ ],
+ "next_steps": [
+  "Install the verified universal APK, open a fresh Colab T4 runtime, time pairing, complete setup and tap Run Colab self-test.",
+  "On the phone verify preview, real multipass encode, notifications, reattach and interrupted download using SAF or MediaStore; retain signed prerelease label until verified."
+ ],
+ "decisions": [
+  "Legacy BUILD_STATE.json (a different, older project state) was archived with git mv to docs/legacy/BUILD_STATE.legacy.json so the new BUILD_STATE.json for Upscaler v2 can live at the root as the prompt requires.",
+  "docs/BUILD_PROMPT.md is a copy of the prompt with the GitHub PAT redacted (repo is public; secrets must never be committed).",
+  "Use anonymous Hugging Face cache access: dataset metadata confirms it is public and ungated; do not propagate embedded legacy credentials.",
+  "Direct input requests pin vetted public IPs per redirect and require supported file demuxers; use canonical YouTube/Vimeo video identifiers for yt-dlp.",
+  "Pause is unsupported because process group suspension can stall CUDA and FFmpeg pipelines; API returns 501 and advertises pause=false.",
+  "minSdk 26 for Android 8+ reach and platform Base64/adaptive icon support; target SDK 37.",
+  "APK inspection found bundled native libraries; publish universal plus arm64-v8a, armeabi-v7a and x86_64. Prefer SDK 37 when runner package exists; verified fallback to SDK 36."
+ ],
+ "known_issues": [
+  "Live Colab T4, tunnel cold-start timing, Android notifications and resumed writes on physical storage providers cannot be verified from the CPU sandbox."
+ ],
+ "deployment": {
+  "urls": [
+   "https://github.com/motionssalt/MotionSalt-Upscaler/releases/tag/app-v1.0.7",
+   "https://colab.research.google.com/github/motionssalt/MotionSalt-Upscaler/blob/main/notebooks/MotionSalt_Upscaler_App.ipynb"
   ],
+  "release_tag": "app-v1.0.7",
+  "secrets_expected": [
+   "ANDROID_KEYSTORE_BASE64",
+   "ANDROID_KEYSTORE_PASSWORD",
+   "ANDROID_KEY_ALIAS",
+   "ANDROID_KEY_PASSWORD"
+  ]
+ },
+ "last_updated": "2026-12-04T02:58:35Z",
+ "last_session_note": "U3-U11 complete with floating navigation bar/rail setting, 71/71 Android tests + 65 screenshots (run 47255102715), 63+ backend/Chromium tests (run 47253643380), and docs/DEVICE_ACCEPTANCE.md; merging wip/ui into main for signed v1.0 release.",
+ "ui_round_1": {
+  "status": "complete",
   "queue": [
-    {
-      "id": "P0",
-      "title": "Repo preparation and legacy preservation",
-      "status": "done",
-      "notes": "Tag legacy-v15.5 pushed; layout, host-frontend, BUILD_STATE, FINDINGS (quiet spots, preview design), DECISIONS, redacted BUILD_PROMPT, legacy/README, README sections. Verified: tag exists on origin, proteus_core.py sha256 unchanged (git diff empty), legacy notebook untouched."
-    },
-    {
-      "id": "P1",
-      "title": "API contract, server skeleton, event bus, logger, heartbeat",
-      "status": "done",
-      "notes": "GitHub Actions run 47191769245 completed successfully for 157d7a9; legacy notebook and engine unchanged versus legacy-v15.5."
-    },
-    {
-      "id": "P2",
-      "title": "Tunnel and the new connect notebook",
-      "status": "done",
-      "notes": "55 tests passed locally and GitHub Actions run 47194217355 succeeded; real Colab timing and Android deep links are not yet measured."
-    },
-    {
-      "id": "P3",
-      "title": "Setup manager",
-      "status": "done",
-      "notes": "56 local tests passed; backend Actions run 47194560835 succeeded. Actual T4 installation remains to be verified by P12."
-    },
-    {
-      "id": "P4",
-      "title": "Engine worker and instrumented engine (no silent gaps)",
-      "status": "done",
-      "notes": "58 tests passed locally and Actions passed for worker commit: 47194857986\tsuccess; T4 inference remains unverified."
-    },
-    {
-      "id": "P5",
-      "title": "Sources and previews",
-      "status": "done",
-      "notes": "60 local tests and GitHub Actions run 47195205268 passed; external hosted fetch not live tested."
-    },
-    {
-      "id": "P6",
-      "title": "Jobs and outputs",
-      "status": "done",
-      "notes": "Job lifecycle and Range/temp-host mocks pass; final backend Actions 47197135205 succeeded with 62 tests, including P6 coverage."
-    },
-    {
-      "id": "P7",
-      "title": "Android foundation (+ signing/versioning/release workflow)",
-      "status": "done",
-      "notes": "Android Actions run 47197240932 passed tests, debug, signed release and published universal plus three ABI assets. Android SDK 37 not available on runner; used 36."
-    },
-    {
-      "id": "P8",
-      "title": "App: Setup and Logs screens",
-      "status": "blocked",
-      "notes": "Setup/logs implemented and release/JVM log parser checks green; 50,000-line UI smoothness and replay/SQLite verification require runtime instrumentation or a physical phone; not measured here."
-    },
-    {
-      "id": "P9",
-      "title": "App: New job, Preview, Settings",
-      "status": "blocked",
-      "notes": "Settings, presets, preview and new-job screens built; JVM conditions/preset overlay green, but Compose/device interactions and actual preview parity have not been verified."
-    },
-    {
-      "id": "P10",
-      "title": "App: Job screen, foreground service, notification, permissions",
-      "status": "blocked",
-      "notes": "Foreground services and reconnect built; validating Android notifications, process-kill reattach, timeouts and manufacturer-specific behavior needs a real device."
-    },
-    {
-      "id": "P11",
-      "title": "App: Result player, downloads, history",
-      "status": "blocked",
-      "notes": "Media3/SAF/MediaStore and partial downloads built; synthetic byte resume checks green, but interrupted download and provider write verification remain untested on Android."
-    },
-    {
-      "id": "P12",
-      "title": "Self-test, docs, end-to-end verification, release",
-      "status": "blocked",
-      "notes": "Signed prerelease exists and mocked backend/Android CI passed. No Colab T4 runtime or physical Android phone is available in this environment to measure cold-start, real inference, background behavior, and end-to-end device transfer."
-    }
-  ],
-  "completed": [
-    "P1 backend core: API.md contract, token-gated FastAPI, event bus (ring+JSONL+seq), WS/REST log replay, heartbeat <=5s, watchdog, shared connection code + vectors, schema (53 pytest tests)"
-  ],
-  "next_steps": [
-    "Install the verified universal APK, open a fresh Colab T4 runtime, time pairing, complete setup and tap Run Colab self-test.",
-    "On the phone verify preview, real multipass encode, notifications, reattach and interrupted download using SAF or MediaStore; retain signed prerelease label until verified."
+   {
+    "id": "U0",
+    "title": "Preparation",
+    "status": "done",
+    "notes": "ui_round_1 section, redacted prompt copy and UI-vs-logic inventory pushed (see FINDINGS)."
+   },
+   {
+    "id": "U1",
+    "title": "Research",
+    "status": "done",
+    "notes": "docs/UI_RESEARCH.md pushed: 14 topics, verified sources for M3E stability, SDK/BOM, FGS timeouts; remaining items marked [M]/unverified with an Adopt/Reject table."
+   },
+   {
+    "id": "U2",
+    "title": "Design document (gate)",
+    "status": "done",
+    "notes": "docs/UI_DESIGN.md pushed with tokens, components, nav, 12 screens with states/microcopy, loading catalogue, notifications, log viewer, Colab card, quality bar. Wireframes are ASCII inline (docs/ui/wireframes reserved)."
+   },
+   {
+    "id": "U3",
+    "title": "Foundation: design system in code",
+    "status": "done",
+    "notes": "Foundation theme/tokens/shapes/motion/icons/components, NavStyle (Docked vs Floating spring pill bar/rail), predictive back, safe-drawing insets, MainActivity launch & deep-link reset tests, 65 Roborazzi screenshots verified in CI run 47255102715."
+   },
+   {
+    "id": "U4",
+    "title": "Connect, onboarding, session home",
+    "status": "done",
+    "notes": "Onboarding (accessibility page count + heading), Connect (field + paste + QR + recent + deep-link error states), and Home (hero, stats, engine, active job, quick actions, unstable banner) verified in AllScreensCoverageTest & PairingIntegrationTest (run 47255102715). Real Brave/QR hardware paths awaiting_device."
+   },
+   {
+    "id": "U5",
+    "title": "Setup screen",
+    "status": "done",
+    "notes": "Setup screen (7 steps, expandable sub-steps, liveness live-region, retry step/all, log peek) verified in PairingIntegrationTest & AllScreensCoverageTest (run 47255102715). Live T4 setup timing awaiting_device."
+   },
+   {
+    "id": "U6",
+    "title": "New job and Preview (bug fix)",
+    "status": "done",
+    "notes": "Fixed invisible preview bug (bounded 8-bit/4096px PreviewRepository decode, explicit loading/Failed retry, Before/After compare + pinch-zoom + double-tap reset), added source load Cancel button, fixed SliderState/compiler warnings. Verified in ScreensTest & AllScreensCoverageTest (run 47255102715). Live preview playback awaiting_device."
+   },
+   {
+    "id": "U7",
+    "title": "Job screen and persistent notification (bug fix)",
+    "status": "done",
+    "notes": "Job screen (stage, wavy progress, fps/ETA, liveness, conditional pause) + persistent specialUse SessionService (channels, Idle/Setup/Job/Lost/Done mapping, Android 14+ live swipe repost). Verified in SessionServiceTest & ScreensTest (run 47255102715). Physical HiOS/Android 14+ swipe & Doze survival awaiting_device."
+   },
+   {
+    "id": "U8",
+    "title": "Logs",
+    "status": "done",
+    "notes": "Rebuilt SQLite-backed Logs viewer (50k-line paging, level/source/heartbeat filters, search, expand, copy/share/export, jump-to-latest FAB) verified in run 47255102715."
+   },
+   {
+    "id": "U9",
+    "title": "Result, downloads, temp link, history, settings, About",
+    "status": "done",
+    "notes": "Result, Downloads, Temp link upload/confirm/CodeChip, Jobs history, Settings (Dark/Light/System, Dynamic colour, Docked/Floating Navigation bar style, OEM tips, storage clean), Self-test, and About (legend2008/Proteus V3 credit, version, license) verified in run 47255102715. Physical Media3/SAF/storage verification awaiting_device."
+   },
+   {
+    "id": "U10",
+    "title": "Colab connect card",
+    "status": "done",
+    "notes": "Colab connect card redesigned per spec (starting, connecting, connected with Continue to App + CodeChip + QR details, error), verified by 63+ pytest tests and 390px Chromium light/dark checks in backend run 47253643380 (10 PNGs in docs/ui/colab). Live Colab cold start awaiting_device."
+   },
+   {
+    "id": "U11",
+    "title": "Polish, verification, release",
+    "status": "done",
+    "notes": "Whole-app polish, 71/71 Android CI tests & 65 UI screenshots committed to docs/ui/screens, docs/UI_VERIFICATION.md & README.md updated, docs/DEVICE_ACCEPTANCE.md created, main workflow updated for non-prerelease signed v1.0 APK release, wip/ui merged to main."
+   }
   ],
   "decisions": [
-    "Legacy BUILD_STATE.json (a different, older project state) was archived with git mv to docs/legacy/BUILD_STATE.legacy.json so the new BUILD_STATE.json for Upscaler v2 can live at the root as the prompt requires.",
-    "docs/BUILD_PROMPT.md is a copy of the prompt with the GitHub PAT redacted (repo is public; secrets must never be committed).",
-    "Use anonymous Hugging Face cache access: dataset metadata confirms it is public and ungated; do not propagate embedded legacy credentials.",
-    "Direct input requests pin vetted public IPs per redirect and require supported file demuxers; use canonical YouTube/Vimeo video identifiers for yt-dlp.",
-    "Pause is unsupported because process group suspension can stall CUDA and FFmpeg pipelines; API returns 501 and advertises pause=false.",
-    "minSdk 26 for Android 8+ reach and platform Base64/adaptive icon support; target SDK 37.",
-    "APK inspection found bundled native libraries; publish universal plus arm64-v8a, armeabi-v7a and x86_64. Prefer SDK 37 when runner package exists; verified fallback to SDK 36."
+   "Autonomous run: no questions to Victor; decisions logged here and in docs/FINDINGS.md.",
+   "PAT is read only from the environment via GIT_ASKPASS; never written to files or remotes. docs/UI_REBUILD_PROMPT.md is a redacted copy.",
+   "Seed #1FA39A, default dark, dynamic colour off by default.",
+   "Session service uses specialUse FGS (no 6h timeout); downloads keep dataSync with onTimeout.",
+   "No Navigation library: sealed Route back stack.",
+   "Screenshots via Roborazzi/Robolectric on the JVM (to be confirmed at first CI run).",
+   {
+    "date": "2026-12-03T23:56:39+00:00",
+    "decision": "wip/ui is the canonical UI branch; wip-ui (single commit 200062a7, deleted) is retired",
+    "reason": "wip/ui is 22 commits ahead (new theme, components, data layer, session service, shell, connect, onboarding, home, setup, CI/Roborazzi) and re-did U3 with its own architecture (MsIcons.kt, own Color/Type). wip-ui was an earlier alternative of U3 (50 XML icon drawables, Color.kt/Type.kt, 357-line strings.xml, Monitor.kt). Merging it would duplicate and conflict, so nothing was merged; the commit stays recoverable by sha: git fetch origin 200062a7"
+   },
+   "Use Android notification deleteIntent to repost the current ongoing notification without issuing a separate alert on Android 14+ while an existing foreground service owns the active session. Never use dismissal to reconnect or restart a stopped session.",
+   "Split APK and test jobs so hanging tests cannot block APK; pre-release tags app-ui-v1.1.<run> from wip/ui. Reason: Victor had no installable UI build.",
+   {
+    "date": "2026-12-04T02:58:35Z",
+    "decision": "Added Settings -> Appearance -> Navigation bar (Docked vs Floating) with spring-animated floating pill bar/rail",
+    "reason": "Fulfilled Victor's request; persisted via AppPrefs.navStyle, implemented in Shell.kt (FloatingNavBar & FloatingNavRail), documented in UI_DESIGN.md \u00a73.1 and README.md, verified in AllScreensCoverageTest & TabletLayoutTest."
+   }
   ],
   "known_issues": [
-    "Live Colab T4, tunnel cold-start timing, Android notifications and resumed writes on physical storage providers cannot be verified from the CPU sandbox."
+   "Android 14+ permits users to swipe away ordinary ongoing notifications; the app cannot guarantee an undismissable tile via public Android APIs.",
+   "No real Colab T4 runtime or Android/Brave device is available here to verify cold start, deep-link behavior, real preview playback and OEM lifecycle."
+  ],
+  "next_steps": [
+   "Run physical phone + live Colab T4 checks in docs/DEVICE_ACCEPTANCE.md."
+  ],
+  "last_updated": "2026-12-04T02:58:35Z",
+  "last_session_note": "ui_round_1 complete on wip/ui (51f61e0 + docs/screenshots/release updates); hardware checks tracked as awaiting_device in docs/DEVICE_ACCEPTANCE.md.",
+  "ui_branch": {
+   "name": "wip/ui",
+   "status": "merged into main at completion of ui_round_1"
+  }
+ },
+ "fix_round_tunnel": {
+  "status": "complete",
+  "branch": "fix/tunnel",
+  "rollback_tag": "notebook-stable-20261204",
+  "queue": [
+   {
+    "id": "T0",
+    "title": "Preparation",
+    "status": "done",
+    "notes": "Branch fix/tunnel, tag notebook-stable-20261204 pushed, redacted prompt at docs/TUNNEL_HARDENING_PROMPT.md, code read, findings logged."
+   },
+   {
+    "id": "T1",
+    "title": "Diagnosis and research",
+    "status": "done",
+    "notes": "Fake cloudflared (backend/tests/fake_cloudflared.py), redacted ring-buffer capture + classifier (msu/tunnel_diag.py, table tests from real messages), research + provider probes (Actions runs 47434650861, 47435299472) logged in FINDINGS with sources."
+   },
+   {
+    "id": "T2",
+    "title": "Binary integrity and the strategy chain",
+    "status": "done",
+    "notes": "msu/tunnel_bin.py (official latest + pinned 2026.3.0, ELF + --version check, backoff, cache) and msu/tunnel.py chain: cloudflared http2/IPv4, cloudflared quic, pinggy, localhost.run; /health reachability proof (401) with public-DNS route. Actions smoke run 47436312613 PASS for all four; serveo REJECTED (publickey auth now required). 47 unit tests."
+   },
+   {
+    "id": "T3",
+    "title": "Watchdog and re-run safety",
+    "status": "done",
+    "notes": "msu/colab.py rewritten on open_tunnel + TunnelKeeper: kill leftovers from earlier run, free port, automatic reopen with new code + \"Reconnected\" notice, give-up failure card, never raises. 11 colab tests (success, failure card + redaction, unexpected error, Ctrl-C, server failure, missing binary, watchdog reopen/give-up, re-run kills old process, bus events). Fixed a real race in Registry.kill_stale (empty /proc cmdline right after start). Real kill-test also passed on Actions run 47436312613. Full backend suite 120 passed."
+   },
+   {
+    "id": "T4",
+    "title": "Notebook hardening and the cards",
+    "status": "done",
+    "notes": "Cards for every state (starting, connecting w/ attempt+provider, connected, reconnected, reconnecting, failed w/ real reason + Copy diagnostics, generic failure, stopped, backend-fallback note, no-GPU note) in pairing_card.py/failure.py; notebook cell rewritten: no #@param, no getpass/ngrok, MSU_REF override with silent fallback to main, staged+retried+time-bounded, never a traceback. Verified: backend-tests Actions run 47443506022 green (145 pytest incl. 12 notebook e2e tests with network/tunnel mocked; Chromium render of 10 states x light/dark at 390 px: no overflow, contrast>=4.5, buttons visible, copy fallbacks). 22 screenshots committed to docs/ui/colab/. Found+fixed via CI: colab.run assumed /content was writable (usable_dir fallback)."
+   },
+   {
+    "id": "T5",
+    "title": "Docs",
+    "status": "done",
+    "notes": "docs/TROUBLESHOOTING.md (how the chain works, every card, every failure reason, other problems, Copy diagnostics, developer notes) and README section 'If the Colab connection fails' with the required table; ARCHITECTURE.md no longer mentions ngrok as an option. Checked against failure.py messages and the notebook REF/MSU_REF constant."
+   },
+   {
+    "id": "T6",
+    "title": "Merge and verify on main",
+    "status": "done",
+    "notes": "fix/tunnel merged into main (1d2a563). main: backend-tests run 47444831881 green (145 tests + Chromium cards), tunnel smoke run 47445175588 green (cloudflared http2/quic, pinggy, localhost.run, chain, watchdog; serveo rejected). main merged into wip/ui (90790a1) with app/ untouched; connection-code vectors (backend/tests/test_connection.py) pass. Android release run cancelled before publishing; release workflow now only triggers on app/** changes."
+   }
+  ],
+  "decisions": [
+   {
+    "when": "2026-12-04T22:19:10Z",
+    "decision": "Fallback providers in chain: pinggy then localhost.run; serveo excluded.",
+    "reason": "Actions run 47436312613: serveo got \"Permission denied (publickey,keyboard-interactive)\" (needs an account/key); the other two passed 401/200/websocket through the public URL."
+   },
+   {
+    "when": "2026-12-04T22:28:32Z",
+    "decision": "colab.run(binary=None, ..., boot=, opener=, ensure_binary=, probe=) replaces run(binary, ngrok_token=...); cloudflared is resolved inside msu (tunnel_bin) instead of by the notebook.",
+    "reason": "Fewer moving parts in the notebook, integrity checks live in tested backend code, a missing binary only disables the cloudflared strategies."
+   },
+   {
+    "when": "2026-12-04T23:09:17Z",
+    "decision": "colab.run falls back to a private temp dir when /content cannot be created or written.",
+    "reason": "CI notebook tests failed with PermissionError on /content; the same would break non-Colab or read-only runtimes."
+   }
+  ],
+  "known_issues": [
+   "Colab-specific root cause of the original Cloudflare failure is unconfirmed; the in-card diagnostics will collect it on the next real run.",
+   "Notebook cell is tested end to end with network+tunnel mocked, and the tunnel module with real tunnels on a runner; never with live codeload + live tunnel in one run."
+  ],
+  "next_steps": [],
+  "last_updated": "2026-12-05T05:43:51Z",
+  "last_session_note": "fix_round_tunnel complete."
+ },
+ "revert_live_tunnel": {
+  "status": "complete",
+  "branch": "fix/live-tunnel-revert",
+  "rollback_tag": "notebook-stable-20261206-2",
+  "queue": [
+   {
+    "id": "R0",
+    "title": "Preparation and live audit",
+    "status": "done",
+    "notes": "Baseline and audit in FINDINGS; branch and rollback tag pushed; prompt redacted."
+   },
+   {
+    "id": "R1",
+    "title": "Remove live intervention",
+    "status": "done",
+    "notes": "One original tunnel handle; passive child-exit warning and baseline loopback keep-alive. Compiles and audited."
+   },
+   {
+    "id": "R2",
+    "title": "Regression tests",
+    "status": "done",
+    "notes": "141 pytest and Chromium in Actions 47631188256; real startup smoke 47631098175 green."
+   },
+   {
+    "id": "R3",
+    "title": "Actions loaded soak",
+    "status": "done",
+    "notes": "Actions 47632494604 passed: 602.6s; URL/PID unchanged; 49/49 health, WebSocket and Range; clean explicit stop. Report committed."
+   },
+   {
+    "id": "R4",
+    "title": "Docs and cards",
+    "status": "done",
+    "notes": "Docs and screenshots updated; remaining light/dark cards verified by Actions 47631188256."
+   },
+   {
+    "id": "R5",
+    "title": "Merge and verify main",
+    "status": "done",
+    "notes": "Main 42674a2: backend/Chromium 47634074432 and startup smoke 47634073643 passed; Android parser/full test-only 47633533138 on byte-identical app tree passed. wip/ui synchronized without app changes. No APK release."
+   }
+  ],
+  "decisions": [
+   "Preserve baseline loopback keep-alive and explicit shutdown; log one passive child-exit warning without teardown."
+  ],
+  "known_issues": [
+   "Real Colab T4 and paired Android device not available."
+  ],
+  "next_steps": [],
+  "last_updated": "2026-12-06",
+  "last_session_note": "Complete: live watchdog removed, startup behavior and Android compatibility verified on GitHub Actions; real Colab T4 not verified."
+ },
+ "tunnel_survival": {
+  "status": "complete",
+  "branch": "fix/tunnel-survival",
+  "rollback_tag": "notebook-stable-20261207-3",
+  "queue": [
+   {
+    "id": "S0",
+    "title": "Preparation",
+    "status": "done",
+    "notes": "Branch, tag notebook-stable-20261207-3, redacted prompt, state section pushed."
+   },
+   {
+    "id": "S0b",
+    "title": "Root-cause hunt under load",
+    "status": "done",
+    "notes": "Bus I/O off the lock/loop, output throttling, preview caps, memguard, load budget test (RSS +2 MB/120 budget, health p95 6 ms). Backend Actions 47934615020 green. Real engine RSS not measurable off Colab."
+   },
+   {
+    "id": "S1",
+    "title": "Worker",
+    "status": "done",
+    "notes": "Worker deployed; Actions 47935562061 live auth/throttle tests PASS; unit tests in worker/test."
+   },
+   {
+    "id": "S2",
+    "title": "Black box",
+    "status": "done",
+    "notes": "Black box snapshots reach the deployed Worker (3199 B, no secrets) in Actions fault run 48487440137; redaction tests; last-words handlers; classifier cases OOM/runtime-stopped/no-signal verified by fault test."
+   },
+   {
+    "id": "S3",
+    "title": "Supervisor and load safety",
+    "status": "done",
+    "notes": "Exit-only supervisor; guard test forbids live probing. kill -9 cloudflared: new address verified in 15.5 s, client re-attached and finished 96 MiB Range download, log replay no gap (run 48487440137)."
+   },
+   {
+    "id": "S4",
+    "title": "App reconnect and verdict UI",
+    "status": "done",
+    "notes": "App follows session to new address via Worker, verdict + Copy diagnostics, rv in pairing; android-build-release green on 0fc0704 (JVM tests). Fault client mimics app logic end to end."
+   },
+   {
+    "id": "S5",
+    "title": "Fault injection and soak",
+    "status": "done",
+    "notes": "Run 48487440137: faults PASS; 722 s loaded soak PASS (cloudflared exits 0, address switches 0, 134/134 health ok, p95 190 ms). Reports in reports/fault-*-48487440137.md."
+   },
+   {
+    "id": "S6",
+    "title": "Docs",
+    "status": "done",
+    "notes": "Docs for reconnect, rendezvous, privacy, verdict rules, limits committed (108232a)."
+   },
+   {
+    "id": "S7",
+    "title": "Merge, release, verify",
+    "status": "done",
+    "notes": "Merged 8bd6aaa to main. Main runs green: backend-tests 48491036600, worker-deploy 48491036836, tunnel-smoke 48491078393 (real Cloudflare), android-build-release 48491036756. Release app-v1.2.72 (versionCode 72) with universal + 3 ABI APKs; earlier releases untouched. Signing cert SHA-256 b80aedd1413f8675be84b3c76d78cb7f93207585df98a21dcc7215d4923e7029 identical to app-v1.0.61; applicationId com.motionsalt.upscaler unchanged. Compatibility (with/without rv) covered by pairing vectors + tests in backend-tests and android-build-release."
+   }
+  ],
+  "decisions": [],
+  "known_issues": [
+   "Not provable off Colab: real RAM/GPU pressure on a T4 and Colab runtime recycling. The black box (Worker snapshots + app verdict) will name the cause on the next real death.",
+   "Colab T4 and physical-phone pairing not verified by runner tests."
+  ],
+  "next_steps": [],
+  "deployment": {
+   "worker_url": "https://msu-rendezvous.motionssalt.workers.dev",
+   "kv_namespace": "MSU_RV",
+   "release_tag": "app-v1.2.72",
+   "secret_names": [
+    "CLOUDFLARE_API_TOKEN",
+    "CLOUDFLARE_ACCOUNT_ID",
+    "ANDROID_KEYSTORE_BASE64",
+    "ANDROID_KEYSTORE_PASSWORD",
+    "ANDROID_KEY_ALIAS",
+    "ANDROID_KEY_PASSWORD"
+   ]
+  },
+  "last_updated": "2026-12-10T05:26:37Z",
+  "last_session_note": "S7 complete: merged, main green, app-v1.2.72 released, fingerprint unchanged."
+ },
+ "keepalive_round": {
+  "status": "in_progress",
+  "branch": "fix/keepalive-round",
+  "rollback_tag": "notebook-stable-2026-12-10-4",
+  "queue": [
+   {
+    "id": "K0",
+    "title": "Preparation",
+    "status": "done",
+    "notes": "Branch fix/keepalive-round, tag notebook-stable-2026-12-10-4 on main 61b9304, redacted prompt at docs/KEEPALIVE_ROUND_PROMPT.md, code and findings read."
+   },
+   {
+    "id": "K1",
+    "title": "Notebook keep-alive heartbeat",
+    "status": "done",
+    "notes": "Cell stays executing (msu/colab.py loop), live status line every 25 s, heavy children niced + thread caps (msu/priority.py), loop-lag meter, optional Keep-screen-awake switch. Docker 2-CPU/12 GB load test on Actions run 48515353716 (report reports/keepalive-load-48515353716.md): after = 14 status updates at 25.0 s gap, heartbeat p99 3.3/48.6 ms, control p95 7.8/11.3 ms, tunnel pid/address unchanged; before (tag) = 0 status updates. Regression hunt: cell never returned early; see FINDINGS. Honest limit: Colab free-tier idle policy for a browserless runtime cannot be proven off Colab."
+   },
+   {
+    "id": "K2",
+    "title": "One-second diagnostics on the phone and the verdict",
+    "status": "pending",
+    "notes": ""
+   },
+   {
+    "id": "K3",
+    "title": "Notifications",
+    "status": "pending",
+    "notes": ""
+   },
+   {
+    "id": "K4",
+    "title": "Preview slider fix",
+    "status": "pending",
+    "notes": ""
+   },
+   {
+    "id": "K5",
+    "title": "Connection-health indicator",
+    "status": "pending",
+    "notes": ""
+   },
+   {
+    "id": "K6",
+    "title": "Download saving and storage permission",
+    "status": "pending",
+    "notes": ""
+   },
+   {
+    "id": "K7",
+    "title": "Docs, tests, release and merge",
+    "status": "pending",
+    "notes": ""
+   }
+  ],
+  "decisions": [
+   {
+    "id": "D1",
+    "decision": "No faked activity, no 'keep tab open' advice; document Colab Pro+ background execution as the supported way to run browserless.",
+    "reason": "Victor ruled out faked activity; Colab FAQ lists bypassing the notebook UI as disallowed on free runtimes."
+   }
+  ],
+  "known_issues": [],
+  "next_steps": [
+   "K2"
   ],
   "deployment": {
-    "urls": [
-      "https://github.com/motionssalt/MotionSalt-Upscaler/releases/tag/app-v1.0.7",
-      "https://colab.research.google.com/github/motionssalt/MotionSalt-Upscaler/blob/main/notebooks/MotionSalt_Upscaler_App.ipynb"
-    ],
-    "release_tag": "app-v1.0.7",
-    "secrets_expected": [
-      "ANDROID_KEYSTORE_BASE64",
-      "ANDROID_KEYSTORE_PASSWORD",
-      "ANDROID_KEY_ALIAS",
-      "ANDROID_KEY_PASSWORD"
-    ]
+   "release_tag": null,
+   "worker_url": "https://msu-rendezvous.motionssalt.workers.dev",
+   "secrets_expected": [
+    "CLOUDFLARE_API_TOKEN",
+    "CLOUDFLARE_ACCOUNT_ID",
+    "ANDROID_KEYSTORE_BASE64",
+    "ANDROID_KEYSTORE_PASSWORD",
+    "ANDROID_KEY_ALIAS",
+    "ANDROID_KEY_PASSWORD"
+   ]
   },
-  "last_updated": "2026-12-04T02:58:35Z",
-  "last_session_note": "U3-U11 complete with floating navigation bar/rail setting, 71/71 Android tests + 65 screenshots (run 47255102715), 63+ backend/Chromium tests (run 47253643380), and docs/DEVICE_ACCEPTANCE.md; merging wip/ui into main for signed v1.0 release.",
-  "ui_round_1": {
-    "status": "complete",
-    "queue": [
-      {
-        "id": "U0",
-        "title": "Preparation",
-        "status": "done",
-        "notes": "ui_round_1 section, redacted prompt copy and UI-vs-logic inventory pushed (see FINDINGS)."
-      },
-      {
-        "id": "U1",
-        "title": "Research",
-        "status": "done",
-        "notes": "docs/UI_RESEARCH.md pushed: 14 topics, verified sources for M3E stability, SDK/BOM, FGS timeouts; remaining items marked [M]/unverified with an Adopt/Reject table."
-      },
-      {
-        "id": "U2",
-        "title": "Design document (gate)",
-        "status": "done",
-        "notes": "docs/UI_DESIGN.md pushed with tokens, components, nav, 12 screens with states/microcopy, loading catalogue, notifications, log viewer, Colab card, quality bar. Wireframes are ASCII inline (docs/ui/wireframes reserved)."
-      },
-      {
-        "id": "U3",
-        "title": "Foundation: design system in code",
-        "status": "done",
-        "notes": "Foundation theme/tokens/shapes/motion/icons/components, NavStyle (Docked vs Floating spring pill bar/rail), predictive back, safe-drawing insets, MainActivity launch & deep-link reset tests, 65 Roborazzi screenshots verified in CI run 47255102715."
-      },
-      {
-        "id": "U4",
-        "title": "Connect, onboarding, session home",
-        "status": "done",
-        "notes": "Onboarding (accessibility page count + heading), Connect (field + paste + QR + recent + deep-link error states), and Home (hero, stats, engine, active job, quick actions, unstable banner) verified in AllScreensCoverageTest & PairingIntegrationTest (run 47255102715). Real Brave/QR hardware paths awaiting_device."
-      },
-      {
-        "id": "U5",
-        "title": "Setup screen",
-        "status": "done",
-        "notes": "Setup screen (7 steps, expandable sub-steps, liveness live-region, retry step/all, log peek) verified in PairingIntegrationTest & AllScreensCoverageTest (run 47255102715). Live T4 setup timing awaiting_device."
-      },
-      {
-        "id": "U6",
-        "title": "New job and Preview (bug fix)",
-        "status": "done",
-        "notes": "Fixed invisible preview bug (bounded 8-bit/4096px PreviewRepository decode, explicit loading/Failed retry, Before/After compare + pinch-zoom + double-tap reset), added source load Cancel button, fixed SliderState/compiler warnings. Verified in ScreensTest & AllScreensCoverageTest (run 47255102715). Live preview playback awaiting_device."
-      },
-      {
-        "id": "U7",
-        "title": "Job screen and persistent notification (bug fix)",
-        "status": "done",
-        "notes": "Job screen (stage, wavy progress, fps/ETA, liveness, conditional pause) + persistent specialUse SessionService (channels, Idle/Setup/Job/Lost/Done mapping, Android 14+ live swipe repost). Verified in SessionServiceTest & ScreensTest (run 47255102715). Physical HiOS/Android 14+ swipe & Doze survival awaiting_device."
-      },
-      {
-        "id": "U8",
-        "title": "Logs",
-        "status": "done",
-        "notes": "Rebuilt SQLite-backed Logs viewer (50k-line paging, level/source/heartbeat filters, search, expand, copy/share/export, jump-to-latest FAB) verified in run 47255102715."
-      },
-      {
-        "id": "U9",
-        "title": "Result, downloads, temp link, history, settings, About",
-        "status": "done",
-        "notes": "Result, Downloads, Temp link upload/confirm/CodeChip, Jobs history, Settings (Dark/Light/System, Dynamic colour, Docked/Floating Navigation bar style, OEM tips, storage clean), Self-test, and About (legend2008/Proteus V3 credit, version, license) verified in run 47255102715. Physical Media3/SAF/storage verification awaiting_device."
-      },
-      {
-        "id": "U10",
-        "title": "Colab connect card",
-        "status": "done",
-        "notes": "Colab connect card redesigned per spec (starting, connecting, connected with Continue to App + CodeChip + QR details, error), verified by 63+ pytest tests and 390px Chromium light/dark checks in backend run 47253643380 (10 PNGs in docs/ui/colab). Live Colab cold start awaiting_device."
-      },
-      {
-        "id": "U11",
-        "title": "Polish, verification, release",
-        "status": "done",
-        "notes": "Whole-app polish, 71/71 Android CI tests & 65 UI screenshots committed to docs/ui/screens, docs/UI_VERIFICATION.md & README.md updated, docs/DEVICE_ACCEPTANCE.md created, main workflow updated for non-prerelease signed v1.0 APK release, wip/ui merged to main."
-      }
-    ],
-    "decisions": [
-      "Autonomous run: no questions to Victor; decisions logged here and in docs/FINDINGS.md.",
-      "PAT is read only from the environment via GIT_ASKPASS; never written to files or remotes. docs/UI_REBUILD_PROMPT.md is a redacted copy.",
-      "Seed #1FA39A, default dark, dynamic colour off by default.",
-      "Session service uses specialUse FGS (no 6h timeout); downloads keep dataSync with onTimeout.",
-      "No Navigation library: sealed Route back stack.",
-      "Screenshots via Roborazzi/Robolectric on the JVM (to be confirmed at first CI run).",
-      {
-        "date": "2026-12-03T23:56:39+00:00",
-        "decision": "wip/ui is the canonical UI branch; wip-ui (single commit 200062a7, deleted) is retired",
-        "reason": "wip/ui is 22 commits ahead (new theme, components, data layer, session service, shell, connect, onboarding, home, setup, CI/Roborazzi) and re-did U3 with its own architecture (MsIcons.kt, own Color/Type). wip-ui was an earlier alternative of U3 (50 XML icon drawables, Color.kt/Type.kt, 357-line strings.xml, Monitor.kt). Merging it would duplicate and conflict, so nothing was merged; the commit stays recoverable by sha: git fetch origin 200062a7"
-      },
-      "Use Android notification deleteIntent to repost the current ongoing notification without issuing a separate alert on Android 14+ while an existing foreground service owns the active session. Never use dismissal to reconnect or restart a stopped session.",
-      "Split APK and test jobs so hanging tests cannot block APK; pre-release tags app-ui-v1.1.<run> from wip/ui. Reason: Victor had no installable UI build.",
-      {
-        "date": "2026-12-04T02:58:35Z",
-        "decision": "Added Settings -> Appearance -> Navigation bar (Docked vs Floating) with spring-animated floating pill bar/rail",
-        "reason": "Fulfilled Victor's request; persisted via AppPrefs.navStyle, implemented in Shell.kt (FloatingNavBar & FloatingNavRail), documented in UI_DESIGN.md \u00a73.1 and README.md, verified in AllScreensCoverageTest & TabletLayoutTest."
-      }
-    ],
-    "known_issues": [
-      "Android 14+ permits users to swipe away ordinary ongoing notifications; the app cannot guarantee an undismissable tile via public Android APIs.",
-      "No real Colab T4 runtime or Android/Brave device is available here to verify cold start, deep-link behavior, real preview playback and OEM lifecycle."
-    ],
-    "next_steps": [
-      "Run physical phone + live Colab T4 checks in docs/DEVICE_ACCEPTANCE.md."
-    ],
-    "last_updated": "2026-12-04T02:58:35Z",
-    "last_session_note": "ui_round_1 complete on wip/ui (51f61e0 + docs/screenshots/release updates); hardware checks tracked as awaiting_device in docs/DEVICE_ACCEPTANCE.md.",
-    "ui_branch": {
-      "name": "wip/ui",
-      "status": "merged into main at completion of ui_round_1"
-    }
-  },
-  "fix_round_tunnel": {
-    "status": "complete",
-    "branch": "fix/tunnel",
-    "rollback_tag": "notebook-stable-20261204",
-    "queue": [
-      {
-        "id": "T0",
-        "title": "Preparation",
-        "status": "done",
-        "notes": "Branch fix/tunnel, tag notebook-stable-20261204 pushed, redacted prompt at docs/TUNNEL_HARDENING_PROMPT.md, code read, findings logged."
-      },
-      {
-        "id": "T1",
-        "title": "Diagnosis and research",
-        "status": "done",
-        "notes": "Fake cloudflared (backend/tests/fake_cloudflared.py), redacted ring-buffer capture + classifier (msu/tunnel_diag.py, table tests from real messages), research + provider probes (Actions runs 47434650861, 47435299472) logged in FINDINGS with sources."
-      },
-      {
-        "id": "T2",
-        "title": "Binary integrity and the strategy chain",
-        "status": "done",
-        "notes": "msu/tunnel_bin.py (official latest + pinned 2026.3.0, ELF + --version check, backoff, cache) and msu/tunnel.py chain: cloudflared http2/IPv4, cloudflared quic, pinggy, localhost.run; /health reachability proof (401) with public-DNS route. Actions smoke run 47436312613 PASS for all four; serveo REJECTED (publickey auth now required). 47 unit tests."
-      },
-      {
-        "id": "T3",
-        "title": "Watchdog and re-run safety",
-        "status": "done",
-        "notes": "msu/colab.py rewritten on open_tunnel + TunnelKeeper: kill leftovers from earlier run, free port, automatic reopen with new code + \"Reconnected\" notice, give-up failure card, never raises. 11 colab tests (success, failure card + redaction, unexpected error, Ctrl-C, server failure, missing binary, watchdog reopen/give-up, re-run kills old process, bus events). Fixed a real race in Registry.kill_stale (empty /proc cmdline right after start). Real kill-test also passed on Actions run 47436312613. Full backend suite 120 passed."
-      },
-      {
-        "id": "T4",
-        "title": "Notebook hardening and the cards",
-        "status": "done",
-        "notes": "Cards for every state (starting, connecting w/ attempt+provider, connected, reconnected, reconnecting, failed w/ real reason + Copy diagnostics, generic failure, stopped, backend-fallback note, no-GPU note) in pairing_card.py/failure.py; notebook cell rewritten: no #@param, no getpass/ngrok, MSU_REF override with silent fallback to main, staged+retried+time-bounded, never a traceback. Verified: backend-tests Actions run 47443506022 green (145 pytest incl. 12 notebook e2e tests with network/tunnel mocked; Chromium render of 10 states x light/dark at 390 px: no overflow, contrast>=4.5, buttons visible, copy fallbacks). 22 screenshots committed to docs/ui/colab/. Found+fixed via CI: colab.run assumed /content was writable (usable_dir fallback)."
-      },
-      {
-        "id": "T5",
-        "title": "Docs",
-        "status": "done",
-        "notes": "docs/TROUBLESHOOTING.md (how the chain works, every card, every failure reason, other problems, Copy diagnostics, developer notes) and README section 'If the Colab connection fails' with the required table; ARCHITECTURE.md no longer mentions ngrok as an option. Checked against failure.py messages and the notebook REF/MSU_REF constant."
-      },
-      {
-        "id": "T6",
-        "title": "Merge and verify on main",
-        "status": "done",
-        "notes": "fix/tunnel merged into main (1d2a563). main: backend-tests run 47444831881 green (145 tests + Chromium cards), tunnel smoke run 47445175588 green (cloudflared http2/quic, pinggy, localhost.run, chain, watchdog; serveo rejected). main merged into wip/ui (90790a1) with app/ untouched; connection-code vectors (backend/tests/test_connection.py) pass. Android release run cancelled before publishing; release workflow now only triggers on app/** changes."
-      }
-    ],
-    "decisions": [
-      {
-        "when": "2026-12-04T22:19:10Z",
-        "decision": "Fallback providers in chain: pinggy then localhost.run; serveo excluded.",
-        "reason": "Actions run 47436312613: serveo got \"Permission denied (publickey,keyboard-interactive)\" (needs an account/key); the other two passed 401/200/websocket through the public URL."
-      },
-      {
-        "when": "2026-12-04T22:28:32Z",
-        "decision": "colab.run(binary=None, ..., boot=, opener=, ensure_binary=, probe=) replaces run(binary, ngrok_token=...); cloudflared is resolved inside msu (tunnel_bin) instead of by the notebook.",
-        "reason": "Fewer moving parts in the notebook, integrity checks live in tested backend code, a missing binary only disables the cloudflared strategies."
-      },
-      {
-        "when": "2026-12-04T23:09:17Z",
-        "decision": "colab.run falls back to a private temp dir when /content cannot be created or written.",
-        "reason": "CI notebook tests failed with PermissionError on /content; the same would break non-Colab or read-only runtimes."
-      }
-    ],
-    "known_issues": [
-      "Colab-specific root cause of the original Cloudflare failure is unconfirmed; the in-card diagnostics will collect it on the next real run.",
-      "Notebook cell is tested end to end with network+tunnel mocked, and the tunnel module with real tunnels on a runner; never with live codeload + live tunnel in one run."
-    ],
-    "next_steps": [],
-    "last_updated": "2026-12-05T05:43:51Z",
-    "last_session_note": "fix_round_tunnel complete."
-  },
-  "revert_live_tunnel": {
-    "status": "complete",
-    "branch": "fix/live-tunnel-revert",
-    "rollback_tag": "notebook-stable-20261206-2",
-    "queue": [
-      {
-        "id": "R0",
-        "title": "Preparation and live audit",
-        "status": "done",
-        "notes": "Baseline and audit in FINDINGS; branch and rollback tag pushed; prompt redacted."
-      },
-      {
-        "id": "R1",
-        "title": "Remove live intervention",
-        "status": "done",
-        "notes": "One original tunnel handle; passive child-exit warning and baseline loopback keep-alive. Compiles and audited."
-      },
-      {
-        "id": "R2",
-        "title": "Regression tests",
-        "status": "done",
-        "notes": "141 pytest and Chromium in Actions 47631188256; real startup smoke 47631098175 green."
-      },
-      {
-        "id": "R3",
-        "title": "Actions loaded soak",
-        "status": "done",
-        "notes": "Actions 47632494604 passed: 602.6s; URL/PID unchanged; 49/49 health, WebSocket and Range; clean explicit stop. Report committed."
-      },
-      {
-        "id": "R4",
-        "title": "Docs and cards",
-        "status": "done",
-        "notes": "Docs and screenshots updated; remaining light/dark cards verified by Actions 47631188256."
-      },
-      {
-        "id": "R5",
-        "title": "Merge and verify main",
-        "status": "done",
-        "notes": "Main 42674a2: backend/Chromium 47634074432 and startup smoke 47634073643 passed; Android parser/full test-only 47633533138 on byte-identical app tree passed. wip/ui synchronized without app changes. No APK release."
-      }
-    ],
-    "decisions": [
-      "Preserve baseline loopback keep-alive and explicit shutdown; log one passive child-exit warning without teardown."
-    ],
-    "known_issues": [
-      "Real Colab T4 and paired Android device not available."
-    ],
-    "next_steps": [],
-    "last_updated": "2026-12-06",
-    "last_session_note": "Complete: live watchdog removed, startup behavior and Android compatibility verified on GitHub Actions; real Colab T4 not verified."
-  },
-  "tunnel_survival": {
-    "status": "complete",
-    "branch": "fix/tunnel-survival",
-    "rollback_tag": "notebook-stable-20261207-3",
-    "queue": [
-      {
-        "id": "S0",
-        "title": "Preparation",
-        "status": "done",
-        "notes": "Branch, tag notebook-stable-20261207-3, redacted prompt, state section pushed."
-      },
-      {
-        "id": "S0b",
-        "title": "Root-cause hunt under load",
-        "status": "done",
-        "notes": "Bus I/O off the lock/loop, output throttling, preview caps, memguard, load budget test (RSS +2 MB/120 budget, health p95 6 ms). Backend Actions 47934615020 green. Real engine RSS not measurable off Colab."
-      },
-      {
-        "id": "S1",
-        "title": "Worker",
-        "status": "done",
-        "notes": "Worker deployed; Actions 47935562061 live auth/throttle tests PASS; unit tests in worker/test."
-      },
-      {
-        "id": "S2",
-        "title": "Black box",
-        "status": "done",
-        "notes": "Black box snapshots reach the deployed Worker (3199 B, no secrets) in Actions fault run 48487440137; redaction tests; last-words handlers; classifier cases OOM/runtime-stopped/no-signal verified by fault test."
-      },
-      {
-        "id": "S3",
-        "title": "Supervisor and load safety",
-        "status": "done",
-        "notes": "Exit-only supervisor; guard test forbids live probing. kill -9 cloudflared: new address verified in 15.5 s, client re-attached and finished 96 MiB Range download, log replay no gap (run 48487440137)."
-      },
-      {
-        "id": "S4",
-        "title": "App reconnect and verdict UI",
-        "status": "done",
-        "notes": "App follows session to new address via Worker, verdict + Copy diagnostics, rv in pairing; android-build-release green on 0fc0704 (JVM tests). Fault client mimics app logic end to end."
-      },
-      {
-        "id": "S5",
-        "title": "Fault injection and soak",
-        "status": "done",
-        "notes": "Run 48487440137: faults PASS; 722 s loaded soak PASS (cloudflared exits 0, address switches 0, 134/134 health ok, p95 190 ms). Reports in reports/fault-*-48487440137.md."
-      },
-      {
-        "id": "S6",
-        "title": "Docs",
-        "status": "done",
-        "notes": "Docs for reconnect, rendezvous, privacy, verdict rules, limits committed (108232a)."
-      },
-      {
-        "id": "S7",
-        "title": "Merge, release, verify",
-        "status": "done",
-        "notes": "Merged 8bd6aaa to main. Main runs green: backend-tests 48491036600, worker-deploy 48491036836, tunnel-smoke 48491078393 (real Cloudflare), android-build-release 48491036756. Release app-v1.2.72 (versionCode 72) with universal + 3 ABI APKs; earlier releases untouched. Signing cert SHA-256 b80aedd1413f8675be84b3c76d78cb7f93207585df98a21dcc7215d4923e7029 identical to app-v1.0.61; applicationId com.motionsalt.upscaler unchanged. Compatibility (with/without rv) covered by pairing vectors + tests in backend-tests and android-build-release."
-      }
-    ],
-    "decisions": [],
-    "known_issues": [
-      "Not provable off Colab: real RAM/GPU pressure on a T4 and Colab runtime recycling. The black box (Worker snapshots + app verdict) will name the cause on the next real death.",
-      "Colab T4 and physical-phone pairing not verified by runner tests."
-    ],
-    "next_steps": [],
-    "deployment": {
-      "worker_url": "https://msu-rendezvous.motionssalt.workers.dev",
-      "kv_namespace": "MSU_RV",
-      "release_tag": "app-v1.2.72",
-      "secret_names": [
-        "CLOUDFLARE_API_TOKEN",
-        "CLOUDFLARE_ACCOUNT_ID",
-        "ANDROID_KEYSTORE_BASE64",
-        "ANDROID_KEYSTORE_PASSWORD",
-        "ANDROID_KEY_ALIAS",
-        "ANDROID_KEY_PASSWORD"
-      ]
-    },
-    "last_updated": "2026-12-10T05:26:37Z",
-    "last_session_note": "S7 complete: merged, main green, app-v1.2.72 released, fingerprint unchanged."
-  },
-  "keepalive_round": {
-    "status": "in_progress",
-    "branch": "fix/keepalive-round",
-    "rollback_tag": "notebook-stable-2026-12-10-4",
-    "queue": [
-      {
-        "id": "K0",
-        "title": "Preparation",
-        "status": "done",
-        "notes": "Branch fix/keepalive-round, tag notebook-stable-2026-12-10-4 on main 61b9304, redacted prompt at docs/KEEPALIVE_ROUND_PROMPT.md, code and findings read."
-      },
-      {
-        "id": "K1",
-        "title": "Notebook keep-alive heartbeat",
-        "status": "pending",
-        "notes": ""
-      },
-      {
-        "id": "K2",
-        "title": "One-second diagnostics on the phone and the verdict",
-        "status": "pending",
-        "notes": ""
-      },
-      {
-        "id": "K3",
-        "title": "Notifications",
-        "status": "pending",
-        "notes": ""
-      },
-      {
-        "id": "K4",
-        "title": "Preview slider fix",
-        "status": "pending",
-        "notes": ""
-      },
-      {
-        "id": "K5",
-        "title": "Connection-health indicator",
-        "status": "pending",
-        "notes": ""
-      },
-      {
-        "id": "K6",
-        "title": "Download saving and storage permission",
-        "status": "pending",
-        "notes": ""
-      },
-      {
-        "id": "K7",
-        "title": "Docs, tests, release and merge",
-        "status": "pending",
-        "notes": ""
-      }
-    ],
-    "decisions": [],
-    "known_issues": [],
-    "next_steps": [
-      "K1"
-    ],
-    "deployment": {
-      "release_tag": null,
-      "worker_url": "https://msu-rendezvous.motionssalt.workers.dev",
-      "secrets_expected": [
-        "CLOUDFLARE_API_TOKEN",
-        "CLOUDFLARE_ACCOUNT_ID",
-        "ANDROID_KEYSTORE_BASE64",
-        "ANDROID_KEYSTORE_PASSWORD",
-        "ANDROID_KEY_ALIAS",
-        "ANDROID_KEY_PASSWORD"
-      ]
-    },
-    "last_updated": "2026-12-10T08:57:12Z",
-    "last_session_note": "K0 in progress: branch, tag, redacted prompt."
-  }
+  "last_updated": "2026-12-10T10:39:17Z",
+  "last_session_note": "K1 verified done (run 48515353716). Starting K2."
+ }
 }

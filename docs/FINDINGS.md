@@ -505,3 +505,6 @@ fix/tunnel-survival merged to main (8bd6aaa). Main: backend-tests 48491036600, w
   1. `cf_pids()` ran `sh -c "pgrep -f cloudflared | sort"`, so `pgrep -f` matched the transient `sh -c` wrapper itself (`["41", "51"]` -> `["41", "622"]`), falsely triggering `tunnel changed`. Fixed to `pgrep -x cloudflared`.
   2. `health` checks began immediately after the card appeared (2 s wait), so the first 10 checks (~50 s) got `ConnectionError` on the host runner while `trycloudflare.com` DNS propagated to the local resolver (afterwards 54/54 checks returned 200). Fixed by waiting up to 90 s for the host resolver to return HTTP 200 once before starting the loaded measurement window.
 - Next: push to `fix/keepalive-round`, run `keepalive-load.yml`, commit `reports/<run-id>.md`, and mark K1 done.
+
+## 2026-12-10T10:39:17Z K1 verified done
+- Run 48515353716 on bb048dd green: report committed as reports/keepalive-load-48515353716.md. After-fix: status line updates every 25.0 s under saturation, kernel control p95 <= 11.3 ms, tunnel unchanged. Before (tag): no status output. Heartbeat latency itself was fine in both, so starvation was not reproduced on the runner; the keep-alive is genuine cell work + niced children. Real Colab verdict still needs a real session.
