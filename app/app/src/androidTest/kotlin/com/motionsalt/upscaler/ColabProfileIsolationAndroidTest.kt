@@ -5,7 +5,9 @@ import android.os.Looper
 import androidx.test.core.app.ActivityScenario
 import androidx.test.ext.junit.runners.AndroidJUnit4
 import androidx.test.platform.app.InstrumentationRegistry
+import android.util.Log
 import androidx.webkit.ProfileStore
+import androidx.webkit.WebViewCompat
 import androidx.webkit.WebViewFeature
 import com.motionsalt.upscaler.colab.ColabHostManager
 import com.motionsalt.upscaler.data.SessionRepository
@@ -52,6 +54,8 @@ class ColabProfileIsolationAndroidTest {
 
     @Test
     fun multipleAccountsIsolateCookiesAndStorageAndWipeCleanly() {
+        val wvPkg = runCatching { WebViewCompat.getCurrentWebViewPackage(app) }.getOrNull()
+        Log.i("COLAB_KEEPALIVE_METRICS", "webviewPkg=${wvPkg?.packageName} version=${wvPkg?.versionName} multiProfile=${WebViewFeature.isFeatureSupported(WebViewFeature.MULTI_PROFILE)}")
         assertTrue(
             "Expected MULTI_PROFILE support on emulator WebView",
             WebViewFeature.isFeatureSupported(WebViewFeature.MULTI_PROFILE),

@@ -84,8 +84,11 @@ class ColabKeepAliveBackgroundAndroidTest {
         val fgWaitDeadline = System.currentTimeMillis() + 10_000
         var fgNotif: Notification? = null
         while (System.currentTimeMillis() < fgWaitDeadline) {
-            fgNotif = nm.activeNotifications.firstOrNull { it.id == SessionService.ID }?.notification
-            if (fgNotif != null) break
+            val candidate = nm.activeNotifications.firstOrNull { it.id == SessionService.ID }?.notification
+            if (candidate?.extras?.getString(Notification.EXTRA_TITLE) == "Colab session active (KeepAlive GPU)") {
+                fgNotif = candidate
+                break
+            }
             Thread.sleep(200)
         }
         assertNotNull("Expected active SessionService foreground notification", fgNotif)
@@ -120,7 +123,7 @@ class ColabKeepAliveBackgroundAndroidTest {
 
         device.wakeUp()
         Thread.sleep(500)
-        device.pressMenu()
+        runCatching { device.executeShellCommand("wm dismiss-keyguard") }
         val launchIntent = app.packageManager.getLaunchIntentForPackage(app.packageName)!!.apply {
             addFlags(Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_SINGLE_TOP)
         }
