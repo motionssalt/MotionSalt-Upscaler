@@ -77,6 +77,7 @@ object ColabHostManager {
         SessionRepository.init(application)
         profileEngine = ColabProfileEngine(application)
         store = ColabAccountStore(application, profileEngine)
+        profileEngine.purgeUnownedProfiles(store.listAccounts().map { it.profileName }.toSet())
         controller = buildController()
         observeController()
         initialized = true

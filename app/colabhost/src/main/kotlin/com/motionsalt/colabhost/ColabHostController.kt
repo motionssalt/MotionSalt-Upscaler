@@ -222,6 +222,8 @@ class ColabHostController(
         runCatching {
             wv.keepAliveActive = false
             wv.stopLoading()
+            wv.clearCache(true)
+            wv.clearHistory()
             ColabPageObserver.uninstall(wv)
             wv.webChromeClient = null
             (wv.parent as? android.view.ViewGroup)?.removeView(wv)

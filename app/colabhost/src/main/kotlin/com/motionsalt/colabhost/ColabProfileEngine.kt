@@ -1,6 +1,7 @@
 package com.motionsalt.colabhost
 
 import android.content.Context
+import android.content.SharedPreferences
 import android.os.Handler
 import android.os.Looper
 import android.util.Log
@@ -11,7 +12,6 @@ import android.webkit.WebViewDatabase
 import androidx.webkit.ProfileStore
 import androidx.webkit.WebViewCompat
 import androidx.webkit.WebViewFeature
-import java.util.concurrent.Executors
 
 /**
  * Manages isolated browser profiles using AndroidX WebKit ProfileStore (MULTI_PROFILE).
@@ -23,17 +23,24 @@ interface ProfileBackend {
     fun applyProfile(webView: WebView, profileName: String): Boolean
     fun deleteProfile(profileName: String): Boolean
     fun clearFallbackStorage()
+    fun purgeUnownedProfiles(keepProfileNames: Set<String>) {}
 }
 
-class WebKitProfileBackend(private val context: Context) : ProfileBackend {
+class WebKitProfileBackend(
+    private val context: Context,
+    private val prefs: SharedPreferences = context.applicationContext.getSharedPreferences(
+        ColabAccountStore.PREFS_NAME,
+        Context.MODE_PRIVATE,
+    ),
+) : ProfileBackend {
     private val mainHandler = Handler(Looper.getMainLooper())
-    private val gcExecutor = Executors.newSingleThreadExecutor()
 
     override fun isMultiProfileSupported(): Boolean =
         runCatching { WebViewFeature.isFeatureSupported(WebViewFeature.MULTI_PROFILE) }.getOrDefault(false)
 
     override fun ensureProfile(profileName: String): Boolean {
         if (!isMultiProfileSupported()) return false
+        removePendingDelete(profileName)
         return runCatching {
             ProfileStore.getInstance().getOrCreateProfile(profileName)
             true
@@ -47,6 +54,7 @@ class WebKitProfileBackend(private val context: Context) : ProfileBackend {
             cm.setAcceptThirdPartyCookies(webView, true)
             return false
         }
+        removePendingDelete(profileName)
         return runCatching {
             val store = ProfileStore.getInstance()
             store.getOrCreateProfile(profileName)
@@ -66,34 +74,49 @@ class WebKitProfileBackend(private val context: Context) : ProfileBackend {
         val store = runCatching { ProfileStore.getInstance() }.getOrNull() ?: return false
         val dataWiped = wipeProfileData(store, profileName)
         val deletedNow = tryDeleteProfile(store, profileName)
-        if (!deletedNow && store.getProfile(profileName) != null) {
-            // A just-destroyed WebView can hold a native AwBrowserContext reference until
-            // Chromium CleanupReference runs after GC and the main looper drains.
-            for (delayMs in longArrayOf(50L, 150L, 350L, 700L, 1200L, 2000L, 3000L)) {
-                mainHandler.postDelayed({
-                    if (store.getProfile(profileName) == null) return@postDelayed
-                    if (delayMs in longArrayOf(150L, 700L, 1500L, 2000L)) {
-                        gcExecutor.execute {
-                            runCatching {
-                                Runtime.getRuntime().gc()
-                                Runtime.getRuntime().runFinalization()
-                            }
-                            mainHandler.post { tryDeleteProfile(store, profileName) }
-                        }
-                    } else {
-                        tryDeleteProfile(store, profileName)
-                    }
-                }, delayMs)
+        if (deletedNow || store.getProfile(profileName) == null) {
+            removePendingDelete(profileName)
+            return true
+        }
+        // Chromium AwBrowserContextStore keeps entry->instance non-null for the process lifetime once
+        // a profile is opened in-process, rejecting deleteProfile() as in-use until the next cold start.
+        // Cookies and WebStorage are already wiped above; queue directory deletion for next startup.
+        addPendingDelete(profileName)
+        for (delayMs in longArrayOf(50L, 250L)) {
+            mainHandler.postDelayed({
+                if (tryDeleteProfile(store, profileName)) {
+                    removePendingDelete(profileName)
+                }
+            }, delayMs)
+        }
+        return dataWiped
+    }
+
+    override fun purgeUnownedProfiles(keepProfileNames: Set<String>) {
+        if (!isMultiProfileSupported()) return
+        val store = runCatching { ProfileStore.getInstance() }.getOrNull() ?: return
+        val candidates = linkedSetOf<String>()
+        candidates += getPendingDeletes()
+        runCatching { store.getAllProfileNames() }.getOrDefault(emptyList())
+            .filter { it.startsWith(PROFILE_PREFIX) && it !in keepProfileNames }
+            .forEach { candidates += it }
+        for (name in candidates) {
+            if (name in keepProfileNames) continue
+            wipeProfileData(store, name)
+            if (tryDeleteProfile(store, name) || !runCatching { store.getAllProfileNames() }.getOrDefault(emptyList()).contains(name)) {
+                removePendingDelete(name)
+            } else {
+                addPendingDelete(name)
             }
         }
-        return deletedNow || dataWiped
     }
 
     private fun wipeProfileData(store: ProfileStore, profileName: String): Boolean {
         return runCatching {
             val profile = store.getProfile(profileName) ?: return false
-            profile.cookieManager.removeAllCookies(null)
-            profile.cookieManager.flush()
+            val cm = profile.cookieManager
+            cm.removeAllCookies { cm.flush() }
+            cm.flush()
             profile.webStorage.deleteAllData()
             true
         }.getOrDefault(false)
@@ -102,18 +125,34 @@ class WebKitProfileBackend(private val context: Context) : ProfileBackend {
     private fun tryDeleteProfile(store: ProfileStore, profileName: String): Boolean {
         return try {
             val ok = store.deleteProfile(profileName)
-            Log.i(TAG, "deleteProfile($profileName) -> $ok (remaining=${store.getAllProfileNames()})")
+            Log.i(TAG, "deleteProfile($profileName) -> $ok")
             ok
         } catch (t: Throwable) {
-            Log.w(TAG, "Deferred deleteProfile($profileName) threw ${t.javaClass.simpleName}: ${t.message}")
+            Log.w(TAG, "deleteProfile($profileName) deferred: ${t.javaClass.simpleName}: ${t.message}")
             false
+        }
+    }
+
+    private fun getPendingDeletes(): Set<String> =
+        prefs.getStringSet(KEY_PENDING_DELETES, emptySet())?.toSet() ?: emptySet()
+
+    private fun addPendingDelete(profileName: String) {
+        val next = getPendingDeletes().toMutableSet().apply { add(profileName) }
+        prefs.edit().putStringSet(KEY_PENDING_DELETES, next).commit()
+    }
+
+    private fun removePendingDelete(profileName: String) {
+        val cur = getPendingDeletes()
+        if (profileName in cur) {
+            val next = cur.toMutableSet().apply { remove(profileName) }
+            prefs.edit().putStringSet(KEY_PENDING_DELETES, next).commit()
         }
     }
 
     override fun clearFallbackStorage() {
         runCatching {
             val cm = CookieManager.getInstance()
-            cm.removeAllCookies(null)
+            cm.removeAllCookies { cm.flush() }
             cm.flush()
         }
         runCatching { WebStorage.getInstance().deleteAllData() }
@@ -122,6 +161,8 @@ class WebKitProfileBackend(private val context: Context) : ProfileBackend {
 
     companion object {
         private const val TAG = "ColabProfileEngine"
+        private const val PROFILE_PREFIX = "msu_profile_"
+        private const val KEY_PENDING_DELETES = "pending_delete_profiles_v1"
     }
 }
 
@@ -139,4 +180,5 @@ class ColabProfileEngine(
         backend.clearFallbackStorage()
     }
     fun clearFallbackStorage() = backend.clearFallbackStorage()
+    fun purgeUnownedProfiles(keepProfileNames: Set<String>) = backend.purgeUnownedProfiles(keepProfileNames)
 }

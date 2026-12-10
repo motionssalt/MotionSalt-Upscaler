@@ -178,8 +178,8 @@ class ColabKeepAliveBackgroundAndroidTest {
             put("session_active_after_stop", ColabHostManager.state.value.isSessionActive)
         }
         Log.i("COLAB_KEEPALIVE_METRICS", metrics.toString())
-        val outFile = File(app.getExternalFilesDir(null) ?: app.filesDir, "colab_keepalive_metrics.json")
-        outFile.writeText(metrics.toString(2))
+        File(app.filesDir, "colab_keepalive_metrics.json").writeText(metrics.toString(2))
+        app.getExternalFilesDir(null)?.let { File(it, "colab_keepalive_metrics.json").writeText(metrics.toString(2)) }
 
         assertTrue("Expected screen to go off after device.sleep()", screenWentOff)
         assertTrue(

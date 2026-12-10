@@ -616,3 +616,15 @@ fix/tunnel-survival merged to main (8bd6aaa). Main: backend-tests 48491036600, w
   - `ColabProfileEngine`: added `ColabProfileEngine` diagnostic logging, separated `wipeProfileData`, extended deferred `deleteProfile` retries up to 3000 ms with background `Runtime.getRuntime().gc()` + `runFinalization()` nudges so Chromium `CleanupReference` releases destroyed `AwBrowserContext` references.
   - `SessionService`: added `SessionService` diagnostic logging (no secrets), reset `render`/`foreground` in `onDestroy()`, and ensure `loop()` calls `enterForeground()` if `!foreground`.
   - `scripts/run_emulator_tests.sh`: expanded `logcat` filter to capture `SessionService`, `ColabProfileEngine`, `ColabHost`, `ActivityManager:W`, and `NotificationService:W`.
+
+## 2026-12-10T16:24Z Run `48589515412` results: E3 & E4 emulator tests PASSED; Chromium 124 `AwBrowserContextStore` profile-delete finding
+- **E3 (`ColabAutoConnectAndroidTest`):** PASSED.
+- **E4 (`ColabKeepAliveBackgroundAndroidTest`):** **PASSED** on Android 15 (API 35) emulator (`com.google.android.webview` `124.0.6367.219`):
+  - `screen_went_off = true` (`device.pressHome()` + `device.sleep()`).
+  - `foreground_pings = 6`, `minimized_10s_pings = 10`, **`background_screen_off_duration_s = 315.051`**, **`background_screen_off_pings = 315`** (1.000 pings/sec over >5 minutes!).
+  - Latency/gap distribution during 315 s HOME + screen-off: `gap_min_ms = 997`, `gap_median_ms = 1000`, `gap_p95_ms = 1000`, `gap_max_ms = 1003`.
+  - After wake/resume: `after_resume_10s_pings = 10`, `SessionService` foreground notification (`id=410`) stayed active throughout.
+  - After explicit `stopColabSession()`: `post_stop_4s_pings = 0`, `wake_lock_held_after_stop = false`, `wifi_lock_held_after_stop = false`, `session_active_after_stop = false`.
+- **Why `ColabProfileIsolationAndroidTest` failed at `ProfileStore.deleteProfile` (`IllegalStateException: Cannot delete in-use profile`):**
+  - Inspected Chromium `124.0.6367.219` `android_webview/browser/aw_browser_context_store.cc`: once `AwBrowserContextStore::Get(name, true)` instantiates `entry->instance` (`std::unique_ptr<AwBrowserContext>`) in the current OS process, nothing in Chromium 124 clears `entry->instance` until process exit, so `AwBrowserContextStore::Delete(name)` always returns `kInUse` (`IllegalStateException`) for any profile opened in the current process.
+  - **Fix (Decision D3):** On `removeAccount` / `removeAllAccounts`, immediately wipe the profile's `CookieManager` (`removeAllCookies` + `flush`) and `WebStorage` (`deleteAllData`), clear WebView cache/history on destroy, try `ProfileStore.deleteProfile` (which succeeds immediately for never-opened profiles or newer WebViews), and persist any still-in-use profile name to `pending_delete_profiles_v1` inside `msu_colab_accounts` (excluded from backups). On app startup (`ColabHostManager.init`), `ColabProfileEngine.purgeUnownedProfiles` runs **before** any WebView opens a profile (`entry->instance == nullptr`), permanently deleting the Chromium profile directories from disk.

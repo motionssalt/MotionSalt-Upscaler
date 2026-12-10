@@ -638,14 +638,14 @@
       {
         "id": "E3",
         "title": "Colab Host screen, allow-list, auto-connect",
-        "status": "in_progress",
-        "notes": "App wiring and JVM/Robolectric tests implemented; running CI verification next."
+        "status": "done",
+        "notes": "Colab Host screens, allow-list, and auto-connect implemented and verified: JVM/Robolectric tests (ColabHostCoreTest, ColabHostControllerTest, ColabHostManagerTest) and ColabAutoConnectAndroidTest passed on API 35 emulator (run 48589515412)."
       },
       {
         "id": "E4",
         "title": "Background keep-alive",
-        "status": "in_progress",
-        "notes": "ColabKeepAliveBackgroundAndroidTest + colab-host-emulator.yml ready; running >5-min HOME+screen-off WebSocket keep-alive test on GitHub Actions emulator."
+        "status": "done",
+        "notes": "Background keep-alive verified on API 35 emulator (run 48589515412): 315/315 1s WebSocket pings over 315.051s with HOME + screen off (gap min/median/p95/max = 997/1000/1000/1003 ms), 10/10 pings on resume, SessionService notification alive, 0 pings and all locks released after stopColabSession()."
       },
       {
         "id": "E5",
@@ -670,6 +670,11 @@
         "id": "D2",
         "decision": "Use AndroidX WebKit ProfileStore / WebViewCompat.setProfile (MULTI_PROFILE) for per-account profile isolation, with clean engine-data wipe fallback if an outdated System WebView lacks MULTI_PROFILE.",
         "reason": "Engine-managed profiles isolate cookies, WebStorage, IndexedDB, and HTTP cache per account without the app ever reading, copying, or exporting Google cookies."
+      },
+      {
+        "id": "D3",
+        "decision": "Wipe cookies/WebStorage immediately on account removal and purge Chromium ProfileStore directories on next cold start via ColabProfileEngine.purgeUnownedProfiles before any WebView opens.",
+        "reason": "Chromium 124 AwBrowserContextStore retains entry->instance in-process until process exit, causing deleteProfile() to throw IllegalStateException ('in-use') for any profile opened in the current process even after WebView.destroy(). Cold-start purge deletes the directory before entry->instance is allocated."
       }
     ],
     "known_issues": [],
@@ -685,7 +690,7 @@
         "ANDROID_KEY_PASSWORD"
       ]
     },
-    "last_updated": "2026-12-10T14:48:00Z",
-    "last_session_note": "Run 48570067542 green (all JVM/Robolectric tests pass; E5 done). Emulator instrumented tests & workflow added for E2/E3/E4."
+    "last_updated": "2026-12-10T16:25:00Z",
+    "last_session_note": "Run 48589515412 passed E3 & E4 (315/315 1s pings screen-off); updated E2 profile wipe + cold-start purge for Chromium 124 AwBrowserContextStore and re-running emulator suite."
   }
 }
