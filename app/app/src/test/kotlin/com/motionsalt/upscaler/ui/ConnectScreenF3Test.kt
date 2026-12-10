@@ -15,6 +15,7 @@ import androidx.compose.ui.test.performScrollTo
 import androidx.test.core.app.ApplicationProvider
 import com.motionsalt.colabhost.ColabAccount
 import com.motionsalt.core.ColabCardAndStatusDetector
+import com.motionsalt.core.Protocol
 import com.motionsalt.upscaler.MsuApp
 import com.motionsalt.upscaler.R
 import com.motionsalt.upscaler.colab.ColabHostManager
@@ -185,7 +186,9 @@ class ConnectScreenF3Test {
             }
             assertEquals(Phase.Connected, SessionRepository.state.value.phase)
             assertFalse(ColabHostManager.state.value.isBrowserVisible)
-            assertEquals(code, ColabHostManager.state.value.lastDetectedCode)
+            val recorded = ColabHostManager.state.value.lastDetectedCode
+            assertTrue(recorded != null && recorded.startsWith("MSU1."))
+            assertEquals(Protocol.parse(code), Protocol.parse(recorded!!))
         } finally {
             server.stop(0)
         }

@@ -20,6 +20,8 @@ import com.motionsalt.core.SaveTarget
 import com.motionsalt.core.StorageReadiness
 import com.motionsalt.upscaler.ui.AppViewModel
 import com.motionsalt.upscaler.data.Phase
+import com.motionsalt.upscaler.MsuApp
+import com.motionsalt.upscaler.data.SessionRepository
 import com.motionsalt.upscaler.data.SessionState
 import com.motionsalt.upscaler.ui.DownloadCard
 import com.motionsalt.upscaler.ui.SettingsScreen
@@ -73,8 +75,7 @@ class DownloadsAndPermissionsTest {
         assertTrue(requested.contains(Manifest.permission.READ_MEDIA_VIDEO))
         assertTrue(requested.contains(Manifest.permission.READ_MEDIA_IMAGES))
         assertTrue(requested.contains(Manifest.permission.READ_MEDIA_VISUAL_USER_SELECTED))
-        assertTrue(requested.contains(Manifest.permission.READ_EXTERNAL_STORAGE))
-        assertTrue(requested.contains(Manifest.permission.WRITE_EXTERNAL_STORAGE))
+        // Note: READ_EXTERNAL_STORAGE (maxSdk 32) & WRITE_EXTERNAL_STORAGE (maxSdk 28) are verified on SDK 28.
     }
 
     @Test
@@ -94,6 +95,11 @@ class DownloadsAndPermissionsTest {
         assertTrue(ready is StorageReadiness.Ready)
         assertEquals(SaveTarget.LegacyMedia, (ready as StorageReadiness.Ready).plan.target)
         assertEquals("DCIM/MotionSalt Upscaler", ready.plan.displayPath)
+        val pkgInfo = ctx.packageManager.getPackageInfo(ctx.packageName, PackageManager.GET_PERMISSIONS)
+        val requested = pkgInfo.requestedPermissions?.toSet().orEmpty()
+        assertFalse(requested.contains("android.permission.MANAGE_EXTERNAL_STORAGE"))
+        assertTrue(requested.contains(Manifest.permission.READ_EXTERNAL_STORAGE))
+        assertTrue(requested.contains(Manifest.permission.WRITE_EXTERNAL_STORAGE))
     }
 
     @Test
@@ -109,9 +115,10 @@ class DownloadsAndPermissionsTest {
     }
 
     @Test
-    @Config(sdk = [35], qualifiers = "w390dp-h844dp-mdpi", application = Application::class)
+    @Config(sdk = [35], qualifiers = "w390dp-h844dp-mdpi", application = MsuApp::class)
     fun settingsShowsRealDeniedStateNeverGrantedAndFixedFolderWithoutPicker() {
-        val ctx = ApplicationProvider.getApplicationContext<Application>()
+        val ctx = ApplicationProvider.getApplicationContext<MsuApp>()
+        SessionRepository.init(ctx)
         val appShadow = Shadows.shadowOf(ctx)
         appShadow.denyPermissions(
             Manifest.permission.READ_MEDIA_VIDEO,
