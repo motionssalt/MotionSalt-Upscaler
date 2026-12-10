@@ -60,6 +60,9 @@ class NewJobF4Test {
         SessionRepository.disconnect()
         SessionRepository.toConnect()
         SessionRepository.allowInsecure = false
+        SessionRepository.startService = true
+        com.motionsalt.upscaler.colab.ColabHostManager.stopColabSession()
+        com.motionsalt.upscaler.colab.ColabHostManager.removeAllAccounts()
         server?.stop(0)
         server = null
     }

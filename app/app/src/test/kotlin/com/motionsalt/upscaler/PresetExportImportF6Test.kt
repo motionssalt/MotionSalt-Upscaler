@@ -84,6 +84,7 @@ class PresetExportImportF6Test {
                 "settings":{"scale":"2x","sharpen":55,"multipass":true}
             }""",
         )
+        SessionRepository.prefs.onboarded = true
         val viewIntent = Intent(Intent.ACTION_VIEW, Uri.fromFile(f), ctx, MainActivity::class.java).apply {
             addCategory(Intent.CATEGORY_DEFAULT)
         }
@@ -102,6 +103,7 @@ class PresetExportImportF6Test {
             assertEquals(55, staged.preset.settings.getInt("sharpen"))
         } finally {
             controller.pause().stop().destroy()
+            shadowOf(ctx.mainLooper).idle()
             f.delete()
         }
     }
@@ -127,30 +129,39 @@ class PresetExportImportF6Test {
         assertTrue(res is PresetImportResult.Valid)
 
         var applied = false
-        compose.setContent {
-            MsTheme {
-                PresetImportDialog(
-                    result = res!!,
-                    connected = true,
-                    onDismiss = { Workspace.dismissPresetImport() },
-                    onConfirm = { name, apply ->
-                        Workspace.confirmImportPreset(name, apply)
-                        applied = true
-                    },
-                )
+        compose.mainClock.autoAdvance = false
+        try {
+            compose.setContent {
+                MsTheme {
+                    PresetImportDialog(
+                        result = res!!,
+                        connected = true,
+                        onDismiss = { Workspace.dismissPresetImport() },
+                        onConfirm = { name, apply ->
+                            Workspace.confirmImportPreset(name, apply)
+                            applied = true
+                        },
+                    )
+                }
             }
+            compose.mainClock.advanceTimeBy(200)
+            shadowOf(ctx.mainLooper).idle()
+
+            // Preview shows changes & clamping before apply
+            compose.onNodeWithText(ctx.getString(R.string.preset_import_title)).assertIsDisplayed()
+            compose.onNodeWithText("Sharpen: 20 -> 70").performScrollTo().assertIsDisplayed()
+            compose.onNodeWithText("Multipass (2 passes): false -> true").performScrollTo().assertIsDisplayed()
+            // Not applied yet!
+            assertFalse(applied)
+            assertEquals(20, Workspace.state.value.params.getInt("sharpen"))
+
+            compose.onNodeWithTag("confirm_import_preset_btn").performClick()
+            compose.mainClock.advanceTimeBy(200)
+            shadowOf(ctx.mainLooper).idle()
+            assertTrue(applied)
+        } finally {
+            compose.mainClock.autoAdvance = true
         }
-
-        // Preview shows changes & clamping before apply
-        compose.onNodeWithText(ctx.getString(R.string.preset_import_title)).assertIsDisplayed()
-        compose.onNodeWithText("Sharpen: 20 -> 70").performScrollTo().assertIsDisplayed()
-        compose.onNodeWithText("Multipass (2 passes): false -> true").performScrollTo().assertIsDisplayed()
-        // Not applied yet!
-        assertFalse(applied)
-        assertEquals(20, Workspace.state.value.params.getInt("sharpen"))
-
-        compose.onNodeWithTag("confirm_import_preset_btn").performClick()
-        assertTrue(applied)
         assertEquals(70, Workspace.state.value.params.getInt("sharpen"))
         assertEquals(100, Workspace.state.value.params.getInt("dehalo"))
         assertTrue("Crispy 2x" in Workspace.state.value.userPresets)

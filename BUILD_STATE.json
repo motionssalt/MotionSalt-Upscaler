@@ -714,50 +714,50 @@
       {
         "id": "F1",
         "title": "Google sign-in flow",
-        "status": "in_progress",
-        "notes": "Implemented mode-aware Google country domain allow-list, Sign-In completion auto-close + manual Done fallback, draft-until-signed-in persistence, unknown host Allow-once/Open-in-browser choice, and multi-step flow tests; pending CI verification."
+        "status": "done",
+        "notes": "Implemented mode-aware Google country domain allow-list, Sign-In completion auto-close + manual Done fallback, draft-until-signed-in persistence, unknown host Allow-once/Open-in-browser choice, and multi-step flow tests; pending CI verification. CI verified (48639649950 JVM, 48640238680 API 28 + API 35 emulators)."
       },
       {
         "id": "F2",
         "title": "Storage",
-        "status": "in_progress",
-        "notes": "Removed SAF folder picker; saving all media into fixed DCIM/MotionSalt Upscaler (MediaStore on API 29+, legacy File + MediaScannerConnection on API 26-28); declared real media/storage permissions per API level; updated Settings/Onboarding/Result; added unit + Robolectric + API 28/35 emulator tests. Pending CI verification."
+        "status": "done",
+        "notes": "Removed SAF folder picker; saving all media into fixed DCIM/MotionSalt Upscaler (MediaStore on API 29+, legacy File + MediaScannerConnection on API 26-28); declared real media/storage permissions per API level; updated Settings/Onboarding/Result; added unit + Robolectric + API 28/35 emulator tests. Pending CI verification. CI verified (48639649950 JVM, 48640238680 API 28 + API 35 emulators)."
       },
       {
         "id": "F3",
         "title": "Connect screen",
-        "status": "in_progress",
-        "notes": "Redesigned ConnectScreen to lead with Colab Host account picker + Open Colab in the app, auto-switch waiting state, Copy connection code fallback, secondary Open Colab in Chrome link, and updated ConnectScreenF3Test covering all 5 states. Pending CI pass."
+        "status": "done",
+        "notes": "Redesigned ConnectScreen to lead with Colab Host account picker + Open Colab in the app, auto-switch waiting state, Copy connection code fallback, secondary Open Colab in Chrome link, and updated ConnectScreenF3Test covering all 5 states. Pending CI pass. CI verified (48639649950 JVM, 48640238680 API 28 + API 35 emulators)."
       },
       {
         "id": "F4",
         "title": "Uploads",
-        "status": "pending",
-        "notes": ""
+        "status": "in_progress",
+        "notes": "Backend + real-tunnel E2E passed (48653255982, 23/23 checks; 400-512 MiB measured ceiling -> 200 MiB app cap); Android + tests updated and pending final CI green run."
       },
       {
         "id": "F5",
         "title": "One confirmed Stop",
-        "status": "pending",
-        "notes": ""
+        "status": "in_progress",
+        "notes": "Backend stop + runtime.unassign() passed (48653255982); Android unified confirmed Stop + unreachable fallback implemented and pending final CI green run."
       },
       {
         "id": "F6",
         "title": "Preset export and import",
-        "status": "pending",
-        "notes": ""
+        "status": "in_progress",
+        "notes": "Implemented .msupreset v1/v2 codec, FileProvider share, VIEW/SEND staging, and diff confirmation dialog; pending final CI green run."
       },
       {
         "id": "F7",
         "title": "New app icon",
-        "status": "pending",
-        "notes": ""
+        "status": "in_progress",
+        "notes": "Generated exact mathematically traced icon assets, monochrome/adaptive/mipmap/splash/notif vectors, docs/ICON.md, and reports/icon-preview-sheet.png; pending CI green run."
       },
       {
         "id": "F8",
         "title": "Docs, tests, release",
-        "status": "pending",
-        "notes": ""
+        "status": "in_progress",
+        "notes": "Updated API.md, ARCHITECTURE.md, TROUBLESHOOTING.md, README.md, and verified both-ways compatibility; awaiting final full CI matrix + merge + signed release."
       }
     ],
     "decisions": [
@@ -780,12 +780,32 @@
         "id": "F3-D1",
         "decision": "Retain R.string.go_to_colab as a compact secondary TextButton ('Open Colab in Chrome') inside the HeroCard while making account selection + 'Open Colab in the app' the primary flow, storing lastDetectedCode in ColabHostState for one-tap 'Copy connection code'.",
         "reason": "Leads cleanly with Colab Host and gives an immediate manual copy fallback without breaking existing deep-link/integration tests or cluttering the primary path."
+      },
+      {
+        "id": "F4-D1",
+        "decision": "Set direct phone upload cap UPLOAD_MAX_BYTES = 200 MiB (209,715,200 B) and process Colab-folder files (/content/MotionSalt_Input) in place without size limits once settled >= 3 s.",
+        "reason": "Real quick-tunnel upload sweeps passed through 400 MiB and returned HTTP 413 at 512+ MiB; 200 MiB provides >2x safety margin and avoids slow un-resumable phone POSTs."
+      },
+      {
+        "id": "F5-D1",
+        "decision": "Unify Home, Colab Host, and Notification Stop actions behind one confirmation dialog calling POST /shutdown {release_runtime:true} -> runtime.unassign(), while keeping old no-body POST /shutdown defaulting release_runtime=true.",
+        "reason": "Prevents accidental session destruction on single tap, frees Colab GPU quota reliably on Stop, and preserves backward compatibility with older app versions."
+      },
+      {
+        "id": "F6-D1",
+        "decision": "Use .msupreset JSON (version 2 with full params map + metadata, accepting version 1 imports) shared via FileProvider and previewed with clamped-value diffs before applying.",
+        "reason": "Clean human-inspectable preset sharing with strict privacy (never exports tokens/accounts/URLs) and safe forward/backward migration."
+      },
+      {
+        "id": "F7-D1",
+        "decision": "Trace exact 8-shape geometry mathematically from branding/icon-main.png onto a 108dp adaptive safe grid with #040508 matte foreground (432px PNG) + vector monochrome icon.",
+        "reason": "Eliminates halo/blur artifacts from branding/icon-themed-source.png while guaranteeing 99.95% geometric fidelity across adaptive, monochrome, splash, notification, and badge targets."
       }
     ],
     "known_issues": [],
     "next_steps": [
-      "Verify F1 and F2 in GitHub Actions (JVM tests + API 28 & API 35 emulators).",
-      "Implement F3 (New Connect screen), F4 (Two upload methods + real quick-tunnel limit test), F5 (One confirmed Stop + runtime release), F6 (Preset export/import), F7 (New adaptive/monochrome app icon + preview sheet), F8 (Docs, full verification, merge, signed release)."
+      "Verify all CI workflows on feat/fix-round-5 (JVM tests + screenshots, API 28 & API 35 emulators, backend-tests, f4-f5-e2e, tunnel-smoke).",
+      "Set fix_round_5.status=complete, merge feat/fix-round-5 into main (--no-ff), and publish verified signed GitHub release."
     ],
     "deployment": {
       "release_tag": "pending",
@@ -796,7 +816,7 @@
         "ANDROID_KEY_PASSWORD"
       ]
     },
-    "last_updated": "2026-12-10T20:14:00Z",
-    "last_session_note": "Fixed strings_colab_host.xml apostrophe escaping, updated ColabAutoConnectAndroidTest for F1, and implemented F3 (New Connect screen + ConnectScreenF3Test)."
+    "last_updated": "2026-12-10T22:03:25Z",
+    "last_session_note": "Fixed NewJobF4Test tearDown + PresetExportImportF6Test AppNotIdleException; updated F8 docs (API, ARCHITECTURE, TROUBLESHOOTING, README, FINDINGS, BUILD_STATE)."
   }
 }
