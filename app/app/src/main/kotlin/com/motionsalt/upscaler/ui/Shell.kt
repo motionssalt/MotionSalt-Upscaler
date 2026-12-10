@@ -433,6 +433,8 @@ private fun NewJobHost(vm: AppViewModel, s: SessionState) {
             onLoadColabFiles = Workspace::loadColabFiles,
             onPickColabFile = Workspace::pickColabFile,
             onDeleteColabFile = Workspace::deleteColabFile,
+            onImportPresetUri = { uri -> Workspace.stageImportUri(ctx, uri) },
+            onExportPresetJson = Workspace::exportPresetJson,
         )
     }
     NewJobScreen(w, s.health?.setupState == "done", actions)

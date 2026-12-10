@@ -32,15 +32,18 @@ import androidx.compose.ui.semantics.stateDescription
 import androidx.compose.ui.unit.dp
 import com.motionsalt.core.Capabilities
 import com.motionsalt.core.Control
+import com.motionsalt.core.PresetImportResult
 import com.motionsalt.core.PreviewState
 import com.motionsalt.core.Settings
 import com.motionsalt.core.Source
 import com.motionsalt.upscaler.R
 import com.motionsalt.upscaler.data.Loadable
+import com.motionsalt.upscaler.data.PresetStorage
 import com.motionsalt.upscaler.data.Workspace
 import com.motionsalt.upscaler.data.WorkState
 import com.motionsalt.upscaler.ui.components.*
 import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
 import org.json.JSONObject
 
@@ -55,6 +58,8 @@ class NewJobActions(
     val onLoadColabFiles: () -> Unit = {},
     val onPickColabFile: (String) -> Unit = {},
     val onDeleteColabFile: (String) -> Unit = {},
+    val onImportPresetUri: (Uri) -> Unit = {},
+    val onExportPresetJson: (name: String, savedPresetName: String?) -> String = { n, _ -> "{}" },
 )
 
 @Composable
@@ -394,9 +399,18 @@ private fun PreviewPlaceholder(label: Int, source: Source?) {
 @Composable
 private fun PresetsCard(w: WorkState, a: NewJobActions) {
     if (w.caps !is Loadable.Ready) return
+    val ctx = LocalContext.current
+    val snack = LocalSnack.current
+    val scope = rememberCoroutineScope()
     var saving by remember { mutableStateOf(false) }
     var manage by remember { mutableStateOf(false) }
     var renaming by remember { mutableStateOf<String?>(null) }
+    var exporting by remember { mutableStateOf<Pair<String, String?>?>(null) }
+    val importer = rememberLauncherForActivityResult(ActivityResultContracts.OpenDocument()) { uri ->
+        if (uri != null) a.onImportPresetUri(uri)
+    }
+    val savedMsg = stringResource(R.string.preset_saved_to_downloads, exporting?.first ?: "preset.msupreset")
+    val saveFailMsg = stringResource(R.string.preset_save_failed)
     MsCard {
         Row(verticalAlignment = Alignment.CenterVertically) {
             CardTitle(stringResource(R.string.preset_title), Modifier.weight(1f))
@@ -407,16 +421,169 @@ private fun PresetsCard(w: WorkState, a: NewJobActions) {
         else Row(Modifier.horizontalScroll(rememberScrollState()), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
             w.userPresets.forEach { n -> AssistChip({ a.onApplyPreset(n) }, { Text(n) }, Modifier.heightIn(min = 48.dp)) }
         }
+        Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+            MsButton(
+                stringResource(R.string.preset_import),
+                { importer.launch(arrayOf("*/*")) },
+                Modifier.weight(1f).testTag("import_preset_btn"),
+                style = BtnStyle.Text,
+                icon = MsIcons.Upload,
+            )
+            MsButton(
+                stringResource(R.string.preset_export),
+                { exporting = "MotionSalt Preset" to null },
+                Modifier.weight(1f).testTag("export_preset_btn"),
+                style = BtnStyle.Text,
+                icon = MsIcons.Share,
+            )
+        }
     }
     if (saving) NameDialog(stringResource(R.string.preset_save), "") { n -> saving = false; if (n != null) a.onSavePreset(n) }
     renaming?.let { old -> NameDialog(stringResource(R.string.preset_rename), old) { n -> renaming = null; if (n != null) a.onRenamePreset(old, n) } }
+    exporting?.let { (initialName, savedPresetName) ->
+        ExportPresetDialog(
+            initialName = initialName,
+            onDismiss = { exporting = null },
+            onShare = { name ->
+                val json = a.onExportPresetJson(name, savedPresetName)
+                exporting = null
+                runCatching { ctx.startActivity(PresetStorage.buildShareIntent(ctx, name, json)) }
+            },
+            onSaveToDownloads = { name ->
+                val json = a.onExportPresetJson(name, savedPresetName)
+                val fileName = com.motionsalt.core.PresetCodec.safeFileName(name)
+                val uri = PresetStorage.saveToDownloads(ctx, name, json)
+                exporting = null
+                scope.launch {
+                    snack.showSnackbar(if (uri != null) ctx.getString(R.string.preset_saved_to_downloads, fileName) else saveFailMsg)
+                }
+            },
+        )
+    }
     if (manage) MsSheet({ manage = false }, stringResource(R.string.preset_title)) {
         w.userPresets.forEach { n ->
             Row(verticalAlignment = Alignment.CenterVertically) {
                 Text(n, Modifier.weight(1f), style = MaterialTheme.typography.bodyLarge)
+                MsIconButton(MsIcons.Share, stringResource(R.string.preset_export), { manage = false; exporting = n to n })
                 MsIconButton(Icons.Rounded.Edit, stringResource(R.string.preset_rename), { manage = false; renaming = n })
                 MsIconButton(Icons.Rounded.Delete, stringResource(R.string.preset_delete), { a.onDeletePreset(n) })
             }
+        }
+    }
+}
+
+@Composable
+private fun ExportPresetDialog(
+    initialName: String,
+    onDismiss: () -> Unit,
+    onShare: (String) -> Unit,
+    onSaveToDownloads: (String) -> Unit,
+) {
+    var name by remember(initialName) { mutableStateOf(initialName) }
+    AlertDialog(
+        onDismissRequest = onDismiss,
+        title = { Text(stringResource(R.string.preset_export_title)) },
+        text = {
+            Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
+                OutlinedTextField(
+                    value = name,
+                    onValueChange = { name = it.take(40) },
+                    singleLine = true,
+                    label = { Text(stringResource(R.string.preset_name)) },
+                    modifier = Modifier.fillMaxWidth().testTag("export_preset_name_field"),
+                )
+                MsButton(
+                    stringResource(R.string.preset_share),
+                    { onShare(name) },
+                    Modifier.fillMaxWidth().testTag("share_preset_btn"),
+                    style = BtnStyle.Tonal,
+                    icon = MsIcons.Share,
+                    enabled = name.isNotBlank(),
+                )
+                MsButton(
+                    stringResource(R.string.preset_save_downloads),
+                    { onSaveToDownloads(name) },
+                    Modifier.fillMaxWidth().testTag("save_downloads_preset_btn"),
+                    style = BtnStyle.Text,
+                    icon = MsIcons.Download,
+                    enabled = name.isNotBlank(),
+                )
+            }
+        },
+        confirmButton = {},
+        dismissButton = { TextButton(onClick = onDismiss) { Text(stringResource(R.string.preset_cancel)) } },
+    )
+}
+
+@Composable
+fun PresetImportDialog(
+    result: PresetImportResult,
+    connected: Boolean,
+    onDismiss: () -> Unit,
+    onConfirm: (name: String, applyNow: Boolean) -> Unit,
+) {
+    when (result) {
+        is PresetImportResult.Error -> {
+            AlertDialog(
+                onDismissRequest = onDismiss,
+                title = { Text(stringResource(R.string.preset_import_error_title)) },
+                text = { Text(result.message) },
+                confirmButton = { TextButton(onClick = onDismiss) { Text(stringResource(R.string.colab_got_it)) } },
+            )
+        }
+        is PresetImportResult.Valid -> {
+            val p = result.preset
+            var name by remember(p.name) { mutableStateOf(p.name) }
+            AlertDialog(
+                onDismissRequest = onDismiss,
+                title = { Text(stringResource(R.string.preset_import_title)) },
+                text = {
+                    Column(
+                        modifier = Modifier.verticalScroll(rememberScrollState()),
+                        verticalArrangement = Arrangement.spacedBy(8.dp),
+                    ) {
+                        OutlinedTextField(
+                            value = name,
+                            onValueChange = { name = it.take(40) },
+                            singleLine = true,
+                            label = { Text(stringResource(R.string.preset_name)) },
+                            modifier = Modifier.fillMaxWidth().testTag("import_preset_name_field"),
+                        )
+                        p.migratedFromVersion?.let { v ->
+                            InfoRow(stringResource(R.string.preset_import_migrated, v), tone = Tone.Info)
+                        }
+                        if (p.clampedKeys.isNotEmpty()) {
+                            InfoRow(stringResource(R.string.preset_import_clamped, p.clampedKeys.joinToString(", ")), tone = Tone.Warning)
+                        }
+                        if (p.ignoredKeys.isNotEmpty()) {
+                            InfoRow(stringResource(R.string.preset_import_ignored, p.ignoredKeys.joinToString(", ")), tone = Tone.Info)
+                        }
+                        Text(stringResource(R.string.preset_import_changes), style = MaterialTheme.typography.labelLarge)
+                        if (p.diffs.isEmpty()) {
+                            Text(stringResource(R.string.preset_import_no_changes), style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                        } else {
+                            p.diffs.forEach { d ->
+                                val line = if (d.oldValue != null) "${d.label}: ${d.oldValue} -> ${d.newValue}" else "${d.label}: ${d.newValue}"
+                                Text(line, style = MaterialTheme.typography.bodySmall)
+                            }
+                        }
+                    }
+                },
+                confirmButton = {
+                    TextButton(
+                        onClick = { onConfirm(name, true) },
+                        enabled = name.isNotBlank(),
+                        modifier = Modifier.testTag("confirm_import_preset_btn"),
+                    ) {
+                        Text(stringResource(if (connected) R.string.preset_import_apply else R.string.preset_import_save_only))
+                    }
+                },
+                dismissButton = {
+                    TextButton(onClick = onDismiss, modifier = Modifier.testTag("cancel_import_preset_btn")) {
+                        Text(stringResource(R.string.preset_cancel))
+                    }
+                },
+            )
         }
     }
 }

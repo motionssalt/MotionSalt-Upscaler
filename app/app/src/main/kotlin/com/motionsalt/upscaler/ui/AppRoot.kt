@@ -17,14 +17,20 @@ import androidx.compose.ui.platform.testTag
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.motionsalt.upscaler.colab.ColabHostManager
 import com.motionsalt.upscaler.data.Phase
+import com.motionsalt.upscaler.data.Loadable
 import com.motionsalt.upscaler.data.SessionRepository
+import com.motionsalt.upscaler.data.Workspace
+import kotlinx.coroutines.launch
 import com.motionsalt.upscaler.ui.theme.MsTheme
 
 @Composable
 fun AppRoot(vm: AppViewModel, onSystemBars: (Boolean) -> Unit) {
     val s by SessionRepository.state.collectAsStateWithLifecycle()
     val ch by ColabHostManager.state.collectAsStateWithLifecycle()
+    val work by Workspace.state.collectAsStateWithLifecycle()
     val snack = remember { SnackbarHostState() }
+    val scope = rememberCoroutineScope()
+    val ctx = androidx.compose.ui.platform.LocalContext.current
     LaunchedEffect(s.phase) { if (s.phase == Phase.Disconnected) vm.reset() }
     MsTheme(vm.theme, vm.dynamic) {
         val lightBars = MaterialTheme.colorScheme.surface.luminance() > .5f
@@ -104,6 +110,21 @@ fun AppRoot(vm: AppViewModel, onSystemBars: (Boolean) -> Unit) {
                         onDismiss = SessionRepository::dismissStopConfirmation,
                         onConfirmStop = SessionRepository::stopEverything,
                         onLeaveRunning = SessionRepository::leaveSessionRunning,
+                    )
+                }
+                work.pendingPresetImport?.let { res ->
+                    PresetImportDialog(
+                        result = res,
+                        connected = work.caps is Loadable.Ready,
+                        onDismiss = Workspace::dismissPresetImport,
+                        onConfirm = { name, applyNow ->
+                            val savedName = Workspace.confirmImportPreset(name, applyNow)
+                            if (savedName != null) {
+                                scope.launch {
+                                    snack.showSnackbar(ctx.getString(R.string.preset_imported_notice, savedName))
+                                }
+                            }
+                        },
                     )
                 }
             }

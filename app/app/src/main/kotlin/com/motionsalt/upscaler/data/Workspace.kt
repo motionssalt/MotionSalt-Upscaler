@@ -7,6 +7,8 @@ import com.motionsalt.core.Capabilities
 import com.motionsalt.core.ColabFilesListing
 import com.motionsalt.core.DEFAULT_UPLOAD_MAX_BYTES
 import com.motionsalt.core.Job
+import com.motionsalt.core.PresetCodec
+import com.motionsalt.core.PresetImportResult
 import com.motionsalt.core.PreviewFlow
 import com.motionsalt.core.PreviewState
 import com.motionsalt.core.Settings
@@ -59,6 +61,7 @@ data class WorkState(
     val starting: Boolean = false,
     val startError: String? = null,
     val userPresets: List<String> = emptyList(),
+    val pendingPresetImport: PresetImportResult? = null,
 ) {
     val sourceReady get() = source?.state == "ready" && source.meta != null
 }
@@ -376,5 +379,72 @@ object Workspace {
         val merged = Settings.merge(caps.defaults(), saved)
         _state.update { it.copy(params = merged) }
         sp().edit().putString(SAVED, merged.toString()).apply()
+    }
+
+    fun exportPresetJson(name: String, savedPresetName: String? = null): String {
+        val caps = (_state.value.caps as? Loadable.Ready)?.value
+        val source = if (savedPresetName != null) presetMap().optJSONObject(savedPresetName) ?: _state.value.params else _state.value.params
+        return PresetCodec.exportJson(
+            name = name,
+            params = source,
+            appVersion = com.motionsalt.upscaler.BuildConfig.VERSION_NAME,
+            controls = caps?.controls.orEmpty(),
+        )
+    }
+
+    fun stageImportUri(context: Context, uri: Uri) {
+        val appCtx = context.applicationContext
+        scope.launch {
+            val bytes = kotlinx.coroutines.withContext(Dispatchers.IO) { PresetStorage.readPresetBytes(appCtx, uri) }
+            if (bytes == null) {
+                _state.update { it.copy(pendingPresetImport = PresetImportResult.Error("Could not read that preset file.")) }
+            } else {
+                stageImportBytes(bytes)
+            }
+        }
+    }
+
+    fun stageImportBytes(bytes: ByteArray) {
+        val caps = (_state.value.caps as? Loadable.Ready)?.value
+        val current = if (caps != null || _state.value.params.length() > 0) _state.value.params else null
+        val res = PresetCodec.parseAndValidate(
+            rawBytes = bytes,
+            controls = caps?.controls.orEmpty(),
+            currentParams = current,
+        )
+        _state.update { it.copy(pendingPresetImport = res) }
+    }
+
+    fun dismissPresetImport() {
+        _state.update { it.copy(pendingPresetImport = null) }
+    }
+
+    fun confirmImportPreset(nameOverride: String? = null, applyNow: Boolean = true): String? {
+        val valid = (_state.value.pendingPresetImport as? PresetImportResult.Valid)?.preset ?: return null
+        val finalName = PresetCodec.sanitizeName(nameOverride ?: valid.name, "Imported preset")
+        val nextMap = presetMap().put(finalName, JSONObject(valid.settings.toString()))
+        sp().edit().putString(PRESETS, nextMap.toString()).apply()
+        val caps = (_state.value.caps as? Loadable.Ready)?.value
+        val nextParams = if (applyNow) {
+            if (caps != null) Settings.merge(caps.defaults(), valid.settings)
+            else Settings.merge(_state.value.params, valid.settings).let { m ->
+                JSONObject(m.toString()).also { out ->
+                    valid.settings.keys().forEach { k -> out.put(k, valid.settings.get(k)) }
+                }
+            }
+        } else {
+            _state.value.params
+        }
+        if (applyNow) {
+            sp().edit().putString(SAVED, nextParams.toString()).apply()
+        }
+        _state.update {
+            it.copy(
+                userPresets = presetNames(),
+                params = nextParams,
+                pendingPresetImport = null,
+            )
+        }
+        return finalName
     }
 }
