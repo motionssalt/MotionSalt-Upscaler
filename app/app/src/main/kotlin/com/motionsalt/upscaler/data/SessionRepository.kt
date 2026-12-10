@@ -9,6 +9,8 @@ import com.motionsalt.core.ReconnectPolicy
 import com.motionsalt.core.RvAnswer
 import com.motionsalt.core.Step
 import com.motionsalt.core.DiagnosticsReport
+import com.motionsalt.core.LinkState
+import com.motionsalt.core.ConnectionHealthMonitor
 import com.motionsalt.core.LossVerdict
 import com.motionsalt.core.LossVerdicts
 import com.motionsalt.core.Verdict
@@ -59,6 +61,11 @@ data class SessionState(
     val latestLine: String? = null,
     val beat: Beat? = null,
     val lastOkMs: Long = 0,
+    val lastRxMs: Long = 0,
+    val lastRttMs: Long? = null,
+    val connectedAtMs: Long = 0,
+    val serverUptimeS: Long? = null,
+    val linkState: LinkState = LinkState.Live,
     val finishedJobId: String? = null,
     val reconnecting: Boolean = false,
     val reconnectFailed: Boolean = false,
@@ -95,6 +102,7 @@ object SessionRepository {
     val logTick: StateFlow<Long> = _logTick
     private var loop: CoJob? = null
     private var logJob: CoJob? = null
+    private val linkMonitor = ConnectionHealthMonitor()
     private val kicks = Channel<Unit>(Channel.CONFLATED)
     /** Tests point the app at a loopback HTTP fake backend. */
     @Volatile var allowInsecure = false
@@ -144,15 +152,20 @@ object SessionRepository {
             var saved = raw
             var rvAnswer: RvAnswer? = null
             var rvAt = 0L
+            var firstRtt = 0L
             val first = try {
-                try { handshake(next) } catch (e: ApiFailure) {
+                try {
+                    val t0 = System.nanoTime()
+                    handshake(next).also { firstRtt = ((System.nanoTime() - t0) / 1_000_000L).coerceAtLeast(0L) }
+                } catch (e: ApiFailure) {
                     // The saved address may be old: ask where this session is now before giving up.
                     rvAnswer = Api.rendezvous(usable(next))
                     rvAt = System.currentTimeMillis()
                     val moved = movedTo(next, rvAnswer) ?: throw e
                     next = moved; saved = Protocol.encode(moved)
                     _state.update { it.copy(pairing = moved) }
-                    handshake(moved)
+                    val t0 = System.nanoTime()
+                    handshake(moved).also { firstRtt = ((System.nanoTime() - t0) / 1_000_000L).coerceAtLeast(0L) }
                 }
             } catch (e: CancellationException) { throw e } catch (e: ApiFailure) {
                 val kind = when (e.message) { WRONG -> ConnectIssue.WrongSession; APP_OLD -> ConnectIssue.AppOutdated; NB_OLD -> ConnectIssue.NotebookOutdated; else -> issueFor(e) }
@@ -165,7 +178,15 @@ object SessionRepository {
             }
             prefs.lastCode = saved; prefs.sessionActive = true
             vitals.open(next.id)
-            _state.update { it.copy(phase = Phase.Connected, health = first, lastOkMs = System.currentTimeMillis(), reachable = true, failures = 0) }
+            val now = System.currentTimeMillis()
+            linkMonitor.reset()
+            val link = linkMonitor.evaluate(now, now, firstRtt, 0, true)
+            _state.update {
+                it.copy(
+                    phase = Phase.Connected, health = first, lastOkMs = now, lastRxMs = now,
+                    lastRttMs = firstRtt, connectedAtMs = now, linkState = link, reachable = true, failures = 0,
+                )
+            }
             if (startService) SessionService.start(app)
             startLogs(next)
             poll(next)
@@ -184,7 +205,20 @@ object SessionRepository {
     private fun startLogs(pair: Pairing) {
         logJob?.cancel()
         logJob = scope.launch {
-            collectSession(pair, logs, onVitals = { vitals.append(it) }) { batch ->
+            collectSession(
+                pair, logs,
+                onVitals = { v ->
+                    vitals.append(v)
+                    _state.update { s -> s.copy(serverUptimeS = maxOf(s.serverUptimeS ?: 0L, v.upS)) }
+                },
+                onRx = {
+                    val now = System.currentTimeMillis()
+                    _state.update { s ->
+                        val nextLink = linkMonitor.evaluate(now, now, s.lastRttMs, s.failures, true)
+                        s.copy(lastRxMs = now, linkState = nextLink)
+                    }
+                },
+            ) { batch ->
                 val line = batch.lastOrNull { it.kind != "heartbeat" && it.kind != "ping" }?.message
                 val beat = batch.lastOrNull { it.kind == "heartbeat" }
                 _state.update { s -> s.copy(latestLine = line ?: s.latestLine, beat = beat?.let { Beat(it.sinceOutputS, it.gpuUtil, System.currentTimeMillis()) } ?: s.beat) }
@@ -203,44 +237,73 @@ object SessionRepository {
         var pair = usable(start)
         var failures = 0; var deadStreak = 0; var lostAt = 0L; var askedAt = 0L
         var known: RvAnswer? = null; var knownAt = 0L
-        while (scope.isActive) {
-            try {
-                val h = Health.parse(Api.call(pair, "/health"))
-                if (h.sessionId != pair.id) throw ApiFailure(WRONG)
+        // Local-only staleness watcher: keeps connection health accurate if a request stalls without extra HTTP polls.
+        val staleTicker = scope.launch {
+            while (isActive) {
+                delay(2000)
                 val cur = _state.value
-                val setup = if (h.setupState != "done" || cur.setup?.state != "done") runCatching { SetupStatus.parse(Api.call(pair, "/setup/status")) }.getOrNull() ?: cur.setup else cur.setup
-                val jobs = runCatching { Api.call(pair, "/jobs").a("jobs").map(Job::parse) }.getOrNull() ?: cur.jobs
-                val canPause = cur.canPause ?: runCatching { Api.call(pair, "/capabilities").optJSONObject("features")?.optBoolean("pause", false) }.getOrNull()
-                val finished = cur.activeJob?.id?.let { id -> jobs?.firstOrNull { it.id == id && it.state == "completed" }?.id } ?: cur.finishedJobId
-                failures = 0; deadStreak = 0; lostAt = 0L
-                _state.update { it.copy(health = h, setup = setup, jobs = jobs, reachable = true, failures = 0, lastOkMs = System.currentTimeMillis(), finishedJobId = finished, canPause = canPause) }
-            } catch (e: CancellationException) { throw e } catch (e: ApiFailure) {
-                failures++
-                deadStreak = if (e.http != null && e.http in DEAD_HTTP) deadStreak + 1 else 0
-                val now = System.currentTimeMillis()
-                if (lostAt == 0L) lostAt = now
-                _state.update { it.copy(reachable = false, failures = failures) }
-                if (e.message == WRONG) { end(known, knownAt); return }
-                if (pair.rv == null) {
-                    // Notebook without a rendezvous service: same rules as before.
-                    if (deadStreak >= 4 || failures >= 20) { end(null, 0); return }
-                } else if (failures >= 3 && now - askedAt >= rendezvousEveryMs) {
-                    askedAt = now
-                    val answer = Api.rendezvous(pair)
-                    if (answer != null) { known = answer; knownAt = now }
-                    when (val step = ReconnectPolicy.decide(pair.url, answer, (now - lostAt) / 1000)) {
-                        is Step.Switch -> movedTo(pair, answer)?.let { moved ->
-                            pair = moved
-                            prefs.lastCode = Protocol.encode(moved)
-                            _state.update { it.copy(pairing = moved) }
-                            startLogs(moved) // resumes from the last stored sequence number
-                        }
-                        Step.End -> { end(known, knownAt); return }
-                        Step.Retry -> Unit
-                    }
+                if (cur.phase == Phase.Connected) {
+                    val last = cur.lastRxMs.takeIf { it > 0 } ?: cur.lastOkMs
+                    val nextLink = linkMonitor.evaluate(last, System.currentTimeMillis(), cur.lastRttMs, cur.failures, true)
+                    if (nextLink != cur.linkState) _state.update { it.copy(linkState = nextLink) }
                 }
             }
-            withTimeoutOrNull(pollMs) { kicks.receive() }
+        }
+        try {
+            while (scope.isActive) {
+                try {
+                    val t0 = System.nanoTime()
+                    val h = Health.parse(Api.call(pair, "/health"))
+                    val rttMs = ((System.nanoTime() - t0) / 1_000_000L).coerceAtLeast(0L)
+                    if (h.sessionId != pair.id) throw ApiFailure(WRONG)
+                    val cur = _state.value
+                    val setup = if (h.setupState != "done" || cur.setup?.state != "done") runCatching { SetupStatus.parse(Api.call(pair, "/setup/status")) }.getOrNull() ?: cur.setup else cur.setup
+                    val jobs = runCatching { Api.call(pair, "/jobs").a("jobs").map(Job::parse) }.getOrNull() ?: cur.jobs
+                    val canPause = cur.canPause ?: runCatching { Api.call(pair, "/capabilities").optJSONObject("features")?.optBoolean("pause", false) }.getOrNull()
+                    val finished = cur.activeJob?.id?.let { id -> jobs?.firstOrNull { it.id == id && it.state == "completed" }?.id } ?: cur.finishedJobId
+                    failures = 0; deadStreak = 0; lostAt = 0L
+                    val now = System.currentTimeMillis()
+                    val link = linkMonitor.evaluate(now, now, rttMs, 0, true)
+                    _state.update {
+                        it.copy(
+                            health = h, setup = setup, jobs = jobs, reachable = true, failures = 0,
+                            lastOkMs = now, lastRxMs = now, lastRttMs = rttMs, linkState = link,
+                            finishedJobId = finished, canPause = canPause,
+                        )
+                    }
+                } catch (e: CancellationException) { throw e } catch (e: ApiFailure) {
+                    failures++
+                    deadStreak = if (e.http != null && e.http in DEAD_HTTP) deadStreak + 1 else 0
+                    val now = System.currentTimeMillis()
+                    if (lostAt == 0L) lostAt = now
+                    val cur = _state.value
+                    val last = cur.lastRxMs.takeIf { it > 0 } ?: cur.lastOkMs
+                    val link = linkMonitor.evaluate(last, now, cur.lastRttMs, failures, true)
+                    _state.update { it.copy(reachable = false, failures = failures, linkState = link) }
+                    if (e.message == WRONG) { end(known, knownAt); return }
+                    if (pair.rv == null) {
+                        // Notebook without a rendezvous service: same rules as before.
+                        if (deadStreak >= 4 || failures >= 20) { end(null, 0); return }
+                    } else if (failures >= 3 && now - askedAt >= rendezvousEveryMs) {
+                        askedAt = now
+                        val answer = Api.rendezvous(pair)
+                        if (answer != null) { known = answer; knownAt = now }
+                        when (val step = ReconnectPolicy.decide(pair.url, answer, (now - lostAt) / 1000)) {
+                            is Step.Switch -> movedTo(pair, answer)?.let { moved ->
+                                pair = moved
+                                prefs.lastCode = Protocol.encode(moved)
+                                _state.update { it.copy(pairing = moved) }
+                                startLogs(moved) // resumes from the last stored sequence number
+                            }
+                            Step.End -> { end(known, knownAt); return }
+                            Step.Retry -> Unit
+                        }
+                    }
+                }
+                withTimeoutOrNull(pollMs) { kicks.receive() }
+            }
+        } finally {
+            staleTicker.cancel()
         }
     }
 

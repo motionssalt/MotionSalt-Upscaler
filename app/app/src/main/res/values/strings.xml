@@ -176,4 +176,20 @@
     <string name="a11y_collapse">Collapse</string>
     <string name="a11y_expand_item">Expand %1$s</string>
     <string name="a11y_collapse_item">Collapse %1$s</string>
+    <!-- Connection health indicator (K5) -->
+    <string name="link_live">Live</string>
+    <string name="link_slow">Slow</string>
+    <string name="link_no_signal">No signal</string>
+    <string name="link_a11y">Connection health: %1$s. Tap for details.</string>
+    <string name="link_panel_title">Connection health</string>
+    <string name="link_status_label">Status</string>
+    <string name="link_last_update">Last update</string>
+    <string name="link_just_now">Just now</string>
+    <string name="link_seconds_ago">%1$d s ago</string>
+    <string name="link_rtt">Latency (RTT)</string>
+    <string name="link_rtt_ms">%1$d ms</string>
+    <string name="link_rtt_na">Unavailable</string>
+    <string name="link_provider">Tunnel</string>
+    <string name="link_uptime">Session uptime</string>
+    <string name="link_reconnecting">Reconnecting…</string>
 </resources>

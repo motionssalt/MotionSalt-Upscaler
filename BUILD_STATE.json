@@ -553,8 +553,8 @@
    {
     "id": "K5",
     "title": "Connection-health indicator",
-    "status": "pending",
-    "notes": ""
+    "status": "in_progress",
+    "notes": "Implemented pure ConnectionHealthMonitor with hysteresis (Slow >= 10s/4.5s RTT, recover <= 5s/2.5s RTT, NoSignal >= 25s/3 errors), derived from existing /health RTT, WS/poll onRx, and vitals upS with zero extra HTTP requests. Added top-right badge (Live/Slow/No signal with Wifi/Warning/CloudOff icons + labels) in AppTopBar across all connected screens and tap-to-open detail sheet with Reconnect action. Added ConnectionHealthTest + ConnectionHealthUiTest. Pending: Android JVM test run on Actions."
    },
    {
     "id": "K6",
@@ -579,13 +579,17 @@
     "id": "D2",
     "decision": "Raise SILENT_AFTER_S from 300 s to 720 s alongside the 10-minute KV heartbeat interval.",
     "reason": "With periodic KV heartbeats throttled to 600 s to fit the 1,000/day free-tier limit, a 300 s threshold would misclassify a healthy session as dead."
+   },
+   {
+    "id": "D3",
+    "decision": "Show top-right ConnectionHealthBadge via LocalConnectionHealth in AppTopBar using Wifi/Warning/CloudOff icons + text label, updated by a local-only staleness watcher.",
+    "reason": "Protects AppTopBar from adding extra Colab requests while ensuring all connected screens share one single-source-of-truth link badge that still reacts if a poll socket hangs."
    }
   ],
   "known_issues": [],
   "next_steps": [
-   "Implement K5 connection-health indicator",
    "Implement K6 download saving & storage permission",
-   "Verify K2-K6 backend + Android tests on Actions"
+   "Verify K2-K6 Android tests on Actions"
   ],
   "deployment": {
    "release_tag": null,
@@ -599,7 +603,7 @@
     "ANDROID_KEY_PASSWORD"
    ]
   },
-  "last_updated": "2026-12-10T11:30:00Z",
-  "last_session_note": "K2 verdict vector silent_s updated for 720s cutoff; K4 preview CompareView + gesture/pixel test implemented."
+  "last_updated": "2026-12-10T11:45:00Z",
+  "last_session_note": "K2 backend-tests 48533785042 PASS; K5 connection-health indicator implemented with hysteresis, zero extra traffic, and UI/unit tests."
  }
 }

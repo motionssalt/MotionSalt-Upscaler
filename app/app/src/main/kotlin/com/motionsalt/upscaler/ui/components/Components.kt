@@ -39,13 +39,17 @@ import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.heading
 import androidx.compose.ui.semantics.liveRegion
 import androidx.compose.ui.semantics.LiveRegionMode
+import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.semantics.stateDescription
+import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
+import com.motionsalt.core.LinkState
 import com.motionsalt.core.Liveness
+import com.motionsalt.core.formatDurationShort
 import com.motionsalt.upscaler.ui.theme.Ms
 import com.motionsalt.upscaler.ui.theme.MsMono
 
@@ -273,13 +277,120 @@ fun InfoRow(text: String, modifier: Modifier = Modifier, icon: ImageVector = Ico
     }
 }
 
+data class ConnectionHealthUi(
+    val state: LinkState,
+    val sinceUpdateS: Long,
+    val rttMs: Long?,
+    val provider: String,
+    val uptimeS: Long?,
+    val reconnecting: Boolean = false,
+    val onReconnect: () -> Unit = {},
+)
+
+val LocalConnectionHealth = compositionLocalOf<ConnectionHealthUi?> { null }
+
+@Composable
+fun ConnectionHealthBadge(health: ConnectionHealthUi, onClick: () -> Unit, modifier: Modifier = Modifier) {
+    val (bg, fg, glyph, label) = when (health.state) {
+        LinkState.Live -> listOf(Ms.colors.successContainer, Ms.colors.onSuccessContainer, MsIcons.Wifi, stringResource(R.string.link_live))
+        LinkState.Slow -> listOf(Ms.colors.warningContainer, Ms.colors.onWarningContainer, Icons.Rounded.Warning, stringResource(R.string.link_slow))
+        LinkState.NoSignal -> listOf(MaterialTheme.colorScheme.errorContainer, MaterialTheme.colorScheme.onErrorContainer, MsIcons.CloudOff, stringResource(R.string.link_no_signal))
+    }
+    @Suppress("UNCHECKED_CAST")
+    val bgColor = bg as Color
+    val fgColor = fg as Color
+    val icon = glyph as ImageVector
+    val text = label as String
+    val desc = stringResource(R.string.link_a11y, text)
+    Box(
+        modifier
+            .defaultMinSize(minHeight = 48.dp)
+            .clip(CircleShape)
+            .clickable(role = Role.Button, onClick = onClick)
+            .padding(horizontal = 4.dp)
+            .testTag("conn_health_badge")
+            .semantics(mergeDescendants = true) { contentDescription = desc },
+        contentAlignment = Alignment.Center,
+    ) {
+        Row(
+            Modifier.clip(CircleShape).background(bgColor).padding(horizontal = 8.dp, vertical = 4.dp),
+            verticalAlignment = Alignment.CenterVertically,
+            horizontalArrangement = Arrangement.spacedBy(4.dp),
+        ) {
+            Icon(icon, null, Modifier.size(14.dp), tint = fgColor)
+            Text(text, color = fgColor, style = MaterialTheme.typography.labelSmall, maxLines = 1, softWrap = false)
+        }
+    }
+}
+
+@Composable
+fun ConnectionHealthSheet(health: ConnectionHealthUi, onDismiss: () -> Unit) {
+    val (label, tone, icon) = when (health.state) {
+        LinkState.Live -> Triple(stringResource(R.string.link_live), Tone.Success, MsIcons.Wifi)
+        LinkState.Slow -> Triple(stringResource(R.string.link_slow), Tone.Warning, Icons.Rounded.Warning)
+        LinkState.NoSignal -> Triple(stringResource(R.string.link_no_signal), Tone.Error, MsIcons.CloudOff)
+    }
+    MsSheet(onDismiss, stringResource(R.string.link_panel_title)) {
+        Column(Modifier.fillMaxWidth().testTag("conn_health_sheet"), verticalArrangement = Arrangement.spacedBy(10.dp)) {
+            HealthDetailRow(stringResource(R.string.link_status_label)) {
+                StatusPill(label, tone, icon)
+            }
+            HealthDetailRow(stringResource(R.string.link_last_update)) {
+                val msg = if (health.sinceUpdateS <= 1L) stringResource(R.string.link_just_now)
+                else stringResource(R.string.link_seconds_ago, health.sinceUpdateS)
+                Text(msg, style = MaterialTheme.typography.bodyMedium)
+            }
+            HealthDetailRow(stringResource(R.string.link_rtt)) {
+                Text(
+                    health.rttMs?.let { stringResource(R.string.link_rtt_ms, it) } ?: stringResource(R.string.link_rtt_na),
+                    style = MaterialTheme.typography.bodyMedium,
+                )
+            }
+            HealthDetailRow(stringResource(R.string.link_provider)) {
+                Text(health.provider, style = MaterialTheme.typography.bodyMedium)
+            }
+            HealthDetailRow(stringResource(R.string.link_uptime)) {
+                Text(health.uptimeS?.let(::formatDurationShort) ?: "–", style = MaterialTheme.typography.bodyMedium)
+            }
+            if (health.state == LinkState.NoSignal) {
+                Spacer(Modifier.height(4.dp))
+                MsButton(
+                    text = stringResource(R.string.reconnect),
+                    onClick = { onDismiss(); health.onReconnect() },
+                    modifier = Modifier.fillMaxWidth().testTag("conn_health_reconnect"),
+                    large = true,
+                    loading = health.reconnecting,
+                    loadingText = stringResource(R.string.link_reconnecting),
+                )
+            }
+        }
+    }
+}
+
+@Composable
+private fun HealthDetailRow(label: String, value: @Composable () -> Unit) {
+    Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween, verticalAlignment = Alignment.CenterVertically) {
+        Text(label, style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
+        value()
+    }
+}
+
 @Composable
 fun AppTopBar(title: String, modifier: Modifier = Modifier, subtitle: String? = null, onBack: (() -> Unit)? = null, actions: @Composable RowScope.() -> Unit = {}) {
+    val link = LocalConnectionHealth.current
+    var showLinkSheet by remember { mutableStateOf(false) }
     TopAppBar(
         title = { Column { Text(title, style = MaterialTheme.typography.titleLarge, maxLines = 1, overflow = TextOverflow.Ellipsis); if (subtitle != null) Text(subtitle, style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant, maxLines = 1) } },
-        modifier = modifier, navigationIcon = { if (onBack != null) MsIconButton(Icons.AutoMirrored.Rounded.ArrowBack, stringResource(R.string.a11y_back), onBack) }, actions = actions,
+        modifier = modifier, navigationIcon = { if (onBack != null) MsIconButton(Icons.AutoMirrored.Rounded.ArrowBack, stringResource(R.string.a11y_back), onBack) },
+        actions = {
+            actions()
+            if (link != null) ConnectionHealthBadge(link, { showLinkSheet = true })
+        },
         colors = TopAppBarDefaults.topAppBarColors(containerColor = MaterialTheme.colorScheme.surface),
     )
+    if (showLinkSheet && link != null) {
+        ConnectionHealthSheet(link) { showLinkSheet = false }
+    }
 }
 
 @Composable
