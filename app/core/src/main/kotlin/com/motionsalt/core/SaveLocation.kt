@@ -73,7 +73,8 @@ object SavePolicy {
     /** Generates a non-colliding filename (e.g. `clip (1).mp4`) for SAF / legacy directories. */
     fun uniqueFileName(desired: String, existingLower: Set<String>): String {
         val clean = desired.trim().ifBlank { "MotionSalt-result" }
-        if (clean.lowercase() !in existingLower) return clean
+        val normalized = existingLower.mapTo(HashSet(existingLower.size)) { it.lowercase() }
+        if (clean.lowercase() !in normalized) return clean
         val dot = clean.lastIndexOf('.')
         val (stem, ext) = if (dot > 0 && dot < clean.length - 1) {
             clean.substring(0, dot) to clean.substring(dot)
@@ -82,7 +83,7 @@ object SavePolicy {
         }
         for (i in 1..9999) {
             val candidate = "$stem ($i)$ext"
-            if (candidate.lowercase() !in existingLower) return candidate
+            if (candidate.lowercase() !in normalized) return candidate
         }
         return "${stem}_${System.currentTimeMillis()}$ext"
     }

@@ -55,7 +55,7 @@ class SavePolicyTest {
     @Test fun uniqueFileNameAvoidsDuplicatesCaseInsensitively() {
         val existing = setOf("clip-4k.mp4", "clip-4k (1).mp4")
         assertEquals("other.mp4", SavePolicy.uniqueFileName("other.mp4", existing))
-        assertEquals("clip-4k (2).mp4", SavePolicy.uniqueFileName("CLIP-4K.mp4", existing))
+        assertEquals("CLIP-4K (2).mp4", SavePolicy.uniqueFileName("CLIP-4K.mp4", existing))
         assertEquals("noext (1)", SavePolicy.uniqueFileName("noext", setOf("noext")))
     }
 

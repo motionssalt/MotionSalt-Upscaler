@@ -17,7 +17,8 @@ class VitalsTest {
     @Test fun decodesAFrame() {
         val s = VitalsSample.fromFrame(JSONObject(frame), 5000)!!
         assertEquals(7L, s.vseq); assertEquals(5000L, s.rxMs); assertEquals(909L, s.upS); assertTrue(s.busy)
-        assertEquals("Pass 1 of 2", s.job!!.stage); assertEquals(42.5, s.job!!.pct, 0.001)
+        val job = requireNotNull(s.job)
+        assertEquals("Pass 1 of 2", job.stage); assertEquals(42.5, job.pct, 0.001)
         assertEquals(1200L, s.ramUsedMb); assertEquals(15100L, s.gpuTotalMb); assertTrue(s.tunnelAlive); assertEquals(2, s.restarts)
         assertEquals(listOf("a: one", "b: two"), s.log); assertEquals("boom", s.exc)
     }
