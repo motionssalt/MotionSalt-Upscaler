@@ -158,4 +158,21 @@ class PresetExportImportF6Test {
         assertTrue("Crispy 2x" in Workspace.state.value.userPresets)
         assertNull(Workspace.state.value.pendingPresetImport)
     }
+
+    @Test
+    fun savedPresetsCanBeNamedListedRenamedAndDeleted() {
+        val ctx = app()
+        SessionRepository.init(ctx)
+        Workspace.setParam("sharpen", 42)
+        Workspace.savePreset("Anime Crisp")
+        Workspace.setParam("sharpen", 15)
+        Workspace.savePreset("Soft Film")
+        assertEquals(listOf("Anime Crisp", "Soft Film"), Workspace.state.value.userPresets)
+
+        Workspace.renamePreset("Soft Film", "Cinema Soft")
+        assertEquals(listOf("Anime Crisp", "Cinema Soft"), Workspace.state.value.userPresets)
+
+        Workspace.deletePreset("Anime Crisp")
+        assertEquals(listOf("Cinema Soft"), Workspace.state.value.userPresets)
+    }
 }

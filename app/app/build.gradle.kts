@@ -65,7 +65,7 @@ android.testOptions.unitTests.all {
     it.testLogging {
         events("started", "passed", "failed", "skipped")
         showStandardStreams = false
-        exceptionFormat = org.gradle.api.tasks.testing.logging.TestExceptionFormat.SHORT
+        exceptionFormat = org.gradle.api.tasks.testing.logging.TestExceptionFormat.FULL
     }
     it.systemProperty("roborazzi.test.record", "true")
     it.systemProperty("robolectric.dependency.repo.url", "https://maven-central.storage-download.googleapis.com/maven2/")

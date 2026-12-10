@@ -134,9 +134,8 @@ def to_viewport(x, y, vp_size, radius_dp):
 
 
 def build_path_data(vp_size, radius_dp):
-    s = radius_dp / MAX_R if vp_size == 108.0 else (radius_dp / 54.0) * (vp_size / 2.0) / MAX_R
-    # Better: radius_dp is measured in 108dp-equivalent; map radius -> target_half * (radius_dp/54.0)
-    scale = (vp_size / 2.0) * (radius_dp / 54.0) / MAX_R
+    # radius_dp is measured directly in vp_size coordinates (e.g., 32 in 108dp, 10 in 24dp).
+    scale = radius_dp / MAX_R
     half = vp_size / 2.0
 
     def tx(pt):
