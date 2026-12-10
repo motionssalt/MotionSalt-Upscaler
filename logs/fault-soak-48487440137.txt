@@ -1,0 +1,8 @@
+# Fault injection: soak
+Runner with a simulated engine; not a Colab T4.
+
+soak 722s under 5 load processes: cloudflared exits on its own: 0; address switches: 0
+health through tunnel: 134 ok, 0 failed; p50 140 ms, p95 190 ms, max 200 ms
+failure kinds: {}
+last black box tunnel state: {'alive': True, 'provider': 'Cloudflare (HTTP/2)', 'restarts': 0, 'exit_code': None}
+RESULT: PASS
