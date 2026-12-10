@@ -9,6 +9,9 @@ on:
       skip_apk:
         description: 'Skip the APK/pre-release job (tests only)'
         default: 'false'
+      run_emulator:
+        description: 'Run Android emulator instrumented tests (Colab Host)'
+        default: 'false'
 permissions:
   contents: read
 jobs:
@@ -95,6 +98,7 @@ jobs:
           fi
           gh release create "$tag" "$RUNNER_TEMP"/MotionSalt-Upscaler-"$ver"-*.apk --target "$GITHUB_SHA" $flag --title "MotionSalt Upscaler $ver" --notes "$notes"
   tests:
+    if: github.event.inputs.run_emulator != 'true'
     runs-on: ubuntu-24.04
     timeout-minutes: 30
     permissions:
@@ -124,7 +128,7 @@ jobs:
           status=0
           for attempt in 1 2 3; do
             status=0
-            timeout 22m gradle --no-daemon --console=plain -Proborazzi.test.record=true :core:test :app:testDebugUnitTest 2>&1 | tee "$RUNNER_TEMP/build.log" || status=$?
+            timeout 22m gradle --no-daemon --console=plain -Proborazzi.test.record=true :core:test :colabhost:testDebugUnitTest :app:testDebugUnitTest 2>&1 | tee "$RUNNER_TEMP/build.log" || status=$?
             if [ "$status" = 0 ] || ! grep -q "Too Many Requests" "$RUNNER_TEMP/build.log"; then break; fi
             echo "Maven rate limit (429), retrying in 60 s (attempt $attempt)"; sleep 60
           done
@@ -137,4 +141,55 @@ jobs:
         with:
           name: ui-screens
           path: app/app/build/outputs/ui-screens/
+          if-no-files-found: warn
+
+  emulator:
+    if: github.event.inputs.run_emulator == 'true'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 35
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '17'
+      - uses: gradle/actions/setup-gradle@v4
+        with:
+          gradle-version: '9.7.1'
+      - name: Install Android SDK
+        run: |
+          sdk=$(find "$ANDROID_HOME/cmdline-tools" -maxdepth 3 -name sdkmanager -type f | sort -V | tail -1)
+          test -x "$sdk"
+          "$sdk" --licenses < <(yes) >/dev/null
+          "$sdk" "platforms;android-37.1" "build-tools;37.0.0"
+          test -f "$ANDROID_HOME/platforms/android-37.1/android.jar"
+      - name: Enable KVM
+        run: |
+          echo 'KERNEL=="kvm", GROUP="kvm", MODE="0666", OPTIONS+="static_node=kvm"' | sudo tee /etc/udev/rules.d/99-kvm4all.rules
+          sudo udevadm control --reload-rules
+          sudo udevadm trigger --name-match=kvm
+      - name: Run Colab Host emulator tests
+        uses: reactivecircus/android-emulator-runner@v2
+        with:
+          api-level: 35
+          target: google_apis
+          arch: x86_64
+          ram-size: 4096
+          heap-size: 512
+          emulator-options: -no-snapshot -no-window -gpu swiftshader_indirect -noaudio -no-boot-anim
+          disable-animations: true
+          script: bash scripts/run_emulator_tests.sh
+      - name: Publish CI log
+        if: always()
+        env:
+          GITHUB_TOKEN: ${{ github.token }}
+        run: |
+          scripts/ci_publish_log.sh "emulator-$GITHUB_RUN_ID-$GITHUB_RUN_ATTEMPT" "emulator-artifacts/emulator.log" || true
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: colab-host-emulator-report
+          path: emulator-artifacts/
           if-no-files-found: warn

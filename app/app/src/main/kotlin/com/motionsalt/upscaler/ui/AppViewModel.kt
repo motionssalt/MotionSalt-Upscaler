@@ -8,6 +8,7 @@ import androidx.compose.runtime.setValue
 import androidx.lifecycle.AndroidViewModel
 import androidx.lifecycle.SavedStateHandle
 import com.motionsalt.core.AlertTarget
+import com.motionsalt.upscaler.colab.ColabHostManager
 import com.motionsalt.upscaler.data.SessionRepository
 import com.motionsalt.upscaler.ui.theme.NavStyle
 import com.motionsalt.upscaler.ui.theme.ThemeChoice
@@ -54,6 +55,7 @@ class AppViewModel(app: Application, private val savedState: SavedStateHandle) :
             is AlertTarget.Result -> { go(Dest.Jobs); push(Push.Result(target.jobId)) }
             is AlertTarget.Log -> go(Dest.Logs)
             AlertTarget.Ended -> reset()
+            AlertTarget.ColabHost -> ColabHostManager.showBrowser()
         }
     }
     private fun saveNavigation() {

@@ -9,12 +9,14 @@ sealed interface AlertTarget {
     data class Result(val jobId: String) : AlertTarget
     data class Log(val jobId: String?) : AlertTarget
     data object Ended : AlertTarget
+    data object ColabHost : AlertTarget
 
     fun encode(): String = when (this) {
         Setup -> "setup"
         is Result -> "result:$jobId"
         is Log -> if (jobId == null) "log" else "log:$jobId"
         Ended -> "ended"
+        ColabHost -> "colab_host"
     }
 
     companion object {
@@ -23,6 +25,7 @@ sealed interface AlertTarget {
             v == null -> null
             v == "setup" -> Setup
             v == "ended" -> Ended
+            v == "colab_host" -> ColabHost
             v == "log" -> Log(null)
             v.startsWith("log:") -> v.removePrefix("log:").takeIf { id.matches(it) }?.let { Log(it) }
             v.startsWith("result:") -> v.removePrefix("result:").takeIf { id.matches(it) }?.let { Result(it) }
@@ -31,7 +34,7 @@ sealed interface AlertTarget {
     }
 }
 
-enum class AlertKind { SetupDone, JobDone, JobFailed, SessionLost, SessionRecovered }
+enum class AlertKind { SetupDone, JobDone, JobFailed, SessionLost, SessionRecovered, ColabDisconnected }
 
 data class Alert(val id: String, val kind: AlertKind, val title: String, val text: String, val target: AlertTarget, val jobId: String? = null)
 

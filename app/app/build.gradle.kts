@@ -14,6 +14,7 @@ android {
         targetSdk = 37
         versionCode = build
         versionName = "${System.getenv("MSU_VERSION_PREFIX") ?: "1.1"}.$build"
+        testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
     }
     splits {
         abi {
@@ -37,6 +38,7 @@ android {
 }
 dependencies {
     implementation(project(":core"))
+    implementation(project(":colabhost"))
     implementation(platform("androidx.compose:compose-bom:2026.11.01"))
     implementation("androidx.compose.ui:ui")
     implementation("androidx.compose.foundation:foundation")
@@ -75,4 +77,11 @@ dependencies {
     testImplementation("androidx.compose.ui:ui-test-junit4")
     testImplementation("io.github.takahirom.roborazzi:roborazzi:1.80.0")
     debugImplementation("androidx.compose.ui:ui-test-manifest")
+    androidTestImplementation("junit:junit:4.13.2")
+    androidTestImplementation("androidx.test:core:1.6.1")
+    androidTestImplementation("androidx.test:runner:1.6.2")
+    androidTestImplementation("androidx.test:rules:1.6.1")
+    androidTestImplementation("androidx.test.ext:junit:1.2.1")
+    androidTestImplementation("androidx.test.uiautomator:uiautomator:2.3.0")
+    androidTestImplementation("androidx.webkit:webkit:1.12.0")
 }

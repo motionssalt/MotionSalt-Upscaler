@@ -6,9 +6,9 @@
 
 This is the Android-controlled replacement for the Gradio interface. The app connects to your own Colab runtime; it does not upscale on the phone. See [GitHub Releases](https://github.com/motionssalt/MotionSalt-Upscaler/releases) for a signed `app-v1.0.*` APK when available. App builds labeled **prerelease** have not completed physical-device and GPU verification. The `v15.5-weights` release is not an app.
 
-1. Install the universal APK on Android 8 or later. Android may ask you to allow installs from the browser you used. Open **MotionSalt Upscaler** and tap **Go to Colab**.
+1. Install the universal APK on Android 8 or later. Android may ask you to allow installs from the browser you used. Open **MotionSalt Upscaler** and tap **Open Colab in the app** (or use **Go to Colab in Chrome** as a fallback). Add one or more saved Google accounts—each gets an isolated on-device browser profile so switching accounts on GPU limits takes one tap.
 2. Sign in to Google, then choose **Runtime → Change runtime type → T4 GPU → Save**. Tap the single cell's Run button. The cell starts the API and tunnel, then shows a pairing card. The connection target is about 30 seconds; fresh-runtime timing is not yet verified.
-3. Tap **Continue to App**. If the browser blocks it, copy the complete `MSU1.` code, return to the app, tap **Paste**, then **Connect**. You can also scan the QR code with the app. Treat the code like a password. The cell stays running with a live status line every 25 s; for unattended browserless runs, Google supports background execution on Colab Pro+.
+3. In the in-app Colab Host, the app detects the connection card and pairs automatically, then minimizes while keeping the Colab page alive under the foreground service (use **Stop** to close it). From Chrome or if needed, tap **Continue to App**, or copy the complete `MSU1.` code, return to the app, tap **Paste**, then **Connect**. You can also scan the QR code with the app. Treat the code like a password. The cell stays running with a live status line every 25 s; for unattended browserless runs, Google supports background execution on Colab Pro+.
 4. In **Setup**, tap **Start setup**. This is the slow part: it prepares packages and downloads the models. Use **Logs** to see progress and **Retry this step** if a step fails. For the first T4 run, tap **Run Colab self-test** after setup succeeds.
 5. In **New job**, paste a public image/video URL. For Drive, share the file as **Anyone with the link**. Tap **Load source**, then choose a frame and tap **Preview**. Drag the comparison slider; use two fingers to zoom (double-tap to reset). Choose your settings and tap **Start job**.
 6. In **Jobs**, open the completed result and tap **Download**. Outputs save to **Downloads/MotionSalt Upscaler** by default (no permission prompt on Android 10+; on Android 8/9 allow storage permission when prompted, or pick a custom folder in **Settings → Save folder on this phone**). The app checks free space, resumes partial transfers with `Range`, and verifies file size + SHA-256. If you need a browser-accessible URL, tap **Create temp link** and confirm. That deliberately sends the result to a third-party file host; anyone with the URL can access it until expiry.
@@ -50,6 +50,12 @@ The app now finds a restarted tunnel by itself and re-attaches to the running jo
 ## App previews
 
 Representative JVM captures (all 65 renders in [`docs/ui/screens/`](docs/ui/screens)): [Connect](docs/ui/screens/connect-idle-dark.png), [Home](docs/ui/screens/home-ready-dark.png), [Floating pill bar](docs/ui/screens/shell-floating-dark.png), [Tablet floating rail](docs/ui/screens/home-tablet-floating-landscape.png), [Preview comparison](docs/ui/screens/newjob-preview-ready.png), [Job progress](docs/ui/screens/job-running.png), [Log viewer](docs/ui/screens/logs-50k.png), and [Settings & About](docs/ui/screens/settings-dark.png). See also the [Colab card captures](docs/ui/colab), [UI verification log](docs/UI_VERIFICATION.md), and [Physical device acceptance checklist](docs/DEVICE_ACCEPTANCE.md).
+
+## Colab Host privacy & accounts
+
+- **Passwords and sessions stay on your phone:** Sign-in happens in Google's own page inside Android System WebView. MotionSalt never sees, stores, logs, exports, or transmits your Google password, cookies, or OAuth tokens.
+- **Isolated profiles & wipe:** Each saved account only stores a user-chosen nickname and random ID locally (`msu_colab_accounts.xml`) and uses its own isolated WebView `ProfileStore` storage. **Remove** / **Remove all accounts** wipes cookies, site storage, cache, and queued Chromium profile directories. Profiles are excluded from Android backups (`allowBackup=false`, `data_extraction_rules.xml`), and the browser overlay sets `FLAG_SECURE` so screenshots/recents previews cannot capture signed-in pages.
+- **Fallback:** Everything works with Chrome if you prefer not to sign in inside the app.
 
 ## Legacy (Gradio)
 

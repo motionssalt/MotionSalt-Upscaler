@@ -17,6 +17,7 @@ import com.motionsalt.upscaler.ApiFailure
 import com.motionsalt.upscaler.BuildConfig
 import com.motionsalt.upscaler.R
 import com.motionsalt.upscaler.data.SessionState
+import com.motionsalt.upscaler.colab.ColabHostManager
 import com.motionsalt.upscaler.ui.components.*
 import com.motionsalt.upscaler.ui.theme.NavStyle
 import com.motionsalt.upscaler.ui.theme.ThemeChoice
@@ -67,6 +68,7 @@ fun SettingsScreen(vm: AppViewModel, s: SessionState, onSelfTest: () -> Unit, on
                     BgRow(stringResource(R.string.perm_notifications), bg.notifications, stringResource(R.string.perm_allowed), stringResource(R.string.perm_needed), stringResource(R.string.allow), bg.askNotifications)
                     BgRow(stringResource(R.string.perm_battery), bg.battery, stringResource(R.string.perm_unrestricted), stringResource(R.string.perm_restricted), stringResource(R.string.allow_background), bg.askBattery)
                     BgRow(stringResource(R.string.perm_storage), bg.storageReady, stringResource(R.string.perm_allowed), stringResource(R.string.perm_needed), stringResource(R.string.fix), bg.fixStorage)
+                    MsButton(stringResource(R.string.colab_accounts_manage), { ColabHostManager.openAccountsSheet() }, Modifier.fillMaxWidth(), BtnStyle.Tonal)
                     TextButton({ tips = !tips }, Modifier.heightIn(min = 48.dp)) { Text(stringResource(R.string.phone_tips)) }
                     if (tips) Text(stringResource(oemTipRes()), style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
                 }

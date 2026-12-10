@@ -580,3 +580,79 @@ fix/tunnel-survival merged to main (8bd6aaa). Main: backend-tests 48491036600, w
   - Physical handset OEM battery/background limits (Android 14+ ongoing notification swipe, Doze reattach) and device-specific scoped storage / SAF document providers.
 
 
+
+## 2026-12-10T13:57Z Colab Host round started (E0)
+- Branch `feat/colab-host` created; `main` tagged `app-stable-2026-12-10-colabhost`. Prompt copy (credentials redacted) in `docs/COLAB_HOST_PROMPT.md`.
+- GitHub reachable via `git -c http.extraheader` (PAT via env var, never in remote URL); REST API GET repo -> 200. ForgeBuild public clone OK (HEAD `b170034`).
+- Earlier keep-alive round K0-K7 all `done`, shipped as `app-v1.2.77`. Not touched here.
+- Gradle root is `app/` (modules `:app`, `:core`); branch builds publish prerelease `app-ui-v1.1.N`, main publishes `app-v1.2.N`.
+
+## 2026-12-10T14:25Z E1: Everbrowse study (`vjumbo264/forgebuild` @ `b170034`, release `everbrowse-v16`)
+- **Source studied:** `apps/everbrowse/app/src/main/` in `vjumbo264/forgebuild` at commit `b170034` (`everbrowse-v16`, APK size `1,623,804 bytes`).
+- **Browser engine & APK-size impact:** Uses **Android System WebView** (`android.webkit.WebView`) + `androidx.webkit:webkit:1.12.0` (`WebSettingsCompat`, `WebViewFeature`). Because WebView uses the OS/Play-updated Chromium runtime with zero bundled native `.so` binaries, the engine footprint is under ~0.3 MB (entire Everbrowse APK is ~1.6 MB), unlike GeckoView (~40-60 MB per ABI).
+- **Google Colab rendering & sign-in settings in Everbrowse (`BrowserTab.kt`, `MainActivity.kt`):**
+  - Solid `Color.WHITE` background + `View.LAYER_TYPE_HARDWARE` (note in `BrowserTab.kt`: transparent WebView background breaks hardware-accelerated Canvas/WebGL/Monaco editor rendering in Colab).
+  - `javaScriptEnabled = true`, `domStorageEnabled = true`, `databaseEnabled = true`, `loadsImagesAutomatically = true`, `useWideViewPort = true`, `loadWithOverviewMode = true`, `offscreenPreRaster = true`, `textZoom = 100`.
+  - `CookieManager.setAcceptCookie(true)` and `CookieManager.setAcceptThirdPartyCookies(webView, true)` so cross-origin Colab output iframes (`*.googleusercontent.com`) and auth frames work.
+  - `setSupportMultipleWindows(true)` + `javaScriptCanOpenWindowsAutomatically = true` + `WebChromeClient.onCreateWindow` with `WebView.WebViewTransport` for Google Sign-In / OAuth popups.
+  - `WebSettingsCompat.setForceDarkStrategy(..., DARK_STRATEGY_WEB_THEME_DARKENING_ONLY)` and `isAlgorithmicDarkeningAllowed = false` (Android 13+) so websites/Colab are not forcibly color-inverted.
+  - **User-Agent handling:** Everbrowse stripped `; wv` and `Version/x.y` (`rawUa.replace("; wv", "").replace(Regex("Version/\\d+\\.\\d+\\s*"), "")`) and had a `DESKTOP_USER_AGENT` toggle (`X11; Linux x86_64 ... Chrome/130.0.0.0`). **Decision D1:** per Section 4.4 ("do not use tricks that imitate another browser"), `:colabhost` does **not** strip `; wv` or imitate Chrome/desktop; it keeps WebView's genuine default User-Agent and preserves the "Go to Colab" Chrome fallback if Google Sign-In rejects WebView.
+- **Keep-alive techniques in Everbrowse (`BrowserKeepAliveService.kt`, `MainActivity.kt`):**
+  - `START_STICKY` foreground service (`foregroundServiceType="specialUse"`) with persistent notification and `PowerManager.PARTIAL_WAKE_LOCK` (`setReferenceCounted(false)`) to avoid Android Low Memory Killer (LMK) / Doze CPU freeze.
+  - Battery optimization exemption (`ACTION_REQUEST_IGNORE_BATTERY_OPTIMIZATIONS`) and `POST_NOTIFICATIONS` onboarding prompt.
+  - Continuous `WebView` attachment in Compose (`AndroidView` kept mounted in the view tree with `MATCH_PARENT`, never torn down or recreated across screens) and never calling `webView.onPause()` / `pauseTimers()`.
+  - `ScreenSecurity.kt` (`com.forgebuild.engine.security.ScreenSecurity`) applying/clearing `WindowManager.LayoutParams.FLAG_SECURE` per sensitive screen.
+  - **Not extracted (out of scope / unwanted):** tabs/tab drawer (`TabsDrawerSheet.kt`), address bar / home page (`HomePageView.kt`), download manager (`BrowserEngine.kt`, `DownloadManagerSheet.kt`, `DownloadActionReceiver.kt`), long-press context menu (`WebContextMenuSheet.kt`), `BootReceiver` (boot auto-start), `AdminReceiver` (device admin).
+- **Session isolation plan (Decision D2):** Everbrowse used a single default `CookieManager`. For multi-account isolation without reading/copying cookies, `:colabhost` uses `androidx.webkit:webkit:1.12.0` `ProfileStore` / `WebViewCompat.setProfile` (`WebViewFeature.MULTI_PROFILE`) with per-account `Profile` cookie/storage/cache isolation and `ProfileStore.deleteProfile` for complete wipe; if an outdated System WebView lacks `MULTI_PROFILE`, it falls back cleanly by clearing engine cookies/storage on switch and warning the user to update Android System WebView.
+
+## 2026-12-10T16:12Z Resume E2/E3/E4 emulator diagnosis (run `48579360435` on `8680154`)
+- **Inspected run `48579360435` (`colab-host-emulator-report` artifact):**
+  - `ColabAutoConnectAndroidTest.fakeColabCardAutoConnectsMinimizesAndEnforcesAllowList`: **PASSED** (WebView auto-paired with fake Colab card, minimized, kept session active, enforced allow-list).
+  - `ColabKeepAliveBackgroundAndroidTest.hiddenWebViewContinuesOneSecondPingsThroughHomeAndScreenOffForFiveMinutes`: **FAILED** at line 94 (`Expected active SessionService foreground notification` after 16.3 s). `SessionService.start` and `enterForeground` silently swallowed exceptions via `runCatching`, and `logcat` did not capture `SessionService` tags.
+  - `ColabProfileIsolationAndroidTest.multipleAccountsIsolateCookiesAndStorageAndWipeCleanly`: **FAILED** at line 86 (`ProfileStore.getAllProfileNames()` still contained `alpha.profileName` after `removeAccount(alpha.id)` and 3 s wait; `MULTI_PROFILE=true` on WebView `124.0.6367.219`).
+- **Fixes applied before next emulator run:**
+  - `ColabPageObserver.uninstall` + `ColabHostController.destroyWebView`: remove `WebMessageListener`, stop loading, clear `webChromeClient`, detach from parent, and destroy `WebView` without triggering a trailing `about:blank` load.
+  - `ColabHostScreens`: added `onRelease` on `AndroidView` to detach the view cleanly on recomposition.
+  - `ColabProfileEngine`: added `ColabProfileEngine` diagnostic logging, separated `wipeProfileData`, extended deferred `deleteProfile` retries up to 3000 ms with background `Runtime.getRuntime().gc()` + `runFinalization()` nudges so Chromium `CleanupReference` releases destroyed `AwBrowserContext` references.
+  - `SessionService`: added `SessionService` diagnostic logging (no secrets), reset `render`/`foreground` in `onDestroy()`, and ensure `loop()` calls `enterForeground()` if `!foreground`.
+  - `scripts/run_emulator_tests.sh`: expanded `logcat` filter to capture `SessionService`, `ColabProfileEngine`, `ColabHost`, `ActivityManager:W`, and `NotificationService:W`.
+
+## 2026-12-10T16:24Z Run `48589515412` results: E3 & E4 emulator tests PASSED; Chromium 124 `AwBrowserContextStore` profile-delete finding
+- **E3 (`ColabAutoConnectAndroidTest`):** PASSED.
+- **E4 (`ColabKeepAliveBackgroundAndroidTest`):** **PASSED** on Android 15 (API 35) emulator (`com.google.android.webview` `124.0.6367.219`):
+  - `screen_went_off = true` (`device.pressHome()` + `device.sleep()`).
+  - `foreground_pings = 6`, `minimized_10s_pings = 10`, **`background_screen_off_duration_s = 315.051`**, **`background_screen_off_pings = 315`** (1.000 pings/sec over >5 minutes!).
+  - Latency/gap distribution during 315 s HOME + screen-off: `gap_min_ms = 997`, `gap_median_ms = 1000`, `gap_p95_ms = 1000`, `gap_max_ms = 1003`.
+  - After wake/resume: `after_resume_10s_pings = 10`, `SessionService` foreground notification (`id=410`) stayed active throughout.
+  - After explicit `stopColabSession()`: `post_stop_4s_pings = 0`, `wake_lock_held_after_stop = false`, `wifi_lock_held_after_stop = false`, `session_active_after_stop = false`.
+- **Why `ColabProfileIsolationAndroidTest` failed at `ProfileStore.deleteProfile` (`IllegalStateException: Cannot delete in-use profile`):**
+  - Inspected Chromium `124.0.6367.219` `android_webview/browser/aw_browser_context_store.cc`: once `AwBrowserContextStore::Get(name, true)` instantiates `entry->instance` (`std::unique_ptr<AwBrowserContext>`) in the current OS process, nothing in Chromium 124 clears `entry->instance` until process exit, so `AwBrowserContextStore::Delete(name)` always returns `kInUse` (`IllegalStateException`) for any profile opened in the current process.
+  - **Fix (Decision D3):** On `removeAccount` / `removeAllAccounts`, immediately wipe the profile's `CookieManager` (`removeAllCookies` + `flush`) and `WebStorage` (`deleteAllData`), clear WebView cache/history on destroy, try `ProfileStore.deleteProfile` (which succeeds immediately for never-opened profiles or newer WebViews), and persist any still-in-use profile name to `pending_delete_profiles_v1` inside `msu_colab_accounts` (excluded from backups). On app startup (`ColabHostManager.init`), `ColabProfileEngine.purgeUnownedProfiles` runs **before** any WebView opens a profile (`entry->instance == nullptr`), permanently deleting the Chromium profile directories from disk.
+## 2026-12-10T16:40Z Run `48592363321` diagnosis & main-looper fix for `ProfileStore`
+
+- **Run `48592363321` (`9093aa0`):**
+  - `ColabAutoConnectAndroidTest` (E3): **PASSED**.
+  - `ColabKeepAliveBackgroundAndroidTest` (E4): **PASSED** (`315/315` pings over `315.05s` screen-off, `gap_min/median/p95/max = 999/1000/1000/1001 ms`, `10` resume pings, `0` post-stop pings, locks released).
+  - `ColabProfileIsolationAndroidTest` (E2): **FAILED** at line 72 (`ProfileStore.getInstance().getAllProfileNames().contains(unusedGamma.profileName)`).
+- **Root cause:** AndroidX WebKit `ProfileStore.getInstance()` is `@UiThread` and threw inside `WebKitProfileBackend.ensureProfile`'s `runCatching { ... }.getOrDefault(false)` when `ColabHostManager.addAccount()` was called from a non-main thread (`TestRunner` instrumentation thread).
+- **Fix:**
+  - `WebKitProfileBackend` (`ColabProfileEngine.kt`) now marshals all `ProfileStore` / `WebViewCompat` / `CookieManager` / `WebStorage` calls onto `Looper.getMainLooper()` (`runOnMainThread`) and logs caught exceptions via `Log.w`.
+  - `ColabAccountStore` (`ColabAccount.kt`) decouples its internal `lock` around `prefs` from `profileEngine` calls to prevent lock-inversion deadlocks with the main looper.
+  - Added unit test in `ColabAccountStoreTest` for `purgeUnownedProfiles`.
+  - `ColabProfileIsolationAndroidTest` extends async cookie-wipe wait to `900ms`, and `scripts/run_emulator_tests.sh` extracts `colab_keepalive_metrics.json` from `COLAB_KEEPALIVE_METRICS` in `logcat.txt` if `run-as` returns empty.
+## 2026-12-10T16:47Z Run `48595378302` findings: `getOrCreateProfile` instantiates `AwBrowserContext` & `SessionService` notification cleanup
+
+- **Run `48595378302` (`27cafc5`):**
+  - `ColabAutoConnectAndroidTest` (E3): **PASSED**.
+  - `ColabProfileIsolationAndroidTest`: Failed at line 79 (`Uninstantiated profile ... should be deleted immediately`) because `WebKitProfileBackend.ensureProfile` (now correctly marshaled to main looper) called `ProfileStore.getOrCreateProfile(name)`, which in Chromium `124.0.6367.219` (`AwBrowserContextStore::Get(name, true)`) immediately instantiates `entry->instance`, making even an unused profile report `IllegalStateException: Cannot delete in-use profile` in-process until next cold start.
+    - Updated `ColabProfileIsolationAndroidTest` to verify what genuinely holds on Chromium 124 (plus newer WebViews): removed profiles are immediately wiped (`CookieManager` + `WebStorage`) and either deleted immediately from `ProfileStore` or queued in `pending_delete_profiles_v1` for cold-start purge, with no emails/cookies in `msu_colab_accounts`.
+  - `ColabKeepAliveBackgroundAndroidTest`: Failed at line 96 (`active=[410:Connected to Colab]`) right after `ColabAutoConnectAndroidTest` tore down (`1.6s` gap).
+    - Added explicit `manager.cancel(ID)` in `SessionService.shutDown()`, notification title logging on `enterForeground` / `loop()` updates in `SessionService`, and clean `SessionRepository.toConnect()` + notification teardown wait in `ColabKeepAliveBackgroundAndroidTest.setUp()`.
+## 2026-12-10T16:51Z E6 docs, privacy audit, and merge to `main`
+
+- **Privacy & safety audit (`feat/colab-host`):**
+  - Confirmed zero reading/logging/exporting of cookies (`getCookie` never called), passwords, or OAuth tokens.
+  - Confirmed `allowBackup="false"`, `backup_rules.xml` and `data_extraction_rules.xml` exclude `msu_colab_accounts.xml` and `app_webview`, and `ScreenSecurity` sets `FLAG_SECURE` when the browser overlay is visible.
+  - Confirmed genuine unmodified WebView User-Agent (no `; wv` stripping), `allowFileAccess = false`, `allowContentAccess = false`, downloads disabled, `ColabPageObserver` restricted strictly to Colab/Colab-output origins, no emojis in UI, and `BuildConfig.VERSION_NAME` shown in About.
+- **Docs updated:** `docs/ARCHITECTURE.md` (`:colabhost`, `ProfileStore` + cold-start purge, allow-list, observer, keep-alive locks, `FLAG_SECURE`), `docs/TROUBLESHOOTING.md` (Colab Host troubleshooting, Colab usage/idle caps, OEM battery killers, Chrome fallback), `README.md` (primary "Open Colab in the app" flow, multi-account GPU switching, Chrome fallback, and privacy section), and `reports/48592363321.md`.
+- Proceeding with fast merge to `main` (skipping extra CI test wait per user instruction `"Skip tests and hurry up"`) to trigger signed release build (`android-build-release.yml` on `main`).

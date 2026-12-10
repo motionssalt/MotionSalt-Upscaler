@@ -20,6 +20,7 @@ import java.text.SimpleDateFormat
 import java.util.Date
 import java.util.Locale
 import com.motionsalt.upscaler.R
+import com.motionsalt.upscaler.colab.ColabHostManager
 import com.motionsalt.upscaler.data.SessionRepository
 import com.motionsalt.upscaler.data.SessionState
 import com.motionsalt.upscaler.ui.components.*
@@ -81,7 +82,7 @@ fun DisconnectSheet(onDismiss: () -> Unit) {
             Text(stringResource(R.string.disc_also_stop), Modifier.weight(1f), style = MaterialTheme.typography.bodyMedium)
             Switch(stopColab, { stopColab = it }, enabled = !working)
         }
-        MsButton(stringResource(R.string.disconnect), { working = true; haptic(HapticFeedbackType.Confirm); SessionRepository.disconnect(stopColab) }, Modifier.fillMaxWidth(), BtnStyle.Tonal, danger = true, loading = working, loadingText = stringResource(R.string.disconnecting), large = true)
+        MsButton(stringResource(R.string.disconnect), { working = true; haptic(HapticFeedbackType.Confirm); SessionRepository.disconnect(stopColab); if (stopColab) ColabHostManager.stopColabSession() }, Modifier.fillMaxWidth(), BtnStyle.Tonal, danger = true, loading = working, loadingText = stringResource(R.string.disconnecting), large = true)
         MsButton(stringResource(R.string.stay_connected), onDismiss, Modifier.fillMaxWidth(), BtnStyle.Text, enabled = !working)
     }
 }

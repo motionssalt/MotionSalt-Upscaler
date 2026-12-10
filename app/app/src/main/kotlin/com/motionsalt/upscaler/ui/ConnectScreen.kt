@@ -4,6 +4,8 @@ import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.rounded.Lock
+import androidx.compose.ui.platform.testTag
 import androidx.compose.material3.*
 import androidx.compose.runtime.*
 import androidx.compose.runtime.saveable.rememberSaveable
@@ -15,7 +17,9 @@ import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
 import kotlinx.coroutines.launch
 import com.google.mlkit.vision.codescanner.GmsBarcodeScanning
+import com.motionsalt.colabhost.ColabAccount
 import com.motionsalt.core.COLAB_NOTEBOOK
+import com.motionsalt.upscaler.colab.ColabHostState
 import com.motionsalt.upscaler.R
 import com.motionsalt.upscaler.data.ConnectIssue
 import com.motionsalt.upscaler.data.Phase
@@ -36,7 +40,17 @@ fun issueText(issue: ConnectIssue): String = stringResource(when (issue) {
 
 @Composable
 fun ConnectScreen(
-    state: SessionState, savedHint: String?, onConnect: (String) -> Unit, onReconnect: () -> Unit, onForget: () -> Unit, onClearIssue: () -> Unit,
+    state: SessionState,
+    savedHint: String?,
+    onConnect: (String) -> Unit,
+    onReconnect: () -> Unit,
+    onForget: () -> Unit,
+    onClearIssue: () -> Unit,
+    colabHostState: ColabHostState = ColabHostState(),
+    onOpenColabInApp: () -> Unit = {},
+    onOpenColabBrowser: () -> Unit = {},
+    onStopColab: () -> Unit = {},
+    onSwitchColabAccount: (ColabAccount) -> Unit = {},
 ) {
     val ctx = LocalContext.current
     val snack = LocalSnack.current
@@ -59,6 +73,15 @@ fun ConnectScreen(
                         Text(stringResource(R.string.connect_tagline), style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
                     }
                 }
+                if (colabHostState.isSessionActive && !colabHostState.isBrowserVisible) {
+                    ColabActiveIndicatorBar(
+                        state = colabHostState,
+                        onOpenColab = onOpenColabBrowser,
+                        onStopColab = onStopColab,
+                        onSwitchAccount = onSwitchColabAccount,
+                        onManageAccounts = onOpenColabInApp,
+                    )
+                }
                 HeroCard {
                     Row(verticalAlignment = Alignment.CenterVertically) {
                         Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(6.dp)) {
@@ -70,7 +93,22 @@ fun ConnectScreen(
                         }
                         if (connecting) { Spacer(Modifier.width(12.dp)); MsLoading() }
                     }
-                    MsButton(stringResource(R.string.go_to_colab), { if (!openUrl(ctx, COLAB_NOTEBOOK)) scope.launch { snack.showSnackbar(noBrowser) } }, Modifier.fillMaxWidth(), icon = MsIcons.OpenInNew, large = true, enabled = !connecting)
+                    MsButton(
+                        stringResource(R.string.colab_open_in_app),
+                        onOpenColabInApp,
+                        Modifier.fillMaxWidth().testTag("open_colab_in_app_btn"),
+                        icon = Icons.Rounded.Lock,
+                        large = true,
+                        enabled = !connecting,
+                    )
+                    MsButton(
+                        stringResource(R.string.go_to_colab),
+                        { if (!openUrl(ctx, COLAB_NOTEBOOK)) scope.launch { snack.showSnackbar(noBrowser) } },
+                        Modifier.fillMaxWidth(),
+                        style = BtnStyle.Tonal,
+                        icon = MsIcons.OpenInNew,
+                        enabled = !connecting,
+                    )
                     Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
                         NumberedStep(1, stringResource(R.string.step_open))
                         NumberedStep(2, stringResource(R.string.step_run))
