@@ -644,14 +644,14 @@
       {
         "id": "E4",
         "title": "Background keep-alive",
-        "status": "pending",
-        "notes": ""
+        "status": "in_progress",
+        "notes": "ColabKeepAliveBackgroundAndroidTest + colab-host-emulator.yml ready; running >5-min HOME+screen-off WebSocket keep-alive test on GitHub Actions emulator."
       },
       {
         "id": "E5",
         "title": "GPU-limit helper, disconnect verdicts and notifications",
-        "status": "in_progress",
-        "notes": "App wiring and JVM/Robolectric tests implemented; running CI verification next."
+        "status": "done",
+        "notes": "GPU-limit helper banner (one-tap switch to other saved accounts), runtime disconnect banner & NotifChannel.Alert notification with Open Colab target verified against saved HTML fixtures in ColabHostCoreTest and ColabHostManagerTest (CI run 48570067542)."
       },
       {
         "id": "E6",
@@ -674,8 +674,7 @@
     ],
     "known_issues": [],
     "next_steps": [
-      "Verify :app + :core + :colabhost JVM/Robolectric tests in CI for E2/E3/E5 app wiring.",
-      "Add Android emulator instrumented tests (E2 profile isolation, E3 auto-connect/allow-list, E4 multi-minute background+screen-off pings) and run on GitHub Actions."
+      "Run colab-host-emulator.yml on GitHub Actions to verify E2 (real ProfileStore isolation/wipe), E3 (fake-Colab auto-connect & allow-list), and E4 (315s HOME+screen-off 1s WebSocket pings), then save numbers to reports/<run-id>.md."
     ],
     "deployment": {
       "release_tag": null,
@@ -686,7 +685,7 @@
         "ANDROID_KEY_PASSWORD"
       ]
     },
-    "last_updated": "2026-12-10T14:35:00Z",
-    "last_session_note": "E1 complete (run 48566663415); E2/E3/E5 app wiring + non-detaching WebView slot ready for CI."
+    "last_updated": "2026-12-10T14:48:00Z",
+    "last_session_note": "Run 48570067542 green (all JVM/Robolectric tests pass; E5 done). Emulator instrumented tests & workflow added for E2/E3/E4."
   }
 }
