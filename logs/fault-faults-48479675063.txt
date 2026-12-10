@@ -1,0 +1,9 @@
+# Fault injection: faults
+Runner with a simulated engine; not a Colab T4.
+
+FAIL: session process ended before pairing
+FAIL: session process ended before pairing
+backend killed (normal, SIGTERM): last snapshot classifies as RUNTIME_STOPPED
+backend killed (normal, SIGKILL): last snapshot classifies as NO_SIGNAL
+backend killed (oom, SIGKILL): last snapshot classifies as OUT_OF_MEMORY
+RESULT: FAIL
