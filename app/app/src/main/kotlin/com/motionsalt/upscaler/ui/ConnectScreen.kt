@@ -19,7 +19,7 @@ import androidx.compose.ui.unit.dp
 import com.google.mlkit.vision.codescanner.GmsBarcodeScanning
 import com.motionsalt.colabhost.ColabAccount
 import com.motionsalt.core.COLAB_NOTEBOOK
-import com.motionsalt.core.ConnectIssue
+import com.motionsalt.upscaler.data.ConnectIssue
 import com.motionsalt.upscaler.R
 import com.motionsalt.upscaler.colab.ColabHostState
 import com.motionsalt.upscaler.data.Phase

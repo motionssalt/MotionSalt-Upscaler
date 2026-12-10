@@ -1,14 +1,22 @@
 name: tunnel-probe
-# Short-lived probe of this project's own tunnel providers (raw output formats and reachability).
+# Short-lived probe of this project's own tunnel providers and quick-tunnel upload limit.
+
 on:
   workflow_dispatch:
+    inputs:
+      measure_upload_limit:
+        description: 'Measure Cloudflare quick-tunnel POST upload size limit'
+        default: 'false'
   push:
     branches: [fix/tunnel]
     paths: ['scripts/tunnel_probe.sh', '.github/workflows/tunnel-probe.yml']
+
 permissions:
   contents: write
+
 jobs:
   probe:
+    if: github.event.inputs.measure_upload_limit != 'true'
     runs-on: ubuntu-24.04
     timeout-minutes: 12
     steps:
@@ -20,3 +28,21 @@ jobs:
         env:
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
         run: bash scripts/ci_publish_log.sh "tunnel-probe-${GITHUB_RUN_ID}" "$RUNNER_TEMP/probe.txt"
+
+  upload-limit:
+    if: github.event.inputs.measure_upload_limit == 'true'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - run: pip install -r backend/requirements-dev.txt requests
+      - name: Measure quick-tunnel upload limit
+        run: python scripts/measure_tunnel_upload_limit.py "$RUNNER_TEMP/upload-limit.md"
+      - name: Publish result to ci-logs
+        if: always()
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: bash scripts/ci_publish_log.sh "tunnel-upload-limit-${GITHUB_RUN_ID}" "$RUNNER_TEMP/upload-limit.md"
