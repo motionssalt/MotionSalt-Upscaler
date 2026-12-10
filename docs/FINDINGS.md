@@ -552,3 +552,13 @@ fix/tunnel-survival merged to main (8bd6aaa). Main: backend-tests 48491036600, w
   - Added pure `SavePolicy` in `core/SaveLocation.kt` (API 29+ MediaStore `Downloads/MotionSalt Upscaler`, API <= 28 `LegacyDownloads` with `WRITE_EXTERNAL_STORAGE`, valid SAF tree priority with automatic fallback + notice if unwritable, unique filename generation, `StatFs` free space check, optional SHA-256 verification).
   - Updated `backend/msu/jobs.py` to emit optional `output.sha256` (backwards compatible; ignored by older apps, optional in `core/Models.kt`).
   - Updated `AndroidManifest.xml`, `Downloads.kt`, `Permissions.kt`, `OnboardingScreen.kt`, `SettingsScreen.kt`, `ResultScreen.kt`, and added `SavePolicyTest.kt` + `DownloadsAndPermissionsTest.kt`.
+
+## 2026-12-10T11:32Z K2–K6 CI green & K7 documentation updates
+- **CI verification on `fix/keepalive-round`:**
+  - `backend-tests` run `48534715985` (`e55f46e`): **success** (frozen `proteus_core.py` sha256 `5a155fc8bea8b2335a8ca96a6d52592ef589dcc85c893ac485ad93e47c63df58` intact, pytest + Chromium card checks green).
+  - `keepalive-load` run `48533126090` (`a275905`): **success** (`after` matrix passed both `cpuset` and `quota` saturated Docker ipykernel runs).
+  - Fixed `SavePolicy.uniqueFileName` (`9a6478f`) so case-insensitive duplicate matching normalizes the existing-names set while preserving the file's original stem casing (`CLIP-4K (2).mp4`), and cleaned up redundant `!!` warnings in `VitalsTest.kt`.
+  - `android-build-release` run `48535761625` (`9a6478f`, `skip_apk=true`): **success** (`BUILD SUCCESSFUL in 1m 18s`; `:core:test` + `:app:testDebugUnitTest` incl. `CompareViewTest`, `ConnectionHealthUiTest`, `DownloadsAndPermissionsTest`, `SessionServiceTest`, `MainActivityIntentTest`, `PairingIntegrationTest`, `AllScreensCoverageTest`, `ScreensTest`, `TabletLayoutTest`).
+- **K7 docs updated:** `docs/TROUBLESHOOTING.md`, `docs/ARCHITECTURE.md`, `docs/API.md`, and `README.md` updated for executing-cell keep-alive & `priority.py` (`nice`), Colab Pro+ background execution note, 1-s phone vitals (`VitalsStore`), 10-min Worker KV heartbeat (~12 writes/hr busy -> ~83 session-hrs/day) + `SILENT_AFTER_S = 720 s` verdict rule, `session_events` alerts, top-bar `Live/Slow/No signal` badge, `Downloads/MotionSalt Upscaler` save policy + SAF fallback, and optional `output.sha256`.
+- Next: verify `backend-tests` and `tunnel-smoke` on the docs commit, then merge `fix/keepalive-round` into `main` and verify all `main` CI workflows + signed APK release.
+

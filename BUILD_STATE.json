@@ -535,38 +535,38 @@
    {
     "id": "K2",
     "title": "One-second diagnostics on the phone and the verdict",
-    "status": "in_progress",
-    "notes": "1s vitals sampler + ephemeral stream/logs channel, phone persisted ring buffer (VitalsStore), LossVerdicts.decide, redacted DiagnosticsReport, restore-after-kill verdict, and Worker KV budget tightened to 10-min heartbeat + URL/job/final writes (~12 writes/hr -> ~83 busy session-hours/day on 1000/day free tier). Worker unit tests (9/9) and live test (16/16) pass against redeployed msu-rendezvous. Pending: backend-tests & Android JVM verification on Actions."
+    "status": "done",
+    "notes": "1s vitals sampler + ephemeral stream/logs channel, phone persisted ring buffer (VitalsStore), LossVerdicts.decide, redacted DiagnosticsReport, restore-after-kill verdict, and Worker KV budget tightened to 10-min heartbeat + URL/job/final writes (~12 writes/hr -> ~83 busy session-hours/day on 1000/day free tier). Worker unit tests (9/9) and live test (16/16) pass against redeployed msu-rendezvous. Verified: backend-tests 48534715985 & android-build-release 48535761625."
    },
    {
     "id": "K3",
     "title": "Notifications",
-    "status": "in_progress",
-    "notes": "Wired AlertPlanner + persisted NotifyLedger into SessionService on IMPORTANCE_HIGH channel session_events, with Download action on JobDone, deep links in MainActivity, and JVM tests in SessionServiceTest + MainActivityIntentTest. Pending: Android JVM test run on Actions."
+    "status": "done",
+    "notes": "Wired AlertPlanner + persisted NotifyLedger into SessionService on IMPORTANCE_HIGH channel session_events, with Download action on JobDone, deep links in MainActivity, and JVM tests in SessionServiceTest + MainActivityIntentTest. Verified: android-build-release run 48535761625."
    },
    {
     "id": "K4",
     "title": "Preview slider fix",
-    "status": "in_progress",
-    "notes": "Root cause: compare_handle and before_image clipRect were nested inside the transformed graphicsLayer, causing zoom/pan to shift and scale the divider and split boundary; pan was also over-multiplied and loosely clamped. Fixed by isolating graphicsLayer on sibling image layers under an untransformed viewport before_clip and fixed compare_handle overlay, with centroid-anchored applyZoomPan. Pixel + gesture regression test added in CompareViewTest.kt. Pending: Android JVM verification on Actions."
+    "status": "done",
+    "notes": "Root cause: compare_handle and before_image clipRect were nested inside the transformed graphicsLayer, causing zoom/pan to shift and scale the divider and split boundary; pan was also over-multiplied and loosely clamped. Fixed by isolating graphicsLayer on sibling image layers under an untransformed viewport before_clip and fixed compare_handle overlay, with centroid-anchored applyZoomPan. Pixel + gesture regression test passed in CompareViewTest.kt (android-build-release run 48535761625)."
    },
    {
     "id": "K5",
     "title": "Connection-health indicator",
-    "status": "in_progress",
-    "notes": "Implemented pure ConnectionHealthMonitor with hysteresis (Slow >= 10s/4.5s RTT, recover <= 5s/2.5s RTT, NoSignal >= 25s/3 errors), derived from existing /health RTT, WS/poll onRx, and vitals upS with zero extra HTTP requests. Added top-right badge (Live/Slow/No signal with Wifi/Warning/CloudOff icons + labels) in AppTopBar across all connected screens and tap-to-open detail sheet with Reconnect action. Added ConnectionHealthTest + ConnectionHealthUiTest. Pending: Android JVM test run on Actions."
+    "status": "done",
+    "notes": "Implemented pure ConnectionHealthMonitor with hysteresis (Slow >= 10s/4.5s RTT, recover <= 5s/2.5s RTT, NoSignal >= 25s/3 errors), derived from existing /health RTT, WS/poll onRx, and vitals upS with zero extra HTTP requests. Added top-right badge (Live/Slow/No signal with Wifi/Warning/CloudOff icons + labels) in AppTopBar across all connected screens and tap-to-open detail sheet with Reconnect action. Verified: ConnectionHealthTest + ConnectionHealthUiTest in android-build-release run 48535761625."
    },
    {
     "id": "K6",
     "title": "Download saving and storage permission",
-    "status": "in_progress",
-    "notes": "Root causes logged in FINDINGS. Implemented SavePolicy (MediaStore Downloads/MotionSalt Upscaler on API 29+, WRITE_EXTERNAL_STORAGE maxSdkVersion=28 + LegacyDownloads on API<=28, SAF custom folder picker in Settings with fallback to default + user notice if grant lost, unique filename collision handling, StatFs free-space check, optional SHA-256 verification, MediaScanner/DownloadManager safe open intent, completion alert on session_events channel). Added up-front storage readiness checks + Fix button in Onboarding, Settings, and ResultScreen. Added SavePolicyTest, DownloadsAndPermissionsTest, and test_jobs sha256 check. Pending: Actions CI runs."
+    "status": "done",
+    "notes": "Root causes logged in FINDINGS. Implemented SavePolicy (MediaStore Downloads/MotionSalt Upscaler on API 29+, WRITE_EXTERNAL_STORAGE maxSdkVersion=28 + LegacyDownloads on API<=28, SAF custom folder picker in Settings with fallback to default + user notice if grant lost, unique filename collision handling, StatFs free-space check, optional SHA-256 verification, MediaScanner/DownloadManager safe open intent, completion alert on session_events channel). Added up-front storage readiness checks + Fix button in Onboarding, Settings, and ResultScreen. Verified: backend-tests 48534715985 (output.sha256) and SavePolicyTest + DownloadsAndPermissionsTest in android-build-release run 48535761625."
    },
    {
     "id": "K7",
     "title": "Docs, tests, release and merge",
-    "status": "pending",
-    "notes": ""
+    "status": "in_progress",
+    "notes": "Updated TROUBLESHOOTING.md, ARCHITECTURE.md, API.md, and README.md; running final branch checks before merging fix/keepalive-round into main and publishing signed APK release."
    }
   ],
   "decisions": [
@@ -591,10 +591,11 @@
     "reason": "Eliminates Android 8-9 missing permission errors and SAF grant revocation failures while avoiding broad all-files access."
    }
   ],
-  "known_issues": [],
+  "known_issues": [
+   "Not provable off Colab or a physical handset: free Colab browserless idle reclamation policy, live T4 VRAM pressure, and OEM Android 14+ notification/MediaStore/SAF provider behavior."
+  ],
   "next_steps": [
-   "Verify K2-K6 Android JVM and backend tests on Actions",
-   "Finish K7 docs, final tests, merge to main, and signed APK release"
+   "Merge fix/keepalive-round into main, run all main verification workflows, and verify the signed APK GitHub Release."
   ],
   "deployment": {
    "release_tag": null,
@@ -608,7 +609,7 @@
     "ANDROID_KEY_PASSWORD"
    ]
   },
-  "last_updated": "2026-12-10T12:00:00Z",
-  "last_session_note": "K6 download saving, storage readiness checks, SAF fallback, and tests implemented. Dispatching Android + backend CI checks."
+  "last_updated": "2026-12-10T11:32:00Z",
+  "last_session_note": "K2-K6 verified green (backend-tests 48534715985, keepalive-load 48533126090, android-build-release 48535761625); K7 docs updated and preparing merge to main."
  }
 }

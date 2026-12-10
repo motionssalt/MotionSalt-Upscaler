@@ -15,7 +15,7 @@ Optional field `rv`: base URL of the rendezvous Worker. Clients that do not know
 
 ### Rendezvous Worker (https://msu-rendezvous.motionssalt.workers.dev)
 Both calls need `Authorization: Bearer <session token>`; a wrong or missing token gives 403 and reveals nothing.
-- `PUT /v1/s/{id}` body `{"url", "ts", "diag"?}`. The first write binds the id to the token hash. URL changes and last words (`diag.final`) are stored at once; other diagnostics are throttled. Body limit 8 KB, TTL 24 h.
+- `PUT /v1/s/{id}` body `{"url", "ts", "diag"?}`. The first write binds the id to the token hash. URL changes, job start/finish changes, and last words (`diag.final`) are stored at once; periodic heartbeat writes are throttled to at most once every 10 minutes (`600_000 ms`). Per-second `vitals`/`samples` keys inside `diag` are rejected with HTTP 400. Body limit 8 KB, `diag` limit 6 KB, TTL 24 h.
 - `GET /v1/s/{id}` returns `{"url","updated_at","last_heartbeat_at","diag","server_time"}` (milliseconds).
 
 ## 2. Auth
@@ -48,9 +48,10 @@ One event bus carries everything. Event object:
 - **Watchdog** (`kind=watchdog`): emitted when the state changes. `data.state` = `working | quiet | stalled | dead`.
   `working`: output or activity in the last 45 s. `quiet`: no output for >45 s but GPU/CPU busy (engine is working). `stalled`: no output, no GPU/CPU activity for >=180 s while the process is alive. `dead`: worker process gone.
 - **State** (`kind=state`): `data` = `{"entity":"setup|job|source|preview|templink","id":..,"state":..}` on every state change.
-- REST: `GET /logs?after=<seq>&limit=<n, default 500, max 5000>&wait=<0..25 seconds>` -> `{"events":[...], "last_seq":N, "has_more":bool, "session_id":"..."}`.
+- **Vitals (1 s, ephemeral):** `kind="vitals"`, frame `{"kind":"vitals","vseq":N,"ts":1760000000.123,"d":{t,up,busy,job,ram,gpu,disk,load,mem,cf,cfx?,hb,lag,log?,exc?}}` (<= 700 B). Has `vseq` instead of `seq`, lives only in a 120-sample in-memory buffer (`VITALS_KEEP = 120`), and never enters the log ring or JSONL file; old clients skip it.
+- REST: `GET /logs?after=<seq>&limit=<n, default 500, max 5000>&wait=<0..25 seconds>&vafter=<optional vseq, default -1>` -> `{"events":[...], "last_seq":N, "has_more":bool, "session_id":"..."}` (and when `vafter >= 0`, `"vitals":[...], "last_vseq":N`).
   With `wait>0` it long-polls until a new event arrives (the fallback when WebSockets are blocked).
-- WebSocket `WS /stream?after=<seq>&token=<token>`: first message `{"kind":"hello","last_seq":N,"session_id":"..."}` (no seq), then every event with `seq > after` in order (replay), then live events. The server sends `{"kind":"ping","ts":...}` after 15 s of silence (keeps tunnels from idling out) and uvicorn sends protocol pings every 20 s. Clients ignore `kind=ping`. The app stores the highest `seq` seen and reconnects with `after=<that seq>`.
+- WebSocket `WS /stream?after=<seq>&vafter=<optional vseq>&token=<token>`: first message `{"kind":"hello","last_seq":N,"session_id":"..."}` (no seq), then every event with `seq > after` in order (replay), live events, and any `vitals` frames with `vseq > vafter`. The server sends `{"kind":"ping","ts":...}` after 15 s of silence (keeps tunnels from idling out) and uvicorn sends protocol pings every 20 s. Clients ignore `kind=ping`. The app stores the highest `seq` seen and reconnects with `after=<that seq>`.
 - Ring buffer: >= 20,000 events in memory and every event appended to `/content/logs/session-<id>.jsonl` (replay beyond the ring reads that file).
 
 ## 5. Endpoints
@@ -82,7 +83,7 @@ One event bus carries everything. Event object:
 - `POST /jobs` `{"source_id": "...", "params": <Params>}` -> 202 `Job`. 409 `busy` when the queue is full, `not_ready` when setup is incomplete, 422 `invalid_params`.
 - `GET /jobs` -> `{jobs:[Job]}` (newest first, includes finished); `GET /jobs/{id}` -> `Job`; `DELETE /jobs/{id}` deletes the output + record (not allowed while running).
 - `POST /jobs/{id}/cancel`, `/pause`, `/resume` -> `Job`. Pause uses SIGSTOP/SIGCONT on the worker process group; `features.pause=false` and 501 `unsupported` if unreliable.
-- `Job = {id, source_id, state:"queued|running|paused|completed|failed|cancelled", params, created_at, started_at, finished_at, queue_position, stage:{id,title,index,total}|null, stages:[{id,title,state,pct,took_s}], progress:{pct,frame,frames,fps,eta_s,elapsed_s}, watchdog:{state,since_output_s}, error:{code,message}|null, output:{filename,size_bytes,kind:"video|image",mime}|null}`.
+- `Job = {id, source_id, state:"queued|running|paused|completed|failed|cancelled", params, created_at, started_at, finished_at, queue_position, stage:{id,title,index,total}|null, stages:[{id,title,state,pct,took_s}], progress:{pct,frame,frames,fps,eta_s,elapsed_s}, watchdog:{state,since_output_s}, error:{code,message}|null, output:{filename,size_bytes,sha256?,kind:"video|image",mime}|null}`. (`sha256` is optional hex SHA-256 of the finished output for download verification; older clients ignore it.)
 - `GET /jobs/{id}/output` -> the file (`FileResponse`) **with HTTP Range support** (`Accept-Ranges: bytes`, 206 + `Content-Range`, 416 when unsatisfiable, `ETag`/`Last-Modified` stable for resume). `HEAD` works.
 - `GET /jobs/{id}/thumbnail` -> JPEG of the output (video: a frame; image: a downscale).
 

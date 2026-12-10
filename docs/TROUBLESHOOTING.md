@@ -41,9 +41,16 @@ The card always names the provider that was used ("Connected through Cloudflare 
 |---|---|
 | Address announced but the app cannot connect | Make sure the **whole** `MSU1.` code was pasted and the cell is still running. If the card shows a newer code than the one you paired, paste that one. A freshly created address can need a short moment before the phone resolves it; wait 30 seconds and tap Connect again. |
 | No GPU | The card warns and continues on the CPU, which is much slower. Choose **Runtime > Change runtime type > T4 GPU > Save**, then run the cell again. Free Colab may not give a GPU. |
-| Session ended | Free Colab ends idle or long sessions. Run the cell again and pair with the new code. Files on a terminated runtime may be lost. |
+| Session ended | Free Colab ends idle or long sessions (typically up to ~12 hours max, or sooner under free-tier idle/GPU caps). Run the cell again and pair with the new code. Files on a terminated runtime may be lost. |
 | The app link (Continue to App) is blocked by the browser | Use **Copy code** and paste it in the app, or scan the QR code ("Pair another device"). |
 | The cell is stuck at "Starting" | Each stage has a time limit and is retried; after that a card with the reason appears. If nothing changes for 3 minutes, stop the cell and run it again. |
+| Download fails or asks for storage access | Outputs save to **Downloads/MotionSalt Upscaler** by default (on Android 8–9, allow Storage permission when prompted or pick a folder in **Settings**). If a previously picked folder loses permission, the app automatically falls back to **Downloads/MotionSalt Upscaler** and tells you. |
+
+## Keep-alive and Colab limits
+
+- **The cell stays running:** While the server is up, the notebook cell stays in the executing state and updates a single status line below the card roughly every 25 seconds (uptime, idle/working, tunnel status, and loop lag). Heavy child work (engine, FFmpeg, pip) runs at reduced CPU priority (`nice`) with capped worker threads so telemetry and control calls stay responsive.
+- **No fake activity:** MotionSalt never simulates clicks/keystrokes and does not advise keeping the browser tab open as a workaround.
+- **Browserless & long runs:** Free Colab does not guarantee runtime length or background execution when no browser is attached; **Colab Pro+ background execution** is the only Google-supported way to keep long sessions running without an active browser tab.
 
 ## Copy diagnostics
 
@@ -52,23 +59,24 @@ The failure card has a **Copy diagnostics** button (inside the card, also under 
 ## For developers
 
 - The backend version is the constant `REF = "main"` in the notebook cell. Set the environment variable `MSU_REF` to a tag, branch or commit to test another version. An empty or invalid value is ignored (silently falls back to `main`).
-- Tunnel code: `backend/msu/tunnel.py` (startup chain, startup reachability proof, re-run registry), `tunnel_bin.py` (binary integrity), `tunnel_diag.py` (classifier, redaction, probe), `colab.py` (session, cards), `failure.py` (messages).
-- Tests: `backend/tests` (fake `cloudflared` scenarios, notebook end-to-end with mocked network), `scripts/verify_colab_card.py` (renders all cards in Chromium), `.github/workflows/tunnel-smoke.yml` (real tunnels on a GitHub runner).
+- Tunnel & keep-alive code: `backend/msu/tunnel.py` (startup chain, startup reachability proof, re-run registry), `tunnel_bin.py` (binary integrity), `tunnel_diag.py` (classifier, redaction, probe), `colab.py` (session, cards, supervisor), `keepalive.py` (live status line, loop-lag meter), `priority.py` (`nice` + thread caps), `vitals.py` (1-s phone vitals), `failure.py` (messages).
+- Tests: `backend/tests` (fake `cloudflared` scenarios, notebook end-to-end with mocked network, vitals & verdict vectors), `scripts/verify_colab_card.py` (renders all cards in Chromium), `.github/workflows/tunnel-smoke.yml` (real tunnels on a GitHub runner), `.github/workflows/keepalive-load.yml` (loaded Docker ipykernel keep-alive verification).
 - A GitHub runner is not Colab: a green smoke test is necessary but not sufficient. Colab-specific evidence comes from the diagnostics a user copies.
 
 ## "Colab session ended": what the verdict means
 
-The app concludes this only after last words from Colab, 5 minutes without a heartbeat, or 8 minutes with no answer from the rendezvous service. Rules, in order (`backend/msu/verdict.py` and `core/Reconnect.kt`, shared vectors):
+The app keeps the last 15 minutes of 1-second Colab vitals locally on the phone (`VitalsStore`), and the Colab black box updates the rendezvous Worker at job boundaries, URL changes, last words, and every 10 minutes. The app concludes the session ended only after last words from Colab, 12 minutes (`720 s`) without a Worker heartbeat (allowing for the 10-minute heartbeat interval plus propagation), or when the rendezvous service confirms expiry/silence—even if you reopen the app after Android killed it in the background. Rules, in order (`backend/msu/verdict.py` and `core/Reconnect.kt`, shared vectors):
 
 | Condition on the last snapshot | Message |
 |---|---|
 | none received | No signal since HH:MM |
 | last words `user_stopped` | The session was stopped from the app |
 | last words `sigint` or `cell_interrupted` | The notebook cell was stopped |
-| no last words, heartbeat fresh, tunnel not alive / alive | The tunnel stopped but your job kept running / Colab is running but the phone cannot reach it |
+| no last words, heartbeat fresh (`< 720 s`), tunnel not alive / alive | The tunnel stopped but your job kept running / Colab is running but the phone cannot reach it |
 | out-of-memory seen in logs, memory level critical, or RAM 90 % or more | Colab ran out of memory |
 | last words `crash` | The program in Colab crashed |
 | last words `sigterm`/`atexit`, or silent while idle | Colab stopped the runtime (idle or usage limit) |
 | silent in the middle of a job, nothing else known | No signal since HH:MM |
 
-These are heuristics. **Copy diagnostics** on that screen copies the redacted snapshot.
+These are heuristics. **Copy diagnostics** on that screen copies the redacted snapshot combined with the last seconds of local 1-s vitals.
+
