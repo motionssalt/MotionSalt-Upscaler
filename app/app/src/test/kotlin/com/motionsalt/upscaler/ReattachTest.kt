@@ -51,8 +51,13 @@ class ReattachTest {
         fun waitFor(what: String, done: () -> Boolean) {
             val end = System.currentTimeMillis() + 60_000
             while (!done()) {
-                check(System.currentTimeMillis() < end) { "timed out: $what" }
-                shadowOf(app.mainLooper).idle()
+                if (System.currentTimeMillis() >= end) {
+                    val s = SessionRepository.state.value
+                    java.io.File("build/outputs/ui-screens/reattach.log").apply { parentFile?.mkdirs() }
+                        .writeText("reattach timed out: $what phase=${s.phase} issue=${s.issue} reachable=${s.reachable} failures=${s.failures}\n")
+                    error("timed out: $what")
+                }
+                shadowOf(app.mainLooper).idleFor(java.time.Duration.ofMillis(50))
                 Thread.sleep(20)
             }
         }
@@ -78,6 +83,7 @@ class ReattachTest {
         } finally {
             SessionRepository.disconnect()
             SessionRepository.toConnect()
+            SessionRepository.forgetSaved()
             SessionRepository.allowInsecure = false
             SessionRepository.startService = true
             SessionRepository.pollMs = 2200L
