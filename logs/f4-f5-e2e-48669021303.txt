@@ -1,0 +1,31 @@
+public DNS resolved blah-organizational-activity-before.trycloudflare.com -> ['104.16.230.132', '104.16.231.132']
+
+# F4 + F5 end-to-end through a real quick tunnel
+
+session up; capabilities next
+
+- PASS capabilities advertise upload + local_files
+- PASS advertised upload cap is 200 MiB: 209715200
+- PASS no token -> 401 on the new endpoints
+- PASS small upload ready: HTTP 201
+- PASS uploaded source has a thumbnail
+- PASS 190 MiB upload through the real tunnel is accepted: HTTP 201 in 2.5s 
+- PASS small body is refused when it is not media (422), nothing stored: HTTP 422
+- PASS over-cap upload gets 413 upload_too_large with max_bytes: HTTP 413
+- PASS failed uploads leave no source behind
+- PASS deleting uploaded sources frees their disk
+- PASS folder listing shows the video and free disk: {"folder": "MotionSalt_Input", "disk_free_gb": 89.75}
+- PASS folder video becomes a ready source in place
+- PASS path traversal is refused: HTTP 422
+- PASS frame from the folder video
+- PASS job started on a folder source
+- PASS Stop answered 202 with the cancelled job count: {"state":"stopping","jobs_cancelled":1,"release_runtime":true}
+- PASS session ended by itself
+- PASS tunnel closed, then runtime released, in that order: ['tunnel_closing', 'tunnel_closed', 'released']
+- PASS cloudflared process is gone
+- PASS run() reports the runtime was released
+- PASS the running job ended as cancelled: cancelled
+- PASS session-ended card shown
+- PASS public address no longer answers from this session
+
+checks: 23, failed: 0 []
