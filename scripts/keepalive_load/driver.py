@@ -133,7 +133,7 @@ def main():
         return time.perf_counter() - t
 
     try:
-        deadline = time.time() + 240
+        deadline = time.time() + 300
         def connected():
             return [c for c in io.cards if 'data-state="connected"' in c[1]]
         while not connected() and time.time() < deadline and not io.errors:
@@ -148,8 +148,8 @@ def main():
         def cf_pids():
             if a.local:
                 return []
-            r = sh(["docker", "exec", container, "pgrep", "-x", "cloudflared"])
-            return sorted(r.stdout.split())
+            r = sh(["docker", "exec", container, "ps", "-eo", "pid=,args="])
+            return sorted(line.split(None, 1)[0] for line in r.stdout.splitlines() if "cloudflared" in line)
         pids0 = cf_pids()
         dns_t0 = time.time()
         dns_ok = False

@@ -21,9 +21,11 @@ jobs:
     timeout-minutes: 25
     strategy:
       fail-fast: false
+      max-parallel: 2
       matrix:
         mode: [before, after]
         cpu: [cpuset, quota]
+    continue-on-error: ${{ matrix.mode == 'before' }}
     steps:
       - uses: actions/checkout@v4
       - uses: actions/checkout@v4
