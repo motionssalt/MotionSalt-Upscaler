@@ -50,7 +50,7 @@ fun SessionEndedScreen(s: SessionState, onReconnect: () -> Unit, onPairNew: () -
 /** Verdict from the black box when there is one, otherwise the generic text plus the last time we heard from Colab. */
 fun endedBody(s: SessionState, generic: String): String {
     val at = s.lastSignalMs?.let { SimpleDateFormat("HH:mm", Locale.US).format(Date(it)) }
-    val why = s.verdict?.let { VerdictText.message(it, at) }
+    val why = s.loss?.text ?: s.verdict?.let { VerdictText.message(it, at) }
         ?: if (at != null) "No signal since $at." else null
     return listOfNotNull(why, s.lastState, generic).joinToString("\n")
 }

@@ -8,7 +8,11 @@ import com.motionsalt.core.Protocol
 import com.motionsalt.core.ReconnectPolicy
 import com.motionsalt.core.RvAnswer
 import com.motionsalt.core.Step
+import com.motionsalt.core.DiagnosticsReport
+import com.motionsalt.core.LossVerdict
+import com.motionsalt.core.LossVerdicts
 import com.motionsalt.core.Verdict
+import com.motionsalt.core.VitalsStore
 import com.motionsalt.core.VerdictText
 import com.motionsalt.core.classify
 import com.motionsalt.core.SessionSnapshot
@@ -64,6 +68,8 @@ data class SessionState(
     val lastSignalMs: Long? = null,
     val lastState: String? = null,
     val diagnostics: String? = null,
+    /** Why the session was lost, from the one-second vitals kept on this phone plus any black-box verdict. */
+    val loss: LossVerdict? = null,
 ) {
     val activeJob: Job? get() = jobs?.firstOrNull { it.active }
     fun snapshot(nowMs: Long = System.currentTimeMillis()) = SessionSnapshot(
@@ -79,6 +85,8 @@ object SessionRepository {
     private lateinit var app: Application
     lateinit var prefs: AppPrefs; private set
     lateinit var logs: SessionLogs; private set
+    /** The last ~15 minutes of one-second Colab vitals, kept on disk so they survive the app being killed. */
+    lateinit var vitals: VitalsStore; private set
     private val scope = CoroutineScope(SupervisorJob() + Dispatchers.Main.immediate)
     private val _state = MutableStateFlow(SessionState())
     val state: StateFlow<SessionState> = _state
@@ -97,6 +105,7 @@ object SessionRepository {
     fun init(application: Application) {
         if (::app.isInitialized) return
         app = application; prefs = AppPrefs(application); logs = SessionLogs(application)
+        vitals = VitalsStore(java.io.File(application.filesDir, "vitals"))
     }
 
     val hasSaved get() = prefs.lastCode != null
@@ -146,6 +155,7 @@ object SessionRepository {
                 fail(kind, e.message, deepLink); return@launch
             }
             prefs.lastCode = saved; prefs.sessionActive = true
+            vitals.open(next.id)
             _state.update { it.copy(phase = Phase.Connected, health = first, lastOkMs = System.currentTimeMillis(), reachable = true, failures = 0) }
             if (startService) SessionService.start(app)
             startLogs(next)
@@ -165,7 +175,7 @@ object SessionRepository {
     private fun startLogs(pair: Pairing) {
         logJob?.cancel()
         logJob = scope.launch {
-            collectSession(pair, logs) { batch ->
+            collectSession(pair, logs, onVitals = { vitals.append(it) }) { batch ->
                 val line = batch.lastOrNull { it.kind != "heartbeat" && it.kind != "ping" }?.message
                 val beat = batch.lastOrNull { it.kind == "heartbeat" }
                 _state.update { s -> s.copy(latestLine = line ?: s.latestLine, beat = beat?.let { Beat(it.sinceOutputS, it.gpuUtil, System.currentTimeMillis()) } ?: s.beat) }
@@ -229,13 +239,26 @@ object SessionRepository {
         logJob?.cancel(); prefs.sessionActive = false
         val now = System.currentTimeMillis()
         val silent = known?.let { it.silentS + (now - knownAt) / 1000 }
+        val cur = _state.value
+        val samples = if (::vitals.isInitialized) vitals.samples() else emptyList()
+        val workerVerdict = known?.let { k -> classify(k.diag, silent!!) }
+        val loss = LossVerdicts.decide(
+            samples, workerVerdict, known?.diag?.optBoolean("final") == true,
+            fallbackSignalMs = silent?.let { s -> now - s * 1000 } ?: cur.lastOkMs.takeIf { t -> t > 0 },
+        )
+        val secrets = listOfNotNull(cur.pairing?.token, prefs.lastCode)
+        val job = samples.lastOrNull()?.job
         _state.update {
             it.copy(
                 phase = Phase.Ended, reachable = false, reconnecting = false, reconnectFailed = false,
-                verdict = known?.let { k -> classify(k.diag, silent!!) },
-                lastSignalMs = silent?.let { s -> now - s * 1000 } ?: it.lastOkMs.takeIf { t -> t > 0 },
-                lastState = VerdictText.lastState(known?.diag),
-                diagnostics = known?.diag?.toString(2),
+                verdict = workerVerdict, loss = loss,
+                lastSignalMs = loss.lastSignalMs ?: it.lastOkMs.takeIf { t -> t > 0 },
+                lastState = VerdictText.lastState(known?.diag)
+                    ?: job?.let { j -> "Last known: ${j.stage.ifBlank { "Working" }}, ${j.pct.toInt()}% done." },
+                diagnostics = DiagnosticsReport.build(
+                    BuildConfig.VERSION_NAME, "Android ${android.os.Build.VERSION.RELEASE}, API ${android.os.Build.VERSION.SDK_INT}",
+                    loss, samples, now, known?.diag, secrets,
+                ),
             )
         }
         loop?.cancel()
