@@ -656,3 +656,15 @@ fix/tunnel-survival merged to main (8bd6aaa). Main: backend-tests 48491036600, w
   - Confirmed genuine unmodified WebView User-Agent (no `; wv` stripping), `allowFileAccess = false`, `allowContentAccess = false`, downloads disabled, `ColabPageObserver` restricted strictly to Colab/Colab-output origins, no emojis in UI, and `BuildConfig.VERSION_NAME` shown in About.
 - **Docs updated:** `docs/ARCHITECTURE.md` (`:colabhost`, `ProfileStore` + cold-start purge, allow-list, observer, keep-alive locks, `FLAG_SECURE`), `docs/TROUBLESHOOTING.md` (Colab Host troubleshooting, Colab usage/idle caps, OEM battery killers, Chrome fallback), `README.md` (primary "Open Colab in the app" flow, multi-account GPU switching, Chrome fallback, and privacy section), and `reports/48592363321.md`.
 - Proceeding with fast merge to `main` (skipping extra CI test wait per user instruction `"Skip tests and hurry up"`) to trigger signed release build (`android-build-release.yml` on `main`).
+
+## 2026-12-10T16:55Z Signed release `app-v1.2.95` on `main` (`52a28e4`)
+
+- **CI on `main` (`52a28e4`):**
+  - `backend-tests` (`48598006367`): **PASSED** (legacy `proteus_core.py` sha256 unchanged, pytest suite + Playwright Colab card verification).
+  - `android-build-release` (`48598006358`): **PASSED** (`tests` JVM/Robolectric/Roborazzi + `apk` signed build).
+- **Release:** [`app-v1.2.95`](https://github.com/motionssalt/MotionSalt-Upscaler/releases/tag/app-v1.2.95)
+  - `universal`: `13,953,244` bytes (`+135,733` bytes / `+132.6 KiB` vs `1.2.77`)
+  - `arm64-v8a`: `13,903,683` bytes (`+135,733` bytes / `+132.6 KiB` vs `1.2.77`)
+  - `armeabi-v7a`: `13,900,957` bytes (`+135,733` bytes / `+132.6 KiB` vs `1.2.77`)
+  - `x86_64`: `13,903,832` bytes (`+135,733` bytes / `+132.6 KiB` vs `1.2.77`)
+  - Signing certificate SHA-256: `b80aedd1413f8675be84b3c76d78cb7f93207585df98a21dcc7215d4923e7029` (matches `app-v1.2.77`).

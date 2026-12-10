@@ -682,18 +682,19 @@
       "Emulator run 48597137048 (for 5926e78 E2 isolation/wipe + E4 keep-alive fix) was in progress when user instructed to skip tests and hurry up; check reports/ and Actions history."
     ],
     "next_steps": [
-      "Run colab-host-emulator.yml on GitHub Actions to verify E2 (real ProfileStore isolation/wipe), E3 (fake-Colab auto-connect & allow-list), and E4 (315s HOME+screen-off 1s WebSocket pings), then save numbers to reports/<run-id>.md."
+      "Install MotionSalt-Upscaler-1.2.95-universal.apk on a physical phone and verify real Google Sign-In in WebView + live Colab T4 session survival."
     ],
     "deployment": {
-      "release_tag": null,
+      "release_tag": "app-v1.2.95",
       "secrets_expected": [
         "ANDROID_KEYSTORE_BASE64",
         "ANDROID_KEYSTORE_PASSWORD",
         "ANDROID_KEY_ALIAS",
         "ANDROID_KEY_PASSWORD"
-      ]
+      ],
+      "release_url": "https://github.com/motionssalt/MotionSalt-Upscaler/releases/tag/app-v1.2.95"
     },
-    "last_updated": "2026-12-10T16:51:28Z",
-    "last_session_note": "E0-E6 completed on feat/colab-host; merging to main for signed APK release."
+    "last_updated": "2026-12-10T16:55:18Z",
+    "last_session_note": "Merged feat/colab-host -> main (52a28e4); backend-tests (48598006367) and android-build-release (48598006358) passed; signed release app-v1.2.95 published with unchanged SHA-256 fingerprint (+132.6 KiB per ABI)."
   }
 }
