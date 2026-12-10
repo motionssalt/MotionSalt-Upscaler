@@ -46,7 +46,7 @@ def create_app(ctx):
         return fn() if callable(fn) else default
 
     @api.get("/health")
-    async def health():
+    def health():  # sync: it takes locks, so it runs in a worker thread, never on the event loop
         gpu = getattr(ctx.probes, "cached_gpu", ctx.probes.gpu)()
         setup = ctx.setup.status() if ctx.setup else {"state": "idle", "percent": 0, "current_step": None}
         engine = ctx.engine.status() if ctx.engine else {"state": "unloaded", "mode": None, "message": ""}

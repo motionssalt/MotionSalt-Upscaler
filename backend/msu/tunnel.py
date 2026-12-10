@@ -22,6 +22,7 @@ import time
 import urllib.error
 import urllib.parse
 import urllib.request
+from collections import deque
 from pathlib import Path
 
 from .tunnel_diag import (BINARY_INVALID, NETWORK_BLOCKED, RATE_LIMITED, UDP_QUIC_BLOCKED, UNKNOWN,
@@ -47,6 +48,8 @@ class Tunnel:
         self.url, self.close, self.alive = url, close, alive
         self.provider, self.label, self.tail = provider, label, tail
         self.attempts = list(attempts)
+        self.live_tail = tail
+        self.exit_code = lambda: None
 
 
 class Strategy:
@@ -200,6 +203,8 @@ class _Child:
     def __init__(self, strategy, port, redact, registry):
         self.strategy, self.registry = strategy, registry
         self.ring = RingBuffer(redact)
+        self.live = deque(maxlen=20)  # output after verification, for diagnostics only
+        self.redact = redact
         self.urls = queue.Queue(maxsize=1)
         self.verified = threading.Event()
         cmd = strategy.build(port)
@@ -215,7 +220,9 @@ class _Child:
         try:
             for raw in iter(self.proc.stdout.readline, b""):
                 if self.verified.is_set():
-                    continue  # drain the pipe without live parsing, capture or URL updates
+                    # keep the last lines for the black box; no URL parsing or updates
+                    self.live.append(self.redact(_ANSI.sub("", raw[:400].decode("utf-8", "replace")).rstrip()))
+                    continue
                 line = _ANSI.sub("", raw.decode("utf-8", "replace")).rstrip()
                 self.ring.add(line)
                 if self.urls.empty():
@@ -413,6 +420,8 @@ def _attempt(strategy, port, *, redact, registry, timeouts, verify, clock, on_st
         owner.verified.set()
         tunnel = Tunnel(url, owner.close, owner.alive, strategy.provider, strategy.label,
                         lambda: owner.ring.tail(12))
+        tunnel.live_tail = lambda: list(owner.live) or owner.ring.tail(20)
+        tunnel.exit_code = owner.proc.poll
         child = None  # ownership moves to the Tunnel (the finally block must not close it)
         return tunnel
     finally:

@@ -33,3 +33,8 @@ def test_valid_vectors(case):
 def test_invalid_vectors(case):
     with pytest.raises(ConnectionCodeError):
         decode_code(case["input"])
+
+
+@pytest.mark.parametrize("case", VEC["valid"], ids=[c["name"] for c in VEC["valid"]])
+def test_rendezvous_field_matches_vector(case):
+    assert decode_code(case["input"]).get("rv") == case.get("rv")

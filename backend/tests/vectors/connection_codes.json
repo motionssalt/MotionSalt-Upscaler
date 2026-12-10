@@ -55,6 +55,22 @@
    "url": "https://quiet-river-1234.trycloudflare.com",
    "token": "Zk3-xY_9aBcDeFgHiJkLmNoPqRsTuVwX",
    "id": "a1b2c3d4e5f6"
+  },
+  {
+   "name": "code with rendezvous",
+   "input": "MSU1.eyJ2IjoxLCJ1cmwiOiJodHRwczovL3F1aWV0LXJpdmVyLTEyMzQudHJ5Y2xvdWRmbGFyZS5jb20iLCJ0b2tlbiI6IlprMy14WV85YUJjRGVGZ0hpSmtMbU5vUHFSc1R1VndYIiwiaWQiOiJhMWIyYzNkNGU1ZjYiLCJydiI6Imh0dHBzOi8vbXN1LXJlbmRlenZvdXMubW90aW9uc3NhbHQud29ya2Vycy5kZXYifQ",
+   "url": "https://quiet-river-1234.trycloudflare.com",
+   "token": "Zk3-xY_9aBcDeFgHiJkLmNoPqRsTuVwX",
+   "id": "a1b2c3d4e5f6",
+   "rv": "https://msu-rendezvous.motionssalt.workers.dev"
+  },
+  {
+   "name": "deep link with rendezvous",
+   "input": "motionsalt-upscaler://connect?code=MSU1.eyJ2IjoxLCJ1cmwiOiJodHRwczovL3F1aWV0LXJpdmVyLTEyMzQudHJ5Y2xvdWRmbGFyZS5jb20iLCJ0b2tlbiI6IlprMy14WV85YUJjRGVGZ0hpSmtMbU5vUHFSc1R1VndYIiwiaWQiOiJhMWIyYzNkNGU1ZjYiLCJydiI6Imh0dHBzOi8vbXN1LXJlbmRlenZvdXMubW90aW9uc3NhbHQud29ya2Vycy5kZXYifQ",
+   "url": "https://quiet-river-1234.trycloudflare.com",
+   "token": "Zk3-xY_9aBcDeFgHiJkLmNoPqRsTuVwX",
+   "id": "a1b2c3d4e5f6",
+   "rv": "https://msu-rendezvous.motionssalt.workers.dev"
   }
  ],
  "invalid": [

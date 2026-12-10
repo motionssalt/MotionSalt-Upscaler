@@ -1,4 +1,7 @@
 import os
+
+os.environ["MSU_RV_URL"] = ""  # unit tests never talk to the deployed Worker
+import os
 import sys
 
 import pytest

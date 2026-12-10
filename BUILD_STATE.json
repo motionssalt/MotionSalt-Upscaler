@@ -459,14 +459,14 @@
       {
         "id": "S2",
         "title": "Black box",
-        "status": "pending",
-        "notes": ""
+        "status": "in_progress",
+        "notes": "Code + redaction tests done locally; real Actions heartbeat run pending (S5 fault script)."
       },
       {
         "id": "S3",
         "title": "Supervisor and load safety",
-        "status": "pending",
-        "notes": ""
+        "status": "in_progress",
+        "notes": "Supervisor, guard test, audit done locally; real kill -9 test pending (S5 fault script)."
       },
       {
         "id": "S4",
@@ -496,7 +496,8 @@
     "decisions": [],
     "known_issues": [],
     "next_steps": [
-      "S2"
+      "fault-injection script",
+      "S4"
     ],
     "deployment": {
       "worker_url": "https://msu-rendezvous.motionssalt.workers.dev",
@@ -511,7 +512,7 @@
         "ANDROID_KEY_PASSWORD"
       ]
     },
-    "last_updated": "2026-12-10T05:22:42Z",
+    "last_updated": "2026-12-10T05:26:37Z",
     "last_session_note": "New session resumed from branch; verified S0b/S1 from CI logs"
   }
 }

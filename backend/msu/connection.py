@@ -25,8 +25,10 @@ def _b64d(s: str) -> bytes:
     return base64.urlsafe_b64decode(s + "=" * (-len(s) % 4))
 
 
-def encode_code(url: str, token: str, session_id: str) -> str:
+def encode_code(url: str, token: str, session_id: str, rv: str = None) -> str:
     payload = {"v": 1, "url": url, "token": token, "id": session_id}
+    if rv:
+        payload["rv"] = rv.rstrip("/")  # optional rendezvous Worker; old apps ignore it
     return PREFIX + _b64e(json.dumps(payload, separators=(",", ":")).encode("utf-8"))
 
 
@@ -71,4 +73,8 @@ def decode_code(text: str) -> dict:
     if not re.match(r"^https?://[^\s/]+", data["url"]):
         raise ConnectionCodeError("url is not http(s)")
     data["url"] = data["url"].rstrip("/")
-    return {"v": 1, "url": data["url"], "token": data["token"], "id": data["id"]}
+    out = {"v": 1, "url": data["url"], "token": data["token"], "id": data["id"]}
+    rv = data.get("rv")
+    if isinstance(rv, str) and re.match(r"^https://[^\s/]+", rv):
+        out["rv"] = rv.rstrip("/")
+    return out
