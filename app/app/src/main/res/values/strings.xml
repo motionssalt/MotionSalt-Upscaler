@@ -3,13 +3,14 @@
     <!-- Notification channels and texts -->
     <string name="chan_idle">Colab session</string>
     <string name="chan_progress">Job progress</string>
-    <string name="chan_alert">Job finished or lost</string>
+    <string name="chan_alert">Session and job alerts</string>
     <string name="notif_done_title">Upscale finished</string>
     <string name="notif_done_text">Tap to view and download your result</string>
     <string name="notif_ended_title">Colab session ended</string>
     <string name="notif_ended_text">The connection was lost. Open the app to reconnect.</string>
     <string name="action_open">Open</string>
     <string name="action_reopen">Reopen</string>
+    <string name="action_download">Download</string>
     <string name="action_cancel_job">Cancel job</string>
     <string name="action_disconnect">Disconnect</string>
     <!-- Phone specific background tips -->
@@ -62,14 +63,18 @@
     <string name="onb3_title">Keep it running in the background</string>
     <string name="perm_notifications">Notifications</string>
     <string name="perm_battery">Battery</string>
+    <string name="perm_storage">Storage</string>
     <string name="perm_allowed">Allowed</string>
     <string name="perm_needed">Needed</string>
     <string name="perm_unrestricted">Unrestricted</string>
     <string name="perm_restricted">Restricted</string>
     <string name="perm_recommended">Recommended</string>
     <string name="allow">Allow</string>
+    <string name="fix">Fix</string>
     <string name="allow_notifications">Allow notifications</string>
     <string name="allow_background">Allow background activity</string>
+    <string name="allow_storage">Allow storage access</string>
+    <string name="perm_storage_hint">Needed to save finished videos into Downloads/MotionSalt Upscaler.</string>
     <string name="onb_next">Next</string>
     <string name="onb_get_started">Get started</string>
     <string name="onb_skip_for_now">Skip for now</string>
@@ -140,6 +145,12 @@
     <string name="storage_cleaning">Cleaning</string>
     <string name="storage_cleaned">Old sources removed</string>
     <string name="storage_failed">Could not clean storage</string>
+    <string name="set_save_folder">Save folder on this phone</string>
+    <string name="set_save_folder_default">Downloads/MotionSalt Upscaler</string>
+    <string name="set_save_folder_custom">Custom folder: %1$s</string>
+    <string name="set_save_folder_fallback">Previous folder access was lost; using Downloads/MotionSalt Upscaler.</string>
+    <string name="set_save_folder_change">Change save folder</string>
+    <string name="set_save_folder_reset">Use default folder</string>
     <string name="set_about">About</string>
     <string name="about_version">Version %1$s</string>
     <string name="about_project">A MOTIONSALT project by Victor.</string>
@@ -175,4 +186,20 @@
     <string name="a11y_collapse">Collapse</string>
     <string name="a11y_expand_item">Expand %1$s</string>
     <string name="a11y_collapse_item">Collapse %1$s</string>
+    <!-- Connection health indicator (K5) -->
+    <string name="link_live">Live</string>
+    <string name="link_slow">Slow</string>
+    <string name="link_no_signal">No signal</string>
+    <string name="link_a11y">Connection health: %1$s. Tap for details.</string>
+    <string name="link_panel_title">Connection health</string>
+    <string name="link_status_label">Status</string>
+    <string name="link_last_update">Last update</string>
+    <string name="link_just_now">Just now</string>
+    <string name="link_seconds_ago">%1$d s ago</string>
+    <string name="link_rtt">Latency (RTT)</string>
+    <string name="link_rtt_ms">%1$d ms</string>
+    <string name="link_rtt_na">Unavailable</string>
+    <string name="link_provider">Tunnel</string>
+    <string name="link_uptime">Session uptime</string>
+    <string name="link_reconnecting">Reconnecting…</string>
 </resources>

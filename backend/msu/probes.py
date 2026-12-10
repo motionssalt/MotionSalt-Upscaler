@@ -16,11 +16,11 @@ class Probes:
         self._gpu_value = None
         self._gpu_checked = 0.0
 
-    def cached_gpu(self):
+    def cached_gpu(self, max_age=2.0):
         # nvidia-smi is a subprocess and may take its full timeout on a stuck
         # driver. It must never delay event emission or the async API loop.
         with self._gpu_lock:
-            if not self._gpu_pending and time.monotonic()-self._gpu_checked >= 2:
+            if not self._gpu_pending and time.monotonic()-self._gpu_checked >= max_age:
                 self._gpu_pending = True
                 threading.Thread(target=self._refresh_gpu, daemon=True, name='msu-gpu-probe').start()
             return self._gpu_value

@@ -243,7 +243,7 @@ def fault_killed_backend(binary, report, mode, sig, wait, expected):
         end = time.monotonic() + 150
         while True:
             row = c.rendezvous()
-            got = classify(row["diag"], 600) if row else None
+            got = classify(row["diag"], 800) if row else None
             if got == expected:
                 break
             assert time.monotonic() < end, f"{mode}/{sig.name}: classified {got}, expected {expected}"

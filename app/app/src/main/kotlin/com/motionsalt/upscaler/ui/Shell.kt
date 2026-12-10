@@ -36,6 +36,9 @@ import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import com.motionsalt.core.LinkState
+import com.motionsalt.core.LinkThresholds
+import com.motionsalt.core.tunnelProvider
 import com.motionsalt.upscaler.R
 import com.motionsalt.upscaler.data.JobActions
 import com.motionsalt.upscaler.data.SelfTestRunner
@@ -69,6 +72,23 @@ fun Shell(vm: AppViewModel, s: SessionState) {
         vm.back()
     }
     val select: (Dest) -> Unit = { haptic(HapticFeedbackType.ContextClick); vm.go(it) }
+    val lastMs = s.lastRxMs.takeIf { it > 0L } ?: s.lastOkMs
+    val nowMs = if (lastMs > 0L || s.connectedAtMs > 0L) System.currentTimeMillis() else 0L
+    val effectiveLink = if (lastMs == 0L && !s.reachable) {
+        if (s.failures >= LinkThresholds.ENTER_NO_SIGNAL_FAILURES) LinkState.NoSignal else LinkState.Slow
+    } else {
+        s.linkState
+    }
+    val linkUi = ConnectionHealthUi(
+        state = effectiveLink,
+        sinceUpdateS = if (lastMs == 0L) 0L else ((nowMs - lastMs) / 1000L).coerceAtLeast(0L),
+        rttMs = s.lastRttMs,
+        provider = tunnelProvider(s.pairing?.url),
+        uptimeS = s.serverUptimeS ?: s.connectedAtMs.takeIf { it > 0L }?.let { ((nowMs - it) / 1000L).coerceAtLeast(0L) },
+        reconnecting = s.reconnecting,
+        onReconnect = SessionRepository::tryReconnect,
+    )
+    CompositionLocalProvider(LocalConnectionHealth provides linkUi) {
     Scaffold(
         snackbarHost = { SnackbarHost(snack) },
         containerColor = MaterialTheme.colorScheme.surface,
@@ -139,6 +159,7 @@ fun Shell(vm: AppViewModel, s: SessionState) {
         }
     }
     if (disconnecting) DisconnectSheet { disconnecting = false }
+    }
 }
 
 @Composable

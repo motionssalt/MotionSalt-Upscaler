@@ -14,7 +14,7 @@ import time
 import urllib.request
 
 DEFAULT_RV_URL = "https://msu-rendezvous.motionssalt.workers.dev"
-INTERVAL_S = 25.0
+INTERVAL_S = 600.0  # at most 1 periodic heartbeat per 10 minutes (1,000/day KV write budget)
 MAX_DIAG = 5500
 LINES = 20
 _URL = re.compile(r"\b(?:https?|wss?)://[^\s'\"]+")

@@ -2,6 +2,7 @@
 from collections import deque
 from concurrent.futures import ThreadPoolExecutor
 import copy
+import hashlib
 import mimetypes
 import os
 from pathlib import Path
@@ -22,6 +23,17 @@ from .worker import WorkerCancelled
 
 def identifier():
     return uuid4().hex[:16]
+
+
+def _file_sha256(path: Path) -> str:
+    h = hashlib.sha256()
+    with path.open('rb') as f:
+        while True:
+            chunk = f.read(1024 * 1024)
+            if not chunk:
+                break
+            h.update(chunk)
+    return h.hexdigest()
 
 
 def temp_state():
@@ -167,6 +179,11 @@ class Jobs:
         work=self.root/ident
         self.ctx.activity.begin('job:'+ident,'Starting job')
         self.ctx.bus.state('job',ident,'running')
+        if getattr(self.ctx, 'on_job_change', None):
+            try:
+                self.ctx.on_job_change()
+            except Exception:  # noqa: BLE001
+                pass
         try:
             work.mkdir(parents=True,exist_ok=True)
             payload=dict(op='run',source=str(row['_source']),params=row['params'],output_dir=str(work))
@@ -192,8 +209,9 @@ class Jobs:
                 if row['_cancel'].is_set():
                     raise WorkerCancelled('Job cancelled')
                 size=path.stat().st_size
+                digest=_file_sha256(path)
                 kind='image' if path.suffix.lower() in IMAGES else 'video'
-                row.update(state='completed',_path=path,output=dict(filename=path.name,size_bytes=size,kind=kind,
+                row.update(state='completed',_path=path,output=dict(filename=path.name,size_bytes=size,sha256=digest,kind=kind,
                     mime=mimetypes.guess_type(path.name)[0] or 'application/octet-stream'))
                 row['progress'].update(pct=100,eta_s=0)
                 for stage in row['stages']:
@@ -215,6 +233,11 @@ class Jobs:
                 row['progress']['elapsed_s']=round(row['finished_at']-row['started_at'],1)
             self.ctx.activity.end('job:'+ident)
             self.ctx.bus.state('job',ident,row['state'])
+            if getattr(self.ctx, 'on_job_change', None):
+                try:
+                    self.ctx.on_job_change()
+                except Exception:  # noqa: BLE001
+                    pass
 
     def cancel(self,ident):
         with self.lock:

@@ -8,10 +8,10 @@ This is the Android-controlled replacement for the Gradio interface. The app con
 
 1. Install the universal APK on Android 8 or later. Android may ask you to allow installs from the browser you used. Open **MotionSalt Upscaler** and tap **Go to Colab**.
 2. Sign in to Google, then choose **Runtime → Change runtime type → T4 GPU → Save**. Tap the single cell's Run button. The cell starts the API and tunnel, then shows a pairing card. The connection target is about 30 seconds; fresh-runtime timing is not yet verified.
-3. Tap **Continue to App**. If the browser blocks it, copy the complete `MSU1.` code, return to the app, tap **Paste**, then **Connect**. You can also scan the QR code with the app. Treat the code like a password. Leave the Colab cell running.
+3. Tap **Continue to App**. If the browser blocks it, copy the complete `MSU1.` code, return to the app, tap **Paste**, then **Connect**. You can also scan the QR code with the app. Treat the code like a password. The cell stays running with a live status line every 25 s; for unattended browserless runs, Google supports background execution on Colab Pro+.
 4. In **Setup**, tap **Start setup**. This is the slow part: it prepares packages and downloads the models. Use **Logs** to see progress and **Retry this step** if a step fails. For the first T4 run, tap **Run Colab self-test** after setup succeeds.
 5. In **New job**, paste a public image/video URL. For Drive, share the file as **Anyone with the link**. Tap **Load source**, then choose a frame and tap **Preview**. Drag the comparison slider; use two fingers to zoom (double-tap to reset). Choose your settings and tap **Start job**.
-6. In **Jobs**, open the completed result and tap **Download**. Choose a folder on Android 8/9; on Android 10+ the default is `Downloads/MotionSalt`. The app can resume a partial transfer while the same Colab session and output are still available. If you need a browser-accessible URL, tap **Create temp link** and confirm. That deliberately sends the result to a third-party file host; anyone with the URL can access it until expiry.
+6. In **Jobs**, open the completed result and tap **Download**. Outputs save to **Downloads/MotionSalt Upscaler** by default (no permission prompt on Android 10+; on Android 8/9 allow storage permission when prompted, or pick a custom folder in **Settings → Save folder on this phone**). The app checks free space, resumes partial transfers with `Range`, and verifies file size + SHA-256. If you need a browser-accessible URL, tap **Create temp link** and confirm. That deliberately sends the result to a third-party file host; anyone with the URL can access it until expiry.
 
 | Problem | What to do |
 |---|---|
@@ -19,16 +19,17 @@ This is the Android-controlled replacement for the Gradio interface. The app con
 | Continue to App does not open | Paste the complete `MSU1.` code, or scan the QR code on another screen. |
 | Drive link is private or returns HTML | Set the specific file to Anyone with the link, not a Drive folder; then load the link again. |
 | Hosted download fails | Use a direct public file link or public Drive copy. Hosted sites can impose rate, region, or bot restrictions. |
-| Connection ended | Start a new Colab session and pair again. Jobs and unsaved files from a terminated runtime may be lost. |
-| Notification stops | Allow notifications and see the manufacturer-specific battery guidance in the app. On Android 14+, a swipe can dismiss the session notification; the app attempts to repost it while the session is active. Use **Disconnect** to stop monitoring. Closing the app does not cancel the remote job. |
-| Result will not play in the app | Download it. Some phone codecs cannot play FFV1 or ProRes. |
+| Connection badge turns Slow or No signal | Tap the top-right badge (`Live` / `Slow` / `No signal`) to inspect latency, last update age, and tunnel provider, or tap **Reconnect**. |
+| Connection ended | Start a new Colab session and pair again. The ended screen explains the likely cause from Colab's last words, the 10-minute rendezvous check, and the last 15 minutes of 1-s phone vitals (`Copy diagnostics`). Jobs and unsaved files from a terminated runtime may be lost. |
+| Notification stops | Allow notifications (including the `Session events` high-priority channel for setup/job/disconnect alerts) and see the manufacturer-specific battery guidance in **Settings**. On Android 14+, a swipe can dismiss the ongoing notification; the app attempts to repost it while the session is active. Use **Disconnect** to stop monitoring. Closing the app does not cancel the remote job. |
+| Result will not play or save | Some phone codecs cannot play FFV1 or ProRes—tap **Download** to save the file. If Android 8/9 blocks saving, tap **Fix** on the download card or pick a folder in **Settings**. |
 | Temporary upload failed | Use **Download** while the runtime is alive; the app never uploads a result automatically. |
 
-Colab free-tier GPU allocation, idle timeouts, runtime length, and network throughput are not guaranteed. Use an interactive session for your own jobs, not as a persistent service or public file host. The notebook’s loopback health check monitors the server; it does not bypass Colab limits. Review the [Colab FAQ and usage restrictions](https://research.google.com/colaboratory/faq.html), including restrictions on how the free tier is used. Do not rely on Colab storage as your only copy.
+Colab free-tier GPU allocation, idle timeouts, runtime length (up to ~12 h), and network throughput are not guaranteed. Use an interactive session for your own jobs, not as a persistent service or public file host. The notebook’s executing status loop and loopback health check do not bypass Colab limits; Colab Pro+ background execution is the supported option for browserless runs. Review the [Colab FAQ and usage restrictions](https://research.google.com/colaboratory/faq.html), including restrictions on how the free tier is used. Do not rely on Colab storage as your only copy.
 
 See [Architecture](docs/ARCHITECTURE.md), [API contract](docs/API.md), and [build history](https://github.com/motionssalt/MotionSalt-Upscaler/actions).
 
-7. In **Settings → Appearance**, pick **Dark / Light / System**, toggle **Dynamic colour** (Android 12+), and switch **Navigation bar** between **Docked** and the spring-animated **Floating** pill bar (vertical floating rail on tablets/landscape).
+7. In **Settings → Appearance**, pick **Dark / Light / System**, toggle **Dynamic colour** (Android 12+), and switch **Navigation bar** between **Docked** and the spring-animated **Floating** pill bar (vertical floating rail on tablets/landscape). Under **Save folder on this phone**, check storage readiness or choose a custom download folder.
 
 ## If the Colab connection fails
 

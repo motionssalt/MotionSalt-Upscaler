@@ -50,7 +50,7 @@
    },
    "oom": false
   },
-  "silent_s": 600,
+  "silent_s": 800,
   "verdict": "OUT_OF_MEMORY"
  },
  {
@@ -67,7 +67,7 @@
    "oom": false,
    "mem_level": "critical"
   },
-  "silent_s": 600,
+  "silent_s": 800,
   "verdict": "OUT_OF_MEMORY"
  },
  {
@@ -100,7 +100,7 @@
    },
    "oom": false
   },
-  "silent_s": 600,
+  "silent_s": 800,
   "verdict": "RUNTIME_STOPPED"
  },
  {
@@ -201,7 +201,7 @@
    },
    "oom": false
   },
-  "silent_s": 600,
+  "silent_s": 800,
   "verdict": "NO_SIGNAL"
  }
 ]

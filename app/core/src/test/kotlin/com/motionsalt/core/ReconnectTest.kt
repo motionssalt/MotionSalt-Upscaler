@@ -24,8 +24,8 @@ class ReconnectTest {
         assertEquals(Step.End, ReconnectPolicy.decide(here, null, GIVE_UP_UNKNOWN_S))
     }
     @Test fun silentSessionEnds() {
-        assertEquals(Step.Retry, ReconnectPolicy.decide(here, answer(silent = 200), 100))
-        assertEquals(Step.End, ReconnectPolicy.decide(here, answer(silent = 301), 100))
+        assertEquals(Step.Retry, ReconnectPolicy.decide(here, answer(silent = 600), 100))
+        assertEquals(Step.End, ReconnectPolicy.decide(here, answer(silent = 721), 100))
     }
     @Test fun lastWordsEndAtOnce() = assertEquals(Step.End, ReconnectPolicy.decide(here, answer(diag = """{"final":true,"reason":"sigterm"}"""), 5))
     @Test fun codeRoundTripKeepsRendezvous() {

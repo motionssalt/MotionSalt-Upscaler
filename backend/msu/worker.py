@@ -9,6 +9,7 @@ import threading
 import time
 from pathlib import Path
 
+from . import priority
 from .errors import busy
 
 FRAME = re.compile(r'\bframe (\d+)/(\d+)')
@@ -127,8 +128,8 @@ class EngineWorker:
             if self.proc is not None:
                 raise busy('GPU worker is already in use')
             cwd = str(Path(__file__).resolve().parents[1])
-            env = dict(os.environ, PYTHONPATH=cwd, PYTHONUNBUFFERED='1')
-            proc = subprocess.Popen(self.command, cwd=cwd, env=env, stdin=subprocess.PIPE,
+            env = priority.child_env(dict(os.environ, PYTHONPATH=cwd, PYTHONUNBUFFERED='1'))
+            proc = subprocess.Popen(priority.low_priority(self.command), cwd=cwd, env=env, stdin=subprocess.PIPE,
                                     stdout=subprocess.PIPE, stderr=subprocess.PIPE, text=True,
                                     errors='replace', start_new_session=True, bufsize=1)
             self.owner, self.proc, self.cancelled, self.last_error = owner, proc, False, ''

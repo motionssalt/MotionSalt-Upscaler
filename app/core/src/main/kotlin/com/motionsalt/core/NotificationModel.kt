@@ -13,7 +13,7 @@ data class SessionSnapshot(
 
 enum class NotifKind { Idle, Setup, JobRunning, Lost, Done }
 enum class NotifAction { Open, Cancel, Disconnect, Reopen }
-enum class NotifChannel(val id: String) { Idle("session_idle"), Progress("session_progress"), Alert("session_alert") }
+enum class NotifChannel(val id: String) { Idle("session_idle"), Progress("session_progress"), Alert("session_events") }
 
 data class NotificationModel(
     val kind: NotifKind, val title: String, val text: String, val bigText: String?, val progress: Int?, val indeterminate: Boolean,

@@ -4,6 +4,7 @@ import android.content.Intent
 import android.net.Uri
 import androidx.lifecycle.ViewModelProvider
 import androidx.test.core.app.ApplicationProvider
+import com.motionsalt.core.AlertTarget
 import com.motionsalt.upscaler.data.Phase
 import com.motionsalt.upscaler.data.SessionRepository
 import com.motionsalt.upscaler.ui.AppViewModel
@@ -47,6 +48,35 @@ class MainActivityIntentTest {
             SessionRepository.toConnect()
             SessionRepository.allowInsecure = false
             SessionRepository.startService = true
+            controller.pause().stop().destroy()
+        }
+    }
+
+    @Test
+    fun notificationIntentsNavigateToMatchingScreens() {
+        val app = ApplicationProvider.getApplicationContext<MsuApp>()
+        val controller = Robolectric.buildActivity(MainActivity::class.java).setup()
+        val activity = controller.get()
+        try {
+            val vm = ViewModelProvider(activity)[AppViewModel::class.java]
+            val jid = "0123456789abcdef"
+
+            controller.newIntent(Intent(app, MainActivity::class.java).putExtra(SessionService.EXTRA_ALERT_TARGET, AlertTarget.Setup.encode()))
+            assertEquals(Dest.Home, vm.dest)
+            assertEquals(Push.Setup, vm.top)
+
+            controller.newIntent(Intent(app, MainActivity::class.java).putExtra(SessionService.EXTRA_ALERT_TARGET, AlertTarget.Result(jid).encode()))
+            assertEquals(Dest.Jobs, vm.dest)
+            assertEquals(Push.Result(jid), vm.top)
+
+            controller.newIntent(Intent(app, MainActivity::class.java).putExtra(SessionService.EXTRA_ALERT_TARGET, AlertTarget.Log(jid).encode()))
+            assertEquals(Dest.Logs, vm.dest)
+            assertNull(vm.top)
+
+            controller.newIntent(Intent(app, MainActivity::class.java).putExtra(SessionService.EXTRA_ALERT_TARGET, AlertTarget.Ended.encode()))
+            assertEquals(Dest.Home, vm.dest)
+            assertNull(vm.top)
+        } finally {
             controller.pause().stop().destroy()
         }
     }

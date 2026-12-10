@@ -35,6 +35,7 @@ class Context:
         from .selftest import SelfTest
         self.selftest = SelfTest(self)
         self.shutdown_cb = None
+        self.on_job_change = None
         self.features = {"pause": False, "temp_link": True, "upload": False,
                          "preview": True, "selftest": True}
         self.limits = {"max_queue": 3}
@@ -42,12 +43,17 @@ class Context:
         self.memguard = MemoryGuard(self)
         if start_heartbeat if start_memguard is None else start_memguard:
             self.memguard.start()
+        from .vitals import VitalsSampler
+        self.vitals = VitalsSampler(self)
+        if start_heartbeat:
+            self.vitals.start()
 
     def close(self):
         if self.heartbeat.is_alive():
             self.heartbeat.stop()
             self.heartbeat.join(5)
         self.memguard.stop()
+        self.vitals.stop()
         self.setup.close()
         self.jobs.close()
         self.sources.close()

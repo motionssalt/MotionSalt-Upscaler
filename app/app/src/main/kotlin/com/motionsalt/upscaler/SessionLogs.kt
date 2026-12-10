@@ -7,6 +7,7 @@ import android.database.sqlite.SQLiteDatabase
 import android.database.sqlite.SQLiteOpenHelper
 import com.motionsalt.core.LogEvent
 import com.motionsalt.core.Pairing
+import com.motionsalt.core.VitalsSample
 import java.io.OutputStream
 import kotlinx.coroutines.*
 import kotlinx.coroutines.channels.Channel
@@ -57,8 +58,17 @@ class SessionLogs(ctx: Context): SQLiteOpenHelper(ctx.applicationContext,"msu_lo
     }
 }
 
-suspend fun collectSession(pair:Pairing,store:SessionLogs,update:suspend (List<LogEvent>)->Unit)=withContext(Dispatchers.IO) {
+/**
+ * Streams log events into [store] and calls [update] for each stored batch. One-second vitals frames
+ * (`kind":"vitals"`, no `seq`) go to [onVitals]; [onRx] runs for every frame or poll answer that arrives
+ * (the connection indicator uses it as "something was heard from Colab just now").
+ */
+suspend fun collectSession(pair:Pairing,store:SessionLogs,onVitals:(VitalsSample)->Unit={},onRx:()->Unit={},update:suspend (List<LogEvent>)->Unit)=withContext(Dispatchers.IO) {
     var cursor=store.last(pair.id)
+    var vcursor=0L
+    fun vitals(frame:JSONObject) {
+        VitalsSample.fromFrame(frame,System.currentTimeMillis())?.let { v -> vcursor=maxOf(vcursor,v.vseq); onVitals(v) }
+    }
     suspend fun save(events:List<LogEvent>) {
         if(events.isEmpty()) return
         store.put(pair.id,events)
@@ -80,13 +90,21 @@ suspend fun collectSession(pair:Pairing,store:SessionLogs,update:suspend (List<L
                     add(first)
                     repeat(149) { add(messages.tryReceive().getOrNull() ?: return@buildList) }
                 }
-                save(batch.mapNotNull { runCatching{LogEvent.decode(JSONObject(it))}.getOrNull() })
+                onRx()
+                save(batch.mapNotNull { text ->
+                    runCatching {
+                        val frame=JSONObject(text)
+                        if(frame.optString("kind")=="vitals") { vitals(frame); null } else LogEvent.decode(frame)
+                    }.getOrNull()
+                })
             }
         } finally {messages.cancel();sock.cancel()}
         repeat(3) {
             try {
-                val r=Api.call(pair,"/logs?after=$cursor&limit=500&wait=5")
+                val r=Api.call(pair,"/logs?after=$cursor&limit=500&wait=5&vafter=$vcursor")
                 if(r.optString("session_id") == pair.id) {
+                    onRx()
+                    r.optJSONArray("vitals")?.let { va -> for(i in 0 until va.length()) va.optJSONObject(i)?.let(::vitals) }
                     val a=r.getJSONArray("events")
                     save((0 until a.length()).mapNotNull{LogEvent.decode(a.getJSONObject(it))})
                 }

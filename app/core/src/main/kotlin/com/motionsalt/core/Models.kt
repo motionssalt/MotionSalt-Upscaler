@@ -95,7 +95,7 @@ data class Job(
     val id: String, val sourceId: String, val state: String, val createdAt: Double?, val finishedAt: Double?, val queuePosition: Int?,
     val stageId: String?, val stageTitle: String?, val stageIndex: Int?, val stageTotal: Int?, val stages: List<JobStage>,
     val pct: Double?, val frame: Long?, val frames: Long?, val fps: Double?, val etaS: Double?, val elapsedS: Double?,
-    val watchdog: String?, val sinceOutputS: Double?, val error: String?, val outputName: String?, val outputBytes: Long?, val outputKind: String?, val outputMime: String?,
+    val watchdog: String?, val sinceOutputS: Double?, val error: String?, val outputName: String?, val outputBytes: Long?, val outputKind: String?, val outputMime: String?, val outputSha256: String? = null,
 ) {
     val active get() = state == "running" || state == "queued" || state == "paused"
     companion object {
@@ -107,7 +107,7 @@ data class Job(
                 r.a("stages").map { JobStage(it.s("id").orEmpty(), it.s("title").orEmpty(), it.s("state") ?: "pending", it.d("pct") ?: 0.0, it.d("took_s")) },
                 p?.d("pct"), p?.l("frame"), p?.l("frames"), p?.d("fps"), p?.d("eta_s"), p?.d("elapsed_s"),
                 w?.s("state"), w?.d("since_output_s"), r.o("error")?.s("message"),
-                out?.s("filename"), out?.l("size_bytes"), out?.s("kind"), out?.s("mime"),
+                out?.s("filename"), out?.l("size_bytes"), out?.s("kind"), out?.s("mime"), out?.s("sha256"),
             )
         }
     }

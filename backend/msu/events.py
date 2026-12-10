@@ -1,5 +1,6 @@
 """Central event bus: ring buffer + JSONL file + monotonic seq + async waiters."""
 import asyncio
+import collections
 import json
 import os
 import queue
@@ -8,6 +9,7 @@ import time
 
 LEVELS = ("debug", "info", "warn", "error", "success")
 SOURCES = ("system", "setup", "pip", "download", "engine", "ffmpeg", "gpu", "app")
+VITALS_KEEP = 120  # one-second samples kept for replay (two minutes), never more
 OUTPUT_KINDS = ("log", "progress")  # kinds that count as "real output" for the watchdog
 
 
@@ -28,6 +30,10 @@ class EventBus:
         self._q = None
         self._writer = None
         self.dropped_writes = 0
+        # Vitals are ephemeral: own counter, own tiny bounded buffer. They never enter the replay ring or
+        # the JSONL file, so an idle session cannot push real log lines out of either.
+        self._vseq = 0
+        self._vitals = collections.deque(maxlen=VITALS_KEEP)
         if log_dir:
             os.makedirs(log_dir, exist_ok=True)
             self.path = os.path.join(log_dir, f"session-{session_id}.jsonl")
@@ -86,6 +92,31 @@ class EventBus:
             except RuntimeError:
                 pass
         return ev
+
+    @property
+    def last_vseq(self):
+        return self._vseq
+
+    def emit_vitals(self, data):
+        """Publish one sample. Frame: {"kind":"vitals","vseq":n,"ts":...,"d":{...}} (no `seq`: old apps skip it)."""
+        with self._lock:
+            self._vseq += 1
+            ev = {"kind": "vitals", "vseq": self._vseq, "ts": round(time.time(), 3), "d": data}
+            self._vitals.append(ev)
+            waiters = list(self._waiters)
+        for loop, evt in waiters:
+            try:
+                loop.call_soon_threadsafe(evt.set)
+            except RuntimeError:
+                pass
+        return ev
+
+    def vitals_since(self, after=None, limit=30):
+        """Samples newer than `after`; with `after=None` only the latest one."""
+        with self._lock:
+            if after is None:
+                return list(self._vitals)[-1:]
+            return [v for v in self._vitals if v["vseq"] > int(after)][-max(1, int(limit)):]
 
     def _write_loop(self):
         while True:

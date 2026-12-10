@@ -63,6 +63,7 @@ class Heartbeat(threading.Thread):
         self.interval, self.quiet_after, self.stall_after = interval, quiet_after, stall_after
         self._halt = threading.Event()
         self.state = "idle"
+        self.last_beat_ts = None
 
     def stop(self):
         self._halt.set()
@@ -88,6 +89,7 @@ class Heartbeat(threading.Thread):
 
     def beat(self):
         now = time.time()
+        self.last_beat_ts = now
         tasks = self.activity.snapshot()
         gpu = getattr(self.probes, "cached_gpu", self.probes.gpu)()
         alive = True

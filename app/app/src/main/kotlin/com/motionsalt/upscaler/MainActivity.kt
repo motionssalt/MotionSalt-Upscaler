@@ -7,8 +7,9 @@ import androidx.activity.ComponentActivity
 import androidx.activity.compose.setContent
 import androidx.activity.enableEdgeToEdge
 import androidx.activity.viewModels
-import androidx.core.view.WindowCompat
 import androidx.core.splashscreen.SplashScreen.Companion.installSplashScreen
+import androidx.core.view.WindowCompat
+import com.motionsalt.core.AlertTarget
 import com.motionsalt.upscaler.data.Phase
 import com.motionsalt.upscaler.data.SessionRepository
 import com.motionsalt.upscaler.ui.AppRoot
@@ -25,7 +26,10 @@ class MainActivity : ComponentActivity() {
         enableEdgeToEdge()
         val incoming = intent?.dataString
         if (incoming != null) { vm.reset(); SessionRepository.connect(incoming, deepLink = true) }
-        else if (savedInstanceState == null) SessionRepository.restore()
+        else {
+            if (savedInstanceState == null) SessionRepository.restore()
+            handleAlertIntent(intent)
+        }
         setContent { AppRoot(vm) { lightBars ->
             WindowCompat.getInsetsController(window, window.decorView).apply {
                 isAppearanceLightStatusBars = lightBars
@@ -37,6 +41,17 @@ class MainActivity : ComponentActivity() {
     override fun onNewIntent(intent: Intent) {
         super.onNewIntent(intent)
         setIntent(intent)
-        intent.dataString?.let { vm.reset(); SessionRepository.connect(it, deepLink = true) }
+        val incoming = intent.dataString
+        if (incoming != null) {
+            vm.reset()
+            SessionRepository.connect(incoming, deepLink = true)
+        } else {
+            handleAlertIntent(intent)
+        }
+    }
+
+    private fun handleAlertIntent(intent: Intent?) {
+        val target = AlertTarget.decode(intent?.getStringExtra(SessionService.EXTRA_ALERT_TARGET)) ?: return
+        vm.openTarget(target)
     }
 }

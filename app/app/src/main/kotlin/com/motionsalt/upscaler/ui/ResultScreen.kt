@@ -66,29 +66,29 @@ private fun ResultBody(job: Job, pair: Pairing) {
     val ctx = LocalContext.current
     val snack = LocalSnack.current
     val scope = rememberCoroutineScope()
+    val bg = rememberBackgroundControls()
     val dl by Downloads.states.collectAsStateValue()
     val key = Downloads.key(pair, job.id)
     val saved = remember(job.id, dl[key]) { Downloads.saved(ctx, pair, job.id) }
+    val savedMsg = remember(job.id, dl[key]) { dl[key]?.message?.takeIf { dl[key]?.uri != null } ?: Downloads.savedMessage(ctx, pair, job.id) }
     val state = downloadUi(dl[key], saved)
     val temp by JobActions.temp.collectAsStateValue()
     var confirmShare by remember(job.id) { mutableStateOf<Boolean?>(null) }
     LaunchedEffect(job.id) { JobActions.loadTemp(job.id) }
     Column(Modifier.verticalScroll(rememberScrollState()).padding(horizontal = 16.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {
         if (job.outputKind == "image") ImageResult(pair, job) else VideoResult(pair, job)
-        MsCard {
-            CardTitle(job.outputName ?: stringResource(R.string.res_title))
-            Text(Fmt.bytes(job.outputBytes), style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
-            when (state) {
-                DownloadUi.Running -> { MsProgress((dl[key]?.progress ?: 0) / 100f); Text(dl[key]?.message.orEmpty(), style = MaterialTheme.typography.bodySmall) }
-                DownloadUi.Saved -> { StatusPill(stringResource(R.string.res_saved), Tone.Success); (dl[key]?.uri ?: saved)?.let { u -> MsButton(stringResource(R.string.res_open_file), { openFile(ctx, u, job.outputMime) }, Modifier.fillMaxWidth(), BtnStyle.Tonal, MsIcons.OpenInNew) } }
-                DownloadUi.Failed -> InfoRow(dl[key]?.message.orEmpty(), icon = MsIcons.Error, tone = Tone.Error)
-                DownloadUi.Idle -> Text(stringResource(R.string.res_session_note), style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
-            }
-            if (state != DownloadUi.Saved) MsButton(
-                stringResource(if (state == DownloadUi.Failed) R.string.res_resume_download else R.string.res_download), { Downloads.start(ctx, job.id) },
-                Modifier.fillMaxWidth().testTag("download"), icon = MsIcons.Download, large = true, loading = state == DownloadUi.Running, loadingText = stringResource(R.string.res_downloading),
-            )
-        }
+        DownloadCard(
+            job = job,
+            dlState = dl[key],
+            savedUri = saved,
+            savedMsg = savedMsg,
+            storageReady = bg.storageReady,
+            onFixStorage = bg.fixStorage,
+            onDownload = {
+                if (!bg.storageReady) bg.fixStorage() else Downloads.start(ctx, job.id)
+            },
+            onOpen = { u -> openFile(ctx, u, job.outputMime) },
+        )
         TempLinkCard(temp[job.id] ?: TempLink.idle, { confirmShare = it }, { url ->
             copyToClipboard(ctx, "link", url); scope.launch { snack.showSnackbar(ctx.getString(R.string.res_temp_copied)) }
         }, { url -> shareText(ctx, job.outputName ?: "MotionSalt", url) })
@@ -102,8 +102,63 @@ private fun ResultBody(job: Job, pair: Pairing) {
     }
 }
 
+@Composable
+fun DownloadCard(
+    job: Job,
+    dlState: DownloadState?,
+    savedUri: Uri?,
+    savedMsg: String?,
+    storageReady: Boolean,
+    onFixStorage: () -> Unit,
+    onDownload: () -> Unit,
+    onOpen: (Uri) -> Unit,
+) {
+    val state = downloadUi(dlState, savedUri)
+    val needFix = state != DownloadUi.Saved && (!storageReady || dlState?.needsStorageFix == true)
+    MsCard {
+        CardTitle(job.outputName ?: stringResource(R.string.res_title))
+        Text(Fmt.bytes(job.outputBytes), style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
+        when (state) {
+            DownloadUi.Running -> {
+                MsProgress((dlState?.progress ?: 0) / 100f)
+                Text(dlState?.message.orEmpty(), style = MaterialTheme.typography.bodySmall)
+            }
+            DownloadUi.Saved -> {
+                StatusPill(savedMsg ?: stringResource(R.string.res_saved), Tone.Success)
+                (dlState?.uri ?: savedUri)?.let { u ->
+                    MsButton(stringResource(R.string.res_open_file), { onOpen(u) }, Modifier.fillMaxWidth(), BtnStyle.Tonal, MsIcons.OpenInNew)
+                }
+            }
+            DownloadUi.Failed -> {
+                InfoRow(dlState?.message.orEmpty(), icon = MsIcons.Error, tone = Tone.Error)
+                if (dlState?.needsStorageFix == true) {
+                    MsButton(stringResource(R.string.fix), onFixStorage, Modifier.fillMaxWidth().testTag("fix_storage"), BtnStyle.Tonal)
+                }
+            }
+            DownloadUi.Idle -> {
+                if (!storageReady) {
+                    InfoRow(stringResource(R.string.res_storage_needed_body), icon = MsIcons.Folder, tone = Tone.Warning)
+                    MsButton(stringResource(R.string.fix), onFixStorage, Modifier.fillMaxWidth().testTag("fix_storage"), BtnStyle.Tonal)
+                } else {
+                    Text(stringResource(R.string.res_session_note), style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                }
+            }
+        }
+        if (state != DownloadUi.Saved) MsButton(
+            stringResource(if (state == DownloadUi.Failed) R.string.res_resume_download else R.string.res_download),
+            onDownload,
+            Modifier.fillMaxWidth().testTag("download"),
+            icon = MsIcons.Download,
+            large = true,
+            enabled = !needFix || state == DownloadUi.Failed,
+            loading = state == DownloadUi.Running,
+            loadingText = stringResource(R.string.res_downloading),
+        )
+    }
+}
+
 private fun openFile(ctx: android.content.Context, uri: Uri, mime: String?) {
-    runCatching { ctx.startActivity(android.content.Intent(android.content.Intent.ACTION_VIEW).setDataAndType(uri, mime ?: "*/*").addFlags(android.content.Intent.FLAG_GRANT_READ_URI_PERMISSION or android.content.Intent.FLAG_ACTIVITY_NEW_TASK)) }
+    runCatching { ctx.startActivity(Downloads.openSavedIntent(uri, mime)) }
 }
 
 /** Idle, uploading, ready and failed; separate from the screen so UI tests can render each state. */
