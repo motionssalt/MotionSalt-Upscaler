@@ -698,7 +698,7 @@
     "last_session_note": "Merged feat/colab-host -> main (52a28e4); backend-tests (48598006367) and android-build-release (48598006358) passed; signed release app-v1.2.95 published with unchanged SHA-256 fingerprint (+132.6 KiB per ABI)."
   },
   "fix_round_5": {
-    "status": "in_progress",
+    "status": "complete",
     "branch": "feat/fix-round-5",
     "rollback_tags": [
       "notebook-stable-2026-12-10-5",
@@ -756,8 +756,8 @@
       {
         "id": "F8",
         "title": "Docs, tests, release",
-        "status": "in_progress",
-        "notes": "Updated API.md, ARCHITECTURE.md, TROUBLESHOOTING.md, README.md (including privacy statement) and verified both-ways compatibility; all branch CI green (JVM 48665342975, API 28/35 emulators 48665818907, backend-tests 48659018987, f4-f5-e2e 48659016086, tunnel-smoke 48664708295). Merging to main for final CI + signed release."
+        "status": "done",
+        "notes": "Merged feat/fix-round-5 to main (7386342); all main CI passed: android-build-release 48669009253 (114/114 JVM + signed APKs), emulator API 35 & API 28 (48669031515), backend-tests (48669009288), f4-f5-e2e (48669021303), tunnel-smoke (48669026264). Published app-v1.2.113 (versionCode=113) with unchanged SHA-256 signing fingerprint b80aedd1413f8675be84b3c76d78cb7f93207585df98a21dcc7215d4923e7029."
       }
     ],
     "decisions": [
@@ -804,11 +804,13 @@
     ],
     "known_issues": [],
     "next_steps": [
-      "Merge feat/fix-round-5 into main (--no-ff) and verify main CI (android-build-release, backend-tests, f4-f5-e2e, tunnel-smoke).",
-      "Verify signed release APKs (universal + ABIs) and unchanged SHA-256 signing fingerprint, then mark F8 done and fix_round_5 complete."
+      "Physical device and live Google Colab T4 verification of F1-F7 (real Google Sign-In country redirects, Gallery/Files indexing, real upload throughput, runtime.unassign() on live Colab, .msupreset share/open across apps, launcher themed icon)."
     ],
     "deployment": {
-      "release_tag": "pending",
+      "release_tag": "app-v1.2.113",
+      "version_code": 113,
+      "version_name": "1.2.113",
+      "signing_cert_sha256": "b80aedd1413f8675be84b3c76d78cb7f93207585df98a21dcc7215d4923e7029",
       "secrets_expected": [
         "ANDROID_KEYSTORE_BASE64",
         "ANDROID_KEYSTORE_PASSWORD",
@@ -816,7 +818,7 @@
         "ANDROID_KEY_PASSWORD"
       ]
     },
-    "last_updated": "2026-12-10T23:05:34Z",
-    "last_session_note": "Fixed PresetImportDialog AlertDialog TextField idleness hang and F7 24dp icon scale; all JVM (114/114), emulator (API 35 + API 28), tunnel-smoke, backend, and E2E checks green on feat/fix-round-5."
+    "last_updated": "2026-12-10T23:22:28Z",
+    "last_session_note": "Fix Round 5 complete on main; published signed release app-v1.2.113 with verified unchanged signing fingerprint and all CI suites green."
   }
 }

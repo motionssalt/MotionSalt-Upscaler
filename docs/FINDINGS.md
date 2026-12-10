@@ -731,3 +731,15 @@ fix/tunnel-survival merged to main (8bd6aaa). Main: backend-tests 48491036600, w
   - `android-build-release` tests (`48665342975` at `9145458`): **success** (114/114 `:app:testDebugUnitTest` + `:core:test` + `:colabhost:testDebugUnitTest` + Roborazzi screenshots).
   - `android-build-release` emulator matrix (`48665818907` at `9145458`): **success** on both API 35 (full `androidTest`) and API 28 (`StorageSaveAndroidTest`).
   - `backend-tests` (`48659018987`) and `f4-f5-e2e` (`48659016086`): **success** (no backend/notebook changes since `00cf950`).
+
+## 2026-12-10T23:22:28Z Fix Round 5 complete on `main` — signed release `app-v1.2.113`
+- **CI on `main` (`7386342`):**
+  - `android-build-release` (`48669009253`): **success** (`tests` 114/114 JVM + Roborazzi + `apk` signed release build).
+  - `android-build-release` emulator (`48669031515`): **success** (API 35 full `androidTest` + API 28 `StorageSaveAndroidTest`).
+  - `backend-tests` (`48669009288`): **success** (`proteus_core.py` byte-identical, pytest suite, notebook tests, Colab card renders).
+  - `f4-f5-e2e` (`48669021303`): **success** (real `cloudflared` + real FastAPI + fake engine E2E).
+  - `tunnel-smoke` (`48669026264`): **success** (real `cloudflared` HTTP/2 + chain proof).
+- **Release:** [`app-v1.2.113`](https://github.com/motionssalt/MotionSalt-Upscaler/releases/tag/app-v1.2.113) (`versionCode=113`, `versionName=1.2.113`, prerelease=`false`):
+  - `universal`: `14,314,072` bytes; `arm64-v8a`: `14,264,511` bytes; `armeabi-v7a`: `14,261,785` bytes; `x86_64`: `14,264,660` bytes.
+  - Verified APK Signing Block v2 (`0x7109871a`) certificate SHA-256 directly on downloaded `MotionSalt-Upscaler-1.2.113-universal.apk`: `b80aedd1413f8675be84b3c76d78cb7f93207585df98a21dcc7215d4923e7029` (identical to `app-v1.2.95` / `app-v1.2.77` / `app-v1.2.72`).
+- **Needs real device / live Colab confirmation:** real Google Sign-In country redirects (`accounts.google.pl`, passkeys/SMS/address prompts), phone Gallery & File Manager visibility across OEM skins, real mobile-network upload UX under 200 MiB, `google.colab.runtime.unassign()` releasing GPU quota on live Colab, `.msupreset` share/open from third-party file/messaging apps, and launcher adaptive/monochrome icon rendering on Android 13+.
