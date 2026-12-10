@@ -459,32 +459,32 @@
       {
         "id": "S2",
         "title": "Black box",
-        "status": "in_progress",
-        "notes": "Code + redaction tests done locally; real Actions heartbeat run pending (S5 fault script)."
+        "status": "done",
+        "notes": "Black box snapshots reach the deployed Worker (3199 B, no secrets) in Actions fault run 48487440137; redaction tests; last-words handlers; classifier cases OOM/runtime-stopped/no-signal verified by fault test."
       },
       {
         "id": "S3",
         "title": "Supervisor and load safety",
-        "status": "in_progress",
-        "notes": "Supervisor, guard test, audit done locally; real kill -9 test pending (S5 fault script)."
+        "status": "done",
+        "notes": "Exit-only supervisor; guard test forbids live probing. kill -9 cloudflared: new address verified in 15.5 s, client re-attached and finished 96 MiB Range download, log replay no gap (run 48487440137)."
       },
       {
         "id": "S4",
         "title": "App reconnect and verdict UI",
-        "status": "pending",
-        "notes": ""
+        "status": "done",
+        "notes": "App follows session to new address via Worker, verdict + Copy diagnostics, rv in pairing; android-build-release green on 0fc0704 (JVM tests). Fault client mimics app logic end to end."
       },
       {
         "id": "S5",
         "title": "Fault injection and soak",
-        "status": "pending",
-        "notes": ""
+        "status": "done",
+        "notes": "Run 48487440137: faults PASS; 722 s loaded soak PASS (cloudflared exits 0, address switches 0, 134/134 health ok, p95 190 ms). Reports in reports/fault-*-48487440137.md."
       },
       {
         "id": "S6",
         "title": "Docs",
-        "status": "pending",
-        "notes": ""
+        "status": "done",
+        "notes": "Docs for reconnect, rendezvous, privacy, verdict rules, limits committed (108232a)."
       },
       {
         "id": "S7",
@@ -496,8 +496,7 @@
     "decisions": [],
     "known_issues": [],
     "next_steps": [
-      "fault-injection script",
-      "S4"
+      "S7"
     ],
     "deployment": {
       "worker_url": "https://msu-rendezvous.motionssalt.workers.dev",
