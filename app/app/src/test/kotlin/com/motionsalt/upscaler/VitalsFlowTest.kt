@@ -75,8 +75,9 @@ class VitalsFlowTest {
             val stored = SessionRepository.vitals.samples()
             assertEquals(stored.map { it.vseq }, stored.map { it.vseq }.distinct().sorted())  // no duplicates, in order
             // A new process reads the same buffer back from disk.
-            val again = VitalsStore(java.io.File(app.filesDir, "vitals")).open("vit01")
-            assertTrue(again.samples().size >= stored.size.coerceAtMost(5))
+            // (the repository is a process-wide singleton, so read the directory it really uses)
+            val again = VitalsStore(SessionRepository.vitals.dir).open("vit01")
+            assertTrue("on disk ${again.samples().size}, in memory ${stored.size}", again.samples().size >= stored.size.coerceAtMost(5))
 
             server.stop(0)
             waitFor("ended") { SessionRepository.state.value.phase == Phase.Ended }

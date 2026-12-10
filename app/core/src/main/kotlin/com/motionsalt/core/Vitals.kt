@@ -81,7 +81,7 @@ class VitalsRing(val capacity: Int = 900) {
  * twice the capacity. It is read back on start, so the last minutes survive the app process being killed.
  * Holds only the current session; a different session id replaces the file.
  */
-class VitalsStore(private val dir: File, val capacity: Int = 900) {
+class VitalsStore(val dir: File, val capacity: Int = 900) {
     private val ring = VitalsRing(capacity)
     private var session: String? = null
     private var lines = 0
