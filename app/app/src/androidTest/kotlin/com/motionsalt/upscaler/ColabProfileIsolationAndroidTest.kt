@@ -81,6 +81,7 @@ class ColabProfileIsolationAndroidTest {
         assertEquals("alpha", resAlphaRead.getJSONObject("after").getString("ls"))
 
         runOnMainSync { ColabHostManager.removeAccount(alpha.id) }
+        awaitProfileAbsent(alpha.profileName)
         val remainingProfiles = runOnMainSyncResult { ProfileStore.getInstance().getAllProfileNames() }
         assertFalse(remainingProfiles.contains(alpha.profileName))
         assertTrue(remainingProfiles.contains(beta.profileName))
@@ -91,8 +92,18 @@ class ColabProfileIsolationAndroidTest {
         assertEquals("beta", resBetaAfterAlphaDelete.getJSONObject("after").getString("ls"))
 
         runOnMainSync { ColabHostManager.removeAllAccounts() }
+        awaitProfileAbsent(beta.profileName)
         val afterAllProfiles = runOnMainSyncResult { ProfileStore.getInstance().getAllProfileNames() }
         assertFalse(afterAllProfiles.contains(beta.profileName))
+    }
+
+    private fun awaitProfileAbsent(profileName: String) {
+        val deadline = System.currentTimeMillis() + 3_000
+        while (System.currentTimeMillis() < deadline) {
+            val names = runOnMainSyncResult { ProfileStore.getInstance().getAllProfileNames() }
+            if (!names.contains(profileName)) return
+            Thread.sleep(100)
+        }
     }
 
     private fun awaitProfileResult(expectedAfterCookie: String): JSONObject {

@@ -126,7 +126,6 @@ class SessionService : Service() {
                 when (s.phase) {
                     Phase.Ended -> shutDown()
                     Phase.Disconnected, Phase.None -> if (SessionRepository.prefs.sessionActive.not()) shutDown()
-                    else -> Unit
                 }
             }
         }
