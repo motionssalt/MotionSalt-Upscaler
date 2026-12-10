@@ -534,18 +534,37 @@ fun PresetImportDialog(
         is PresetImportResult.Valid -> {
             val p = result.preset
             var name by remember(p.name) { mutableStateOf(p.name) }
+            var editingName by remember(p.name) { mutableStateOf(false) }
             AlertDialog(
                 onDismissRequest = onDismiss,
                 title = { Text(stringResource(R.string.preset_import_title)) },
                 text = {
                     Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
-                        OutlinedTextField(
-                            value = name,
-                            onValueChange = { name = it.take(40) },
-                            singleLine = true,
-                            label = { Text(stringResource(R.string.preset_name)) },
-                            modifier = Modifier.fillMaxWidth().testTag("import_preset_name_field"),
-                        )
+                        if (editingName) {
+                            OutlinedTextField(
+                                value = name,
+                                onValueChange = { name = it.take(40) },
+                                singleLine = true,
+                                label = { Text(stringResource(R.string.preset_name)) },
+                                modifier = Modifier.fillMaxWidth().testTag("import_preset_name_field"),
+                            )
+                        } else {
+                            Row(
+                                modifier = Modifier.fillMaxWidth(),
+                                verticalAlignment = Alignment.CenterVertically,
+                            ) {
+                                Column(Modifier.weight(1f)) {
+                                    Text(stringResource(R.string.preset_name), style = MaterialTheme.typography.labelSmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                                    Text(name, style = MaterialTheme.typography.titleSmall, modifier = Modifier.testTag("import_preset_name_text"))
+                                }
+                                MsIconButton(
+                                    Icons.Rounded.Edit,
+                                    stringResource(R.string.preset_rename),
+                                    { editingName = true },
+                                    Modifier.testTag("edit_import_preset_name_btn"),
+                                )
+                            }
+                        }
                         Column(
                             modifier = Modifier.heightIn(max = 260.dp).verticalScroll(rememberScrollState()),
                             verticalArrangement = Arrangement.spacedBy(8.dp),
