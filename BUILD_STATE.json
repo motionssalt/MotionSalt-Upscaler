@@ -291,7 +291,7 @@
       {
         "date": "2026-12-04T02:58:35Z",
         "decision": "Added Settings -> Appearance -> Navigation bar (Docked vs Floating) with spring-animated floating pill bar/rail",
-        "reason": "Fulfilled Victor's request; persisted via AppPrefs.navStyle, implemented in Shell.kt (FloatingNavBar & FloatingNavRail), documented in UI_DESIGN.md \u00a73.1 and README.md, verified in AllScreensCoverageTest & TabletLayoutTest."
+        "reason": "Fulfilled Victor's request; persisted via AppPrefs.navStyle, implemented in Shell.kt (FloatingNavBar & FloatingNavRail), documented in UI_DESIGN.md §3.1 and README.md, verified in AllScreensCoverageTest & TabletLayoutTest."
       }
     ],
     "known_issues": [
@@ -447,14 +447,14 @@
       {
         "id": "S0b",
         "title": "Root-cause hunt under load",
-        "status": "in_progress",
-        "notes": ""
+        "status": "done",
+        "notes": "Bus I/O off the lock/loop, output throttling, preview caps, memguard, load budget test (RSS +2 MB/120 budget, health p95 6 ms). Backend Actions 47934615020 green. Real engine RSS not measurable off Colab."
       },
       {
         "id": "S1",
         "title": "Worker",
-        "status": "pending",
-        "notes": ""
+        "status": "done",
+        "notes": "Worker deployed; Actions 47935562061 live auth/throttle tests PASS; unit tests in worker/test."
       },
       {
         "id": "S2",
@@ -496,10 +496,10 @@
     "decisions": [],
     "known_issues": [],
     "next_steps": [
-      "S0b"
+      "S2"
     ],
     "deployment": {
-      "worker_url": null,
+      "worker_url": "https://msu-rendezvous.motionssalt.workers.dev",
       "kv_namespace": "MSU_RV",
       "release_tag": null,
       "secret_names": [
@@ -511,7 +511,7 @@
         "ANDROID_KEY_PASSWORD"
       ]
     },
-    "last_updated": "2026-12-07T22:20:34Z",
-    "last_session_note": "S0 started"
+    "last_updated": "2026-12-10T05:22:42Z",
+    "last_session_note": "New session resumed from branch; verified S0b/S1 from CI logs"
   }
 }
