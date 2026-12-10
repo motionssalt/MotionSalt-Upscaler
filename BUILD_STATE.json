@@ -565,8 +565,8 @@
    {
     "id": "K7",
     "title": "Docs, tests, release and merge",
-    "status": "in_progress",
-    "notes": "Updated TROUBLESHOOTING.md, ARCHITECTURE.md, API.md, and README.md; running final branch checks before merging fix/keepalive-round into main and publishing signed APK release."
+    "status": "done",
+    "notes": "Docs (TROUBLESHOOTING.md, ARCHITECTURE.md, API.md, README.md) updated and fix/keepalive-round merged into main (6de8b2d). Main Actions green: worker-deploy 48537023414, backend-tests 48537023035 (216 pytest + Chromium card + proteus_core.py sha256 verified), android-build-release 48537023017, tunnel-smoke 48537127506, keepalive-load 48537131003. Release app-v1.2.77 published with universal + 3 ABI APKs; signing cert SHA-256 b80aedd1413f8675be84b3c76d78cb7f93207585df98a21dcc7215d4923e7029 verified directly on all 4 released APK assets; earlier releases and v15.5-weights untouched."
    }
   ],
   "decisions": [
@@ -595,10 +595,11 @@
    "Not provable off Colab or a physical handset: free Colab browserless idle reclamation policy, live T4 VRAM pressure, and OEM Android 14+ notification/MediaStore/SAF provider behavior."
   ],
   "next_steps": [
-   "Merge fix/keepalive-round into main, run all main verification workflows, and verify the signed APK GitHub Release."
+   "Install MotionSalt-Upscaler-1.2.77-universal.apk on your phone, pair with a Colab T4 session, and run through the physical acceptance checks (preview zoom/pan, connection badge, alerts, Downloads/MotionSalt Upscaler save, and ended-session diagnostics)."
   ],
   "deployment": {
-   "release_tag": null,
+   "release_tag": "app-v1.2.77",
+   "release_url": "https://github.com/motionssalt/MotionSalt-Upscaler/releases/tag/app-v1.2.77",
    "worker_url": "https://msu-rendezvous.motionssalt.workers.dev",
    "secrets_expected": [
     "CLOUDFLARE_API_TOKEN",
@@ -609,7 +610,7 @@
     "ANDROID_KEY_PASSWORD"
    ]
   },
-  "last_updated": "2026-12-10T11:32:00Z",
-  "last_session_note": "K2-K6 verified green (backend-tests 48534715985, keepalive-load 48533126090, android-build-release 48535761625); K7 docs updated and preparing merge to main."
+  "last_updated": "2026-12-10T11:52:00Z",
+  "last_session_note": "Keepalive round (K0-K7) complete on main (6de8b2d); signed release app-v1.2.77 verified and published."
  }
 }

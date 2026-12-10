@@ -562,3 +562,21 @@ fix/tunnel-survival merged to main (8bd6aaa). Main: backend-tests 48491036600, w
 - **K7 docs updated:** `docs/TROUBLESHOOTING.md`, `docs/ARCHITECTURE.md`, `docs/API.md`, and `README.md` updated for executing-cell keep-alive & `priority.py` (`nice`), Colab Pro+ background execution note, 1-s phone vitals (`VitalsStore`), 10-min Worker KV heartbeat (~12 writes/hr busy -> ~83 session-hrs/day) + `SILENT_AFTER_S = 720 s` verdict rule, `session_events` alerts, top-bar `Live/Slow/No signal` badge, `Downloads/MotionSalt Upscaler` save policy + SAF fallback, and optional `output.sha256`.
 - Next: verify `backend-tests` and `tunnel-smoke` on the docs commit, then merge `fix/keepalive-round` into `main` and verify all `main` CI workflows + signed APK release.
 
+## 2026-12-10T11:52Z K7 complete: merged to `main`, all CI green, signed release `app-v1.2.77` verified
+- **Branch gate:** `backend-tests` `48536422638` (`b6889be`, 216 passed) green; `tunnel-smoke` `48536422475` hit transient Cloudflare 429 on shared Actions runner IP while Pinggy, `localhost.run`, and fallback chain passed.
+- **Merged `fix/keepalive-round` into `main` (`6de8b2d`)**; rollback tag `notebook-stable-2026-12-10-4` remains intact.
+- **All `main` workflows green on `6de8b2d`:**
+  - `worker-deploy` `48537023414`: **success** (`https://msu-rendezvous.motionssalt.workers.dev`, unit + live tests green).
+  - `backend-tests` `48537023035`: **success** (frozen `proteus_core.py` SHA-256 `5a155fc8bea8b2335a8ca96a6d52592ef589dcc85c893ac485ad93e47c63df58` intact, `MotionSalt_Upscaler.ipynb` untouched, 216 pytest + Chromium cards green).
+  - `android-build-release` `48537023017`: **success** (published non-prerelease `app-v1.2.77`).
+  - `tunnel-smoke` `48537127506`: **success** (`cloudflared-http2`, `cloudflared-quic`, `pinggy`, `localhost.run`, `chain` PASS, 0 leftover processes).
+  - `keepalive-load` `48537131003`: **success** (`after / cpuset`: heartbeat p50/p99/max 0.5/3.1/3.7 ms, control p50/p95/max 2.7/7.2/15.0 ms vs `before` 10.7/22.2/35.0 ms, 13 updates at 25.0 s gap; `after / quota`: heartbeat 1.3/53.1/54.7 ms, control 4.0/40.4/60.3 ms vs `before` 4.5/58.2/93.2 ms, 14 updates at 25.0/25.1 s gap; tunnel PIDs & address unchanged).
+- **Release & integrity verification:**
+  - Verified all 4 `app-v1.2.77` APK assets (`universal`, `arm64-v8a`, `armeabi-v7a`, `x86_64`) directly via APK Signing Block v2 certificate extraction: all 4 match SHA-256 `b80aedd1413f8675be84b3c76d78cb7f93207585df98a21dcc7215d4923e7029` (same keystore as `app-v1.2.72` / `app-v1.0.61`).
+  - Verified `v15.5-weights` (5 assets) and tag `legacy-v15.5` (`3bbec7b`) remain untouched.
+- **Honest verification boundaries (only real Colab + physical handset can prove):**
+  - Colab free-tier runtime reclamation policy when a browser tab is closed/backgrounded (even with genuine cell execution and 25 s status updates).
+  - Real T4 GPU VRAM / OOM behavior during multi-pass upscaling.
+  - Physical handset OEM battery/background limits (Android 14+ ongoing notification swipe, Doze reattach) and device-specific scoped storage / SAF document providers.
+
+
