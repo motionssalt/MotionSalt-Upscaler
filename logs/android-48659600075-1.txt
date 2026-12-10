@@ -1,0 +1,639 @@
+To honour the JVM settings for this build a single-use Daemon process will be forked. For more on this, please refer to https://docs.gradle.org/9.7.1/userguide/gradle_daemon.html#sec:disabling_the_daemon in the Gradle documentation.
+Daemon will be stopped at the end of the build 
+> Task :core:checkKotlinGradlePluginConfigurationErrors SKIPPED
+> Task :core:processResources NO-SOURCE
+> Task :core:processTestResources
+> Task :colabhost:preBuild UP-TO-DATE
+> Task :colabhost:preDebugBuild UP-TO-DATE
+> Task :colabhost:generateDebugResources
+> Task :colabhost:packageDebugResources
+> Task :colabhost:processDebugNavigationResources
+> Task :colabhost:preDebugUnitTestBuild UP-TO-DATE
+> Task :colabhost:javaPreCompileDebug
+> Task :colabhost:writeDebugAarMetadata
+> Task :colabhost:mapDebugSourceSetPaths
+> Task :colabhost:parseDebugLocalResources
+> Task :colabhost:checkDebugUnitTestAarMetadata
+> Task :colabhost:compileDebugLibraryResources
+> Task :colabhost:mapDebugUnitTestSourceSetPaths
+> Task :colabhost:generateDebugRFile
+> Task :colabhost:generateDebugUnitTestResources
+> Task :colabhost:extractDeepLinksDebug
+> Task :colabhost:javaPreCompileDebugUnitTest
+> Task :colabhost:generateDebugUnitTestAssets UP-TO-DATE
+> Task :colabhost:generateDebugAssets UP-TO-DATE
+> Task :colabhost:mergeDebugAssets
+> Task :colabhost:mergeDebugUnitTestAssets
+> Task :app:preBuild UP-TO-DATE
+> Task :app:preDebugBuild UP-TO-DATE
+> Task :app:generateDebugBuildConfig
+> Task :colabhost:mergeDebugUnitTestResources
+> Task :colabhost:processDebugManifest
+> Task :app:generateDebugResources
+> Task :colabhost:mergeDebugUnitTestManifest
+> Task :colabhost:processDebugUnitTestManifest
+> Task :app:packageDebugResources
+> Task :colabhost:processDebugUnitTestResources
+> Task :app:processDebugNavigationResources
+> Task :colabhost:packageDebugUnitTestForUnitTest
+> Task :colabhost:generateDebugUnitTestConfig
+> Task :app:javaPreCompileDebug
+> Task :app:parseDebugLocalResources
+> Task :app:mapDebugSourceSetPaths
+> Task :app:checkDebugAarMetadata
+> Task :app:compileDebugNavigationResources
+> Task :app:generateDebugRFile
+> Task :app:createDebugCompatibleScreenManifests
+> Task :app:extractDeepLinksDebug
+> Task :app:processDebugMainManifest
+> Task :app:processDebugManifest
+> Task :app:preDebugUnitTestBuild UP-TO-DATE
+> Task :app:javaPreCompileDebugUnitTest
+> Task :app:processDebugManifestForPackage
+> Task :app:generateDebugAssets UP-TO-DATE
+> Task :app:mergeDebugAssets
+> Task :app:mergeDebugResources
+
+> Task :app:mergeDebugUnitTestManifest
+/home/runner/work/MotionSalt-Upscaler/MotionSalt-Upscaler/app/app/build/intermediates/tmp/manifest/test/debug/tempFile2ProcessTestManifest2308893786785284002.xml:27:5-120:19 Warning:
+	application@android:usesCleartextTraffic was tagged at tempFile2ProcessTestManifest2308893786785284002.xml:27 to replace other declarations but no other declaration present
+
+> Task :app:processDebugUnitTestManifest
+> Task :app:processDebugResources
+> Task :app:packageDebugUnitTestForUnitTest
+> Task :app:generateDebugUnitTestConfig
+> Task :core:compileKotlin
+> Task :core:compileJava NO-SOURCE
+> Task :core:classes UP-TO-DATE
+> Task :core:jar
+> Task :core:compileTestKotlin
+> Task :core:compileTestJava NO-SOURCE
+> Task :core:testClasses
+> Task :colabhost:compileDebugKotlin
+> Task :core:test
+> Task :colabhost:compileDebugJavaWithJavac NO-SOURCE
+> Task :colabhost:processDebugJavaRes
+> Task :colabhost:bundleLibCompileToJarDebug
+> Task :colabhost:bundleLibRuntimeToJarDebug
+> Task :colabhost:compileDebugUnitTestKotlin
+> Task :colabhost:compileDebugUnitTestJavaWithJavac NO-SOURCE
+> Task :colabhost:processDebugUnitTestJavaRes
+
+> Task :colabhost:testDebugUnitTest
+
+ColabAccountStoreTest > purgeUnownedProfilesRemovesOrphansAndKeepsActiveAccounts STARTED
+
+ColabAccountStoreTest > purgeUnownedProfilesRemovesOrphansAndKeepsActiveAccounts PASSED
+
+ColabAccountStoreTest > addRenameUseRemoveAndWipeAll STARTED
+
+ColabAccountStoreTest > addRenameUseRemoveAndWipeAll PASSED
+
+ColabHostControllerTest > allowListExternalAndPairingInterception STARTED
+
+ColabHostControllerTest > allowListExternalAndPairingInterception PASSED
+
+ColabHostControllerTest > restrictedWebViewPreservesGenuineSettingsAndVisibilityGuard STARTED
+
+ColabHostControllerTest > restrictedWebViewPreservesGenuineSettingsAndVisibilityGuard PASSED
+
+ColabHostControllerTest > signInFlowAllowsCountryRedirectsAndFiresCompletionOnce STARTED
+
+ColabHostControllerTest > signInFlowAllowsCountryRedirectsAndFiresCompletionOnce PASSED
+
+ColabHostControllerTest > profileIsolationAndKeepAliveLocksLifecycle STARTED
+
+ColabHostControllerTest > profileIsolationAndKeepAliveLocksLifecycle PASSED
+
+> Task :app:compileDebugKotlin
+w: file:///home/runner/work/MotionSalt-Upscaler/MotionSalt-Upscaler/app/app/src/main/kotlin/com/motionsalt/upscaler/ui/NewJobScreen.kt:148:82 Unnecessary non-null assertion (!!) on a non-null receiver of type 'Capabilities'.
+w: file:///home/runner/work/MotionSalt-Upscaler/MotionSalt-Upscaler/app/app/src/main/kotlin/com/motionsalt/upscaler/ui/NewJobScreen.kt:637:17 'fun Slider(value: Float, onValueChange: (Float) -> Unit, modifier: Modifier = ..., enabled: Boolean = ..., valueRange: ClosedFloatingPointRange<Float> = ..., steps: Int = ..., onValueChangeFinished: (() -> Unit)? = ..., colors: SliderColors = ..., interactionSource: MutableInteractionSource = ...): Unit' is deprecated. Use the Slider overload that accepts SliderState, onValueChange, and onValueChangeFinished instead.
+w: file:///home/runner/work/MotionSalt-Upscaler/MotionSalt-Upscaler/app/app/src/main/kotlin/com/motionsalt/upscaler/ui/SessionScreens.kt:45:33 'val LocalClipboardManager: ProvidableCompositionLocal<ClipboardManager>' is deprecated. Use LocalClipboard instead which supports suspend functions.
+
+> Task :app:compileDebugJavaWithJavac
+> Task :app:processDebugJavaRes
+> Task :app:bundleDebugClassesToRuntimeJar
+> Task :app:bundleDebugClassesToCompileJar
+
+> Task :app:compileDebugUnitTestKotlin
+w: file:///home/runner/work/MotionSalt-Upscaler/MotionSalt-Upscaler/app/app/src/test/kotlin/com/motionsalt/upscaler/ColabHostManagerTest.kt:49:29 'fun createComposeRule(effectContext: CoroutineContext = ...): ComposeContentTestRule' is deprecated. Use `androidx.compose.ui.test.junit4.v2.createComposeRule` instead. The v2 APIs use StandardTestDispatcher instead of UnconfinedTestDispatcher, which aligns with standard coroutine behavior by queuing tasks rather than executing them immediately. Tests relying on immediate execution may require explicit synchronization. Please refer to the migration guide for more details.
+w: file:///home/runner/work/MotionSalt-Upscaler/MotionSalt-Upscaler/app/app/src/test/kotlin/com/motionsalt/upscaler/DownloadsAndPermissionsTest.kt:43:29 'fun createComposeRule(effectContext: CoroutineContext = ...): ComposeContentTestRule' is deprecated. Use `androidx.compose.ui.test.junit4.v2.createComposeRule` instead. The v2 APIs use StandardTestDispatcher instead of UnconfinedTestDispatcher, which aligns with standard coroutine behavior by queuing tasks rather than executing them immediately. Tests relying on immediate execution may require explicit synchronization. Please refer to the migration guide for more details.
+w: file:///home/runner/work/MotionSalt-Upscaler/MotionSalt-Upscaler/app/app/src/test/kotlin/com/motionsalt/upscaler/PresetExportImportF6Test.kt:42:29 'fun createComposeRule(effectContext: CoroutineContext = ...): ComposeContentTestRule' is deprecated. Use `androidx.compose.ui.test.junit4.v2.createComposeRule` instead. The v2 APIs use StandardTestDispatcher instead of UnconfinedTestDispatcher, which aligns with standard coroutine behavior by queuing tasks rather than executing them immediately. Tests relying on immediate execution may require explicit synchronization. Please refer to the migration guide for more details.
+w: file:///home/runner/work/MotionSalt-Upscaler/MotionSalt-Upscaler/app/app/src/test/kotlin/com/motionsalt/upscaler/StopEverythingF5Test.kt:55:29 'fun createComposeRule(effectContext: CoroutineContext = ...): ComposeContentTestRule' is deprecated. Use `androidx.compose.ui.test.junit4.v2.createComposeRule` instead. The v2 APIs use StandardTestDispatcher instead of UnconfinedTestDispatcher, which aligns with standard coroutine behavior by queuing tasks rather than executing them immediately. Tests relying on immediate execution may require explicit synchronization. Please refer to the migration guide for more details.
+w: file:///home/runner/work/MotionSalt-Upscaler/MotionSalt-Upscaler/app/app/src/test/kotlin/com/motionsalt/upscaler/ui/AllScreensCoverageTest.kt:48:29 'fun createComposeRule(effectContext: CoroutineContext = ...): ComposeContentTestRule' is deprecated. Use `androidx.compose.ui.test.junit4.v2.createComposeRule` instead. The v2 APIs use StandardTestDispatcher instead of UnconfinedTestDispatcher, which aligns with standard coroutine behavior by queuing tasks rather than executing them immediately. Tests relying on immediate execution may require explicit synchronization. Please refer to the migration guide for more details.
+w: file:///home/runner/work/MotionSalt-Upscaler/MotionSalt-Upscaler/app/app/src/test/kotlin/com/motionsalt/upscaler/ui/CompareViewTest.kt:30:29 'fun createComposeRule(effectContext: CoroutineContext = ...): ComposeContentTestRule' is deprecated. Use `androidx.compose.ui.test.junit4.v2.createComposeRule` instead. The v2 APIs use StandardTestDispatcher instead of UnconfinedTestDispatcher, which aligns with standard coroutine behavior by queuing tasks rather than executing them immediately. Tests relying on immediate execution may require explicit synchronization. Please refer to the migration guide for more details.
+w: file:///home/runner/work/MotionSalt-Upscaler/MotionSalt-Upscaler/app/app/src/test/kotlin/com/motionsalt/upscaler/ui/ConnectScreenF3Test.kt:49:29 'fun createComposeRule(effectContext: CoroutineContext = ...): ComposeContentTestRule' is deprecated. Use `androidx.compose.ui.test.junit4.v2.createComposeRule` instead. The v2 APIs use StandardTestDispatcher instead of UnconfinedTestDispatcher, which aligns with standard coroutine behavior by queuing tasks rather than executing them immediately. Tests relying on immediate execution may require explicit synchronization. Please refer to the migration guide for more details.
+w: file:///home/runner/work/MotionSalt-Upscaler/MotionSalt-Upscaler/app/app/src/test/kotlin/com/motionsalt/upscaler/ui/ConnectionHealthUiTest.kt:32:29 'fun createComposeRule(effectContext: CoroutineContext = ...): ComposeContentTestRule' is deprecated. Use `androidx.compose.ui.test.junit4.v2.createComposeRule` instead. The v2 APIs use StandardTestDispatcher instead of UnconfinedTestDispatcher, which aligns with standard coroutine behavior by queuing tasks rather than executing them immediately. Tests relying on immediate execution may require explicit synchronization. Please refer to the migration guide for more details.
+w: file:///home/runner/work/MotionSalt-Upscaler/MotionSalt-Upscaler/app/app/src/test/kotlin/com/motionsalt/upscaler/ui/FoundationScreenshotTest.kt:33:29 'fun createComposeRule(effectContext: CoroutineContext = ...): ComposeContentTestRule' is deprecated. Use `androidx.compose.ui.test.junit4.v2.createComposeRule` instead. The v2 APIs use StandardTestDispatcher instead of UnconfinedTestDispatcher, which aligns with standard coroutine behavior by queuing tasks rather than executing them immediately. Tests relying on immediate execution may require explicit synchronization. Please refer to the migration guide for more details.
+w: file:///home/runner/work/MotionSalt-Upscaler/MotionSalt-Upscaler/app/app/src/test/kotlin/com/motionsalt/upscaler/ui/LaunchTest.kt:20:29 'fun <reified A : ComponentActivity> createAndroidComposeRule(effectContext: CoroutineContext = ...): AndroidComposeTestRule<ActivityScenarioRule<A>, A>' is deprecated. Use `androidx.compose.ui.test.junit4.v2.createAndroidComposeRule` instead. The v2 APIs use StandardTestDispatcher instead of UnconfinedTestDispatcher, which aligns with standard coroutine behavior by queuing tasks rather than executing them immediately. Tests relying on immediate execution may require explicit synchronization. Please refer to the migration guide for more details.
+w: file:///home/runner/work/MotionSalt-Upscaler/MotionSalt-Upscaler/app/app/src/test/kotlin/com/motionsalt/upscaler/ui/NewJobF4Test.kt:52:29 'fun createComposeRule(effectContext: CoroutineContext = ...): ComposeContentTestRule' is deprecated. Use `androidx.compose.ui.test.junit4.v2.createComposeRule` instead. The v2 APIs use StandardTestDispatcher instead of UnconfinedTestDispatcher, which aligns with standard coroutine behavior by queuing tasks rather than executing them immediately. Tests relying on immediate execution may require explicit synchronization. Please refer to the migration guide for more details.
+w: file:///home/runner/work/MotionSalt-Upscaler/MotionSalt-Upscaler/app/app/src/test/kotlin/com/motionsalt/upscaler/ui/PairingIntegrationTest.kt:40:29 'fun createComposeRule(effectContext: CoroutineContext = ...): ComposeContentTestRule' is deprecated. Use `androidx.compose.ui.test.junit4.v2.createComposeRule` instead. The v2 APIs use StandardTestDispatcher instead of UnconfinedTestDispatcher, which aligns with standard coroutine behavior by queuing tasks rather than executing them immediately. Tests relying on immediate execution may require explicit synchronization. Please refer to the migration guide for more details.
+w: file:///home/runner/work/MotionSalt-Upscaler/MotionSalt-Upscaler/app/app/src/test/kotlin/com/motionsalt/upscaler/ui/ScreensTest.kt:69:29 'fun createComposeRule(effectContext: CoroutineContext = ...): ComposeContentTestRule' is deprecated. Use `androidx.compose.ui.test.junit4.v2.createComposeRule` instead. The v2 APIs use StandardTestDispatcher instead of UnconfinedTestDispatcher, which aligns with standard coroutine behavior by queuing tasks rather than executing them immediately. Tests relying on immediate execution may require explicit synchronization. Please refer to the migration guide for more details.
+w: file:///home/runner/work/MotionSalt-Upscaler/MotionSalt-Upscaler/app/app/src/test/kotlin/com/motionsalt/upscaler/ui/TabletLayoutTest.kt:35:29 'fun createComposeRule(effectContext: CoroutineContext = ...): ComposeContentTestRule' is deprecated. Use `androidx.compose.ui.test.junit4.v2.createComposeRule` instead. The v2 APIs use StandardTestDispatcher instead of UnconfinedTestDispatcher, which aligns with standard coroutine behavior by queuing tasks rather than executing them immediately. Tests relying on immediate execution may require explicit synchronization. Please refer to the migration guide for more details.
+
+> Task :app:compileDebugUnitTestJavaWithJavac NO-SOURCE
+> Task :app:processDebugUnitTestJavaRes
+
+> Task :app:testDebugUnitTest
+
+ColabHostManagerTest > gpuLimitAndDisconnectFixturesTriggerHelperAndNotification STARTED
+
+ColabHostManagerTest > gpuLimitAndDisconnectFixturesTriggerHelperAndNotification PASSED
+
+ColabHostManagerTest > backupRulesExcludeAccountsAndWebViewProfiles STARTED
+
+ColabHostManagerTest > backupRulesExcludeAccountsAndWebViewProfiles PASSED
+
+ColabHostManagerTest > googleSignInMultiStepCountryFlowAutoCompletesAndSavesAccount STARTED
+
+ColabHostManagerTest > googleSignInMultiStepCountryFlowAutoCompletesAndSavesAccount PASSED
+
+ColabHostManagerTest > accountStoreWipeRemovesActiveSessionAndAllAccounts STARTED
+
+ColabHostManagerTest > accountStoreWipeRemovesActiveSessionAndAllAccounts PASSED
+
+ColabHostManagerTest > flagSecureAppliedOnlyWhileBrowserOverlayIsVisible STARTED
+
+ColabHostManagerTest > flagSecureAppliedOnlyWhileBrowserOverlayIsVisible PASSED
+
+ColabHostManagerTest > connectScreenHasPrimaryInAppEntryAndChromeFallback STARTED
+
+ColabHostManagerTest > connectScreenHasPrimaryInAppEntryAndChromeFallback PASSED
+
+ColabHostManagerTest > autoConnectPairsFromCardAndMinimizesWhileKeepingSessionActive STARTED
+
+ColabHostManagerTest > autoConnectPairsFromCardAndMinimizesWhileKeepingSessionActive PASSED
+
+ColabHostManagerTest > manualDoneFallbackSavesAccountAndUnknownHostOffersChoiceUi STARTED
+
+ColabHostManagerTest > manualDoneFallbackSavesAccountAndUnknownHostOffersChoiceUi PASSED
+
+DownloadsAndPermissionsTest > api28RequiresWritePermissionAndTransitionsToReadyWhenGranted STARTED
+
+DownloadsAndPermissionsTest > api28RequiresWritePermissionAndTransitionsToReadyWhenGranted PASSED
+
+DownloadsAndPermissionsTest > api35MediaAccessReportsRealGrantedLimitedDeniedWithoutFakingGranted STARTED
+
+DownloadsAndPermissionsTest > api35MediaAccessReportsRealGrantedLimitedDeniedWithoutFakingGranted PASSED
+
+DownloadsAndPermissionsTest > openSavedIntentAvoidsFileUriExposureAndUsesViewForContentUri STARTED
+
+DownloadsAndPermissionsTest > openSavedIntentAvoidsFileUriExposureAndUsesViewForContentUri PASSED
+
+DownloadsAndPermissionsTest > downloadCardShowsFixCtaWhenStorageDeniedAndTriggersCallback STARTED
+
+DownloadsAndPermissionsTest > downloadCardShowsFixCtaWhenStorageDeniedAndTriggersCallback PASSED
+
+DownloadsAndPermissionsTest > settingsShowsRealDeniedStateNeverGrantedAndFixedFolderWithoutPicker STARTED
+
+DownloadsAndPermissionsTest > settingsShowsRealDeniedStateNeverGrantedAndFixedFolderWithoutPicker PASSED
+
+MainActivityIntentTest > openPresetViewIntentStagesPreviewWithoutTriggeringConnect STARTED
+
+MainActivityIntentTest > openPresetViewIntentStagesPreviewWithoutTriggeringConnect PASSED
+
+MainActivityIntentTest > notificationIntentsNavigateToMatchingScreens STARTED
+
+MainActivityIntentTest > notificationIntentsNavigateToMatchingScreens PASSED
+
+MainActivityIntentTest > onNewIntentDeepLinkResetsNavStackAndStartsConnecting STARTED
+
+MainActivityIntentTest > onNewIntentDeepLinkResetsNavStackAndStartsConnecting PASSED
+
+PresetExportImportF6Test > invalidPresetShowsHelpfulErrorDialogAndDoesNotModifyState STARTED
+
+PresetExportImportF6Test > invalidPresetShowsHelpfulErrorDialogAndDoesNotModifyState PASSED
+
+PresetExportImportF6Test > importPreviewRequiresConfirmationBeforeApplyingAndExportRoundTripWorks STARTED
+
+PresetExportImportF6Test > importPreviewRequiresConfirmationBeforeApplyingAndExportRoundTripWorks FAILED
+    androidx.test.espresso.AppNotIdleException at PresetExportImportF6Test.kt:125
+
+PresetExportImportF6Test > shareIntentUsesCustomExtensionMimeAndFileProvider STARTED
+
+PresetExportImportF6Test > shareIntentUsesCustomExtensionMimeAndFileProvider PASSED
+
+ReattachTest > switchesAddressThenShowsVerdict STARTED
+
+ReattachTest > switchesAddressThenShowsVerdict PASSED
+
+SessionServiceTest > alertChannelIsHighImportanceAndEventsNotifyOnceWithDeepLinks STARTED
+
+SessionServiceTest > alertChannelIsHighImportanceAndEventsNotifyOnceWithDeepLinks PASSED
+
+SessionServiceTest > android14SwipeRepostsOnlyWhileSessionIsLive STARTED
+
+SessionServiceTest > android14SwipeRepostsOnlyWhileSessionIsLive PASSED
+
+SessionServiceTest > foregroundServiceStaysAliveForColabHostAndStopsOnStopColabAction STARTED
+
+SessionServiceTest > foregroundServiceStaysAliveForColabHostAndStopsOnStopColabAction PASSED
+
+StopEverythingF5Test > stopEverythingCleansUpPhoneAndShowsGuidanceWhenBackendUnreachable STARTED
+
+StopEverythingF5Test > stopEverythingCleansUpPhoneAndShowsGuidanceWhenBackendUnreachable PASSED
+
+StopEverythingF5Test > notificationStopActionsOpenConfirmationTarget STARTED
+
+StopEverythingF5Test > notificationStopActionsOpenConfirmationTarget PASSED
+
+StopEverythingF5Test > stopEverythingSendsReleaseShutdownAndClearsEverything STARTED
+
+StopEverythingF5Test > stopEverythingSendsReleaseShutdownAndClearsEverything PASSED
+
+StopEverythingF5Test > confirmationWarnsAboutRunningJobAndCancelKeepsSession STARTED
+
+StopEverythingF5Test > confirmationWarnsAboutRunningJobAndCancelKeepsSession PASSED
+
+StopEverythingF5Test > browserStopButtonOpensConfirmationWithoutKillingSession STARTED
+
+StopEverythingF5Test > browserStopButtonOpensConfirmationWithoutKillingSession PASSED
+
+VitalsFlowTest > restoreWhenColabDiedShowsPersistedVitalsVerdict STARTED
+
+VitalsFlowTest > restoreWhenColabDiedShowsPersistedVitalsVerdict PASSED
+
+VitalsFlowTest > vitalsAreStoredPersistedAndExplainTheLoss STARTED
+
+VitalsFlowTest > vitalsAreStoredPersistedAndExplainTheLoss PASSED
+
+SessionLogsTest > fiftyThousandLinesPageQuicklyAndInOrder STARTED
+
+SessionLogsTest > fiftyThousandLinesPageQuicklyAndInOrder PASSED
+
+SessionLogsTest > filtersSearchAndResumeFromSeq STARTED
+
+SessionLogsTest > filtersSearchAndResumeFromSeq PASSED
+
+AllScreensCoverageTest > onboardingDark STARTED
+
+AllScreensCoverageTest > onboardingDark PASSED
+
+AllScreensCoverageTest > setupFailed STARTED
+
+AllScreensCoverageTest > setupFailed PASSED
+
+AllScreensCoverageTest > setupRunningDark STARTED
+
+AllScreensCoverageTest > setupRunningDark PASSED
+
+AllScreensCoverageTest > setupRunningLight STARTED
+
+AllScreensCoverageTest > setupRunningLight PASSED
+
+AllScreensCoverageTest > shellFloatingDark STARTED
+
+AllScreensCoverageTest > shellFloatingDark PASSED
+
+AllScreensCoverageTest > homeReadyLight STARTED
+
+AllScreensCoverageTest > homeReadyLight PASSED
+
+AllScreensCoverageTest > settingsSwitchesToFloatingBar STARTED
+
+AllScreensCoverageTest > settingsSwitchesToFloatingBar PASSED
+
+AllScreensCoverageTest > onboardingLight STARTED
+
+AllScreensCoverageTest > onboardingLight PASSED
+
+AllScreensCoverageTest > settingsLight STARTED
+
+AllScreensCoverageTest > settingsLight PASSED
+
+AllScreensCoverageTest > connectIdleDark STARTED
+
+AllScreensCoverageTest > connectIdleDark PASSED
+
+AllScreensCoverageTest > connectIdleLight STARTED
+
+AllScreensCoverageTest > connectIdleLight PASSED
+
+AllScreensCoverageTest > shellFloating200Pct STARTED
+
+AllScreensCoverageTest > shellFloating200Pct PASSED
+
+AllScreensCoverageTest > newJobPreviewError STARTED
+
+AllScreensCoverageTest > newJobPreviewError PASSED
+
+AllScreensCoverageTest > shellFloatingLight STARTED
+
+AllScreensCoverageTest > shellFloatingLight PASSED
+
+AllScreensCoverageTest > selfTestDone STARTED
+
+AllScreensCoverageTest > selfTestDone PASSED
+
+AllScreensCoverageTest > settingsDark STARTED
+
+AllScreensCoverageTest > settingsDark PASSED
+
+AllScreensCoverageTest > homeReady200Pct STARTED
+
+AllScreensCoverageTest > homeReady200Pct PASSED
+
+AllScreensCoverageTest > homeUnstable STARTED
+
+AllScreensCoverageTest > homeUnstable PASSED
+
+AllScreensCoverageTest > homeReadyDark STARTED
+
+AllScreensCoverageTest > homeReadyDark PASSED
+
+AllScreensCoverageTest > disconnectedScreen STARTED
+
+AllScreensCoverageTest > disconnectedScreen PASSED
+
+AllScreensCoverageTest > settings200Pct STARTED
+
+AllScreensCoverageTest > settings200Pct PASSED
+
+AllScreensCoverageTest > newJobSourceLoading STARTED
+
+AllScreensCoverageTest > newJobSourceLoading PASSED
+
+AllScreensCoverageTest > sessionEndedScreen STARTED
+
+AllScreensCoverageTest > sessionEndedScreen PASSED
+
+AllScreensCoverageTest > connectError STARTED
+
+AllScreensCoverageTest > connectError PASSED
+
+AllScreensCoverageTest > connectConnecting STARTED
+
+AllScreensCoverageTest > connectConnecting PASSED
+
+AllScreensCoverageTest > connect200Pct STARTED
+
+AllScreensCoverageTest > connect200Pct PASSED
+
+CompareViewTest > zoomAndPanKeepDividerAndClipFixedOnScreen STARTED
+
+CompareViewTest > zoomAndPanKeepDividerAndClipFixedOnScreen PASSED
+
+CompareViewTest > zoomClampingAndPanBoundsAreBounded STARTED
+
+CompareViewTest > zoomClampingAndPanBoundsAreBounded PASSED
+
+ConnectScreenF3Test > stringsContainNoKeepBrowserTabOpenInstructions STARTED
+
+ConnectScreenF3Test > stringsContainNoKeepBrowserTabOpenInstructions PASSED
+
+ConnectScreenF3Test > noAccountStateLeadsWithColabHostAndKeepsChromeSecondaryFallback STARTED
+
+ConnectScreenF3Test > noAccountStateLeadsWithColabHostAndKeepsChromeSecondaryFallback PASSED
+
+ConnectScreenF3Test > autoSwitchFailedCopyFallbackCopiesCodePrefillsFieldAndConnects STARTED
+
+ConnectScreenF3Test > autoSwitchFailedCopyFallbackCopiesCodePrefillsFieldAndConnects PASSED
+
+ConnectScreenF3Test > codeDetectedAutoPairsAndRecordsLastDetectedCode STARTED
+
+ConnectScreenF3Test > codeDetectedAutoPairsAndRecordsLastDetectedCode PASSED
+
+ConnectScreenF3Test > accountChosenStateSelectsAccountAndLaunchesSelectedAccountDirectly STARTED
+
+ConnectScreenF3Test > accountChosenStateSelectsAccountAndLaunchesSelectedAccountDirectly PASSED
+
+ConnectScreenF3Test > waitingForCodeStateShowsActiveSessionAndWaitingMessage STARTED
+
+ConnectScreenF3Test > waitingForCodeStateShowsActiveSessionAndWaitingMessage PASSED
+
+ConnectionHealthUiTest > slowStateShowsSlowLabelAndSecondsAgo STARTED
+
+ConnectionHealthUiTest > slowStateShowsSlowLabelAndSecondsAgo PASSED
+
+ConnectionHealthUiTest > noSignalStateShowsReconnectActionInPanel STARTED
+
+ConnectionHealthUiTest > noSignalStateShowsReconnectActionInPanel PASSED
+
+ConnectionHealthUiTest > liveStateShowsBadgeAndOpensPanelWithoutReconnect STARTED
+
+ConnectionHealthUiTest > liveStateShowsBadgeAndOpensPanelWithoutReconnect PASSED
+
+FoundationScreenshotTest > dark STARTED
+
+FoundationScreenshotTest > dark PASSED
+
+FoundationScreenshotTest > light STARTED
+
+FoundationScreenshotTest > light PASSED
+
+FoundationScreenshotTest > largeText STARTED
+
+FoundationScreenshotTest > largeText PASSED
+
+LaunchTest > cleanLaunchShowsOnboarding STARTED
+
+LaunchTest > cleanLaunchShowsOnboarding PASSED
+
+NewJobF4Test > workspaceUploadRefusesOverCapWithoutNetworkAndStreamsValidUpload STARTED
+
+NewJobF4Test > workspaceUploadRefusesOverCapWithoutNetworkAndStreamsValidUpload PASSED
+
+NewJobF4Test > hidesDirectInputWhenOldNotebookDoesNotAdvertiseThem STARTED
+
+NewJobF4Test > hidesDirectInputWhenOldNotebookDoesNotAdvertiseThem PASSED
+
+NewJobF4Test > oversizedGuidanceAndColabFolderSheetRenderAndPick STARTED
+
+NewJobF4Test > oversizedGuidanceAndColabFolderSheetRenderAndPick PASSED
+
+PairingIntegrationTest > pairsByCodeAndDeepLinkRunsSetupAndRecoversFromLoss STARTED
+
+PairingIntegrationTest > pairsByCodeAndDeepLinkRunsSetupAndRecoversFromLoss PASSED
+
+ScreensTest > cancelAsksForConfirmationFirst STARTED
+
+ScreensTest > cancelAsksForConfirmationFirst PASSED
+
+ScreensTest > everySettingControlTypeRendersAndReportsTypedValues STARTED
+
+ScreensTest > everySettingControlTypeRendersAndReportsTypedValues PASSED
+
+ScreensTest > jobFailedShowsTheReason STARTED
+
+ScreensTest > jobFailedShowsTheReason PASSED
+
+ScreensTest > downloadUiStates STARTED
+
+ScreensTest > downloadUiStates PASSED
+
+ScreensTest > logsHandleFiftyThousandLinesWithoutRenderingThemAll STARTED
+
+ScreensTest > logsHandleFiftyThousandLinesWithoutRenderingThemAll PASSED
+
+ScreensTest > jobRunningLight STARTED
+
+ScreensTest > jobRunningLight PASSED
+
+ScreensTest > previewErrorShowsMessageAndRetry STARTED
+
+ScreensTest > previewErrorShowsMessageAndRetry PASSED
+
+ScreensTest > sourceErrorIsShownOnTheField STARTED
+
+ScreensTest > sourceErrorIsShownOnTheField PASSED
+
+ScreensTest > previewWithoutBeforeStillShowsTheUpscaledFrame STARTED
+
+ScreensTest > previewWithoutBeforeStillShowsTheUpscaledFrame PASSED
+
+ScreensTest > jobRunning STARTED
+
+ScreensTest > jobRunning PASSED
+
+ScreensTest > jobsListGroupsActiveAndFinished STARTED
+
+ScreensTest > jobsListGroupsActiveAndFinished PASSED
+
+ScreensTest > startWorksWhenReady STARTED
+
+ScreensTest > startWorksWhenReady PASSED
+
+ScreensTest > jobsEmptyAndLoading STARTED
+
+ScreensTest > jobsEmptyAndLoading PASSED
+
+ScreensTest > startIsBlockedUntilSetupIsDoneAndASourceIsReady STARTED
+
+ScreensTest > startIsBlockedUntilSetupIsDoneAndASourceIsReady PASSED
+
+ScreensTest > failedActionShowsAnError STARTED
+
+ScreensTest > failedActionShowsAnError PASSED
+
+ScreensTest > jobCompletedOffersTheResult STARTED
+
+ScreensTest > jobCompletedOffersTheResult PASSED
+
+ScreensTest > logsShowLatestLinesAndFilterByLevel STARTED
+
+ScreensTest > logsShowLatestLinesAndFilterByLevel PASSED
+
+ScreensTest > previewLoadingStateIsVisibleAndDisablesTheButton STARTED
+
+ScreensTest > previewLoadingStateIsVisibleAndDisablesTheButton PASSED
+
+ScreensTest > sourceLoadingShowsProgressAndSkeleton STARTED
+
+ScreensTest > sourceLoadingShowsProgressAndSkeleton PASSED
+
+ScreensTest > jobRunningLargeText STARTED
+
+ScreensTest > jobRunningLargeText PASSED
+
+ScreensTest > tempLinkFailedCanRetryWithForce STARTED
+
+ScreensTest > tempLinkFailedCanRetryWithForce PASSED
+
+ScreensTest > jobPaused STARTED
+
+ScreensTest > jobPaused PASSED
+
+ScreensTest > jobQueued STARTED
+
+ScreensTest > jobQueued PASSED
+
+ScreensTest > typedOptionValuesKeepTheirBackendType STARTED
+
+ScreensTest > typedOptionValuesKeepTheirBackendType PASSED
+
+ScreensTest > undecodablePreviewShowsAnErrorNotAnEmptyBox STARTED
+
+ScreensTest > undecodablePreviewShowsAnErrorNotAnEmptyBox PASSED
+
+ScreensTest > previewImageReachesTheScreenAndIsVisible STARTED
+
+ScreensTest > previewImageReachesTheScreenAndIsVisible PASSED
+
+ScreensTest > dependentControlAppearsWhenItsConditionHolds STARTED
+
+ScreensTest > dependentControlAppearsWhenItsConditionHolds PASSED
+
+ScreensTest > jobMissingHasARecoveryAction STARTED
+
+ScreensTest > jobMissingHasARecoveryAction PASSED
+
+ScreensTest > jobsLoadingShowsSkeletons STARTED
+
+ScreensTest > jobsLoadingShowsSkeletons PASSED
+
+ScreensTest > tempLinkIdle STARTED
+
+ScreensTest > tempLinkIdle PASSED
+
+ScreensTest > logsEmptyAndNoMatchStates STARTED
+
+ScreensTest > logsEmptyAndNoMatchStates PASSED
+
+ScreensTest > capsFailureOffersRetry STARTED
+
+ScreensTest > capsFailureOffersRetry PASSED
+
+ScreensTest > tempLinkUploading STARTED
+
+ScreensTest > tempLinkUploading PASSED
+
+ScreensTest > tempLinkReady STARTED
+
+ScreensTest > tempLinkReady PASSED
+
+TabletLayoutTest > landscapeTabletUsesNavigationRail STARTED
+
+TabletLayoutTest > landscapeTabletUsesNavigationRail PASSED
+
+TabletLayoutTest > landscapeTabletUsesFloatingNavigationRail STARTED
+
+TabletLayoutTest > landscapeTabletUsesFloatingNavigationRail PASSED
+
+113 tests completed, 1 failed
+
+> Task :app:testDebugUnitTest FAILED
+gradle/actions: Writing build results to /home/runner/work/_temp/.gradle-actions/build-results/__run_2-1796940703102.json
+
+[Incubating] Problems report is available at: file:///home/runner/work/MotionSalt-Upscaler/MotionSalt-Upscaler/app/build/reports/problems/problems-report.html
+
+FAILURE: Build failed with an exception.
+
+* What went wrong:
+Execution failed for task ':app:testDebugUnitTest'.
+> There were failing tests. See the report at: file:///home/runner/work/MotionSalt-Upscaler/MotionSalt-Upscaler/app/app/build/reports/tests/testDebugUnitTest/index.html
+
+* Try:
+> Run with --scan to get full insights from a Build Scan (powered by Develocity).
+
+BUILD FAILED in 2m 33s
+66 actionable tasks: 66 executed
+848352 shot onboarding-entry
+848377 waitFor Open Colab in Chrome
+848417 found Open Colab in Chrome
+848417 shot connect-entry
+848440 input code
+848504 waitFor Finish setup
+848600 found Finish setup
+848600 shot home-paired
+848630 waitFor Start setup
+848669 found Start setup
+848694 waitFor Setting up your GPU
+848926 found Setting up your GPU
+848926 shot setup-quiet
+848940 waitFor Setup needs attention
+849075 found Setup needs attention
+849075 shot setup-failed
+849097 waitFor Your GPU is ready
+849247 found Your GPU is ready
+849247 shot setup-done
+849297 waitFor Session ended
+849327 found Session ended
+849327 shot disconnected
+849341 waitFor Ready to upscale
+849418 found Ready to upscale
+849418 waitFor Colab session ended
+849833 found Colab session ended
+849833 shot session-ended
+849853 waitFor Open Colab in Chrome
+849890 found Open Colab in Chrome
+849890 finally cleanup
