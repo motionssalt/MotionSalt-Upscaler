@@ -98,6 +98,7 @@ jobs:
           fi
           gh release create "$tag" "$RUNNER_TEMP"/MotionSalt-Upscaler-"$ver"-*.apk --target "$GITHUB_SHA" $flag --title "MotionSalt Upscaler $ver" --notes "$notes"
   tests:
+    if: github.event.inputs.run_emulator != 'true'
     runs-on: ubuntu-24.04
     timeout-minutes: 30
     permissions:
@@ -182,10 +183,8 @@ jobs:
           script: |
             set +e
             mkdir -p "$RUNNER_TEMP/emulator-artifacts"
-            cd app
-            gradle --no-daemon --console=plain :app:connectedDebugAndroidTest 2>&1 | tee "$RUNNER_TEMP/emulator.log"
+            gradle -p app --no-daemon --console=plain :app:connectedDebugAndroidTest 2>&1 | tee "$RUNNER_TEMP/emulator.log"
             status=${PIPESTATUS[0]}
-            cd ..
             adb shell cat /sdcard/Android/data/com.motionsalt.upscaler/files/colab_keepalive_metrics.json > "$RUNNER_TEMP/emulator-artifacts/colab_keepalive_metrics.json" 2>/dev/null || true
             adb logcat -d -s COLAB_KEEPALIVE_METRICS:* TestRunner:* > "$RUNNER_TEMP/emulator-artifacts/logcat.txt" 2>/dev/null || true
             cp -r app/app/build/reports/androidTests "$RUNNER_TEMP/emulator-artifacts/" 2>/dev/null || true
