@@ -7,7 +7,6 @@ import androidx.compose.ui.test.assertIsEnabled
 import androidx.compose.ui.test.hasClickAction
 import androidx.compose.ui.test.hasText
 import androidx.compose.ui.test.junit4.createComposeRule
-import androidx.compose.ui.test.onAllNodes
 import androidx.compose.ui.test.onFirst
 import androidx.compose.ui.test.onNodeWithTag
 import androidx.compose.ui.test.onNodeWithText
@@ -130,7 +129,7 @@ class ConnectScreenF3Test {
 
     @Test
     fun waitingForCodeStateShowsActiveSessionAndWaitingMessage() {
-        val acc = ColabAccount("a1", "Main T4", "msu_profile_1", 10L)
+        val acc = ColabAccount("a1", "Main T4", "msu_profile_1", 10L, 10L)
         compose.setContent {
             MsTheme(ThemeChoice.Dark) {
                 ConnectScreen(
@@ -194,7 +193,7 @@ class ConnectScreenF3Test {
 
     @Test
     fun autoSwitchFailedCopyFallbackCopiesCodePrefillsFieldAndConnects() {
-        val acc = ColabAccount("a1", "Main T4", "msu_profile_1", 10L)
+        val acc = ColabAccount("a1", "Main T4", "msu_profile_1", 10L, 10L)
         val sampleCode = "MSU1.eyJ2IjoxLCJ1cmwiOiJodHRwczovL2V4YW1wbGUudHJ5Y2xvdWRmbGFyZS5jb20iLCJ0b2tlbiI6InQxIiwiaWQiOiJzMSJ9"
         var connectedWith: String? = null
         compose.setContent {

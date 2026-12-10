@@ -2,28 +2,25 @@
 """Measure real Cloudflare quick-tunnel POST request body limit using this project's tunnel module."""
 import http.server
 import json
-import os
-import socket
 import sys
 import tempfile
 import threading
 import time
-import urllib.error
-import urllib.request
+import traceback
 from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "backend"))
 from msu import tunnel as T
 from msu import tunnel_bin as B
-from msu.tunnel_diag import Redactor
+from msu.tunnel_diag import RATE_LIMITED, Redactor, TunnelFailure
 
 
 class UploadEchoHandler(http.server.BaseHTTPRequestHandler):
     def do_GET(self):
-        self.send_response(200)
+        self.send_response(401)
         self.send_header("Content-Type", "application/json")
         self.end_headers()
-        self.wfile.write(b'{"ok":true}')
+        self.wfile.write(b'{"error":{"code":"unauthorized","message":"missing or wrong token"}}')
 
     def do_POST(self):
         length = int(self.headers.get("Content-Length", "0"))
@@ -61,9 +58,34 @@ class StreamPayload:
         return self.block[:take]
 
 
+def open_with_retry(port, binary, tmp, log):
+    strat = [s for s in T.default_chain(binary) if s.key == "cloudflared-http2"]
+    for delay in (25, 60, None):
+        try:
+            return T.open_tunnel(
+                port,
+                strategies=strat,
+                binary=binary,
+                timeouts=T.Timeouts(url=30, reach=90, total=150, rounds=1),
+                redact=Redactor([]),
+                registry=T.Registry(tmp),
+                log=log,
+            )
+        except TunnelFailure as exc:
+            if delay is None or exc.kind != RATE_LIMITED:
+                raise
+            log(f"Rate-limited; retrying in {delay}s")
+            time.sleep(delay)
+
+
 def main():
     report = Path(sys.argv[1])
     lines = ["# Cloudflare Quick-Tunnel Upload Limit Measurement\n"]
+
+    def out(msg):
+        print(msg, flush=True)
+        lines.append(msg + "\n")
+
     tmp = tempfile.mkdtemp(prefix="msu-ul-limit-")
     srv = http.server.ThreadingHTTPServer(("127.0.0.1", 0), UploadEchoHandler)
     port = srv.server_address[1]
@@ -71,20 +93,11 @@ def main():
     t.start()
     tunnel = None
     try:
-        binary, ver = B.ensure_cloudflared(tmp, log=lambda m: print("bin:", m, flush=True))
-        lines.append(f"cloudflared: {ver}\n")
-        strat = [s for s in T.default_chain(binary) if s.key == "cloudflared-http2"]
-        tunnel = T.open_tunnel(
-            port,
-            strategies=strat,
-            binary=binary,
-            timeouts=T.Timeouts(url=30, reach=90, total=150, rounds=1),
-            redact=Redactor([]),
-            registry=T.Registry(tmp),
-            log=lambda m: print("tunnel:", m, flush=True),
-        )
+        binary, ver = B.ensure_cloudflared(tmp, log=lambda m: out(f"bin: {m}"))
+        out(f"cloudflared: {ver}")
+        tunnel = open_with_retry(port, binary, tmp, log=lambda m: out(f"tunnel: {m}"))
         base = tunnel.url
-        lines.append(f"tunnel opened via {tunnel.label}\n")
+        out(f"tunnel opened via {tunnel.label}")
         sizes = [
             ("50_MB", 50_000_000),
             ("85_MiB", 85 * 1024 * 1024),
@@ -105,18 +118,20 @@ def main():
                     timeout=(15, 180),
                 )
                 took = time.monotonic() - t0
-                msg = f"- {label} ({size} bytes / {size / (1024*1024):.2f} MiB): HTTP {r.status_code} in {took:.1f}s -> {r.text[:160]}"
+                out(f"- {label} ({size} bytes / {size / (1024*1024):.2f} MiB): HTTP {r.status_code} in {took:.1f}s -> {r.text[:160]}")
             except Exception as exc:
                 took = time.monotonic() - t0
-                msg = f"- {label} ({size} bytes / {size / (1024*1024):.2f} MiB): EXC {type(exc).__name__} in {took:.1f}s: {str(exc)[:160]}"
-            print(msg, flush=True)
-            lines.append(msg + "\n")
+                out(f"- {label} ({size} bytes / {size / (1024*1024):.2f} MiB): EXC {type(exc).__name__} in {took:.1f}s: {str(exc)[:160]}")
+        return 0
+    except Exception as exc:
+        out(f"PROBE FAILED: {type(exc).__name__}: {exc}")
+        out(traceback.format_exc())
+        return 1
     finally:
         if tunnel:
             tunnel.close()
         srv.shutdown()
         report.write_text("".join(lines))
-    return 0
 
 
 if __name__ == "__main__":

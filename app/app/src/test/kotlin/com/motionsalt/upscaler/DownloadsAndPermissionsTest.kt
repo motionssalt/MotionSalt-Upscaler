@@ -18,7 +18,7 @@ import com.motionsalt.core.Job
 import com.motionsalt.core.MediaAccessStatus
 import com.motionsalt.core.SaveTarget
 import com.motionsalt.core.StorageReadiness
-import com.motionsalt.upscaler.data.AppViewModel
+import com.motionsalt.upscaler.ui.AppViewModel
 import com.motionsalt.upscaler.data.Phase
 import com.motionsalt.upscaler.data.SessionState
 import com.motionsalt.upscaler.ui.DownloadCard
