@@ -1,0 +1,21 @@
+== deploy.log ==
+KV namespace MSU_RV ready
+Worker script uploaded
+WORKER_URL=https://msu-rendezvous.motionssalt.workers.dev
+== live.log ==
+PASS unknown id -> 403
+PASS first registration
+PASS GET with proof returns url+diag
+PASS wrong proof -> 403, nothing revealed
+PASS no proof -> 403
+PASS PUT with another proof -> 403
+PASS diag inside 10 min with same job state is throttled (not written to KV)
+PASS job finish written immediately
+PASS job start written immediately
+PASS URL change stored immediately
+PASS last words always stored
+PASS GET shows new url, last words and timestamps
+PASS server_time is sane
+PASS non-https url rejected
+PASS per-second vitals rejected by Worker
+PASS oversize body rejected
