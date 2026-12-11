@@ -14,6 +14,7 @@ _STYLE = '''<style>
 .msu-card .msu-secondary{background:transparent;text-decoration:underline}.msu-card details{margin-top:12px}.msu-card summary{justify-content:flex-start}.msu-card summary::before{content:'+';margin-right:8px}.msu-card details[open] summary::before{content:'−'}.msu-card figure{margin:12px 0 0;text-align:center}.msu-card img{display:block;width:min(168px,100%);height:auto;border-radius:8px;margin:0 auto 8px;image-rendering:pixelated}.msu-card figcaption{font-size:.875rem;color:var(--muted)}
 .msu-card .msu-code{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:8px;align-items:center;margin:12px 0 4px}.msu-card .msu-codefield{display:block;min-width:0;position:relative}.msu-card .msu-short{position:absolute;pointer-events:none;inset:0;display:flex;align-items:center;padding:0 10px;color:var(--ink);font:14px/1 monospace;overflow:hidden;white-space:nowrap}.msu-card input:not(:focus){color:transparent}.msu-card .msu-codefield:focus-within .msu-short{display:none}.msu-card input{min-width:0;width:100%;height:48px;border:1px solid var(--edge);border-radius:12px;padding:0 10px;color:var(--ink);background:var(--raised);font:14px/1 monospace}.msu-card .msu-feedback{display:block;min-height:1.5em;font-size:.875rem;color:var(--accent)}
 .msu-card ol{display:grid;gap:8px;margin:16px 0 0;padding:0;list-style:none}.msu-card li{background:var(--raised);border-radius:12px;padding:9px 12px;display:grid;grid-template-columns:20px minmax(0,1fr) auto;gap:8px;align-items:center}.msu-card small{color:var(--muted)}.msu-card .msu-indicator{color:var(--accent);width:16px;height:16px;display:flex;align-items:center;justify-content:center}.msu-card [data-active] .msu-indicator{border:2px solid var(--edge);border-top-color:var(--accent);border-radius:50%;animation:msu-spin .8s linear infinite}.msu-card .msu-error{background:var(--error);color:var(--on-error);border-radius:14px;padding:12px}.msu-card pre{white-space:pre-wrap;font:14px/1.5 monospace}@keyframes msu-spin{to{transform:rotate(1turn)}}@media(prefers-reduced-motion:reduce){.msu-card [data-active] .msu-indicator{animation:none}}
+.msu-card ul.msu-fix{display:block;margin:6px 0 4px;padding:0 0 0 1.2em;list-style:disc;color:var(--muted)}.msu-card ul.msu-fix li{display:list-item;background:none;border-radius:0;padding:3px 0}
 @media(max-width:300px){.msu-card .msu-code{grid-template-columns:1fr}}
 .msu-card ol.msu-fix{display:block;margin:4px 0 16px;padding:0 0 0 1.4em;list-style:decimal;color:var(--muted)}.msu-card ol.msu-fix li{display:list-item;background:none;border-radius:0;padding:3px 0}
 .msu-card .msu-note{background:var(--raised);color:var(--ink);border-radius:14px;padding:12px;margin:8px 0 16px}.msu-card .msu-meta{font-size:.875rem;color:var(--muted);margin:0 0 8px}
@@ -109,6 +110,22 @@ def session_ended_card(releasing, outcome=None):
     return _card('stopped', '<h2>Session ended</h2><p>The app stopped this session, but Colab did not release the runtime. '
                  'Choose <b>Runtime &gt; Disconnect and delete runtime</b> to free the GPU.</p>')
 
+_GUIDE = (
+    '<details class="msu-guide" open><summary>How to use the app</summary>'
+    '<ol class="msu-fix">'
+    '<li><b>Connect.</b> Tap <b>Continue to App</b> above. Keep this cell running the whole time.</li>'
+    '<li><b>Add your video.</b> In the app, start a new job and choose your video:'
+    '<ul class="msu-fix"><li><b>Under 200 MB:</b> tap <b>Upload from phone</b> and pick the file. It goes straight from your phone to Colab.</li>'
+    '<li><b>Over 200 MB, or if the upload fails:</b> open Colab, tap the folder icon (Files) on the left, '
+    'find the <b>MotionSalt_Input</b> folder, open its menu and choose <b>Upload</b>. '
+    'If the file lands in <b>content</b> instead, drag it into <b>MotionSalt_Input</b>. '
+    'Wait until the upload bar finishes, then in the app tap <b>Pick from Colab files</b> and <b>Refresh</b>.</li></ul></li>'
+    '<li><b>Choose settings and start.</b> Pick your preset, then start the job and watch progress in the app.</li>'
+    '<li><b>Get the result.</b> When it finishes, download it from the app. It is saved in DCIM/MotionSalt Upscaler.</li>'
+    '<li><b>When you are done,</b> use <b>Stop</b> in the app so Colab releases the GPU.</li>'
+    '</ol></details>'
+)
+
 
 def pairing_card(code, provider=None, notice=None):
     import qrcode  # imported late so the other cards work before the packages are installed
@@ -130,4 +147,5 @@ def pairing_card(code, provider=None, notice=None):
 <output class="msu-feedback" role="status" aria-live="polite"></output>
 {_WAKE}
 <p>If the button does nothing, copy the code and paste it in the app. Keep the code private.</p>
+{_GUIDE}
 <details><summary>Pair another device</summary><figure><img alt="Pairing QR code" src="data:image/png;base64,{qr}" width="168" height="168"/><figcaption>Scan from another phone running the app.</figcaption></figure></details>''')
