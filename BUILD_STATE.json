@@ -826,14 +826,14 @@
       {
         "id": "G0",
         "title": "Preparation",
-        "status": "in_progress",
-        "notes": "Baseline 2c3568b; branch and rollback tags pending push."
+        "status": "done",
+        "notes": "Branch and both rollback tags pushed; credential line redacted."
       },
       {
         "id": "G1",
         "title": "Colab file picker",
-        "status": "pending",
-        "notes": ""
+        "status": "in_progress",
+        "notes": "Picker bridge implemented; emulator verification pending."
       },
       {
         "id": "G2",
@@ -854,7 +854,13 @@
         "notes": ""
       }
     ],
-    "decisions": [],
+    "decisions": [
+      {
+        "id": "G1-D1",
+        "decision": "Use an Activity-owned ACTION_OPEN_DOCUMENT chooser for WebView HTML file inputs, and guide users into MotionSalt_Input.",
+        "reason": "Default WebChromeClient cancels file input; URI grants preserve least privilege and the backend need not expose /content."
+      }
+    ],
     "known_issues": [],
     "next_steps": [
       "Inspect picker lifecycle and upload locations"

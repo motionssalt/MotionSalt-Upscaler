@@ -64,7 +64,7 @@
     <string name="job_open_colab_browser">Open Colab browser</string>
     <string name="job_colab_folder">From Colab folder</string>
     <string name="colab_folder_title">Files in %1$s</string>
-    <string name="colab_folder_hint">For large videos (any size), open the Colab browser, open the Files panel on the left, and upload into the %1$s folder. Then tap Refresh.</string>
+    <string name="colab_folder_hint">For large videos (any size), open the Colab browser, open the Files panel, then use the %1$s folder menu to upload. If Colab uploads to /content instead, move the file into %1$s, then tap Refresh.</string>
     <string name="colab_folder_refresh">Refresh</string>
     <string name="colab_folder_disk_free">%1$s GB free on Colab</string>
     <string name="colab_folder_empty">No videos found in %1$s yet.</string>

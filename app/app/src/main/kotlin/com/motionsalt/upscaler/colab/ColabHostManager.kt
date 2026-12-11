@@ -77,6 +77,8 @@ object ColabHostManager {
     private val _state = MutableStateFlow(ColabHostState())
     val state: StateFlow<ColabHostState> = _state.asStateFlow()
 
+    var filePickerLauncher: ((Intent, (Array<Uri>?) -> Unit) -> Boolean)? = null
+
     var onColabDisconnectAlert: ((reason: String, accountNickname: String?) -> Unit)? = null
 
     fun init(application: Application) {
@@ -192,7 +194,11 @@ object ColabHostManager {
                     _state.update { it.copy(isSessionActive = active) }
                 },
             ),
-        )
+        ).apply {
+            launchFilePicker = { intent, complete ->
+                _state.value.isBrowserVisible && (filePickerLauncher?.invoke(intent, complete) == true)
+            }
+        }
     }
 
     val webView: ColabHostWebView?

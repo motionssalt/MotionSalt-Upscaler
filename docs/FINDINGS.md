@@ -747,3 +747,8 @@ fix/tunnel-survival merged to main (8bd6aaa). Main: backend-tests 48491036600, w
 ### 2026-12-11 — Fix Round 6 preparation
 
 - Starting from `2c3568b` on `fix/round-6`. GitHub repository API returned HTTP 200 with push permission. Keep host-frontend and legacy assets unchanged.
+
+### 2026-12-11 — Round 6 picker implementation
+
+- Root cause: main Colab `WebChromeClient` never implemented `onShowFileChooser`; the Android default cancels it. [Android WebChromeClient source](https://android.googlesource.com/platform/frameworks/base.git/+/refs/heads/main/core/java/android/webkit/WebChromeClient.java). Use `ACTION_OPEN_DOCUMENT` for standard HTML file inputs, including the multiple-file input in [Colab's `files.upload()`](https://github.com/googlecolab/colabtools/blob/main/google/colab/files.py). No JS injection for newer picker APIs: capability depends on the installed WebView, and the native chooser is read-only. Use the Files panel for large videos; avoid Python `files.upload()` for multi-GB data because Colab's implementation accumulates bytes.
+- The Android bridge passes temporary, granted `content:` URIs; it never copies the payload, enables local navigation, or persists the grants. Navigation/destruction invalidates the pending callback. Keep the backend scoped to `MotionSalt_Input`; if a file lands in `/content`, the picker sheet tells the user to move it into the dedicated folder.
