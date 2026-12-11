@@ -774,3 +774,7 @@ fix/tunnel-survival merged to main (8bd6aaa). Main: backend-tests 48491036600, w
 ### 2026-12-11 — Run 48727688674 (API 35): picker verified up to multi-select
 - After the launcher-intent fix the real DocumentsUI test got through: picker opens, cancel via Back recovers, background/foreground round trip returns to RESUMED, the 1 GiB single selection reached the page with PSS growth under 128 MiB. It failed only at finding DocumentsUI's multi-select confirm button ("Open" not found; label varies per DocumentsUI release).
 - Fix: test now accepts Open/Select/Done and known resource ids, and dumps the UI tree to logcat tag `PICKER_DUMP` on a miss (added to the CI logcat filter) so a further failure is diagnosable from ci-logs.
+
+### 2026-12-11 — Main run 48731407664: `apk` job failed at "Signed release APKs" (tests job green)
+- Gradle assembleRelease succeeded (no apk log published); the failure is in the post-build fingerprint/versionCode checks added this round, which printed nothing diagnosable. No release was created, so nothing on Releases changed.
+- Action: the checks now log certs/manifest per ABI and publish `apk-verify-<run>` to ci-logs on mismatch. Never lowers the fingerprint requirement. Pushed to main (CI-only change) and re-running.

@@ -72,13 +72,17 @@ jobs:
             test -n "$output"
             asset="$RUNNER_TEMP/MotionSalt-Upscaler-$ver-$abi.apk"
             cp "$apk_dir/$output" "$asset"
-            certs=$("$ANDROID_HOME/build-tools/37.0.0/apksigner" verify --print-certs "$asset")
-            printf "%s\n" "$certs"
+            vlog="$RUNNER_TEMP/verify.log"
+            certs=$("$ANDROID_HOME/build-tools/37.0.0/apksigner" verify --print-certs "$asset" 2>&1) || true
+            printf "%s\n" "$certs" | tee -a "$vlog"
             expected=b80aedd1413f8675be84b3c76d78cb7f93207585df98a21dcc7215d4923e7029
-            actual=$(sed -n 's/^Signer #1 certificate SHA-256 digest: //p' <<< "$certs")
-            test "$actual" = "$expected"
-            manifest=$("$ANDROID_HOME/build-tools/37.0.0/aapt" dump badging "$asset" | sed -n '1p')
-            [[ "$manifest" == "package: name='com.motionsalt.upscaler' versionCode='$GITHUB_RUN_NUMBER' versionName='$ver'"* ]]
+            actual=$(printf "%s\n" "$certs" | sed -n 's/^Signer #1 certificate SHA-256 digest: //p' | tr -d '[:space:]')
+            manifest=$("$ANDROID_HOME/build-tools/37.0.0/aapt" dump badging "$asset" 2>&1 | sed -n '1p') || true
+            echo "abi=$abi actual=$actual manifest=$manifest" | tee -a "$vlog"
+            if [ "$actual" != "$expected" ] || [[ "$manifest" != "package: name='com.motionsalt.upscaler' versionCode='$GITHUB_RUN_NUMBER' versionName='$ver'"* ]]; then
+              echo "VERIFY FAILED (expected fingerprint $expected)" | tee -a "$vlog"
+              cd ..; scripts/ci_publish_log.sh "apk-verify-$GITHUB_RUN_ID-$GITHUB_RUN_ATTEMPT" "$vlog" || true; exit 1
+            fi
             if [ "$abi" != universal ]; then
               unzip -Z1 "$asset" | awk -v abi="$abi" '/^lib\// && /\.so$/ {split($0,a,"/"); if(a[2]!=abi) exit 1; found=1} END {if(!found) exit 1}'
             fi
