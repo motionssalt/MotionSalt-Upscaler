@@ -273,3 +273,16 @@ def test_install_thread_dying_is_a_failure_not_a_silent_success(fx):
     fx.run_cell()
     card = failed(fx)
     assert "could not be installed" in card
+
+
+def test_notebook_and_backend_embed_the_checked_in_badge():
+    import base64
+    badge = base64.b64encode((ROOT / 'branding/icon-badge.svg').read_bytes()).decode()
+    old_path = 'M3 18V6l5 6 4-5 4 5 5-6v12'
+    notebook = cell_source()
+    renderer = (ROOT / 'backend/msu/pairing_card.py').read_text()
+    for text in (notebook, renderer):
+        assert f'data:image/svg+xml;base64,{badge}' in text
+        assert old_path not in text
+    for path in (ROOT / 'backend/msu').rglob('*.py'):
+        assert old_path not in path.read_text(), path

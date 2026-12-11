@@ -838,8 +838,8 @@
       {
         "id": "G2",
         "title": "Colab logo",
-        "status": "pending",
-        "notes": ""
+        "status": "in_progress",
+        "notes": "Exact SVG badge embedded in notebook fallback and backend cards; screenshots and regression verification underway."
       },
       {
         "id": "G3",
@@ -859,6 +859,11 @@
         "id": "G1-D1",
         "decision": "Use an Activity-owned ACTION_OPEN_DOCUMENT chooser for WebView HTML file inputs, and guide users into MotionSalt_Input.",
         "reason": "Default WebChromeClient cancels file input; URI grants preserve least privilege and the backend need not expose /content."
+      },
+      {
+        "id": "G2-D1",
+        "decision": "Embed the supplied gradient badge as an SVG data image in both renderers.",
+        "reason": "Exact artwork, isolated SVG IDs, crisp at scale, and works offline."
       }
     ],
     "known_issues": [],
