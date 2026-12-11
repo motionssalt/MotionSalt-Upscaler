@@ -844,8 +844,8 @@
       {
         "id": "G3",
         "title": "Startup step timing",
-        "status": "pending",
-        "notes": ""
+        "status": "in_progress",
+        "notes": "Monotonic per-step timing implemented, with fake clock regression and browser verification pending."
       },
       {
         "id": "G4",
@@ -864,6 +864,11 @@
         "id": "G2-D1",
         "decision": "Embed the supplied gradient badge as an SVG data image in both renderers.",
         "reason": "Exact artwork, isolated SVG IDs, crisp at scale, and works offline."
+      },
+      {
+        "id": "G3-D1",
+        "decision": "Carry actual parallel install/fetch durations, time server/tunnel independently, animate only the active row locally.",
+        "reason": "Session-wall time is not stage duration; local browser ticking adds no tunnel traffic."
       }
     ],
     "known_issues": [],

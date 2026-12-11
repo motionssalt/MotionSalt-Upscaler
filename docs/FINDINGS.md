@@ -756,3 +756,7 @@ fix/tunnel-survival merged to main (8bd6aaa). Main: backend-tests 48491036600, w
 ### 2026-12-11 — Round 6 notebook logo
 
 - The legacy path was hard-coded in the card renderer; the pre-fetch notebook fallback had no mark. Both now embed the exact Round 5 `branding/icon-badge.svg` bytes as an SVG data image. Its dark matte and metallic blue gradient preserve contrast without requests or theme-dependent recoloring. README already uses the new badge and the Open in Colab badge has no old mark.
+
+### 2026-12-11 — Round 6 startup timing
+
+- Root cause: `colab.run` supplied the same session-wide elapsed value to the renderer, with no completed timings. The renderer then used it for every completed row and the active row. Preserve the independently timed, parallel install and fetch durations from bootstrap diagnostics, use a monotonic clock for server and tunnel, and don't invent durations for older callers that lack diagnostics. The active row advances in Chromium using `performance.now()` between backend status updates; the script neither polls nor changes the tunnel. The app's setup timeline does not call this renderer.

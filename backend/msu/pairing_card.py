@@ -46,6 +46,9 @@ def _note(note):
     return f'<p class="msu-note" role="status">{html.escape(note)}</p>' if note else ''
 
 
+_TICK = '''<script>(()=>{const s=document.currentScript,e=s?.previousElementSibling?.querySelector("[data-running-ms]");if(!e)return;const ms=Number(e.dataset.runningMs),start=performance.now();const id=setInterval(()=>{if(!e.isConnected){clearInterval(id);return}e.textContent=((ms+performance.now()-start)/1000).toFixed(1)+"s"},200)})()</script>'''
+
+
 def progress_card(step, elapsed, finished=(), attempt=None, note=None):
     rows = []
     for i, name in enumerate(STEPS):
@@ -53,8 +56,10 @@ def progress_card(step, elapsed, finished=(), attempt=None, note=None):
         done = i < step
         icon = '✓' if done else '○' if not active else ''
         status = 'Done' if done else 'Running' if active else 'Waiting'
-        seconds = finished[i] if i < len(finished) else elapsed if done or active else None
+        seconds = elapsed if active else finished[i] if done and i < len(finished) else None
         duration = f' · {seconds:.1f}s' if seconds is not None else ''
+        if active:
+            duration = f' · <span data-running-ms="{int(elapsed * 1000)}">{elapsed:.1f}s</span>'
         attrs = ' data-active aria-current="step"' if active else ''
         rows.append(f'<li{attrs}><span class="msu-indicator" aria-hidden="true">{icon}</span><span>{name}</span><small>{status}{duration}</small></li>')
     title = 'Opening a secure tunnel' if step == 3 else 'Starting MotionSalt'
@@ -62,7 +67,7 @@ def progress_card(step, elapsed, finished=(), attempt=None, note=None):
         'Usually 5 to 15 seconds. This tries several connection methods by itself.' if step == 3
         else 'Preparing the connection. Keep this cell running.')
     return _card('connecting' if step == 3 else 'starting',
-                 f'<h2>{title}</h2><p>{text}</p>{_note(note)}<ol>{"".join(rows)}</ol>')
+                 f'<h2>{title}</h2><p>{text}</p>{_note(note)}<ol>{"".join(rows)}</ol>') + _TICK
 
 
 def failure_card(headline, likely, steps, diagnostics, attempts=(), probe_lines=()):
