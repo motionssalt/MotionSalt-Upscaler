@@ -76,7 +76,7 @@ jobs:
             certs=$("$ANDROID_HOME/build-tools/37.0.0/apksigner" verify --print-certs "$asset" 2>&1) || true
             printf "%s\n" "$certs" | tee -a "$vlog"
             expected=b80aedd1413f8675be84b3c76d78cb7f93207585df98a21dcc7215d4923e7029
-            actual=$(printf "%s\n" "$certs" | sed -n 's/^Signer #1 certificate SHA-256 digest: //p' | tr -d '[:space:]')
+            actual=$(printf "%s\n" "$certs" | sed -n 's/^.*[Ss]igner[^:]*: certificate SHA-256 digest: //p' | sort -u | tr -d '[:space:]')
             manifest=$("$ANDROID_HOME/build-tools/37.0.0/aapt" dump badging "$asset" 2>&1 | sed -n '1p') || true
             echo "abi=$abi actual=$actual manifest=$manifest" | tee -a "$vlog"
             if [ "$actual" != "$expected" ] || [[ "$manifest" != "package: name='com.motionsalt.upscaler' versionCode='$GITHUB_RUN_NUMBER' versionName='$ver'"* ]]; then

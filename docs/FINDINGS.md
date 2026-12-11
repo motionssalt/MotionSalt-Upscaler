@@ -778,3 +778,6 @@ fix/tunnel-survival merged to main (8bd6aaa). Main: backend-tests 48491036600, w
 ### 2026-12-11 — Main run 48731407664: `apk` job failed at "Signed release APKs" (tests job green)
 - Gradle assembleRelease succeeded (no apk log published); the failure is in the post-build fingerprint/versionCode checks added this round, which printed nothing diagnosable. No release was created, so nothing on Releases changed.
 - Action: the checks now log certs/manifest per ABI and publish `apk-verify-<run>` to ci-logs on mismatch. Never lowers the fingerprint requirement. Pushed to main (CI-only change) and re-running.
+
+### 2026-12-11 — Root cause of main run 48732502098 apk failure
+- The signature was correct (SHA-256 `b80aedd1…7029`, unchanged) and aapt showed versionCode 121 / versionName 1.2.121. My new check parsed apksigner output as `Signer #1 certificate SHA-256 digest:`, but this apksigner prints `V2 Signer: certificate SHA-256 digest:`, so the value was empty. Parser now matches any `... Signer...: certificate SHA-256 digest:` line, de-duplicated; the check still requires the exact fingerprint. Run numbers 121 and the earlier failed run consumed no release (none created).
