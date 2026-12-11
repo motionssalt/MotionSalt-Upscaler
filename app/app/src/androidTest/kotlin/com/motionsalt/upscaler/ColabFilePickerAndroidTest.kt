@@ -86,8 +86,8 @@ class ColabFilePickerAndroidTest {
                 showDownloadsIfNeeded()
                 requireNotNull(device.wait(Until.findObject(By.text("round6-large.mp4")), 8_000)).longClick()
                 click("round6-small.mp4")
-                val open = device.wait(Until.findObject(By.text("Open")), 5_000)
-                    ?: device.findObject(By.text("OPEN"))
+                val open = confirmSelection()
+                if (open == null) dumpHierarchy()
                 assertNotNull("DocumentsUI multi-select confirmation", open)
                 open!!.click()
                 awaitJs("window.filesPicked || ''", "\"round6-large.mp4|round6-small.mp4\"")
@@ -101,6 +101,27 @@ class ColabFilePickerAndroidTest {
             documents.forEach { app.contentResolver.delete(it, null, null) }
             server.stop()
         }
+    }
+
+    // DocumentsUI labels the multi-select confirmation differently per release ("Open", "Select", "Done").
+    private fun confirmSelection(): androidx.test.uiautomator.UiObject2? {
+        val end = System.nanoTime() + 10_000_000_000L
+        while (System.nanoTime() < end) {
+            for (label in listOf("Open", "OPEN", "Select", "SELECT", "Done", "DONE")) {
+                device.findObject(By.text(label).clickable(true))?.let { return it }
+                device.findObject(By.text(label))?.let { return it }
+            }
+            device.findObject(By.res(java.util.regex.Pattern.compile(".*(action_menu_select|action_menu_open|button_select|menu_open).*")))
+                ?.let { return it }
+            Thread.sleep(300)
+        }
+        return null
+    }
+
+    private fun dumpHierarchy() {
+        val out = java.io.ByteArrayOutputStream()
+        runCatching { device.dumpWindowHierarchy(out) }
+        out.toString().chunked(3000).forEachIndexed { i, c -> android.util.Log.e("PICKER_DUMP", "$i: $c") }
     }
 
     private fun showDownloadsIfNeeded() {

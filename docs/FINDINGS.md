@@ -770,3 +770,7 @@ fix/tunnel-survival merged to main (8bd6aaa). Main: backend-tests 48491036600, w
 ### 2026-12-11 — Round 6 emulator run 48724024302 (API 35) failed in my own picker test
 - Failure: `realSystemPickerDeliversMultipleAndLargeVideoAndRecoversFromCancel` at `scenario.moveToState(RESUMED)` ("Activity never becomes RESUMED, last = STOPPED"). Cause: a real `pressHome()` leaves the activity STOPPED and `ActivityScenario.moveToState` cannot resume a genuinely stopped activity; this is a test bug, not a picker bug (the first picker open and cancel via `pressBack()` passed). API 28 storage job and other 4 tests passed.
 - Fix: bring the app back like a user (launcher intent with REORDER_TO_FRONT), poll `scenario.state` until RESUMED, then assert. Re-dispatching the emulator job on `fix/round-6`.
+
+### 2026-12-11 — Run 48727688674 (API 35): picker verified up to multi-select
+- After the launcher-intent fix the real DocumentsUI test got through: picker opens, cancel via Back recovers, background/foreground round trip returns to RESUMED, the 1 GiB single selection reached the page with PSS growth under 128 MiB. It failed only at finding DocumentsUI's multi-select confirm button ("Open" not found; label varies per DocumentsUI release).
+- Fix: test now accepts Open/Select/Done and known resource ids, and dumps the UI tree to logcat tag `PICKER_DUMP` on a miss (added to the CI logcat filter) so a further failure is diagnosable from ci-logs.
