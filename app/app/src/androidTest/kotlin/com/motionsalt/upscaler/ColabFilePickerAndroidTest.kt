@@ -67,7 +67,14 @@ class ColabFilePickerAndroidTest {
                 awaitJs("window.videoSize || 0", "0")
                 scenario.onActivity { ColabHostManager.minimizeBrowser() }
                 device.pressHome()
-                scenario.moveToState(androidx.lifecycle.Lifecycle.State.RESUMED)
+                // A real Home press leaves the activity STOPPED; ActivityScenario cannot resume it, so
+                // return the way a user does (launcher intent, reorder to front) and poll the lifecycle.
+                val front = requireNotNull(app.packageManager.getLaunchIntentForPackage(app.packageName))
+                    .addFlags(android.content.Intent.FLAG_ACTIVITY_NEW_TASK or android.content.Intent.FLAG_ACTIVITY_REORDER_TO_FRONT)
+                app.startActivity(front)
+                val deadline = System.nanoTime() + 15_000_000_000L
+                while (scenario.state != androidx.lifecycle.Lifecycle.State.RESUMED && System.nanoTime() < deadline) Thread.sleep(100)
+                assertEquals(androidx.lifecycle.Lifecycle.State.RESUMED, scenario.state)
                 scenario.onActivity { ColabHostManager.showBrowser() }
                 val beforeKb = Debug.getPss()
                 click("Select video")

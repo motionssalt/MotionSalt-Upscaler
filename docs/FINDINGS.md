@@ -766,3 +766,7 @@ fix/tunnel-survival merged to main (8bd6aaa). Main: backend-tests 48491036600, w
 
 - Backend CI and local full suite each passed 260 tests. The upload/Stop real-tunnel run passed 23 checks, and the tunnel smoke run had no required failures (Cloudflare provisioning HTTP 429; automatic chain selected Pinggy). Logs are summarized in `reports/<run-id>.md`.
 - Cross-version check: executed baseline notebook with Round 6 backend and Round 6 notebook with baseline backend using the real notebook fixture and a mocked tunnel. Each produced protocol v1 pairing and served authenticated health and shutdown; app-side protocol code and upload API are unchanged. This is not an installation test of the old and new APKs on a live phone.
+
+### 2026-12-11 — Round 6 emulator run 48724024302 (API 35) failed in my own picker test
+- Failure: `realSystemPickerDeliversMultipleAndLargeVideoAndRecoversFromCancel` at `scenario.moveToState(RESUMED)` ("Activity never becomes RESUMED, last = STOPPED"). Cause: a real `pressHome()` leaves the activity STOPPED and `ActivityScenario.moveToState` cannot resume a genuinely stopped activity; this is a test bug, not a picker bug (the first picker open and cancel via `pressBack()` passed). API 28 storage job and other 4 tests passed.
+- Fix: bring the app back like a user (launcher intent with REORDER_TO_FRONT), poll `scenario.state` until RESUMED, then assert. Re-dispatching the emulator job on `fix/round-6`.
