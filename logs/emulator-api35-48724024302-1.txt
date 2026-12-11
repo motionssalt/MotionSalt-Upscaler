@@ -1,0 +1,368 @@
+To honour the JVM settings for this build a single-use Daemon process will be forked. For more on this, please refer to https://docs.gradle.org/9.7.1/userguide/gradle_daemon.html#sec:disabling_the_daemon in the Gradle documentation.
+Daemon will be stopped at the end of the build 
+> Task :core:checkKotlinGradlePluginConfigurationErrors SKIPPED
+> Task :core:processResources NO-SOURCE
+> Task :app:preBuild UP-TO-DATE
+> Task :app:preDebugBuild UP-TO-DATE
+> Task :app:generateDebugBuildConfig
+> Task :app:generateDebugResources
+> Task :app:packageDebugResources
+> Task :colabhost:preBuild UP-TO-DATE
+> Task :colabhost:preDebugBuild UP-TO-DATE
+> Task :colabhost:processDebugNavigationResources
+> Task :app:processDebugNavigationResources
+> Task :colabhost:generateDebugResources
+> Task :colabhost:packageDebugResources
+> Task :colabhost:javaPreCompileDebug
+> Task :app:javaPreCompileDebug
+> Task :colabhost:writeDebugAarMetadata
+> Task :colabhost:parseDebugLocalResources
+> Task :app:parseDebugLocalResources
+> Task :app:checkDebugAarMetadata
+> Task :app:mapDebugSourceSetPaths
+> Task :colabhost:generateDebugRFile
+> Task :app:compileDebugNavigationResources
+> Task :app:generateDebugRFile
+> Task :app:createDebugCompatibleScreenManifests
+> Task :app:extractDeepLinksDebug
+> Task :colabhost:extractDeepLinksDebug
+> Task :colabhost:mapDebugSourceSetPaths
+> Task :colabhost:compileDebugLibraryResources
+> Task :app:preDebugAndroidTestBuild SKIPPED
+> Task :app:generateDebugAndroidTestResources
+> Task :app:packageDebugAndroidTestResources
+> Task :app:processDebugAndroidTestNavigationResources
+> Task :app:parseDebugAndroidTestLocalResources
+> Task :app:generateDebugAndroidTestRFile
+> Task :colabhost:processDebugManifest
+> Task :app:javaPreCompileDebugAndroidTest
+> Task :app:mergeDebugResources
+> Task :app:processDebugMainManifest
+> Task :app:processDebugManifest
+> Task :app:mergeDebugAndroidTestManifest
+> Task :app:processDebugManifestForPackage
+> Task :app:processDebugAndroidTestManifest
+> Task :app:generateDebugAndroidTestBuildConfig
+> Task :app:generateDebugAssets UP-TO-DATE
+> Task :colabhost:generateDebugAssets UP-TO-DATE
+> Task :colabhost:mergeDebugAssets
+> Task :app:mergeDebugAssets
+> Task :app:compressDebugAssets
+> Task :app:processDebugResources
+> Task :app:generateDebugGlobalSynthetics
+> Task :app:desugarDebugFileDependencies
+> Task :app:mergeDebugJniLibFolders
+> Task :colabhost:mergeDebugJniLibFolders
+> Task :colabhost:mergeDebugNativeLibs NO-SOURCE
+> Task :app:checkDebugDuplicateClasses
+> Task :colabhost:copyDebugJniLibsProjectOnly
+> Task :app:validateSigningDebug
+> Task :app:writeDebugAppMetadata
+> Task :app:writeDebugSigningConfigVersions
+> Task :app:generateDebugAndroidTestAssets UP-TO-DATE
+> Task :app:mergeDebugAndroidTestAssets
+> Task :app:compressDebugAndroidTestAssets
+> Task :app:generateDebugAndroidTestGlobalSynthetics
+> Task :app:checkDebugAndroidTestDuplicateClasses
+> Task :app:desugarDebugAndroidTestFileDependencies
+> Task :app:checkDebugAndroidTestAarMetadata
+> Task :app:mapDebugAndroidTestSourceSetPaths
+> Task :app:compileDebugAndroidTestNavigationResources
+> Task :app:mergeDebugAndroidTestResources
+> Task :app:processDebugAndroidTestResources
+> Task :app:mergeDebugAndroidTestJniLibFolders
+> Task :app:validateSigningDebugAndroidTest
+> Task :app:writeDebugAndroidTestSigningConfigVersions
+> Task :core:compileKotlin
+> Task :app:mergeExtDexDebugAndroidTest
+> Task :app:mergeExtDexDebug
+> Task :core:compileJava NO-SOURCE
+> Task :core:classes UP-TO-DATE
+> Task :core:jar
+> Task :app:mergeDebugNativeLibs
+> Task :app:mergeDebugAndroidTestNativeLibs NO-SOURCE
+> Task :app:stripDebugAndroidTestDebugSymbols NO-SOURCE
+
+> Task :app:stripDebugDebugSymbols
+Unable to strip the following libraries, packaging them as they are: libandroidx.graphics.path.so. Run with --info option to learn more.
+
+> Task :colabhost:compileDebugKotlin
+> Task :colabhost:compileDebugJavaWithJavac NO-SOURCE
+> Task :colabhost:processDebugJavaRes
+> Task :colabhost:bundleLibCompileToJarDebug
+> Task :colabhost:bundleLibRuntimeToDirDebug
+> Task :app:mergeLibDexDebugAndroidTest
+> Task :app:mergeLibDexDebug
+> Task :app:compileDebugKotlin
+w: file:///home/runner/work/MotionSalt-Upscaler/MotionSalt-Upscaler/app/app/src/main/kotlin/com/motionsalt/upscaler/ui/NewJobScreen.kt:148:82 Unnecessary non-null assertion (!!) on a non-null receiver of type 'Capabilities'.
+w: file:///home/runner/work/MotionSalt-Upscaler/MotionSalt-Upscaler/app/app/src/main/kotlin/com/motionsalt/upscaler/ui/NewJobScreen.kt:658:17 'fun Slider(value: Float, onValueChange: (Float) -> Unit, modifier: Modifier = ..., enabled: Boolean = ..., valueRange: ClosedFloatingPointRange<Float> = ..., steps: Int = ..., onValueChangeFinished: (() -> Unit)? = ..., colors: SliderColors = ..., interactionSource: MutableInteractionSource = ...): Unit' is deprecated. Use the Slider overload that accepts SliderState, onValueChange, and onValueChangeFinished instead.
+w: file:///home/runner/work/MotionSalt-Upscaler/MotionSalt-Upscaler/app/app/src/main/kotlin/com/motionsalt/upscaler/ui/SessionScreens.kt:45:33 'val LocalClipboardManager: ProvidableCompositionLocal<ClipboardManager>' is deprecated. Use LocalClipboard instead which supports suspend functions.
+
+> Task :app:compileDebugJavaWithJavac
+> Task :app:processDebugJavaRes
+> Task :app:bundleDebugClassesToCompileJar
+> Task :app:mergeDebugJavaResource
+
+> Task :app:compileDebugAndroidTestKotlin
+w: file:///home/runner/work/MotionSalt-Upscaler/MotionSalt-Upscaler/app/app/src/androidTest/kotlin/com/motionsalt/upscaler/ColabAutoConnectAndroidTest.kt:77:44 Unnecessary non-null assertion (!!) on a non-null receiver of type 'ColabAccount'.
+w: file:///home/runner/work/MotionSalt-Upscaler/MotionSalt-Upscaler/app/app/src/androidTest/kotlin/com/motionsalt/upscaler/ColabKeepAliveBackgroundAndroidTest.kt:81:44 Unnecessary non-null assertion (!!) on a non-null receiver of type 'ColabAccount'.
+
+> Task :app:dexBuilderDebug
+> Task :app:compileDebugAndroidTestJavaWithJavac
+> Task :app:processDebugAndroidTestJavaRes
+> Task :app:mergeDebugAndroidTestJavaResource
+> Task :app:mergeProjectDexDebug
+> Task :app:dexBuilderDebugAndroidTest
+> Task :app:mergeProjectDexDebugAndroidTest
+> Task :app:packageDebugAndroidTest
+> Task :app:createDebugAndroidTestApkListingFileRedirect
+> Task :app:packageDebug
+> Task :app:createDebugApkListingFileRedirect
+
+> Task :app:connectedDebugAndroidTest
+Running tests on devices: test(AVD) - 15
+
+> Task :app:connectedDebugAndroidTest FAILED
+gradle/actions: Writing build results to /home/runner/work/_temp/.gradle-actions/build-results/__reactivecircus_android-emulator-runner-1796968513297.json
+
+[Incubating] Problems report is available at: file:///home/runner/work/MotionSalt-Upscaler/MotionSalt-Upscaler/app/build/reports/problems/problems-report.html
+
+FAILURE: Build failed with an exception.
+
+* What went wrong:
+Execution failed for task ':app:connectedDebugAndroidTest' (registered by plugin 'com.android.internal.application').
+> There were failing tests. See the report at: file:///home/runner/work/MotionSalt-Upscaler/MotionSalt-Upscaler/app/app/build/reports/androidTests/connected/debug/index.html
+
+* Try:
+> Run with --stacktrace option to get the stack trace.
+> Run with --info or --debug option to get more log output.
+> Run with --scan to get full insights from a Build Scan (powered by Develocity).
+> Get more help at https://help.gradle.org.
+
+BUILD FAILED in 9m 19s
+92 actionable tasks: 92 executed
+
+=== ANDROID TEST XML ===
+
+=== LOGCAT ===
+12-11 05:57:26.849  4486  4486 W ColabProfileEngine: deleteProfile(msu_profile_84c1ce6aeaa04abe) deferred: IllegalStateException: Cannot delete in-use profile msu_profile_84c1ce6aeaa04abe
+12-11 05:57:27.059  4486  4486 I SessionService: notify id=410 title=Connected to Colab
+12-11 05:57:27.065  4486  4486 I ColabProfileEngine: wipeProfileData(msu_profile_84c1ce6aeaa04abe) cookiesCleared=true
+12-11 05:57:27.066  4486  4486 I ColabProfileEngine: wipeProfileData(msu_profile_84c1ce6aeaa04abe) cookiesCleared=true
+12-11 05:57:27.068  4486  4486 I SessionService: shutDown foreground=true
+12-11 05:57:27.070  4486  4486 I SessionService: onDestroy
+12-11 05:57:27.072  4486  4486 W ColabProfileEngine: deleteProfile(msu_profile_84c1ce6aeaa04abe) deferred: IllegalStateException: Cannot delete in-use profile msu_profile_84c1ce6aeaa04abe
+12-11 05:57:27.073  4486  4486 W ColabProfileEngine: deleteProfile(msu_profile_84c1ce6aeaa04abe) deferred: IllegalStateException: Cannot delete in-use profile msu_profile_84c1ce6aeaa04abe
+12-11 05:57:27.094  4486  4486 W ColabProfileEngine: deleteProfile(msu_profile_84c1ce6aeaa04abe) deferred: IllegalStateException: Cannot delete in-use profile msu_profile_84c1ce6aeaa04abe
+12-11 05:57:27.100  4486  4486 W ColabProfileEngine: deleteProfile(msu_profile_84c1ce6aeaa04abe) deferred: IllegalStateException: Cannot delete in-use profile msu_profile_84c1ce6aeaa04abe
+12-11 05:57:27.268   551  1842 W ActivityManager: Slow operation: 70ms so far, now at attachApplicationLocked: immediately before bindApplication
+12-11 05:57:27.268   551  1842 W ActivityManager: Slow operation: 70ms so far, now at attachApplicationLocked: immediately after bindApplication
+12-11 05:57:27.269   551  1842 W ActivityManager: Slow operation: 71ms so far, now at attachApplicationLocked: after updateLruProcessLocked
+12-11 05:57:27.271   551  1842 W ActivityManager: Slow operation: 73ms so far, now at attachApplicationLocked: after updateOomAdjLocked
+12-11 05:57:27.493  4486  4511 I TestRunner: finished: fakeColabCardAutoConnectsMinimizesAndEnforcesAllowList(com.motionsalt.upscaler.ColabAutoConnectAndroidTest)
+12-11 05:57:27.500  4486  4511 I TestRunner: started: realSystemPickerDeliversMultipleAndLargeVideoAndRecoversFromCancel(com.motionsalt.upscaler.ColabFilePickerAndroidTest)
+12-11 05:57:28.699  4486  4486 I SessionService: onCreate
+12-11 05:57:28.716  4486  4486 I SessionService: onStartCommand action=null colabActive=true phase=None notifEnabled=true
+12-11 05:57:28.754  4486  4486 I SessionService: enterForeground ok id=410 title=Connected to Colab
+12-11 05:57:28.761  4486  4486 I SessionService: notify id=410 title=Connected to Colab
+12-11 05:57:28.861  4486  4486 I SessionService: notify id=410 title=Connected to Colab
+12-11 05:57:28.865  4486  4486 I SessionService: notify id=410 title=Connected to Colab
+12-11 05:57:28.913  4486  4486 I SessionService: notify id=410 title=Connected to Colab
+12-11 05:57:28.919  4486  4486 I SessionService: notify id=410 title=Connected to Colab
+12-11 05:57:38.569  4486  4486 I SessionService: notify id=410 title=Connected to Colab
+12-11 05:58:24.770  4486  4486 I SessionService: shutDown foreground=true
+12-11 05:58:24.788  4486  4486 W ColabProfileEngine: deleteProfile(msu_profile_ab998050cc794cc1) deferred: IllegalStateException: Cannot delete in-use profile msu_profile_ab998050cc794cc1
+12-11 05:58:24.824  4486  4486 W ColabProfileEngine: deleteProfile(msu_profile_ab998050cc794cc1) deferred: IllegalStateException: Cannot delete in-use profile msu_profile_ab998050cc794cc1
+12-11 05:58:24.874  4486  4486 I SessionService: shutDown foreground=false
+12-11 05:58:24.899  4486  4486 I SessionService: onDestroy
+12-11 05:58:24.916   551   644 W ActivityManager: Scheduling restart of crashed service com.motionsalt.upscaler/org.chromium.content.app.SandboxedProcessService0:1 in 1000ms for connection
+12-11 05:58:24.928  4486  4486 I ColabProfileEngine: wipeProfileData(msu_profile_ab998050cc794cc1) cookiesCleared=true
+12-11 05:58:24.953  4486  4486 I ColabProfileEngine: wipeProfileData(msu_profile_ab998050cc794cc1) cookiesCleared=true
+12-11 05:58:24.965  4486  4486 W ColabProfileEngine: deleteProfile(msu_profile_ab998050cc794cc1) deferred: IllegalStateException: Cannot delete in-use profile msu_profile_ab998050cc794cc1
+12-11 05:58:24.971  4486  4486 W ColabProfileEngine: deleteProfile(msu_profile_ab998050cc794cc1) deferred: IllegalStateException: Cannot delete in-use profile msu_profile_ab998050cc794cc1
+12-11 05:58:24.973  4486  4511 E TestRunner: failed: realSystemPickerDeliversMultipleAndLargeVideoAndRecoversFromCancel(com.motionsalt.upscaler.ColabFilePickerAndroidTest)
+12-11 05:58:24.977  4486  4511 E TestRunner: ----- begin exception -----
+12-11 05:58:24.977  4486  4511 E TestRunner: java.lang.AssertionError: Activity never becomes requested state "[RESUMED]" (last lifecycle transition = "STOPPED")
+12-11 05:58:24.977  4486  4511 E TestRunner: 	at androidx.test.core.app.ActivityScenario.waitForActivityToBecomeAnyOf(ActivityScenario.java:454)
+12-11 05:58:24.977  4486  4511 E TestRunner: 	at androidx.test.core.app.ActivityScenario.moveToState(ActivityScenario.java:689)
+12-11 05:58:24.977  4486  4511 E TestRunner: 	at com.motionsalt.upscaler.ColabFilePickerAndroidTest.realSystemPickerDeliversMultipleAndLargeVideoAndRecoversFromCancel(ColabFilePickerAndroidTest.kt:70)
+12-11 05:58:24.977  4486  4511 E TestRunner: 	at java.lang.reflect.Method.invoke(Native Method)
+12-11 05:58:24.977  4486  4511 E TestRunner: 	at org.junit.runners.model.FrameworkMethod$1.runReflectiveCall(FrameworkMethod.java:59)
+12-11 05:58:24.977  4486  4511 E TestRunner: 	at org.junit.internal.runners.model.ReflectiveCallable.run(ReflectiveCallable.java:12)
+12-11 05:58:24.977  4486  4511 E TestRunner: 	at org.junit.runners.model.FrameworkMethod.invokeExplosively(FrameworkMethod.java:56)
+12-11 05:58:24.977  4486  4511 E TestRunner: 	at org.junit.internal.runners.statements.InvokeMethod.evaluate(InvokeMethod.java:17)
+12-11 05:58:24.977  4486  4511 E TestRunner: 	at androidx.test.rule.GrantPermissionRule$RequestPermissionStatement.evaluate(GrantPermissionRule.java:150)
+12-11 05:58:24.977  4486  4511 E TestRunner: 	at org.junit.runners.ParentRunner$3.evaluate(ParentRunner.java:306)
+12-11 05:58:24.977  4486  4511 E TestRunner: 	at org.junit.runners.BlockJUnit4ClassRunner$1.evaluate(BlockJUnit4ClassRunner.java:100)
+12-11 05:58:24.977  4486  4511 E TestRunner: 	at org.junit.runners.ParentRunner.runLeaf(ParentRunner.java:366)
+12-11 05:58:24.977  4486  4511 E TestRunner: 	at org.junit.runners.BlockJUnit4ClassRunner.runChild(BlockJUnit4ClassRunner.java:103)
+12-11 05:58:24.977  4486  4511 E TestRunner: 	at org.junit.runners.BlockJUnit4ClassRunner.runChild(BlockJUnit4ClassRunner.java:63)
+12-11 05:58:24.977  4486  4511 E TestRunner: 	at org.junit.runners.ParentRunner$4.run(ParentRunner.java:331)
+12-11 05:58:24.977  4486  4511 E TestRunner: 	at org.junit.runners.ParentRunner$1.schedule(ParentRunner.java:79)
+12-11 05:58:24.977  4486  4511 E TestRunner: 	at org.junit.runners.ParentRunner.runChildren(ParentRunner.java:329)
+12-11 05:58:24.977  4486  4511 E TestRunner: 	at org.junit.runners.ParentRunner.access$100(ParentRunner.java:66)
+12-11 05:58:24.977  4486  4511 E TestRunner: 	at org.junit.runners.ParentRunner$2.evaluate(ParentRunner.java:293)
+12-11 05:58:24.977  4486  4511 E TestRunner: 	at org.junit.runners.ParentRunner$3.evaluate(ParentRunner.java:306)
+12-11 05:58:24.977  4486  4511 E TestRunner: 	at org.junit.runners.ParentRunner.run(ParentRunner.java:413)
+12-11 05:58:24.977  4486  4511 E TestRunner: 	at androidx.test.ext.junit.runners.AndroidJUnit4.run(AndroidJUnit4.java:162)
+12-11 05:58:24.977  4486  4511 E TestRunner: 	at org.junit.runners.Suite.runChild(Suite.java:128)
+12-11 05:58:24.977  4486  4511 E TestRunner: 	at org.junit.runners.Suite.runChild(Suite.java:27)
+12-11 05:58:24.977  4486  4511 E TestRunner: 	at org.junit.runners.ParentRunner$4.run(ParentRunner.java:331)
+12-11 05:58:24.977  4486  4511 E TestRunner: 	at org.junit.runners.ParentRunner$1.schedule(ParentRunner.java:79)
+12-11 05:58:24.977  4486  4511 E TestRunner: 	at org.junit.runners.ParentRunner.runChildren(ParentRunner.java:329)
+12-11 05:58:24.977  4486  4511 E TestRunner: 	at org.junit.runners.ParentRunner.access$100(ParentRunner.java:66)
+12-11 05:58:24.977  4486  4511 E TestRunner: 	at org.junit.runners.ParentRunner$2.evaluate(ParentRunner.java:293)
+12-11 05:58:24.977  4486  4511 E TestRunner: 	at org.junit.runners.ParentRunner$3.evaluate(ParentRunner.java:306)
+12-11 05:58:24.977  4486  4511 E TestRunner: 	at org.junit.runners.ParentRunner.run(ParentRunner.java:413)
+12-11 05:58:24.977  4486  4511 E TestRunner: 	at org.junit.runner.JUnitCore.run(JUnitCore.java:137)
+12-11 05:58:24.977  4486  4511 E TestRunner: 	at org.junit.runner.JUnitCore.run(JUnitCore.java:115)
+12-11 05:58:24.977  4486  4511 E TestRunner: 	at androidx.test.internal.runner.TestExecutor.execute(TestExecutor.java:68)
+12-11 05:58:24.977  4486  4511 E TestRunner: 	at androidx.test.internal.runner.TestExecutor.execute(TestExecutor.java:59)
+12-11 05:58:24.977  4486  4511 E TestRunner: 	at androidx.test.runner.AndroidJUnitRunner.onStart(AndroidJUnitRunner.java:463)
+12-11 05:58:24.977  4486  4511 E TestRunner: 	at android.app.Instrumentation$InstrumentationThread.run(Instrumentation.java:2594)
+12-11 05:58:24.977  4486  4511 E TestRunner: ----- end exception -----
+12-11 05:58:24.981  4486  4511 I TestRunner: finished: realSystemPickerDeliversMultipleAndLargeVideoAndRecoversFromCancel(com.motionsalt.upscaler.ColabFilePickerAndroidTest)
+12-11 05:58:24.985  4486  4511 I TestRunner: started: hiddenWebViewContinuesOneSecondPingsThroughHomeAndScreenOffForFiveMinutes(com.motionsalt.upscaler.ColabKeepAliveBackgroundAndroidTest)
+12-11 05:58:25.047  4486  4486 W ColabProfileEngine: deleteProfile(msu_profile_ab998050cc794cc1) deferred: IllegalStateException: Cannot delete in-use profile msu_profile_ab998050cc794cc1
+12-11 05:58:25.074  4486  4486 W ColabProfileEngine: deleteProfile(msu_profile_ab998050cc794cc1) deferred: IllegalStateException: Cannot delete in-use profile msu_profile_ab998050cc794cc1
+12-11 05:58:25.486  4486  4486 I SessionService: onCreate
+12-11 05:58:25.487  4486  4486 I SessionService: onStartCommand action=null colabActive=true phase=None notifEnabled=true
+12-11 05:58:25.490  4486  4486 I SessionService: enterForeground ok id=410 title=Colab session active (KeepAlive GPU)
+12-11 05:58:25.492  4486  4486 I SessionService: notify id=410 title=Colab session active (KeepAlive GPU)
+12-11 05:58:25.582  4486  4486 I SessionService: notify id=410 title=Colab session active (KeepAlive GPU)
+12-11 05:58:25.590  4486  4486 I SessionService: notify id=410 title=Colab session active (KeepAlive GPU)
+12-11 05:58:25.596  4486  4486 I SessionService: notify id=410 title=Colab session active (KeepAlive GPU)
+12-11 05:58:25.629  4486  4486 I SessionService: notify id=410 title=Colab session active (KeepAlive GPU)
+12-11 05:58:30.690  4486  4486 I SessionService: notify id=410 title=Colab session active (KeepAlive GPU)
+12-11 06:04:11.562  4486  4486 I SessionService: shutDown foreground=true
+12-11 06:04:11.572  4486  4486 I SessionService: shutDown foreground=false
+12-11 06:04:11.576  4486  4486 I SessionService: onDestroy
+12-11 06:04:17.568  4486  4511 I COLAB_KEEPALIVE_METRICS: {"android_sdk":35,"webview_version":"124.0.6367.219","screen_went_off":true,"foreground_pings":6,"minimized_10s_pings":10,"background_screen_off_duration_s":315.043,"background_screen_off_pings":315,"expected_approx_pings":315,"gap_min_ms":999,"gap_median_ms":1000,"gap_p95_ms":1001,"gap_max_ms":1001,"after_resume_10s_pings":10,"post_stop_4s_pings":0,"wake_lock_held_after_stop":false,"wifi_lock_held_after_stop":false,"session_active_after_stop":false}
+12-11 06:04:17.576  4486  4486 W ColabProfileEngine: deleteProfile(msu_profile_5efccd3074ea4397) deferred: IllegalStateException: Cannot delete in-use profile msu_profile_5efccd3074ea4397
+12-11 06:04:17.583  4486  4486 W ColabProfileEngine: deleteProfile(msu_profile_5efccd3074ea4397) deferred: IllegalStateException: Cannot delete in-use profile msu_profile_5efccd3074ea4397
+12-11 06:04:17.587  4486  4486 I ColabProfileEngine: wipeProfileData(msu_profile_5efccd3074ea4397) cookiesCleared=true
+12-11 06:04:17.589  4486  4486 I ColabProfileEngine: wipeProfileData(msu_profile_5efccd3074ea4397) cookiesCleared=true
+12-11 06:04:17.649  4486  4486 W ColabProfileEngine: deleteProfile(msu_profile_5efccd3074ea4397) deferred: IllegalStateException: Cannot delete in-use profile msu_profile_5efccd3074ea4397
+12-11 06:04:17.649  4486  4486 W ColabProfileEngine: deleteProfile(msu_profile_5efccd3074ea4397) deferred: IllegalStateException: Cannot delete in-use profile msu_profile_5efccd3074ea4397
+12-11 06:04:17.892  4486  4486 W ColabProfileEngine: deleteProfile(msu_profile_5efccd3074ea4397) deferred: IllegalStateException: Cannot delete in-use profile msu_profile_5efccd3074ea4397
+12-11 06:04:17.893  4486  4486 W ColabProfileEngine: deleteProfile(msu_profile_5efccd3074ea4397) deferred: IllegalStateException: Cannot delete in-use profile msu_profile_5efccd3074ea4397
+12-11 06:04:17.899  4486  4511 I TestRunner: finished: hiddenWebViewContinuesOneSecondPingsThroughHomeAndScreenOffForFiveMinutes(com.motionsalt.upscaler.ColabKeepAliveBackgroundAndroidTest)
+12-11 06:04:17.902  4486  4511 I TestRunner: started: multipleAccountsIsolateCookiesAndStorageAndWipeCleanly(com.motionsalt.upscaler.ColabProfileIsolationAndroidTest)
+12-11 06:04:18.214  4486  4511 I COLAB_KEEPALIVE_METRICS: webviewPkg=com.google.android.webview version=124.0.6367.219 multiProfile=true
+12-11 06:04:18.401  4486  4486 W ColabProfileEngine: deleteProfile(msu_profile_93b62c271e384854) deferred: IllegalStateException: Cannot delete in-use profile msu_profile_93b62c271e384854
+12-11 06:04:18.404  4486  4486 I ColabProfileEngine: wipeProfileData(msu_profile_93b62c271e384854) cookiesCleared=true
+12-11 06:04:18.509  4486  4486 W ColabProfileEngine: deleteProfile(msu_profile_93b62c271e384854) deferred: IllegalStateException: Cannot delete in-use profile msu_profile_93b62c271e384854
+12-11 06:04:18.517  4486  4486 I SessionService: onCreate
+12-11 06:04:18.517  4486  4486 I SessionService: onStartCommand action=null colabActive=true phase=None notifEnabled=true
+12-11 06:04:18.521  4486  4486 I SessionService: enterForeground ok id=410 title=Colab session active (Alpha)
+12-11 06:04:18.523  4486  4486 I SessionService: notify id=410 title=Colab session active (Alpha)
+12-11 06:04:18.570  4486  4486 I SessionService: notify id=410 title=Colab session active (Alpha)
+12-11 06:04:18.576  4486  4486 I SessionService: notify id=410 title=Colab session active (Alpha)
+12-11 06:04:18.589  4486  4486 I SessionService: notify id=410 title=Colab session active (Alpha)
+12-11 06:04:18.609  4486  4486 I SessionService: notify id=410 title=Colab session active (Alpha)
+12-11 06:04:18.731  4486  4486 W ColabProfileEngine: deleteProfile(msu_profile_93b62c271e384854) deferred: IllegalStateException: Cannot delete in-use profile msu_profile_93b62c271e384854
+12-11 06:04:18.758  4486  4486 I SessionService: notify id=410 title=Colab session active (Alpha)
+12-11 06:04:18.809  4486  4486 I SessionService: notify id=410 title=Colab session active (Beta)
+12-11 06:04:18.824  4486  4486 I SessionService: onStartCommand action=null colabActive=true phase=None notifEnabled=true
+12-11 06:04:18.833  4486  4486 I SessionService: enterForeground ok id=410 title=Colab session active (Beta)
+12-11 06:04:18.939  4486  4486 I SessionService: notify id=410 title=Colab session active (Beta)
+12-11 06:04:18.942  4486  4486 I SessionService: notify id=410 title=Colab session active (Beta)
+12-11 06:04:18.952  4486  4486 I SessionService: notify id=410 title=Colab session active (Beta)
+12-11 06:04:18.973  4486  4486 I SessionService: notify id=410 title=Colab session active (Beta)
+12-11 06:04:19.134  4486  4486 I SessionService: notify id=410 title=Colab session active (Beta)
+12-11 06:04:19.157  4486  4486 I SessionService: notify id=410 title=Colab session active (Alpha)
+12-11 06:04:19.174   551   987 W ActivityManager: Scheduling restart of crashed service com.motionsalt.upscaler/org.chromium.content.app.SandboxedProcessService0:4 in 1000ms for connection
+12-11 06:04:19.180  4486  4486 I SessionService: onStartCommand action=null colabActive=true phase=None notifEnabled=true
+12-11 06:04:19.185  4486  4486 I SessionService: enterForeground ok id=410 title=Colab session active (Alpha)
+12-11 06:04:19.198   551   585 W ActivityManager: Slow operation: 59ms so far, now at startProcess: returned from zygote!
+12-11 06:04:19.250  4486  4486 I SessionService: notify id=410 title=Colab session active (Alpha)
+12-11 06:04:19.253  4486  4486 I SessionService: notify id=410 title=Colab session active (Alpha)
+12-11 06:04:19.257  4486  4486 I SessionService: notify id=410 title=Colab session active (Alpha)
+12-11 06:04:19.285  4486  4486 I SessionService: notify id=410 title=Colab session active (Alpha)
+12-11 06:04:19.286   551  1476 E NotificationService: Package enqueue rate is 6.6899667. Shedding 0|com.motionsalt.upscaler|410|null|10209. package=com.motionsalt.upscaler
+12-11 06:04:19.434  4486  4486 I SessionService: shutDown foreground=true
+12-11 06:04:19.448  4486  4486 W ColabProfileEngine: deleteProfile(msu_profile_77a62ac97d5b4e4e) deferred: IllegalStateException: Cannot delete in-use profile msu_profile_77a62ac97d5b4e4e
+12-11 06:04:19.458  4486  4486 I SessionService: shutDown foreground=false
+12-11 06:04:19.463  4486  4486 I SessionService: onDestroy
+12-11 06:04:19.523  4486  4486 I ColabProfileEngine: wipeProfileData(msu_profile_77a62ac97d5b4e4e) cookiesCleared=true
+12-11 06:04:19.526  4486  4486 W ColabProfileEngine: deleteProfile(msu_profile_77a62ac97d5b4e4e) deferred: IllegalStateException: Cannot delete in-use profile msu_profile_77a62ac97d5b4e4e
+12-11 06:04:19.701  4486  4486 W ColabProfileEngine: deleteProfile(msu_profile_77a62ac97d5b4e4e) deferred: IllegalStateException: Cannot delete in-use profile msu_profile_77a62ac97d5b4e4e
+12-11 06:04:20.382  4486  4486 I SessionService: onCreate
+12-11 06:04:20.384  4486  4486 I SessionService: onStartCommand action=null colabActive=true phase=None notifEnabled=true
+12-11 06:04:20.389  4486  4486 I SessionService: enterForeground ok id=410 title=Colab session active (Alpha)
+12-11 06:04:20.392  4486  4486 I SessionService: notify id=410 title=Colab session active (Alpha)
+12-11 06:04:20.495  4486  4486 I SessionService: notify id=410 title=Colab session active (Alpha)
+12-11 06:04:20.510  4486  4486 I SessionService: notify id=410 title=Colab session active (Alpha)
+12-11 06:04:20.519  4486  4486 I SessionService: notify id=410 title=Colab session active (Alpha)
+12-11 06:04:20.556  4486  4486 I SessionService: notify id=410 title=Colab session active (Alpha)
+12-11 06:04:20.685  4486  4486 I SessionService: shutDown foreground=true
+12-11 06:04:20.697  4486  4486 I SessionService: shutDown foreground=false
+12-11 06:04:20.703  4486  4486 I SessionService: onDestroy
+12-11 06:04:20.709   551  1814 W ActivityManager: Scheduling restart of crashed service com.motionsalt.upscaler/org.chromium.content.app.SandboxedProcessService0:6 in 1000ms for connection
+12-11 06:04:20.839  4486  4486 I SessionService: onCreate
+12-11 06:04:20.839  4486  4486 I SessionService: onStartCommand action=null colabActive=true phase=None notifEnabled=true
+12-11 06:04:20.844  4486  4486 I SessionService: enterForeground ok id=410 title=Colab session active (Beta)
+12-11 06:04:20.847  4486  4486 I SessionService: notify id=410 title=Colab session active (Beta)
+12-11 06:04:20.897  4486  4486 I SessionService: notify id=410 title=Colab session active (Beta)
+12-11 06:04:20.903  4486  4486 I SessionService: notify id=410 title=Colab session active (Beta)
+12-11 06:04:20.917  4486  4486 I SessionService: notify id=410 title=Colab session active (Beta)
+12-11 06:04:20.923  4486  4486 I SessionService: notify id=410 title=Colab session active (Beta)
+12-11 06:04:21.056  4486  4486 I SessionService: shutDown foreground=true
+12-11 06:04:21.067  4486  4486 W ColabProfileEngine: deleteProfile(msu_profile_c08288cc35ab4116) deferred: IllegalStateException: Cannot delete in-use profile msu_profile_c08288cc35ab4116
+12-11 06:04:21.077  4486  4486 W ColabProfileEngine: deleteProfile(msu_profile_c08288cc35ab4116) deferred: IllegalStateException: Cannot delete in-use profile msu_profile_c08288cc35ab4116
+12-11 06:04:21.094  4486  4486 I SessionService: shutDown foreground=false
+12-11 06:04:21.095  4486  4486 I SessionService: onDestroy
+12-11 06:04:21.180  4486  4486 I ColabProfileEngine: wipeProfileData(msu_profile_c08288cc35ab4116) cookiesCleared=true
+12-11 06:04:21.181  4486  4486 I ColabProfileEngine: wipeProfileData(msu_profile_c08288cc35ab4116) cookiesCleared=true
+12-11 06:04:21.184  4486  4486 W ColabProfileEngine: deleteProfile(msu_profile_c08288cc35ab4116) deferred: IllegalStateException: Cannot delete in-use profile msu_profile_c08288cc35ab4116
+12-11 06:04:21.185  4486  4486 W ColabProfileEngine: deleteProfile(msu_profile_c08288cc35ab4116) deferred: IllegalStateException: Cannot delete in-use profile msu_profile_c08288cc35ab4116
+12-11 06:04:21.319  4486  4486 W ColabProfileEngine: deleteProfile(msu_profile_c08288cc35ab4116) deferred: IllegalStateException: Cannot delete in-use profile msu_profile_c08288cc35ab4116
+12-11 06:04:21.329  4486  4486 W ColabProfileEngine: deleteProfile(msu_profile_c08288cc35ab4116) deferred: IllegalStateException: Cannot delete in-use profile msu_profile_c08288cc35ab4116
+12-11 06:04:22.012  4486  4486 I SessionService: onCreate
+12-11 06:04:22.015  4486  4486 I SessionService: onStartCommand action=null colabActive=true phase=None notifEnabled=true
+12-11 06:04:22.018  4486  4486 I SessionService: enterForeground ok id=410 title=Colab session active (Beta)
+12-11 06:04:22.021  4486  4486 I SessionService: notify id=410 title=Colab session active (Beta)
+12-11 06:04:22.104  4486  4486 I SessionService: notify id=410 title=Colab session active (Beta)
+12-11 06:04:22.107  4486  4486 I SessionService: notify id=410 title=Colab session active (Beta)
+12-11 06:04:22.110  4486  4486 I SessionService: notify id=410 title=Colab session active (Beta)
+12-11 06:04:22.137  4486  4486 I SessionService: notify id=410 title=Colab session active (Beta)
+12-11 06:04:22.309  4486  4486 I SessionService: shutDown foreground=true
+12-11 06:04:22.335  4486  4486 I SessionService: shutDown foreground=false
+12-11 06:04:22.399  4486  4486 I SessionService: onDestroy
+12-11 06:04:22.592  4486  4511 I TestRunner: finished: multipleAccountsIsolateCookiesAndStorageAndWipeCleanly(com.motionsalt.upscaler.ColabProfileIsolationAndroidTest)
+12-11 06:04:22.623  4486  4511 I TestRunner: started: savesVideoAndImageIntoFixedDcimMotionSaltUpscalerAndAvoidsCollisions(com.motionsalt.upscaler.StorageSaveAndroidTest)
+12-11 06:04:23.269  4486  4511 I TestRunner: finished: savesVideoAndImageIntoFixedDcimMotionSaltUpscalerAndAvoidsCollisions(com.motionsalt.upscaler.StorageSaveAndroidTest)
+12-11 06:04:23.274  4486  4511 I TestRunner: run finished: 5 tests, 1 failed, 0 ignored
+12-11 06:04:23.294  4464  4464 I AndroidRuntime: VM exiting with result code 0.
+12-11 06:04:23.303   551  1925 E ActivityManager: Unable to freeze binder for 4486: -11
+12-11 06:04:23.418   551   575 W ActivityManager: setHasOverlayUi called on unknown pid: 4486
+12-11 06:04:23.463   551  1477 W ActivityManager: Unable to start service Intent { cmp=com.google.android.apps.tachyon/.clientapi.ClientApiService } U=0: not found
+12-11 06:04:23.994   551   575 W ActivityManager: setHasOverlayUi called on unknown pid: 4607
+12-11 06:04:24.104   551  1907 W ActivityManager: pid 2223 com.google.android.documentsui sent binder code 1 with flags 2 to frozen apps and got error -2147483646
+12-11 06:04:24.299   551   967 W ActivityManager: ProcessRecord{a3cbc68 0:com.google.android.apps.docs/u0a162} is attached to a previous process 4678
+12-11 06:04:24.378   551   585 W ActivityManager: Slow operation: 78ms so far, now at startProcess: returned from zygote!
+12-11 06:04:24.449   551   585 W ActivityManager: Slow operation: 149ms so far, now at startProcess: done updating battery stats
+12-11 06:04:24.449   551   585 W ActivityManager: Slow operation: 149ms so far, now at startProcess: building log message
+12-11 06:04:24.449   551   585 W ActivityManager: Slow operation: 149ms so far, now at startProcess: starting to update pids map
+12-11 06:04:24.451   551   585 W ActivityManager: Slow operation: 151ms so far, now at startProcess: done updating pids map
+
+=== METRICS JSON ===
+{
+  "android_sdk": 35,
+  "webview_version": "124.0.6367.219",
+  "screen_went_off": true,
+  "foreground_pings": 6,
+  "minimized_10s_pings": 10,
+  "background_screen_off_duration_s": 315.043,
+  "background_screen_off_pings": 315,
+  "expected_approx_pings": 315,
+  "gap_min_ms": 999,
+  "gap_median_ms": 1000,
+  "gap_p95_ms": 1001,
+  "gap_max_ms": 1001,
+  "after_resume_10s_pings": 10,
+  "post_stop_4s_pings": 0,
+  "wake_lock_held_after_stop": false,
+  "wifi_lock_held_after_stop": false,
+  "session_active_after_stop": false
+}
