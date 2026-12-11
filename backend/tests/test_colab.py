@@ -331,3 +331,27 @@ def test_live_session_never_intervenes_under_health_failures(h, monkeypatch, sce
         worker.join(10)
     assert not worker.is_alive() and not errors
     assert tunnel_module.Registry(h.tmp)._read() == []
+
+
+def test_startup_clock_preserves_completed_rows_and_advances_only_running_row():
+    from msu.colab import StepClock
+
+    now = [100.0]
+    clock = StepClock([('backend', 0.8), ('install', 3.1)], clock=lambda: now[0])
+    now[0] = 100.5
+    start = clock.card()
+    assert 'Done · 3.1s' in start and 'Done · 0.8s' in start
+    assert 'data-running-ms="500">0.5s' in start
+    now[0] = 101.5
+    clock.advance()
+    now[0] = 103.5
+    first = clock.card()
+    now[0] = 105.5
+    later = clock.card()
+    for markup in (first, later):
+        assert all(f'Done · {d}s' in markup for d in ('3.1', '0.8', '1.5'))
+    assert 'data-running-ms="2000">2.0s' in first
+    assert 'data-running-ms="4000">4.0s' in later
+    # Old boot contracts without diagnostics must not give completed steps a made-up duration.
+    missing = StepClock([], clock=lambda: now[0]).card()
+    assert missing.count('<small>Done</small>') == 2

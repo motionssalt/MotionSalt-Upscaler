@@ -80,6 +80,27 @@ def usable_dir(preferred, fallback_prefix="msu-content-"):
         return tempfile.mkdtemp(prefix=fallback_prefix)
 
 
+class StepClock:
+    """Monotonic time for the sequential server and tunnel stages."""
+
+    def __init__(self, stages, clock=None):
+        durations = dict(stages)
+        self.finished = [durations.get("install"), durations.get("backend")]
+        self.clock = clock or time.monotonic
+        self.started = self.clock()
+
+    def elapsed(self):
+        return self.clock() - self.started
+
+    def advance(self):
+        now = self.clock()
+        self.finished.append(now - self.started)
+        self.started = now
+
+    def card(self, *, attempt=None, note=None):
+        return cards.progress_card(len(self.finished), self.elapsed(), self.finished, attempt=attempt, note=note)
+
+
 def run(binary=None, *, content_dir="/content", log_dir="/content/logs", display_card=None, wait=True,
         boot=None, started=None, timeouts=None, opener=None, ensure_binary=None, probe=None,
         poll_every=1.0, rv_url=None, heartbeat_every=BLACKBOX_INTERVAL, display_status=None, status_every=STATUS_EVERY,
@@ -134,8 +155,11 @@ def run(binary=None, *, content_dir="/content", log_dir="/content/logs", display
         fail(exc.kind, headline=headline, likely=likely, steps=steps, attempts=exc.attempts,
              probe_lines=lines, tail=last)
 
+    note = boot.get("note")
+    steps = StepClock(boot.get("stages") or ())
     with ExitStack() as stack:
         try:
+            show(steps.card(note=note))
             priority.warm()  # probe nice/ionice once, before any tunnel exists
             registry = Registry(content_dir)
             registry.kill_stale(log=lambda m: None)  # processes of an earlier run of this cell
@@ -145,8 +169,6 @@ def run(binary=None, *, content_dir="/content", log_dir="/content/logs", display
             stack.callback(ctx.close)
             stop = threading.Event()
             ctx.shutdown_cb = stop.set
-            note = boot.get("note")
-            show(cards.progress_card(2, elapsed(), note=note))
             try:
                 server = start_server(ctx)
             except Exception as exc:  # noqa: BLE001
@@ -156,7 +178,8 @@ def run(binary=None, *, content_dir="/content", log_dir="/content/logs", display
                 return
             stack.callback(server.stop)
             log(f"Local server ready in {elapsed():.2f}s")
-            show(cards.progress_card(3, elapsed(), note=note))
+            steps.advance()
+            show(steps.card(note=note))
 
             # Resolve cloudflared; a missing binary only disables the cloudflared strategies.
             cf_path, cf_error = None, None
@@ -172,7 +195,7 @@ def run(binary=None, *, content_dir="/content", log_dir="/content/logs", display
 
             def status(progress):
                 if progress.get("phase") == "opening":
-                    show(cards.progress_card(3, elapsed(), attempt=progress, note=note))
+                    show(steps.card(attempt=progress, note=note))
 
             def open_one(on_status):
                 return opener(server.port, binary=cf_path, binary_error=cf_error, timeouts=timeouts,

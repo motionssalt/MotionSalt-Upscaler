@@ -73,6 +73,16 @@ def main():
                 frame = page.frame_locator('iframe')
                 section = frame.locator(f'[data-state="{state}"]')
                 expect(section).to_be_visible()
+                badge = section.locator(".msu-brand img")
+                expect(badge).to_be_visible()
+                assert badge.evaluate("img => img.complete && img.naturalWidth > 0 && img.src.startsWith(\"data:image/svg+xml;\")")
+                if name == "connecting":
+                    completed = section.locator("li:not([data-active]) small")
+                    expect(completed).to_have_text(["Done · 1.1s", "Done · 2.2s", "Done · 0.3s"])
+                    running = section.locator("[data-running-ms]")
+                    initial = running.inner_text()
+                    expect(running).not_to_have_text(initial, timeout=2000)
+                    expect(completed).to_have_text(["Done · 1.1s", "Done · 2.2s", "Done · 0.3s"])
                 if state == 'error':
                     section.locator('summary').click()  # details open: the long text must not overflow either
                 assert section.evaluate('el => el.scrollWidth <= el.clientWidth && el.getBoundingClientRect().right <= document.documentElement.clientWidth'), (theme, name, 'horizontal overflow')

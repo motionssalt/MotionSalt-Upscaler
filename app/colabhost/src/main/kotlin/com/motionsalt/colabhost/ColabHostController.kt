@@ -1,6 +1,9 @@
 package com.motionsalt.colabhost
 
 import android.content.Context
+import android.content.Intent
+import android.net.Uri
+import android.webkit.ValueCallback
 import android.graphics.Bitmap
 import android.os.Message
 import android.util.Log
@@ -77,6 +80,8 @@ class ColabHostController(
     private var popupWebView: ColabHostWebView? = null
     private var allowMode: ColabAllowMode = ColabAllowMode.COLAB
     private val sessionAllowedHosts = linkedSetOf<String>()
+    var launchFilePicker: ((Intent, (Array<Uri>?) -> Unit) -> Boolean)? = null
+    private var cancelFilePicker: (() -> Unit)? = null
     private var signInCompletionDispatched = false
 
     private val _snapshot = MutableStateFlow(
@@ -144,6 +149,7 @@ class ColabHostController(
         ) {
             NavDecision.Allow -> {
                 _snapshot.update { it.copy(currentUrl = url, isLoading = true, progress = 10) }
+                cancelFilePicker?.invoke()
                 wv.loadUrl(url)
             }
             is NavDecision.InterceptPairing -> {
@@ -162,6 +168,7 @@ class ColabHostController(
     fun reload() {
         mainWebView?.let { wv ->
             _snapshot.update { it.copy(isLoading = true, progress = 15) }
+            cancelFilePicker?.invoke()
             wv.reload()
         }
     }
@@ -178,6 +185,7 @@ class ColabHostController(
         }
         val wv = mainWebView ?: return false
         if (wv.canGoBack()) {
+            cancelFilePicker?.invoke()
             wv.goBack()
             return true
         }
@@ -258,6 +266,7 @@ class ColabHostController(
     }
 
     private fun destroyWebView(wv: ColabHostWebView) {
+        if (wv === mainWebView) cancelFilePicker?.invoke()
         runCatching {
             wv.keepAliveActive = false
             wv.stopLoading()
@@ -290,6 +299,7 @@ class ColabHostController(
             }
 
             override fun onPageStarted(view: WebView, url: String, favicon: Bitmap?) {
+                cancelFilePicker?.invoke()
                 _snapshot.update { it.copy(currentUrl = url, isLoading = true, progress = 15) }
                 checkSignInCompletion(url)
             }
@@ -326,6 +336,34 @@ class ColabHostController(
                 if (!title.isNullOrBlank()) {
                     _snapshot.update { it.copy(pageTitle = title) }
                 }
+            }
+
+            override fun onShowFileChooser(
+                view: WebView, result: ValueCallback<Array<Uri>>, params: FileChooserParams,
+            ): Boolean {
+                val page = view.url
+                val launcher = launchFilePicker
+                if (view !== mainWebView || page == null || !_snapshot.value.keepAliveActive ||
+                    allowMode != ColabAllowMode.COLAB || !allowList.isObserverAllowedOrigin(page) ||
+                    launcher == null || cancelFilePicker != null ||
+                    params.mode !in listOf(FileChooserParams.MODE_OPEN, FileChooserParams.MODE_OPEN_MULTIPLE)
+                ) {
+                    result.onReceiveValue(null)
+                    return true
+                }
+                var pending = true
+                val finish: (Array<Uri>?) -> Unit = { files ->
+                    if (pending) {
+                        pending = false
+                        cancelFilePicker = null
+                        result.onReceiveValue(files.takeIf { mainWebView === view && view.url == page })
+                    }
+                }
+                cancelFilePicker = { finish(null) }
+                if (!launcher(colabDocumentIntent(params.acceptTypes, params.mode == FileChooserParams.MODE_OPEN_MULTIPLE), finish)) {
+                    finish(null)
+                }
+                return true
             }
 
             override fun onPermissionRequest(request: PermissionRequest?) {

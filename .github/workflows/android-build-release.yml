@@ -16,6 +16,7 @@ permissions:
   contents: read
 jobs:
   apk:
+    needs: tests
     if: github.event.inputs.skip_apk != 'true'
     runs-on: ubuntu-24.04
     timeout-minutes: 30
@@ -71,7 +72,13 @@ jobs:
             test -n "$output"
             asset="$RUNNER_TEMP/MotionSalt-Upscaler-$ver-$abi.apk"
             cp "$apk_dir/$output" "$asset"
-            "$ANDROID_HOME/build-tools/37.0.0/apksigner" verify --print-certs "$asset"
+            certs=$("$ANDROID_HOME/build-tools/37.0.0/apksigner" verify --print-certs "$asset")
+            printf "%s\n" "$certs"
+            expected=b80aedd1413f8675be84b3c76d78cb7f93207585df98a21dcc7215d4923e7029
+            actual=$(sed -n 's/^Signer #1 certificate SHA-256 digest: //p' <<< "$certs")
+            test "$actual" = "$expected"
+            manifest=$("$ANDROID_HOME/build-tools/37.0.0/aapt" dump badging "$asset" | sed -n '1p')
+            [[ "$manifest" == "package: name='com.motionsalt.upscaler' versionCode='$GITHUB_RUN_NUMBER' versionName='$ver'"* ]]
             if [ "$abi" != universal ]; then
               unzip -Z1 "$asset" | awk -v abi="$abi" '/^lib\// && /\.so$/ {split($0,a,"/"); if(a[2]!=abi) exit 1; found=1} END {if(!found) exit 1}'
             fi
@@ -92,6 +99,7 @@ jobs:
             flag="--prerelease"
             notes="Pre-release build from $GITHUB_REF_NAME. Universal plus arm64-v8a, armeabi-v7a, and x86_64 APKs. Installs over earlier builds. See BUILD_STATE.json and docs/DEVICE_ACCEPTANCE.md."
           fi
+          test "$GITHUB_RUN_NUMBER" -gt 113
           if gh release view "$tag" >/dev/null 2>&1; then
             echo "Release $tag already exists; not modifying it."
             exit 0

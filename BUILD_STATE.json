@@ -820,5 +820,71 @@
     },
     "last_updated": "2026-12-10T23:22:28Z",
     "last_session_note": "Fix Round 5 complete on main; published signed release app-v1.2.113 with verified unchanged signing fingerprint and all CI suites green."
+  },
+  "fix_round_6": {
+    "queue": [
+      {
+        "id": "G0",
+        "title": "Preparation",
+        "status": "done",
+        "notes": "Branch and both rollback tags pushed; credential line redacted."
+      },
+      {
+        "id": "G1",
+        "title": "Colab file picker",
+        "status": "done",
+        "notes": "Activity-owned ACTION_OPEN_DOCUMENT chooser bridges WebView file inputs. Emulator run 48729554057 (API 35 real DocumentsUI + API 28 storage): 5 tests, 0 failed; covers picker open, cancel, background/foreground, multi-select and a 1 GiB file with PSS growth < 128 MiB. Real Colab not testable here."
+      },
+      {
+        "id": "G2",
+        "title": "Colab logo",
+        "status": "done",
+        "notes": "Badge content matches branding source byte-for-byte; notebook regression passed; light/dark Chromium fixtures committed in reports/round-6-colab-cards."
+      },
+      {
+        "id": "G3",
+        "title": "Startup step timing",
+        "status": "done",
+        "notes": "Fake monotonic clock regression and 390px Chromium running-row update passed."
+      },
+      {
+        "id": "G4",
+        "title": "Verification and release",
+        "status": "in_progress",
+        "notes": "Backend 260/260, JVM, real-tunnel, upload/Stop and cross-version harness green; emulator green (48729554057). Merging to main; release is cut by the main workflow (versionCode = run number)."
+      }
+    ],
+    "decisions": [
+      {
+        "id": "G1-D1",
+        "decision": "Use an Activity-owned ACTION_OPEN_DOCUMENT chooser for WebView HTML file inputs, and guide users into MotionSalt_Input.",
+        "reason": "Default WebChromeClient cancels file input; URI grants preserve least privilege and the backend need not expose /content."
+      },
+      {
+        "id": "G2-D1",
+        "decision": "Embed the supplied gradient badge as an SVG data image in both renderers.",
+        "reason": "Exact artwork, isolated SVG IDs, crisp at scale, and works offline."
+      },
+      {
+        "id": "G3-D1",
+        "decision": "Carry actual parallel install/fetch durations, time server/tunnel independently, animate only the active row locally.",
+        "reason": "Session-wall time is not stage duration; local browser ticking adds no tunnel traffic."
+      }
+    ],
+    "known_issues": [],
+    "next_steps": [
+      "Merge to main, verify CI, release and fingerprint, then mark complete"
+    ],
+    "deployment": {
+      "release_tag": null,
+      "secrets_expected": [
+        "ANDROID_KEYSTORE_BASE64",
+        "ANDROID_KEYSTORE_PASSWORD",
+        "ANDROID_KEY_ALIAS",
+        "ANDROID_KEY_PASSWORD"
+      ]
+    },
+    "last_updated": "2026-12-11",
+    "last_session_note": "Emulator green; merging fix/round-6 to main and verifying release + signing fingerprint."
   }
 }

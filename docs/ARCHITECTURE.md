@@ -64,3 +64,9 @@ To prevent Android and mobile browsers from suspending the Colab tab when switch
 ## Branding and icon
 
 The adaptive launcher icon (`mipmap-anydpi-v26/ic_launcher*.xml`), monochrome icon (`ic_launcher_monochrome.xml`), legacy mipmaps (`mdpi`–`xxxhdpi`), splash icon, monochrome notification icon (`ic_stat_brand.xml`), in-app vector (`MsIcons.Brand`), and README badge share the exact 8-shape geometry traced mathematically from `branding/icon-main.png` via `scripts/build_f7_icons.py` (see [`docs/ICON.md`](ICON.md) and [`reports/icon-preview-sheet.png`](../reports/icon-preview-sheet.png)).
+
+### Colab Host document chooser and startup display
+
+The foreground Activity owns the system `ACTION_OPEN_DOCUMENT` launcher; the existing app-scoped Colab WebView owns and invalidates its page callback. The bridge supports standard read-only HTML file inputs with single or multiple selection and MIME filters. It returns only temporary read-granted document URIs without staging copies or broadening local navigation permissions. Navigation, session destruction, and Activity recreation cancel the previous page selection. Browser hide/show leaves the WebView and profile alive. No compatibility shim is injected for newer picker APIs; those depend on the installed WebView.
+
+Notebook install and backend-fetch tasks run in parallel and carry their own measured durations. Server setup and tunnel opening each use a separate monotonic interval; the card's local timer only updates the active row. The SVG badge is embedded without an external request. No timing change probes a running tunnel.

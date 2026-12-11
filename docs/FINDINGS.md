@@ -743,3 +743,34 @@ fix/tunnel-survival merged to main (8bd6aaa). Main: backend-tests 48491036600, w
   - `universal`: `14,314,072` bytes; `arm64-v8a`: `14,264,511` bytes; `armeabi-v7a`: `14,261,785` bytes; `x86_64`: `14,264,660` bytes.
   - Verified APK Signing Block v2 (`0x7109871a`) certificate SHA-256 directly on downloaded `MotionSalt-Upscaler-1.2.113-universal.apk`: `b80aedd1413f8675be84b3c76d78cb7f93207585df98a21dcc7215d4923e7029` (identical to `app-v1.2.95` / `app-v1.2.77` / `app-v1.2.72`).
 - **Needs real device / live Colab confirmation:** real Google Sign-In country redirects (`accounts.google.pl`, passkeys/SMS/address prompts), phone Gallery & File Manager visibility across OEM skins, real mobile-network upload UX under 200 MiB, `google.colab.runtime.unassign()` releasing GPU quota on live Colab, `.msupreset` share/open from third-party file/messaging apps, and launcher adaptive/monochrome icon rendering on Android 13+.
+
+### 2026-12-11 — Fix Round 6 preparation
+
+- Starting from `2c3568b` on `fix/round-6`. GitHub repository API returned HTTP 200 with push permission. Keep host-frontend and legacy assets unchanged.
+
+### 2026-12-11 — Round 6 picker implementation
+
+- Root cause: main Colab `WebChromeClient` never implemented `onShowFileChooser`; the Android default cancels it. [Android WebChromeClient source](https://android.googlesource.com/platform/frameworks/base.git/+/refs/heads/main/core/java/android/webkit/WebChromeClient.java). Use `ACTION_OPEN_DOCUMENT` for standard HTML file inputs, including the multiple-file input in [Colab's `files.upload()`](https://github.com/googlecolab/colabtools/blob/main/google/colab/files.py). No JS injection for newer picker APIs: capability depends on the installed WebView, and the native chooser is read-only. Use the Files panel for large videos; avoid Python `files.upload()` for multi-GB data because Colab's implementation accumulates bytes.
+- The Android bridge passes temporary, granted `content:` URIs; it never copies the payload, enables local navigation, or persists the grants. Navigation/destruction invalidates the pending callback. Keep the backend scoped to `MotionSalt_Input`; if a file lands in `/content`, the picker sheet tells the user to move it into the dedicated folder.
+
+### 2026-12-11 — Round 6 notebook logo
+
+- The legacy path was hard-coded in the card renderer; the pre-fetch notebook fallback had no mark. Both now embed the exact Round 5 `branding/icon-badge.svg` bytes as an SVG data image. Its dark matte and metallic blue gradient preserve contrast without requests or theme-dependent recoloring. README already uses the new badge and the Open in Colab badge has no old mark.
+
+### 2026-12-11 — Round 6 startup timing
+
+- Root cause: `colab.run` supplied the same session-wide elapsed value to the renderer, with no completed timings. The renderer then used it for every completed row and the active row. Preserve the independently timed, parallel install and fetch durations from bootstrap diagnostics, use a monotonic clock for server and tunnel, and don't invent durations for older callers that lack diagnostics. The active row advances in Chromium using `performance.now()` between backend status updates; the script neither polls nor changes the tunnel. The app's setup timeline does not call this renderer.
+
+- Local verification: 38 notebook/Colab tests passed; the browser fixture rendered 8 states in each of light and dark at a 390 px viewport, checked the exact embedded badge, and verified that the running row ticked without changing completed rows. Selected screenshots are under `reports/round-6-colab-cards/`.
+- Branch workflows: JVM `48723971827` passed; emulator `48724024302`, backend `48724215790`, upload/stop `48724218158`, and real tunnel `48724220948` dispatched. A real Google-signed-in phone is still needed to confirm the current Files-panel path and WebView version, Colab's production output sandbox, multi-GB runtime writes, and third-party document providers.
+
+- Backend CI and local full suite each passed 260 tests. The upload/Stop real-tunnel run passed 23 checks, and the tunnel smoke run had no required failures (Cloudflare provisioning HTTP 429; automatic chain selected Pinggy). Logs are summarized in `reports/<run-id>.md`.
+- Cross-version check: executed baseline notebook with Round 6 backend and Round 6 notebook with baseline backend using the real notebook fixture and a mocked tunnel. Each produced protocol v1 pairing and served authenticated health and shutdown; app-side protocol code and upload API are unchanged. This is not an installation test of the old and new APKs on a live phone.
+
+### 2026-12-11 — Round 6 emulator run 48724024302 (API 35) failed in my own picker test
+- Failure: `realSystemPickerDeliversMultipleAndLargeVideoAndRecoversFromCancel` at `scenario.moveToState(RESUMED)` ("Activity never becomes RESUMED, last = STOPPED"). Cause: a real `pressHome()` leaves the activity STOPPED and `ActivityScenario.moveToState` cannot resume a genuinely stopped activity; this is a test bug, not a picker bug (the first picker open and cancel via `pressBack()` passed). API 28 storage job and other 4 tests passed.
+- Fix: bring the app back like a user (launcher intent with REORDER_TO_FRONT), poll `scenario.state` until RESUMED, then assert. Re-dispatching the emulator job on `fix/round-6`.
+
+### 2026-12-11 — Run 48727688674 (API 35): picker verified up to multi-select
+- After the launcher-intent fix the real DocumentsUI test got through: picker opens, cancel via Back recovers, background/foreground round trip returns to RESUMED, the 1 GiB single selection reached the page with PSS growth under 128 MiB. It failed only at finding DocumentsUI's multi-select confirm button ("Open" not found; label varies per DocumentsUI release).
+- Fix: test now accepts Open/Select/Done and known resource ids, and dumps the UI tree to logcat tag `PICKER_DUMP` on a miss (added to the CI logcat filter) so a further failure is diagnosable from ci-logs.
