@@ -743,3 +743,7 @@ fix/tunnel-survival merged to main (8bd6aaa). Main: backend-tests 48491036600, w
   - `universal`: `14,314,072` bytes; `arm64-v8a`: `14,264,511` bytes; `armeabi-v7a`: `14,261,785` bytes; `x86_64`: `14,264,660` bytes.
   - Verified APK Signing Block v2 (`0x7109871a`) certificate SHA-256 directly on downloaded `MotionSalt-Upscaler-1.2.113-universal.apk`: `b80aedd1413f8675be84b3c76d78cb7f93207585df98a21dcc7215d4923e7029` (identical to `app-v1.2.95` / `app-v1.2.77` / `app-v1.2.72`).
 - **Needs real device / live Colab confirmation:** real Google Sign-In country redirects (`accounts.google.pl`, passkeys/SMS/address prompts), phone Gallery & File Manager visibility across OEM skins, real mobile-network upload UX under 200 MiB, `google.colab.runtime.unassign()` releasing GPU quota on live Colab, `.msupreset` share/open from third-party file/messaging apps, and launcher adaptive/monochrome icon rendering on Android 13+.
+
+### 2026-12-11 — Fix Round 6 preparation
+
+- Starting from `2c3568b` on `fix/round-6`. GitHub repository API returned HTTP 200 with push permission. Keep host-frontend and legacy assets unchanged.

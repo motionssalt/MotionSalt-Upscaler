@@ -291,7 +291,7 @@
       {
         "date": "2026-12-04T02:58:35Z",
         "decision": "Added Settings -> Appearance -> Navigation bar (Docked vs Floating) with spring-animated floating pill bar/rail",
-        "reason": "Fulfilled Victor's request; persisted via AppPrefs.navStyle, implemented in Shell.kt (FloatingNavBar & FloatingNavRail), documented in UI_DESIGN.md \u00a73.1 and README.md, verified in AllScreensCoverageTest & TabletLayoutTest."
+        "reason": "Fulfilled Victor's request; persisted via AppPrefs.navStyle, implemented in Shell.kt (FloatingNavBar & FloatingNavRail), documented in UI_DESIGN.md §3.1 and README.md, verified in AllScreensCoverageTest & TabletLayoutTest."
       }
     ],
     "known_issues": [
@@ -820,5 +820,55 @@
     },
     "last_updated": "2026-12-10T23:22:28Z",
     "last_session_note": "Fix Round 5 complete on main; published signed release app-v1.2.113 with verified unchanged signing fingerprint and all CI suites green."
+  },
+  "fix_round_6": {
+    "queue": [
+      {
+        "id": "G0",
+        "title": "Preparation",
+        "status": "in_progress",
+        "notes": "Baseline 2c3568b; branch and rollback tags pending push."
+      },
+      {
+        "id": "G1",
+        "title": "Colab file picker",
+        "status": "pending",
+        "notes": ""
+      },
+      {
+        "id": "G2",
+        "title": "Colab logo",
+        "status": "pending",
+        "notes": ""
+      },
+      {
+        "id": "G3",
+        "title": "Startup step timing",
+        "status": "pending",
+        "notes": ""
+      },
+      {
+        "id": "G4",
+        "title": "Verification and release",
+        "status": "pending",
+        "notes": ""
+      }
+    ],
+    "decisions": [],
+    "known_issues": [],
+    "next_steps": [
+      "Inspect picker lifecycle and upload locations"
+    ],
+    "deployment": {
+      "release_tag": null,
+      "secrets_expected": [
+        "ANDROID_KEYSTORE_BASE64",
+        "ANDROID_KEYSTORE_PASSWORD",
+        "ANDROID_KEY_ALIAS",
+        "ANDROID_KEY_PASSWORD"
+      ]
+    },
+    "last_updated": "2026-12-11",
+    "last_session_note": "Round 6 branch preparation"
   }
 }
