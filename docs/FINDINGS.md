@@ -781,3 +781,8 @@ fix/tunnel-survival merged to main (8bd6aaa). Main: backend-tests 48491036600, w
 
 ### 2026-12-11 — Root cause of main run 48732502098 apk failure
 - The signature was correct (SHA-256 `b80aedd1…7029`, unchanged) and aapt showed versionCode 121 / versionName 1.2.121. My new check parsed apksigner output as `Signer #1 certificate SHA-256 digest:`, but this apksigner prints `V2 Signer: certificate SHA-256 digest:`, so the value was empty. Parser now matches any `... Signer...: certificate SHA-256 digest:` line, de-duplicated; the check still requires the exact fingerprint. Run numbers 121 and the earlier failed run consumed no release (none created).
+
+### 2026-12-11 — Round 6 complete on main
+- Release `app-v1.2.122` published by run 48733289157 (versionCode 122, universal + arm64-v8a + armeabi-v7a + x86_64). Fingerprint SHA-256 `b80aedd1413f8675be84b3c76d78cb7f93207585df98a21dcc7215d4923e7029` unchanged, enforced in CI. Runs 48731407664 and 48732502098 failed only on my verification parsing and published nothing.
+- Main-head verification: emulator 48734012648, backend-tests 48734015615, tunnel-smoke 48734018248, f4-f5-e2e 48734020745 all green.
+- Real phone + real Colab only: current Files-panel/upload widgets, Colab's production output sandbox, multi-GB writes on Colab disk, third-party document providers, files landing in MotionSalt_Input. Rollback tags: notebook-stable-2026-12-11-6, app-stable-2026-12-11-6.

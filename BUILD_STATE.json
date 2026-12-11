@@ -850,8 +850,8 @@
       {
         "id": "G4",
         "title": "Verification and release",
-        "status": "in_progress",
-        "notes": "Backend 260/260, JVM, real-tunnel, upload/Stop and cross-version harness green; emulator green (48729554057). Merging to main; release is cut by the main workflow (versionCode = run number)."
+        "status": "done",
+        "notes": "Main 0d0f294: android-build-release 48733289157 (tests + signed APKs, exact fingerprint gate), emulator 48734012648, backend-tests 48734015615, tunnel-smoke 48734018248, f4-f5-e2e 48734020745 all success. Release app-v1.2.122 (versionCode 122) with universal + 3 ABI APKs; earlier releases untouched; fingerprint b80aedd1...7029 unchanged. Compatibility verified both ways by harness."
       }
     ],
     "decisions": [
@@ -872,11 +872,9 @@
       }
     ],
     "known_issues": [],
-    "next_steps": [
-      "Merge to main, verify CI, release and fingerprint, then mark complete"
-    ],
+    "next_steps": [],
     "deployment": {
-      "release_tag": null,
+      "release_tag": "app-v1.2.122",
       "secrets_expected": [
         "ANDROID_KEYSTORE_BASE64",
         "ANDROID_KEYSTORE_PASSWORD",
@@ -885,6 +883,7 @@
       ]
     },
     "last_updated": "2026-12-11",
-    "last_session_note": "Emulator green; merging fix/round-6 to main and verifying release + signing fingerprint."
+    "last_session_note": "Round 6 complete and verified on main.",
+    "status": "complete"
   }
 }
