@@ -82,6 +82,13 @@ class FakeColabTestServer {
                     val html = profileTestHtml(setVal)
                     Triple(200, "text/html; charset=utf-8", html.toByteArray(StandardCharsets.UTF_8))
                 }
+                path == "/pick" -> Triple(200, "text/html; charset=utf-8", """
+                    <meta name=viewport content="width=device-width,initial-scale=1">
+                    <button onclick="document.querySelector('#m').click()">Select several</button>
+                    <input id=m type=file multiple hidden onchange="window.filesPicked=Array.from(this.files,f=>f.name).sort().join('|')">
+                    <button onclick="document.querySelector('#v').click()">Select video</button>
+                    <input id=v type=file accept="video/*" hidden onchange="window.videoSize=this.files[0].size">
+                """.trimIndent().toByteArray(StandardCharsets.UTF_8))
                 path == "/colab" -> {
                     val withCard = parseQueryParam(query, "card") == "1"
                     val html = fakeColabHtml(withCard, pairingCodeToServe)
