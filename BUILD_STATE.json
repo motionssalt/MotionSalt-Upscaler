@@ -838,20 +838,20 @@
       {
         "id": "G2",
         "title": "Colab logo",
-        "status": "in_progress",
-        "notes": "Exact SVG badge embedded in notebook fallback and backend cards; screenshots and regression verification underway."
+        "status": "done",
+        "notes": "Badge content matches branding source byte-for-byte; notebook regression passed; light/dark Chromium fixtures committed in reports/round-6-colab-cards."
       },
       {
         "id": "G3",
         "title": "Startup step timing",
-        "status": "in_progress",
-        "notes": "Monotonic per-step timing implemented, with fake clock regression and browser verification pending."
+        "status": "done",
+        "notes": "Fake monotonic clock regression and 390px Chromium running-row update passed."
       },
       {
         "id": "G4",
         "title": "Verification and release",
-        "status": "pending",
-        "notes": ""
+        "status": "in_progress",
+        "notes": "Docs and APK fingerprint/identity checks added. JVM 48723971827 passed; emulator 48724024302, backend 48724215790, upload/stop 48724218158 and tunnel 48724220948 dispatched."
       }
     ],
     "decisions": [
@@ -885,6 +885,6 @@
       ]
     },
     "last_updated": "2026-12-11",
-    "last_session_note": "Round 6 branch preparation"
+    "last_session_note": "Logo and timings verified locally. Waiting for Android/real-tunnel CI before merge or release."
   }
 }
