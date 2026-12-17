@@ -1,0 +1,4 @@
+4e9ec8755d19a5cbcfca376a39a0c0e9f4d04531fe272cbe246dc2b2304041e8  models/prob-v3-fgnet-fp16-576x672-1x.trt
+c3bdab9e7f371513bac5cfac63973c8cb4b52aa2df49dc5f10e1e420d44a610f  models/prob-v3-fgnet-fp16-576x672-2x.trt
+373442c684632f97e6d21e57590bf55d9235ae4391a449b1d954f8b8d2a2c91f  models/prob-v3-fgnet-fp32-576x672-1x.trt
+0bfb34fc09afc2a31980989f7a995d13be60a7351d33870a1a443baaca857e21  models/prob-v3-fgnet-fp32-576x672-2x.trt
