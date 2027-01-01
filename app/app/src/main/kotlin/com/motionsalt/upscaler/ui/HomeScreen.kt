@@ -14,6 +14,8 @@ import androidx.compose.material3.*
 import androidx.compose.runtime.*
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.platform.LocalConfiguration
+import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
 import com.motionsalt.core.Liveness
@@ -125,16 +127,21 @@ fun HomeScreen(
         }
     }
 
+    val fontScale = LocalDensity.current.fontScale
+    val narrow = LocalConfiguration.current.screenWidthDp < 350
     val detailBlock: @Composable () -> Unit = {
         Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
-            Row(Modifier.fillMaxWidth().horizontalScroll(rememberScrollState()), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                val tile = Modifier.widthIn(min = 114.dp)
+            val scrollTiles = fontScale >= 1.4f
+            val rowMod = if (scrollTiles) Modifier.fillMaxWidth().horizontalScroll(rememberScrollState()) else Modifier.fillMaxWidth()
+            Row(rowMod, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                val tile = if (scrollTiles) Modifier.widthIn(min = 128.dp) else Modifier.weight(1f)
+                val vramTile = if (scrollTiles) Modifier.widthIn(min = 148.dp) else Modifier.weight(1.35f)
                 if (gpu == null) {
-                    Skeleton(tile.height(82.dp), MaterialTheme.shapes.medium)
-                    Skeleton(tile.height(82.dp), MaterialTheme.shapes.medium)
+                    Skeleton(tile.height(74.dp), MaterialTheme.shapes.medium)
+                    Skeleton(vramTile.height(74.dp), MaterialTheme.shapes.medium)
                 } else {
                     StatTile(MsIcons.Bolt, "${gpu.util}%", stringResource(R.string.tile_gpu), tile)
-                    StatTile(MsIcons.Memory, "%.1f / %s".format(gpu.memUsedMb / 1024.0, Fmt.gb(gpu.memTotalMb)), stringResource(R.string.tile_vram), tile)
+                    StatTile(MsIcons.Memory, "%.1f / %s".format(gpu.memUsedMb / 1024.0, Fmt.gb(gpu.memTotalMb)), stringResource(R.string.tile_vram), vramTile)
                 }
                 StatTile(MsIcons.Folder, h?.diskFreeGb?.let { "%.0f GB".format(it) } ?: "–", stringResource(R.string.tile_disk), tile)
             }
@@ -173,10 +180,20 @@ fun HomeScreen(
                 }
             }
 
-            Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                MsButton(stringResource(R.string.nav_new_job), onNewJob, Modifier.weight(1f), BtnStyle.Tonal)
-                MsButton(stringResource(R.string.nav_logs), onLogs, Modifier.weight(1f), BtnStyle.Tonal)
-                MsButton(stringResource(R.string.selftest_short), onSelfTest, Modifier.weight(1f), BtnStyle.Outlined)
+            if (fontScale >= 1.4f || narrow) {
+                Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                    Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                        MsButton(stringResource(R.string.nav_new_job), onNewJob, Modifier.weight(1f), BtnStyle.Tonal)
+                        MsButton(stringResource(R.string.nav_logs), onLogs, Modifier.weight(1f), BtnStyle.Tonal)
+                    }
+                    MsButton(stringResource(R.string.selftest_short), onSelfTest, Modifier.fillMaxWidth(), BtnStyle.Outlined)
+                }
+            } else {
+                Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                    MsButton(stringResource(R.string.nav_new_job), onNewJob, Modifier.weight(1f), BtnStyle.Tonal)
+                    MsButton(stringResource(R.string.nav_logs), onLogs, Modifier.weight(1f), BtnStyle.Tonal)
+                    MsButton(stringResource(R.string.selftest_short), onSelfTest, Modifier.weight(1f), BtnStyle.Outlined)
+                }
             }
         }
     }
@@ -231,7 +248,6 @@ fun HomeScreen(
                             stringResource(R.string.home_empty_title),
                             stringResource(R.string.home_empty_body),
                             illustration = IllustrationKind.FilmStrip,
-                            primary = stringResource(R.string.nav_new_job) to onNewJob,
                         )
                     }
                     Spacer(Modifier.height(16.dp))

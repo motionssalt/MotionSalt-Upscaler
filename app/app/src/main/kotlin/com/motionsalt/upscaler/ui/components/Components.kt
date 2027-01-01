@@ -55,6 +55,7 @@ import androidx.compose.ui.semantics.liveRegion
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
+import androidx.compose.ui.text.style.TextDirection
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
@@ -171,7 +172,7 @@ fun MsButton(
             shape = shape,
             interactionSource = src,
             border = BorderStroke(1.dp, if (danger) cs.error.copy(alpha = 0.25f) else mc.cardBorder),
-            contentPadding = PaddingValues(horizontal = 18.dp, vertical = 12.dp),
+            contentPadding = PaddingValues(horizontal = 12.dp, vertical = 12.dp),
             colors = ButtonDefaults.filledTonalButtonColors(
                 containerColor = if (danger) cs.errorContainer.copy(alpha = 0.7f) else cs.primaryContainer.copy(alpha = if (mc.isDark) 0.72f else 0.90f),
                 contentColor = fg,
@@ -187,7 +188,7 @@ fun MsButton(
             shape = shape,
             interactionSource = src,
             border = BorderStroke(1.dp, if (danger) cs.error.copy(alpha = 0.55f) else cs.outline.copy(alpha = 0.5f)),
-            contentPadding = PaddingValues(horizontal = 18.dp, vertical = 12.dp),
+            contentPadding = PaddingValues(horizontal = 12.dp, vertical = 12.dp),
             colors = ButtonDefaults.outlinedButtonColors(contentColor = fg),
             content = content,
         )
@@ -472,6 +473,7 @@ fun MsRingProgress(
     trackColor: Color = MaterialTheme.colorScheme.surfaceContainerHighest,
     centerContent: @Composable BoxScope.() -> Unit = {},
 ) {
+    val cs = MaterialTheme.colorScheme
     val mc = Ms.colors
     val reduced = Ms.reducedMotion
     val clamped = progress?.coerceIn(0f, 1f) ?: 0.25f
@@ -506,11 +508,18 @@ fun MsRingProgress(
                 size = arcSize,
                 style = Stroke(width = strokePx, cap = StrokeCap.Round),
             )
-            // Active sweep arc
+            // Active sweep arc: seamless linear gradient for brand primary, pure solid hue for semantic states
+            val arcBrush = if (color == cs.primary) {
+                Brush.linearGradient(
+                    colors = listOf(mc.ctaGradientStart, mc.ctaGradientEnd),
+                    start = Offset(0f, 0f),
+                    end = Offset(this.size.width, this.size.height),
+                )
+            } else {
+                SolidColor(color)
+            }
             drawArc(
-                brush = Brush.sweepGradient(
-                    colors = listOf(mc.ctaGradientStart, color, mc.ctaGradientEnd, color),
-                ),
+                brush = arcBrush,
                 startAngle = -90f,
                 sweepAngle = sweep,
                 useCenter = false,
@@ -705,14 +714,14 @@ fun StatTile(
             .background(container)
             .border(1.dp, mc.cardBorder, RoundedCornerShape(16.dp))
             .topSpecularEdge(mc.cardHighlight, 16.dp)
-            .padding(horizontal = 14.dp, vertical = 12.dp),
+            .padding(horizontal = 11.dp, vertical = 10.dp),
         verticalArrangement = Arrangement.spacedBy(4.dp),
     ) {
         Row(
             verticalAlignment = Alignment.CenterVertically,
-            horizontalArrangement = Arrangement.spacedBy(6.dp),
+            horizontalArrangement = Arrangement.spacedBy(4.dp),
         ) {
-            Icon(icon, null, Modifier.size(14.dp), tint = cs.primary)
+            Icon(icon, null, Modifier.size(13.dp), tint = cs.primary)
             Text(
                 label.uppercase(),
                 style = MsEyebrow,
@@ -723,7 +732,10 @@ fun StatTile(
         }
         Text(
             value,
-            style = MaterialTheme.typography.titleLarge.copy(fontFeatureSettings = "tnum"),
+            style = MaterialTheme.typography.titleMedium.copy(
+                fontFeatureSettings = "tnum",
+                textDirection = TextDirection.Ltr,
+            ),
             color = cs.onSurface,
             maxLines = 1,
             overflow = TextOverflow.Ellipsis,
@@ -1096,20 +1108,28 @@ fun MsDialog(
 }
 
 @Composable
-fun NumberedStep(n: Int, text: String) {
+fun NumberedStep(n: Int, text: String, compact: Boolean = false) {
     val cs = MaterialTheme.colorScheme
-    Row(horizontalArrangement = Arrangement.spacedBy(12.dp), verticalAlignment = Alignment.CenterVertically) {
+    val circle = if (compact) 22.dp else 28.dp
+    Row(
+        horizontalArrangement = Arrangement.spacedBy(if (compact) 8.dp else 12.dp),
+        verticalAlignment = Alignment.CenterVertically,
+    ) {
         Box(
             Modifier
-                .size(28.dp)
+                .size(circle)
                 .clip(CircleShape)
                 .background(cs.primaryContainer)
                 .border(1.dp, cs.primary.copy(alpha = 0.42f), CircleShape),
             contentAlignment = Alignment.Center,
         ) {
-            Text("$n", color = cs.onPrimaryContainer, style = MaterialTheme.typography.labelMedium)
+            Text("$n", color = cs.onPrimaryContainer, style = MaterialTheme.typography.labelSmall)
         }
-        Text(text, style = MaterialTheme.typography.bodyMedium, color = cs.onSurface)
+        Text(
+            text,
+            style = if (compact) MaterialTheme.typography.bodySmall else MaterialTheme.typography.bodyMedium,
+            color = cs.onSurface,
+        )
     }
 }
 

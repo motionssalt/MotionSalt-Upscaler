@@ -77,7 +77,7 @@ fun SettingsScreen(
                 FieldCard(
                     value = query,
                     onValueChange = { query = it },
-                    label = stringResource(R.string.logs_search),
+                    label = stringResource(R.string.settings_search),
                     leading = Icons.Rounded.Search,
                     modifier = Modifier.testTag("settings_search"),
                 )

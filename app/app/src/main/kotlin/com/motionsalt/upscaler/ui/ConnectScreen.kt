@@ -125,8 +125,8 @@ fun ConnectScreen(
             Column(
                 Modifier
                     .verticalScroll(rememberScrollState())
-                    .padding(horizontal = 16.dp, vertical = 10.dp),
-                verticalArrangement = Arrangement.spacedBy(10.dp),
+                    .padding(horizontal = 16.dp, vertical = 8.dp),
+                verticalArrangement = Arrangement.spacedBy(8.dp),
             ) {
                 if (issueMsg != null) {
                     InfoRow(issueMsg, icon = MsIcons.Error, tone = Tone.Error)
@@ -147,13 +147,13 @@ fun ConnectScreen(
                     InfoRow(stringResource(R.string.connect_code_ready_hint), tone = Tone.Success)
                 }
 
-                HeroCard(padding = 16.dp) {
+                HeroCard(padding = 14.dp) {
                     Row(verticalAlignment = Alignment.CenterVertically) {
-                        Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(6.dp)) {
+                        Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(3.dp)) {
                             SectionHeader(if (connecting) "PAIRING" else "GPU WORKSPACE")
                             Text(
                                 stringResource(if (connecting) R.string.connect_hero_connecting else R.string.connect_hero_title),
-                                style = MaterialTheme.typography.headlineSmall,
+                                style = MaterialTheme.typography.titleLarge,
                                 color = cs.onSurface,
                             )
                             Text(
@@ -162,7 +162,7 @@ fun ConnectScreen(
                                     else if (connecting) R.string.connect_hero_connecting_body
                                     else R.string.connect_hero_body,
                                 ),
-                                style = MaterialTheme.typography.bodyMedium,
+                                style = MaterialTheme.typography.bodySmall,
                                 color = cs.onSurfaceVariant,
                             )
                         }
@@ -176,12 +176,12 @@ fun ConnectScreen(
                     Column(
                         Modifier
                             .fillMaxWidth()
-                            .clip(RoundedCornerShape(16.dp))
+                            .clip(RoundedCornerShape(14.dp))
                             .background(cs.surfaceContainerLow.copy(alpha = if (mc.isDark) 0.72f else 0.90f))
-                            .border(1.dp, mc.cardBorder, RoundedCornerShape(16.dp))
-                            .padding(horizontal = 12.dp, vertical = 6.dp)
+                            .border(1.dp, mc.cardBorder, RoundedCornerShape(14.dp))
+                            .padding(horizontal = 10.dp, vertical = 2.dp)
                             .testTag("connect_account_picker"),
-                        verticalArrangement = Arrangement.spacedBy(6.dp),
+                        verticalArrangement = Arrangement.spacedBy(2.dp),
                     ) {
                         if (colabHostState.accounts.isEmpty()) {
                             Row(
@@ -250,30 +250,33 @@ fun ConnectScreen(
                         stringResource(R.string.colab_open_in_app),
                         onOpenColabInApp,
                         Modifier.fillMaxWidth().testTag("open_colab_in_app_btn"),
-                        icon = Icons.Rounded.Lock,
+                        icon = MsIcons.OpenInNew,
                         enabled = !connecting,
                     )
 
-                    Column(verticalArrangement = Arrangement.spacedBy(6.dp)) {
-                        NumberedStep(1, stringResource(R.string.step_open))
-                        NumberedStep(2, stringResource(R.string.step_run))
-                        NumberedStep(3, stringResource(R.string.step_tap))
+                    Column(verticalArrangement = Arrangement.spacedBy(4.dp)) {
+                        NumberedStep(1, stringResource(R.string.step_open), compact = true)
+                        NumberedStep(2, stringResource(R.string.step_run), compact = true)
+                        NumberedStep(3, stringResource(R.string.step_tap), compact = true)
                     }
 
                     TextButton(
                         onClick = { if (!openUrl(ctx, COLAB_NOTEBOOK)) scope.launch { snack.showSnackbar(noBrowser) } },
                         enabled = !connecting,
-                        modifier = Modifier.testTag("chrome_fallback_btn"),
+                        contentPadding = PaddingValues(horizontal = 8.dp, vertical = 2.dp),
+                        modifier = Modifier.heightIn(min = 32.dp).testTag("chrome_fallback_btn"),
                     ) {
-                        Icon(MsIcons.OpenInNew, contentDescription = null, modifier = Modifier.size(16.dp))
-                        Spacer(Modifier.width(6.dp))
-                        Text(stringResource(R.string.go_to_colab), color = cs.primary)
+                        Icon(MsIcons.OpenInNew, contentDescription = null, modifier = Modifier.size(15.dp))
+                        Spacer(Modifier.width(5.dp))
+                        Text(stringResource(R.string.go_to_colab), style = MaterialTheme.typography.labelMedium, color = cs.primary)
                     }
                 }
 
-                MsCard(padding = 16.dp) {
-                    SectionHeader("MANUAL PAIRING")
-                    CardTitle(stringResource(R.string.paste_title))
+                MsCard(padding = 14.dp) {
+                    Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.SpaceBetween) {
+                        CardTitle(stringResource(R.string.paste_title))
+                        Text("MANUAL", style = com.motionsalt.upscaler.ui.theme.MsEyebrow, color = cs.onSurfaceVariant)
+                    }
                     MsButton(
                         text = stringResource(R.string.connect_copy_code),
                         onClick = ::copyDetectedOrOpenColab,
