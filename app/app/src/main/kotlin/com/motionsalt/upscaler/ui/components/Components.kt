@@ -37,6 +37,10 @@ import androidx.compose.ui.geometry.Size
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.Shape
+import androidx.compose.ui.text.input.KeyboardType
+import androidx.compose.ui.semantics.Role
+import androidx.compose.ui.graphics.SolidColor
+import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.ui.graphics.StrokeCap
 import androidx.compose.ui.graphics.drawscope.Stroke
 import androidx.compose.ui.graphics.vector.ImageVector
@@ -408,12 +412,14 @@ fun StatusPill(
 
 @Composable
 fun LivenessChip(liveness: Liveness, quietSeconds: Int? = null, modifier: Modifier = Modifier) {
-    val (text, tone, live) = when (liveness) {
-        Liveness.Live -> Triple(stringResource(R.string.live_ok), Tone.Success, true)
-        Liveness.Quiet -> Triple(stringResource(R.string.live_quiet, quietSeconds ?: 0), Tone.Warning, false)
-        Liveness.Stalled -> Triple(stringResource(R.string.live_stalled), Tone.Error, false)
-        Liveness.Offline -> Triple(stringResource(R.string.live_offline), Tone.Error, false)
+    val (tone, live) = when (liveness) {
+        Liveness.Live -> Tone.Success to true
+        Liveness.Quiet -> Tone.Info to false
+        Liveness.Stalled -> Tone.Warning to false
+        Liveness.Offline -> Tone.Error to false
+        Liveness.Idle -> Tone.Neutral to false
     }
+    val text = if (liveness == Liveness.Quiet && quietSeconds != null) stringResource(R.string.a11y_quiet, quietSeconds) else liveness.label
     StatusPill(text, tone, modifier = modifier.semantics { liveRegion = LiveRegionMode.Polite }, live = live)
 }
 
@@ -428,7 +434,7 @@ fun MsProgress(
     val mc = Ms.colors
     val reduced = Ms.reducedMotion
     val track = MaterialTheme.colorScheme.surfaceContainerHighest
-    val desc = if (progress != null) stringResource(R.string.a11y_progress, (progress * 100).toInt()) else stringResource(R.string.a11y_busy)
+    val desc = if (progress != null) "${(progress * 100).toInt()}%" else "Loading"
     val mod = modifier.fillMaxWidth().height(8.dp).clip(CircleShape).semantics { contentDescription = desc }
     if (progress == null) {
         LinearProgressIndicator(
@@ -736,6 +742,7 @@ fun FieldCard(
     singleLine: Boolean = true,
     enabled: Boolean = true,
     mono: Boolean = false,
+    keyboard: KeyboardType = KeyboardType.Uri,
     trailing: (@Composable () -> Unit)? = null,
 ) {
     val cs = MaterialTheme.colorScheme
@@ -749,12 +756,13 @@ fun FieldCard(
             placeholder = placeholder?.let { { Text(it, color = cs.onSurfaceVariant.copy(alpha = 0.7f)) } },
             leadingIcon = leading?.let { { Icon(it, null, Modifier.size(20.dp)) } },
             trailingIcon = trailing ?: if (value.isNotEmpty() && enabled) {
-                { MsIconButton(Icons.Rounded.Close, stringResource(R.string.a11y_clear), { onValueChange("") }) }
+                { MsIconButton(Icons.Rounded.Close, "Clear", { onValueChange("") }) }
             } else null,
             isError = error != null,
             singleLine = singleLine,
             shape = RoundedCornerShape(16.dp),
             textStyle = if (mono) MsMono else MaterialTheme.typography.bodyLarge,
+            keyboardOptions = KeyboardOptions(keyboardType = keyboard),
             colors = OutlinedTextFieldDefaults.colors(
                 focusedContainerColor = cs.surfaceContainerLow,
                 unfocusedContainerColor = cs.surfaceContainerLow,
@@ -866,8 +874,8 @@ fun InfoRow(
 @Immutable
 data class ConnectionHealthUi(
     val state: LinkState,
-    val sinceUpdateS: Int?,
-    val rttMs: Int?,
+    val sinceUpdateS: Long,
+    val rttMs: Long?,
     val provider: String,
     val uptimeS: Long?,
     val reconnecting: Boolean = false,
@@ -889,7 +897,7 @@ fun ConnectionHealthBadge(
         LinkState.NoSignal -> Triple(R.string.link_no_signal, cs.error, cs.errorContainer.copy(alpha = if (mc.isDark) 0.65f else 0.90f))
     }
     val label = stringResource(labelRes)
-    val spoken = stringResource(R.string.a11y_conn_health, label)
+    val spoken = stringResource(R.string.link_a11y, label)
     Row(
         modifier = modifier
             .padding(end = 8.dp)
@@ -897,7 +905,7 @@ fun ConnectionHealthBadge(
             .clip(CircleShape)
             .background(containerBg)
             .border(1.dp, dotColor.copy(alpha = 0.30f), CircleShape)
-            .clickable(onClick = onClick)
+            .clickable(role = Role.Button, onClick = onClick)
             .semantics {
                 contentDescription = spoken
                 liveRegion = LiveRegionMode.Polite
@@ -924,21 +932,18 @@ fun ConnectionHealthSheet(health: ConnectionHealthUi, onDismiss: () -> Unit) {
         LinkState.Slow -> Tone.Warning
         LinkState.NoSignal -> Tone.Error
     }
-    val lastUpdated = when {
-        health.sinceUpdateS == null -> "–"
-        health.sinceUpdateS < 2 -> stringResource(R.string.link_just_now)
-        else -> stringResource(R.string.link_s_ago, health.sinceUpdateS)
-    }
-    MsSheet(onDismiss, stringResource(R.string.link_sheet_title)) {
+    val lastUpdated = if (health.sinceUpdateS <= 1L) stringResource(R.string.link_just_now)
+        else stringResource(R.string.link_seconds_ago, health.sinceUpdateS)
+    MsSheet(onDismiss, stringResource(R.string.link_panel_title)) {
         Column(Modifier.fillMaxWidth().testTag("conn_health_sheet"), verticalArrangement = Arrangement.spacedBy(12.dp)) {
-            HealthDetailRow(stringResource(R.string.link_status)) {
+            HealthDetailRow(stringResource(R.string.link_status_label)) {
                 StatusPill(statusText, tone, live = health.state == LinkState.Live)
             }
             HorizontalDivider(color = MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.4f))
-            HealthDetailRow(stringResource(R.string.link_last_updated)) {
+            HealthDetailRow(stringResource(R.string.link_last_update)) {
                 Text(lastUpdated, style = MsMono)
             }
-            HealthDetailRow(stringResource(R.string.link_latency)) {
+            HealthDetailRow(stringResource(R.string.link_rtt)) {
                 Text(
                     health.rttMs?.let { stringResource(R.string.link_rtt_ms, it) } ?: stringResource(R.string.link_rtt_na),
                     style = MsMono,
