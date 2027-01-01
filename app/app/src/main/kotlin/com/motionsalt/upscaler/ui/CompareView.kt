@@ -2,13 +2,11 @@ package com.motionsalt.upscaler.ui
 
 import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
-import androidx.compose.foundation.border
 import androidx.compose.foundation.gestures.detectDragGestures
 import androidx.compose.foundation.gestures.detectTapGestures
 import androidx.compose.foundation.gestures.detectTransformGestures
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.shape.CircleShape
-import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.*
@@ -31,8 +29,6 @@ import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.unit.IntOffset
 import androidx.compose.ui.unit.dp
 import com.motionsalt.upscaler.R
-import com.motionsalt.upscaler.ui.theme.Ms
-import com.motionsalt.upscaler.ui.theme.MsEyebrow
 import kotlin.math.roundToInt
 
 internal data class ZoomPan(val scale: Float = 1f, val offset: Offset = Offset.Zero)
@@ -73,22 +69,19 @@ fun CompareView(after: ImageBitmap, before: ImageBitmap?, modifier: Modifier = M
     val a11y = stringResource(R.string.preview_compare_a11y)
     val density = LocalDensity.current
     val halfHandlePx = with(density) { 24.dp.roundToPx() }
-    val shape = RoundedCornerShape(18.dp)
-    val mc = Ms.colors
-    val cs = MaterialTheme.colorScheme
 
     BoxWithConstraints(
         modifier
             .fillMaxWidth()
             .aspectRatio(after.width.toFloat() / after.height.toFloat())
-            .clip(shape)
-            .background(Color(0xFF030407))
-            .border(1.dp, mc.heroBorder, shape)
+            .clip(MaterialTheme.shapes.large)
+            .background(Color.Black)
             .testTag("compare")
             .semantics { contentDescription = a11y },
     ) {
         val wPx = constraints.maxWidth.toFloat().coerceAtLeast(1f)
         val hPx = constraints.maxHeight.toFloat().coerceAtLeast(1f)
+
         Box(
             Modifier
                 .fillMaxSize()
@@ -109,7 +102,9 @@ fun CompareView(after: ImageBitmap, before: ImageBitmap?, modifier: Modifier = M
                     translationX = view.offset.x
                     translationY = view.offset.y
                 }
+
             Image(after, null, layerMod.testTag("after_image"), contentScale = ContentScale.FillBounds)
+
             if (before != null) {
                 Box(
                     Modifier
@@ -125,6 +120,7 @@ fun CompareView(after: ImageBitmap, before: ImageBitmap?, modifier: Modifier = M
                 }
             }
         }
+
         if (before != null) {
             Box(
                 Modifier
@@ -140,19 +136,9 @@ fun CompareView(after: ImageBitmap, before: ImageBitmap?, modifier: Modifier = M
                     .testTag("compare_handle"),
                 contentAlignment = Alignment.Center,
             ) {
-                // Crisp divider line with subtle outer dark edge for contrast on bright anime frames
-                Box(Modifier.width(4.dp).fillMaxHeight().background(Color(0x55000000)))
-                Box(Modifier.width(2.dp).fillMaxHeight().background(Color(0xFFEAF1FA)))
-                // Precision metallic circular drag handle
-                Box(
-                    Modifier
-                        .size(38.dp)
-                        .clip(CircleShape)
-                        .background(Color(0xE60B1018))
-                        .border(1.5.dp, cs.primary, CircleShape),
-                    contentAlignment = Alignment.Center,
-                ) {
-                    Text("‹ ›", color = Color(0xFFEAF1FA), style = MaterialTheme.typography.labelLarge)
+                Box(Modifier.width(2.dp).fillMaxHeight().background(Color.White))
+                Box(Modifier.size(36.dp).clip(CircleShape).background(Color.White), contentAlignment = Alignment.Center) {
+                    Text("‹ ›", color = Color.Black, style = MaterialTheme.typography.labelLarge)
                 }
             }
             Tag(stringResource(R.string.preview_before), Modifier.align(Alignment.TopStart))
@@ -164,14 +150,13 @@ fun CompareView(after: ImageBitmap, before: ImageBitmap?, modifier: Modifier = M
 @Composable
 private fun Tag(text: String, modifier: Modifier) {
     Text(
-        text.uppercase(),
+        text,
         modifier
-            .padding(10.dp)
+            .padding(8.dp)
             .clip(CircleShape)
-            .background(Color(0xCC06090F))
-            .border(1.dp, Color(0x40D8EBFF), CircleShape)
+            .background(Color(0x99000000))
             .padding(horizontal = 10.dp, vertical = 4.dp),
-        color = Color(0xFFEAF1FA),
-        style = MsEyebrow,
+        color = Color.White,
+        style = MaterialTheme.typography.labelMedium,
     )
 }

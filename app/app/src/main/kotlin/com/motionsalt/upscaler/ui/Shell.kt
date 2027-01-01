@@ -14,7 +14,6 @@ import androidx.compose.animation.scaleOut
 import androidx.compose.animation.togetherWith
 import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.background
-import androidx.compose.foundation.border
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.selection.selectable
 import androidx.compose.foundation.selection.selectableGroup
@@ -49,7 +48,6 @@ import com.motionsalt.upscaler.data.SessionRepository
 import com.motionsalt.upscaler.data.SessionState
 import com.motionsalt.upscaler.data.Workspace
 import com.motionsalt.upscaler.ui.components.*
-import com.motionsalt.upscaler.ui.theme.Ms
 import com.motionsalt.upscaler.ui.theme.NavStyle
 import kotlinx.coroutines.flow.collect
 
@@ -116,7 +114,7 @@ fun Shell(
                     if (style == NavStyle.Floating) {
                         FloatingNavBar(vm.dest, select)
                     } else {
-                        NavigationBar(containerColor = MaterialTheme.colorScheme.surfaceContainerLow, tonalElevation = 0.dp) {
+                        NavigationBar(containerColor = MaterialTheme.colorScheme.surfaceContainer) {
                             ITEMS.forEach { i ->
                                 NavigationBarItem(
                                     selected = vm.dest == i.dest,
@@ -144,7 +142,7 @@ fun Shell(
                     if (style == NavStyle.Floating) {
                         FloatingNavRail(vm.dest, select)
                     } else {
-                        NavigationRail(containerColor = MaterialTheme.colorScheme.surfaceContainerLow) {
+                        NavigationRail(containerColor = MaterialTheme.colorScheme.surfaceContainer) {
                             ITEMS.forEach { i ->
                                 NavigationRailItem(
                                     selected = vm.dest == i.dest,
@@ -204,9 +202,9 @@ private fun FloatingNavBar(current: Dest, onSelect: (Dest) -> Unit) {
                 .testTag("floating_nav_bar"),
             shape = RoundedCornerShape(32.dp),
             color = MaterialTheme.colorScheme.surfaceContainerHigh,
-            shadowElevation = 12.dp,
+            shadowElevation = 8.dp,
             tonalElevation = 4.dp,
-            border = BorderStroke(1.dp, Ms.colors.heroBorder.copy(alpha = 0.72f)),
+            border = BorderStroke(1.dp, MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.35f)),
         ) {
             BoxWithConstraints(
                 modifier = Modifier
@@ -229,7 +227,7 @@ private fun FloatingNavBar(current: Dest, onSelect: (Dest) -> Unit) {
                         .width(slotWidth)
                         .fillMaxHeight()
                         .clip(RoundedCornerShape(28.dp))
-                        .background(MaterialTheme.colorScheme.primaryContainer).border(1.dp, Ms.colors.heroBorder, RoundedCornerShape(28.dp)),
+                        .background(MaterialTheme.colorScheme.secondaryContainer),
                 )
                 Row(
                     modifier = Modifier.fillMaxSize(),
@@ -304,9 +302,9 @@ private fun FloatingNavRail(current: Dest, onSelect: (Dest) -> Unit) {
                 .testTag("floating_nav_rail"),
             shape = RoundedCornerShape(28.dp),
             color = MaterialTheme.colorScheme.surfaceContainerHigh,
-            shadowElevation = 12.dp,
+            shadowElevation = 8.dp,
             tonalElevation = 4.dp,
-            border = BorderStroke(1.dp, Ms.colors.heroBorder.copy(alpha = 0.72f)),
+            border = BorderStroke(1.dp, MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.35f)),
         ) {
             BoxWithConstraints(
                 modifier = Modifier
@@ -329,7 +327,7 @@ private fun FloatingNavRail(current: Dest, onSelect: (Dest) -> Unit) {
                         .fillMaxWidth()
                         .height(slotHeight)
                         .clip(RoundedCornerShape(24.dp))
-                        .background(MaterialTheme.colorScheme.primaryContainer).border(1.dp, Ms.colors.heroBorder, RoundedCornerShape(24.dp)),
+                        .background(MaterialTheme.colorScheme.secondaryContainer),
                 )
                 Column(
                     modifier = Modifier.fillMaxSize(),

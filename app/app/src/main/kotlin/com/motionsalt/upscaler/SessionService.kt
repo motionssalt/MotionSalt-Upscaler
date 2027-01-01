@@ -316,7 +316,7 @@ class SessionService : Service() {
         const val ACTION_DISCONNECT = "com.motionsalt.upscaler.DISCONNECT"
         const val ACTION_STOP_COLAB = "com.motionsalt.upscaler.STOP_COLAB"
         const val ACTION_REPOST = "com.motionsalt.upscaler.REPOST"
-        private val ACCENT = Color.parseColor("#1E6FFF")
+        private val ACCENT = Color.parseColor("#1FA39A")
 
         fun alertNotifId(id: String): Int = ID_ALERT_BASE + (id.hashCode() and 0x0FFF)
 

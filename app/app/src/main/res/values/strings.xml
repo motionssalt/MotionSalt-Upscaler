@@ -114,7 +114,7 @@
     <string name="view_job">View job</string>
     <string name="tile_gpu">GPU</string>
     <string name="tile_vram">VRAM</string>
-    <string name="tile_disk">Disk</string>
+    <string name="tile_disk">Disk free</string>
     <string name="engine_title">Engine</string>
     <string name="engine_ready">Ready</string>
     <string name="engine_loading">Loading</string>
@@ -231,5 +231,4 @@
     <string name="speed_test_run">Run speed test</string>
     <string name="speed_test_running">Running: %1$s frames</string>
     <string name="speed_test_busy">Testing…</string>
-    <string name="settings_search">Search settings</string>
 </resources>

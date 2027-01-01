@@ -877,3 +877,7 @@ fix/tunnel-survival merged to main (8bd6aaa). Main: backend-tests 48491036600, w
 - First attempt of `53203348009` hit a single loopback timing flake in `PairingIntegrationTest:122` (`server=idle` after `Start setup` click on a busy runner); logged in `BUILD_STATE.json` `known_issues`. Rerun of failed job passed 100% (`tests` green, `apk` green).
 - Published signed immutable release **`app-v1.2.131`** with universal, `arm64-v8a`, `armeabi-v7a`, and `x86_64` APKs (`https://github.com/motionssalt/MotionSalt-Upscaler/releases/tag/app-v1.2.131`).
 - Before/after screenshots: `docs/ui/screens/` (65 baseline PNGs) vs `docs/ui/screens/v2/` (72 v2 PNGs).
+
+## 2027-01-01 UI premium refresh rolled back at Victor's request
+- `app/` restored to 0d35395 (the code of app-v1.2.125). Engine and backend unchanged. The refresh stays in git: branch ui-premium-v2, tag app-v1.2.131.
+- The ui_premium_round state and docs/UI_DESIGN_V2 describe the rolled-back design. Do not re-apply it without being asked.

@@ -38,7 +38,6 @@ import com.motionsalt.upscaler.colab.ColabHostManager
 import com.motionsalt.upscaler.colab.ColabHostMode
 import com.motionsalt.upscaler.colab.ColabHostState
 import com.motionsalt.upscaler.ui.components.*
-import com.motionsalt.upscaler.ui.theme.Ms
 
 private tailrec fun Context.findActivity(): Activity? = when (this) {
     is Activity -> this

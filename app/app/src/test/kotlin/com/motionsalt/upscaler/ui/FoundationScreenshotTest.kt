@@ -45,17 +45,9 @@ class FoundationScreenshotTest {
                 Surface(color = MaterialTheme.colorScheme.surface) {
                     Column(Modifier.fillMaxSize().testTag("foundation").verticalScroll(rememberScrollState()).padding(16.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {
                         HeroCard {
-                            BrandMark(48)
-                            SectionHeader("SYSTEM", trailing = "v2")
+                            BrandMark()
                             CardTitle("Studio components")
-                            Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                                StatusPill("Ready", Tone.Success, live = true)
-                                StatusPill("GPU", Tone.Info)
-                                StatusPill("Warn", Tone.Warning)
-                            }
-                            MsRingProgress(.62f) {
-                                AnimatedNumber(62f, style = MaterialTheme.typography.titleLarge, formatter = { "${it.toInt()}%" })
-                            }
+                            StatusPill("Ready", Tone.Success)
                             MsProgress(.62f, paused = true)
                             MsButton("Render frame", { taps++ }, Modifier.fillMaxWidth())
                             MsButton("Retry", { taps++ }, Modifier.fillMaxWidth(), loading = true, loadingText = "Rendering preview")
@@ -64,7 +56,7 @@ class FoundationScreenshotTest {
                         StatTile(MsIcons.Bolt, "62%", "GPU load")
                         SkeletonCard()
                         InfoRow("Waiting for a session", tone = Tone.Warning)
-                        StateBlock(MsIcons.Timer, "No jobs yet", "Your finished videos will appear here.", illustration = IllustrationKind.FilmStrip)
+                        StateBlock(MsIcons.Timer, "No jobs yet", "Your finished videos will appear here.")
                         AppTopBar("Navigation example", onBack = {})
                         MsCard {
                             MsLoading()

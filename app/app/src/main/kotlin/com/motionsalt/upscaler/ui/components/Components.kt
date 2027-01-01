@@ -1,72 +1,57 @@
-@file:OptIn(androidx.compose.material3.ExperimentalMaterial3Api::class, androidx.compose.material3.ExperimentalMaterial3ExpressiveApi::class)
+@file:OptIn(ExperimentalMaterial3ExpressiveApi::class, ExperimentalMaterial3Api::class)
+
 package com.motionsalt.upscaler.ui.components
 
 import androidx.compose.animation.AnimatedVisibility
-import androidx.compose.animation.core.Spring
-import androidx.compose.animation.core.animateDpAsState
-import androidx.compose.animation.core.animateFloatAsState
-import androidx.compose.animation.core.spring
+import androidx.compose.animation.core.LinearEasing
+import androidx.compose.animation.core.RepeatMode
+import androidx.compose.animation.core.animateFloat
+import androidx.compose.animation.core.infiniteRepeatable
+import androidx.compose.animation.core.rememberInfiniteTransition
 import androidx.compose.animation.core.tween
-import androidx.compose.foundation.BorderStroke
-import androidx.compose.foundation.Canvas
+import androidx.compose.animation.animateContentSize
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
-import androidx.compose.foundation.interaction.MutableInteractionSource
-import androidx.compose.foundation.interaction.collectIsPressedAsState
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.rounded.ArrowBack
-import androidx.compose.material.icons.rounded.CheckCircle
-import androidx.compose.material.icons.rounded.Close
-import androidx.compose.material.icons.rounded.Info
-import androidx.compose.material.icons.rounded.KeyboardArrowDown
-import androidx.compose.material.icons.rounded.Warning
+import androidx.compose.material.icons.rounded.*
 import androidx.compose.material3.*
 import androidx.compose.runtime.*
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
-import androidx.compose.ui.draw.drawBehind
 import androidx.compose.ui.draw.rotate
 import androidx.compose.ui.draw.scale
-import androidx.compose.ui.geometry.Offset
-import androidx.compose.ui.geometry.Size
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.Shape
-import androidx.compose.ui.text.input.KeyboardType
-import androidx.compose.ui.semantics.Role
-import androidx.compose.ui.graphics.SolidColor
-import androidx.compose.foundation.text.KeyboardOptions
-import androidx.compose.ui.graphics.StrokeCap
-import androidx.compose.ui.graphics.drawscope.Stroke
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.hapticfeedback.HapticFeedbackType
 import androidx.compose.ui.platform.LocalHapticFeedback
-import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.res.stringResource
-import androidx.compose.ui.semantics.LiveRegionMode
+import com.motionsalt.upscaler.R
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.heading
 import androidx.compose.ui.semantics.liveRegion
+import androidx.compose.ui.semantics.LiveRegionMode
+import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.semantics
-import androidx.compose.ui.text.font.FontWeight
-import androidx.compose.ui.text.style.TextAlign
-import androidx.compose.ui.text.style.TextDirection
+import androidx.compose.ui.semantics.stateDescription
+import androidx.compose.ui.platform.testTag
+import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import com.motionsalt.core.LinkState
 import com.motionsalt.core.Liveness
 import com.motionsalt.core.formatDurationShort
-import com.motionsalt.upscaler.R
 import com.motionsalt.upscaler.ui.theme.Ms
-import com.motionsalt.upscaler.ui.theme.MsEyebrow
 import com.motionsalt.upscaler.ui.theme.MsMono
-import com.motionsalt.upscaler.ui.theme.MsMonoSmall
 
 enum class Tone { Neutral, Success, Warning, Error, Info }
 enum class BtnStyle { Filled, Tonal, Outlined, Text }
@@ -74,817 +59,224 @@ enum class BtnStyle { Filled, Tonal, Outlined, Text }
 @Composable
 fun rememberHaptics(): (HapticFeedbackType) -> Unit {
     val h = LocalHapticFeedback.current
-    return remember(h) { { t -> runCatching { h.performHapticFeedback(t) } } }
+    return remember(h) { { type -> try { h.performHapticFeedback(type) } catch (_: Throwable) {} } }
 }
 
-/**
- * Primary interactive control. Filled buttons carry a refined metallic cobalt gradient
- * with subtle top specular sheen; press morphs corner radius 28dp -> 14dp unless reduce motion is on.
- */
+/** Button with an instant loading state: spinner replaces the icon, label becomes the progressive verb, taps are ignored. */
 @Composable
 fun MsButton(
-    text: String,
-    onClick: () -> Unit,
-    modifier: Modifier = Modifier,
-    style: BtnStyle = BtnStyle.Filled,
-    icon: ImageVector? = null,
-    enabled: Boolean = true,
-    loading: Boolean = false,
-    loadingText: String? = null,
-    large: Boolean = false,
-    danger: Boolean = false,
+    text: String, onClick: () -> Unit, modifier: Modifier = Modifier, style: BtnStyle = BtnStyle.Filled, icon: ImageVector? = null,
+    loading: Boolean = false, loadingText: String? = null, enabled: Boolean = true, large: Boolean = false, danger: Boolean = false,
 ) {
-    val cs = MaterialTheme.colorScheme
-    val mc = Ms.colors
-    val reduced = Ms.reducedMotion
-    val src = remember { MutableInteractionSource() }
-    val pressed by src.collectIsPressedAsState()
-    val corner by animateDpAsState(
-        targetValue = if (pressed && !reduced) 14.dp else 28.dp,
-        animationSpec = spring(stiffness = Spring.StiffnessMediumLow),
-        label = "btn_corner",
-    )
-    val shape = RoundedCornerShape(corner)
-    val height = if (large) 56.dp else 48.dp
-    val showText = if (loading && loadingText != null) loadingText else text
-    val isActive = enabled && !loading
-    val fg = when {
-        danger && style == BtnStyle.Filled -> cs.onError
-        danger -> cs.error
-        style == BtnStyle.Filled -> cs.onPrimary
-        style == BtnStyle.Tonal -> cs.onPrimaryContainer
-        style == BtnStyle.Outlined -> cs.onSurface
-        else -> cs.primary
-    }
+    val active = enabled && !loading
+    val label = if (loading && loadingText != null) loadingText else text
+    val size = if (large) Modifier.heightIn(min = 56.dp) else Modifier.heightIn(min = 48.dp)
     val content: @Composable RowScope.() -> Unit = {
-        if (loading) {
-            CircularProgressIndicator(
-                Modifier.size(18.dp),
-                color = if (isActive) fg else cs.onSurfaceVariant,
-                strokeWidth = 2.dp,
-            )
-        } else if (icon != null) {
-            Icon(icon, null, Modifier.size(18.dp))
-        }
+        if (loading) CircularProgressIndicator(Modifier.size(20.dp), strokeWidth = 2.dp, color = LocalContentColor.current)
+        else if (icon != null) Icon(icon, null, Modifier.size(20.dp))
         if (loading || icon != null) Spacer(Modifier.width(8.dp))
-        Text(
-            showText,
-            style = MaterialTheme.typography.labelLarge,
-            maxLines = 2,
-            overflow = TextOverflow.Ellipsis,
-        )
+        Text(label, style = if (large) MaterialTheme.typography.titleMedium else MaterialTheme.typography.labelLarge, maxLines = 2)
     }
-
+    val loadingLabel = stringResource(R.string.a11y_loading)
+    val mod = modifier.then(size).semantics { if (loading) stateDescription = loadingLabel }
+    val pad = PaddingValues(horizontal = if (large) 28.dp else 20.dp, vertical = 8.dp)
     when (style) {
-        BtnStyle.Filled -> {
-            val useGradient = !danger && isActive
-            val bgModifier = if (useGradient) {
-                Modifier
-                    .clip(shape)
-                    .background(Brush.horizontalGradient(listOf(mc.ctaGradientStart, mc.ctaGradientEnd)))
-                    .topSpecularEdge(Color.White.copy(alpha = 0.28f), corner)
-            } else Modifier
-            Button(
-                onClick = onClick,
-                modifier = modifier.heightIn(min = height).then(bgModifier),
-                enabled = isActive,
-                shape = shape,
-                interactionSource = src,
-                elevation = ButtonDefaults.buttonElevation(0.dp, 0.dp, 0.dp, 0.dp, 0.dp),
-                contentPadding = PaddingValues(horizontal = if (large) 24.dp else 20.dp, vertical = 12.dp),
-                colors = ButtonDefaults.buttonColors(
-                    containerColor = when {
-                        useGradient -> Color.Transparent
-                        danger -> cs.error
-                        else -> cs.primary
-                    },
-                    contentColor = fg,
-                    disabledContainerColor = cs.surfaceContainerHighest,
-                    disabledContentColor = cs.onSurfaceVariant,
-                ),
-                content = content,
-            )
-        }
-        BtnStyle.Tonal -> FilledTonalButton(
-            onClick = onClick,
-            modifier = modifier.heightIn(min = height),
-            enabled = isActive,
-            shape = shape,
-            interactionSource = src,
-            border = BorderStroke(1.dp, if (danger) cs.error.copy(alpha = 0.25f) else mc.cardBorder),
-            contentPadding = PaddingValues(horizontal = 12.dp, vertical = 12.dp),
-            colors = ButtonDefaults.filledTonalButtonColors(
-                containerColor = if (danger) cs.errorContainer.copy(alpha = 0.7f) else cs.primaryContainer.copy(alpha = if (mc.isDark) 0.72f else 0.90f),
-                contentColor = fg,
-                disabledContainerColor = cs.surfaceContainerHigh,
-                disabledContentColor = cs.onSurfaceVariant,
-            ),
-            content = content,
-        )
-        BtnStyle.Outlined -> OutlinedButton(
-            onClick = onClick,
-            modifier = modifier.heightIn(min = height),
-            enabled = isActive,
-            shape = shape,
-            interactionSource = src,
-            border = BorderStroke(1.dp, if (danger) cs.error.copy(alpha = 0.55f) else cs.outline.copy(alpha = 0.5f)),
-            contentPadding = PaddingValues(horizontal = 12.dp, vertical = 12.dp),
-            colors = ButtonDefaults.outlinedButtonColors(contentColor = fg),
-            content = content,
-        )
-        BtnStyle.Text -> TextButton(
-            onClick = onClick,
-            modifier = modifier.heightIn(min = 48.dp),
-            enabled = isActive,
-            shape = shape,
-            interactionSource = src,
-            colors = ButtonDefaults.textButtonColors(contentColor = fg),
-            content = content,
-        )
+        BtnStyle.Filled -> Button(onClick, mod, active, contentPadding = pad,
+            colors = if (danger) ButtonDefaults.buttonColors(containerColor = MaterialTheme.colorScheme.error, contentColor = MaterialTheme.colorScheme.onError) else ButtonDefaults.buttonColors(), content = content)
+        BtnStyle.Tonal -> FilledTonalButton(onClick, mod, active, contentPadding = pad,
+            colors = if (danger) ButtonDefaults.filledTonalButtonColors(containerColor = MaterialTheme.colorScheme.errorContainer, contentColor = MaterialTheme.colorScheme.onErrorContainer) else ButtonDefaults.filledTonalButtonColors(), content = content)
+        BtnStyle.Outlined -> OutlinedButton(onClick, mod, active, contentPadding = pad, content = content)
+        BtnStyle.Text -> TextButton(onClick, mod, active, contentPadding = pad, content = content)
     }
 }
 
 @Composable
-fun MsIconButton(
-    icon: ImageVector,
-    label: String,
-    onClick: () -> Unit,
-    modifier: Modifier = Modifier,
-    enabled: Boolean = true,
-    tint: Color = MaterialTheme.colorScheme.onSurfaceVariant,
-) {
-    IconButton(
-        onClick = onClick,
-        enabled = enabled,
-        modifier = modifier.sizeIn(minWidth = 48.dp, minHeight = 48.dp).semantics { contentDescription = label },
-    ) { Icon(icon, label, Modifier.size(22.dp), tint = if (enabled) tint else tint.copy(alpha = 0.38f)) }
+fun MsIconButton(icon: ImageVector, label: String, onClick: () -> Unit, modifier: Modifier = Modifier, enabled: Boolean = true) {
+    IconButton(onClick, modifier.size(48.dp), enabled) { Icon(icon, label) }
 }
 
-/**
- * Standard machined card with layered tonal surface, 1dp hairline border,
- * and subtle top specular edge highlight (zero blur, locked 60/120fps).
- */
 @Composable
 fun MsCard(
-    modifier: Modifier = Modifier,
-    container: Color = MaterialTheme.colorScheme.surfaceContainer,
-    padding: Dp = 20.dp,
-    cornerRadius: Dp = 22.dp,
-    borderColor: Color = Ms.colors.cardBorder,
-    onClick: (() -> Unit)? = null,
-    content: @Composable ColumnScope.() -> Unit,
+    modifier: Modifier = Modifier, container: Color = MaterialTheme.colorScheme.surfaceContainer, shape: Shape = MaterialTheme.shapes.large,
+    onClick: (() -> Unit)? = null, padding: Dp = 20.dp, content: @Composable ColumnScope.() -> Unit,
 ) {
-    val mc = Ms.colors
-    val reduced = Ms.reducedMotion
-    val src = remember { MutableInteractionSource() }
-    val pressed by src.collectIsPressedAsState()
-    val scale by animateFloatAsState(
-        targetValue = if (onClick != null && pressed && !reduced) 0.985f else 1f,
-        animationSpec = spring(stiffness = Spring.StiffnessMediumLow),
-        label = "card_scale",
-    )
-    val shape = RoundedCornerShape(cornerRadius)
-    val inner: @Composable () -> Unit = {
-        Column(
-            Modifier.fillMaxWidth().padding(padding),
-            verticalArrangement = Arrangement.spacedBy(12.dp),
-            content = content,
-        )
-    }
-    val mod = modifier
-        .fillMaxWidth()
-        .scale(scale)
-        .clip(shape)
-        .topSpecularEdge(mc.cardHighlight, cornerRadius)
-    val border = BorderStroke(1.dp, borderColor)
-    if (onClick != null) {
-        Surface(
-            onClick = onClick,
-            modifier = mod,
-            shape = shape,
-            color = container,
-            border = border,
-            interactionSource = src,
-            content = inner,
-        )
-    } else {
-        Surface(
-            modifier = mod,
-            shape = shape,
-            color = container,
-            border = border,
-            content = inner,
-        )
-    }
-}
-
-/**
- * Focal hero container — use at most one per screen.
- * Carries a deep sapphire diagonal gradient, restrained radial glow, and luminous hairline border.
- */
-@Composable
-fun HeroCard(
-    modifier: Modifier = Modifier,
-    container: Color = Color.Unspecified,
-    glowColor: Color = Ms.colors.heroGlow,
-    padding: Dp = 18.dp,
-    content: @Composable ColumnScope.() -> Unit,
-) {
-    val mc = Ms.colors
-    val useCustom = container != Color.Unspecified
-    val shape = RoundedCornerShape(28.dp)
-    val mod = if (useCustom) {
-        modifier
-            .fillMaxWidth()
-            .clip(shape)
-            .background(container)
-            .border(1.dp, mc.heroBorder, shape)
-            .topSpecularEdge(mc.heroHighlight, 28.dp)
-    } else {
-        modifier
-            .fillMaxWidth()
-            .msHeroBackdrop(28.dp, glowColor)
-            .border(1.dp, mc.heroBorder, shape)
-    }
-    Box(mod) {
-        Column(
-            Modifier.fillMaxWidth().padding(padding),
-            verticalArrangement = Arrangement.spacedBy(10.dp),
-            content = content,
-        )
-    }
+    val inner: @Composable () -> Unit = { Column(Modifier.fillMaxWidth().padding(padding), verticalArrangement = Arrangement.spacedBy(12.dp), content = content) }
+    if (onClick != null) Surface(onClick, modifier, shape = shape, color = container, content = inner)
+    else Surface(modifier, shape = shape, color = container, content = inner)
 }
 
 @Composable
-fun CardTitle(text: String, modifier: Modifier = Modifier, color: Color = Color.Unspecified) = Text(
-    text = text,
-    modifier = modifier.semantics { heading() },
-    style = MaterialTheme.typography.titleMedium,
-    color = color,
-)
-
-/** Wide-tracked uppercase micro-header used above card groups and stat labels. */
-@Composable
-fun SectionHeader(text: String, modifier: Modifier = Modifier, trailing: String? = null, uppercase: Boolean = true) {
-    Row(
-        modifier.fillMaxWidth().padding(horizontal = 4.dp, vertical = 2.dp),
-        horizontalArrangement = Arrangement.SpaceBetween,
-        verticalAlignment = Alignment.CenterVertically,
-    ) {
-        Text(
-            if (uppercase) text.uppercase() else text,
-            modifier = Modifier.semantics { heading() },
-            style = MsEyebrow,
-            color = MaterialTheme.colorScheme.onSurfaceVariant,
-            maxLines = 1,
-            overflow = TextOverflow.Ellipsis,
-        )
-        if (trailing != null) {
-            Text(
-                trailing,
-                style = MsMonoSmall,
-                color = MaterialTheme.colorScheme.onSurfaceVariant.copy(alpha = 0.8f),
-                maxLines = 1,
-            )
-        }
-    }
-}
+fun HeroCard(modifier: Modifier = Modifier, container: Color = MaterialTheme.colorScheme.primaryContainer, content: @Composable ColumnScope.() -> Unit) =
+    MsCard(modifier, container, MaterialTheme.shapes.extraLarge, null, 24.dp, content)
 
 @Composable
-private fun toneColors(tone: Tone): Pair<Color, Color> {
-    val cs = MaterialTheme.colorScheme; val mc = Ms.colors
-    return when (tone) {
-        Tone.Success -> mc.successContainer to mc.onSuccessContainer
-        Tone.Warning -> mc.warningContainer to mc.onWarningContainer
-        Tone.Error -> cs.errorContainer to cs.onErrorContainer
-        Tone.Info -> mc.infoContainer to mc.onInfoContainer
-        Tone.Neutral -> cs.surfaceContainerHighest to cs.onSurfaceVariant
-    }
-}
+fun CardTitle(text: String, modifier: Modifier = Modifier) =
+    Text(text, modifier.semantics { heading() }, style = MaterialTheme.typography.titleMedium)
 
 @Composable
-private fun toneAccent(tone: Tone): Color {
-    val cs = MaterialTheme.colorScheme; val mc = Ms.colors
-    return when (tone) {
-        Tone.Success -> mc.success
-        Tone.Warning -> mc.warning
-        Tone.Error -> cs.error
-        Tone.Info -> mc.info
-        Tone.Neutral -> cs.onSurfaceVariant
+fun StatusPill(label: String, tone: Tone, icon: ImageVector? = null, modifier: Modifier = Modifier) {
+    val (bg, fg) = when (tone) {
+        Tone.Success -> Ms.colors.successContainer to Ms.colors.onSuccessContainer
+        Tone.Warning -> Ms.colors.warningContainer to Ms.colors.onWarningContainer
+        Tone.Error -> MaterialTheme.colorScheme.errorContainer to MaterialTheme.colorScheme.onErrorContainer
+        Tone.Info -> MaterialTheme.colorScheme.secondaryContainer to MaterialTheme.colorScheme.onSecondaryContainer
+        Tone.Neutral -> MaterialTheme.colorScheme.surfaceContainerHighest to MaterialTheme.colorScheme.onSurfaceVariant
     }
-}
-
-/** Compact status pill — icon + word + low-alpha border (never colour-only). */
-@Composable
-fun StatusPill(
-    label: String,
-    tone: Tone,
-    icon: ImageVector? = null,
-    modifier: Modifier = Modifier,
-    live: Boolean = false,
-) {
-    val (bg, fg) = toneColors(tone)
-    val accent = toneAccent(tone)
-    val ic = icon ?: when (tone) {
-        Tone.Success -> Icons.Rounded.CheckCircle
-        Tone.Warning -> Icons.Rounded.Warning
-        Tone.Error -> MsIcons.Error
-        Tone.Info -> MsIcons.Bolt
-        Tone.Neutral -> Icons.Rounded.Info
-    }
-    val spoken = stringResource(R.string.a11y_status, label)
-    Row(
-        modifier
-            .semantics { contentDescription = spoken }
-            .clip(CircleShape)
-            .background(bg)
-            .border(1.dp, accent.copy(alpha = 0.28f), CircleShape)
-            .padding(horizontal = 10.dp, vertical = 5.dp),
-        verticalAlignment = Alignment.CenterVertically,
-        horizontalArrangement = Arrangement.spacedBy(5.dp),
-    ) {
-        if (live) {
-            LivePulseDot(accent, active = true, size = 6.dp)
-        } else {
-            Icon(ic, null, Modifier.size(13.dp), tint = fg)
-        }
-        Text(label, style = MaterialTheme.typography.labelSmall, color = fg, maxLines = 1, overflow = TextOverflow.Ellipsis)
+    val glyph = icon ?: when (tone) { Tone.Success -> Icons.Rounded.CheckCircle; Tone.Warning -> Icons.Rounded.Warning; Tone.Error -> MsIcons.Error; Tone.Info -> Icons.Rounded.Info; Tone.Neutral -> Icons.Rounded.Refresh }
+    val statusLabel = stringResource(R.string.a11y_status, label)
+    Row(modifier.clip(CircleShape).background(bg).padding(horizontal = 10.dp, vertical = 4.dp).semantics(mergeDescendants = true) { contentDescription = statusLabel },
+        verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(6.dp)) {
+        Icon(glyph, null, Modifier.size(16.dp), tint = fg)
+        Text(label, color = fg, style = MaterialTheme.typography.labelMedium, maxLines = 1)
     }
 }
 
 @Composable
 fun LivenessChip(liveness: Liveness, quietSeconds: Int? = null, modifier: Modifier = Modifier) {
-    val (tone, live) = when (liveness) {
-        Liveness.Live -> Tone.Success to true
-        Liveness.Quiet -> Tone.Info to false
-        Liveness.Stalled -> Tone.Warning to false
-        Liveness.Offline -> Tone.Error to false
-        Liveness.Idle -> Tone.Neutral to false
-    }
+    val tone = when (liveness) { Liveness.Live -> Tone.Success; Liveness.Quiet -> Tone.Info; Liveness.Stalled -> Tone.Warning; Liveness.Offline -> Tone.Error; Liveness.Idle -> Tone.Neutral }
     val text = if (liveness == Liveness.Quiet && quietSeconds != null) stringResource(R.string.a11y_quiet, quietSeconds) else liveness.label
-    StatusPill(text, tone, modifier = modifier.semantics { liveRegion = LiveRegionMode.Polite }, live = live)
+    StatusPill(text, tone, modifier = modifier)
 }
 
-/** Determinate / indeterminate precision linear progress bar with subtle specular track shimmer. */
+/** Determinate when [progress] is given, indeterminate otherwise. Paused or failed flattens the wave. */
 @Composable
-fun MsProgress(
-    progress: Float?,
-    modifier: Modifier = Modifier,
-    paused: Boolean = false,
-    color: Color = MaterialTheme.colorScheme.primary,
-) {
-    val mc = Ms.colors
-    val reduced = Ms.reducedMotion
+fun MsProgress(progress: Float?, modifier: Modifier = Modifier, paused: Boolean = false, color: Color = MaterialTheme.colorScheme.primary) {
     val track = MaterialTheme.colorScheme.surfaceContainerHighest
-    val desc = if (progress != null) "${(progress * 100).toInt()}%" else "Loading"
-    val mod = modifier.fillMaxWidth().height(8.dp).clip(CircleShape).semantics { contentDescription = desc }
-    if (progress == null) {
-        LinearProgressIndicator(
-            modifier = mod,
-            color = color,
-            trackColor = track,
-        )
-    } else {
-        val clamped = progress.coerceIn(0f, 1f)
-        val animated by if (reduced) remember(clamped) { mutableFloatStateOf(clamped) }
-        else animateFloatAsState(clamped, spring(stiffness = Spring.StiffnessLow), label = "ms_prog")
-        val barBrush = if (paused || reduced) SolidColor(color)
-        else Brush.horizontalGradient(listOf(mc.ctaGradientStart, color, mc.ctaGradientEnd))
-        Box(mod.background(track)) {
-            Box(
-                Modifier
-                    .fillMaxHeight()
-                    .fillMaxWidth(animated)
-                    .clip(CircleShape)
-                    .background(barBrush),
-            )
-        }
-    }
-}
-
-/** Precision circular gauge used as the hero focal element on Home, Setup, and Job Detail. */
-@Composable
-fun MsRingProgress(
-    progress: Float?,
-    size: Dp = 104.dp,
-    strokeWidth: Dp = 8.dp,
-    modifier: Modifier = Modifier,
-    color: Color = MaterialTheme.colorScheme.primary,
-    trackColor: Color = MaterialTheme.colorScheme.surfaceContainerHighest,
-    centerContent: @Composable BoxScope.() -> Unit = {},
-) {
-    val cs = MaterialTheme.colorScheme
-    val mc = Ms.colors
-    val reduced = Ms.reducedMotion
-    val clamped = progress?.coerceIn(0f, 1f) ?: 0.25f
-    val sweep by if (reduced) remember(clamped) { mutableFloatStateOf(clamped * 360f) }
-    else animateFloatAsState(clamped * 360f, spring(stiffness = Spring.StiffnessVeryLow), label = "ring_sweep")
-
-    Box(modifier.size(size), contentAlignment = Alignment.Center) {
-        Canvas(Modifier.fillMaxSize()) {
-            val strokePx = strokeWidth.toPx()
-            val inset = strokePx / 2f
-            val arcSize = Size(this.size.width - strokePx, this.size.height - strokePx)
-            val tl = Offset(inset, inset)
-            // Soft outer glow halo under progress arc (single cheap pass, no blur)
-            if (progress != null && sweep > 2f) {
-                drawArc(
-                    color = color.copy(alpha = if (mc.isDark) 0.20f else 0.12f),
-                    startAngle = -90f,
-                    sweepAngle = sweep,
-                    useCenter = false,
-                    topLeft = tl,
-                    size = arcSize,
-                    style = Stroke(width = strokePx * 1.9f, cap = StrokeCap.Round),
-                )
-            }
-            // Machined track
-            drawArc(
-                color = trackColor,
-                startAngle = 0f,
-                sweepAngle = 360f,
-                useCenter = false,
-                topLeft = tl,
-                size = arcSize,
-                style = Stroke(width = strokePx, cap = StrokeCap.Round),
-            )
-            // Active sweep arc: seamless linear gradient for brand primary, pure solid hue for semantic states
-            val arcBrush = if (color == cs.primary) {
-                Brush.linearGradient(
-                    colors = listOf(mc.ctaGradientStart, mc.ctaGradientEnd),
-                    start = Offset(0f, 0f),
-                    end = Offset(this.size.width, this.size.height),
-                )
-            } else {
-                SolidColor(color)
-            }
-            drawArc(
-                brush = arcBrush,
-                startAngle = -90f,
-                sweepAngle = sweep,
-                useCenter = false,
-                topLeft = tl,
-                size = arcSize,
-                style = Stroke(width = strokePx, cap = StrokeCap.Round),
-            )
-        }
-        centerContent()
-    }
+    val flat = paused
+    if (progress == null) LinearWavyProgressIndicator(modifier = modifier.fillMaxWidth(), color = color, trackColor = track, amplitude = if (flat) 0f else 1f)
+    else LinearWavyProgressIndicator(progress = { progress.coerceIn(0f, 1f) }, modifier = modifier.fillMaxWidth(), color = color, trackColor = track, amplitude = { if (flat) 0f else 1f })
 }
 
 @Composable
-fun MsLoading(modifier: Modifier = Modifier, size: Dp = 44.dp) =
-    LoadingIndicator(modifier.size(size), color = MaterialTheme.colorScheme.primary)
+fun MsLoading(modifier: Modifier = Modifier, size: Dp = 48.dp) = LoadingIndicator(modifier.size(size))
 
 @Composable
 fun Skeleton(modifier: Modifier = Modifier, shape: Shape = MaterialTheme.shapes.small) {
-    val brush = rememberShimmerBrush(active = true)
-    Box(modifier.clip(shape).background(brush))
+    val t = rememberInfiniteTransition(label = "shimmer")
+    val x by t.animateFloat(-1f, 2f, infiniteRepeatable(tween(1200, easing = LinearEasing), RepeatMode.Restart), label = "x")
+    val base = MaterialTheme.colorScheme.surfaceContainerHighest; val hi = MaterialTheme.colorScheme.surfaceBright
+    Box(modifier.clip(shape).background(Brush.horizontalGradient(listOf(base, hi, base), startX = x * 600f, endX = x * 600f + 600f)))
 }
 
 @Composable
 fun SkeletonCard(modifier: Modifier = Modifier, lines: Int = 2) {
     MsCard(modifier) {
-        Skeleton(Modifier.fillMaxWidth(0.45f).height(16.dp))
-        repeat(lines) { i ->
-            Skeleton(Modifier.fillMaxWidth(if (i == lines - 1) 0.68f else 0.94f).height(12.dp))
-        }
+        Skeleton(Modifier.fillMaxWidth(0.5f).height(18.dp))
+        repeat(lines) { Skeleton(Modifier.fillMaxWidth(if (it == lines - 1) 0.7f else 1f).height(14.dp)) }
     }
 }
 
-/** Empty / error / offline state block with custom Compose geometric illustration. */
 @Composable
-fun StateBlock(
-    icon: ImageVector,
-    title: String,
-    message: String,
-    modifier: Modifier = Modifier,
-    tone: Tone = Tone.Neutral,
-    illustration: IllustrationKind? = null,
-    primary: Pair<String, () -> Unit>? = null,
-    secondary: Pair<String, () -> Unit>? = null,
-    loadingPrimary: Boolean = false,
-) {
-    val cs = MaterialTheme.colorScheme
-    val accent = when (tone) {
-        Tone.Neutral -> cs.primary
-        else -> toneAccent(tone)
-    }
-    Column(
-        modifier.fillMaxWidth().padding(horizontal = 24.dp, vertical = 28.dp),
-        horizontalAlignment = Alignment.CenterHorizontally,
-        verticalArrangement = Arrangement.spacedBy(12.dp),
-    ) {
-        if (illustration != null) {
-            MsIllustration(illustration, size = 96.dp, accent = accent)
-        } else {
-            val (bg, fg) = toneColors(tone)
-            Box(
-                Modifier
-                    .size(68.dp)
-                    .clip(CircleShape)
-                    .background(bg)
-                    .border(1.dp, accent.copy(alpha = 0.25f), CircleShape),
-                contentAlignment = Alignment.Center,
-            ) { Icon(icon, null, Modifier.size(30.dp), tint = fg) }
-        }
-        Text(
-            title,
-            Modifier.semantics { heading() },
-            style = MaterialTheme.typography.titleLarge,
-            textAlign = TextAlign.Center,
-            color = cs.onSurface,
-        )
-        Text(
-            message,
-            style = MaterialTheme.typography.bodyMedium,
-            color = cs.onSurfaceVariant,
-            textAlign = TextAlign.Center,
-        )
-        Spacer(Modifier.height(4.dp))
-        primary?.let { (label, go) ->
-            MsButton(label, go, Modifier.fillMaxWidth(), large = true, loading = loadingPrimary)
-        }
-        secondary?.let { (label, go) ->
-            MsButton(label, go, Modifier.fillMaxWidth(), style = BtnStyle.Tonal)
-        }
+fun StateBlock(icon: ImageVector, title: String, message: String, modifier: Modifier = Modifier, tone: Tone = Tone.Neutral,
+               primary: Pair<String, () -> Unit>? = null, secondary: Pair<String, () -> Unit>? = null, loadingPrimary: Boolean = false) {
+    val tint = when (tone) { Tone.Error -> MaterialTheme.colorScheme.error; Tone.Warning -> Ms.colors.warning; Tone.Success -> Ms.colors.success; else -> MaterialTheme.colorScheme.primary }
+    Column(modifier.fillMaxWidth().padding(24.dp), horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.spacedBy(12.dp)) {
+        Box(Modifier.size(80.dp).clip(CircleShape).background(MaterialTheme.colorScheme.surfaceContainerHigh), contentAlignment = Alignment.Center) { Icon(icon, null, Modifier.size(40.dp), tint = tint) }
+        Text(title, Modifier.semantics { heading() }, style = MaterialTheme.typography.titleLarge)
+        Text(message, style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant, textAlign = androidx.compose.ui.text.style.TextAlign.Center)
+        if (primary != null) MsButton(primary.first, primary.second, loading = loadingPrimary, large = true)
+        if (secondary != null) MsButton(secondary.first, secondary.second, style = BtnStyle.Text)
     }
 }
 
-/** Precision vertical-rail stepper row for Setup timeline. */
 @Composable
-fun StepperRow(
-    title: String,
-    state: String,
-    subtitle: String?,
-    percent: Int?,
-    modifier: Modifier = Modifier,
-    error: Boolean = false,
-    sub: @Composable (ColumnScope.() -> Unit)? = null,
-) {
-    val cs = MaterialTheme.colorScheme; val mc = Ms.colors
-    val running = state == "running"
-    val done = state == "done"
-    val failed = state == "failed" || error
-    val container = when {
-        failed -> cs.errorContainer.copy(alpha = if (mc.isDark) 0.45f else 0.72f)
-        running -> cs.surfaceContainerHigh
-        else -> cs.surfaceContainer
-    }
-    val borderColor = when {
-        failed -> cs.error.copy(alpha = 0.45f)
-        running -> cs.primary.copy(alpha = 0.42f)
-        done -> mc.success.copy(alpha = 0.25f)
-        else -> mc.cardBorder
-    }
-    MsCard(modifier, container = container, padding = 16.dp, cornerRadius = 18.dp, borderColor = borderColor) {
-        Row(
-            Modifier.fillMaxWidth(),
-            verticalAlignment = Alignment.CenterVertically,
-            horizontalArrangement = Arrangement.spacedBy(12.dp),
-        ) {
-            Box(
-                Modifier
-                    .size(34.dp)
-                    .clip(CircleShape)
-                    .background(
-                        when {
-                            done -> mc.successContainer
-                            failed -> cs.errorContainer
-                            running -> cs.primaryContainer
-                            else -> cs.surfaceContainerHighest
-                        },
-                    )
-                    .border(
-                        1.dp,
-                        when {
-                            done -> mc.success.copy(alpha = 0.35f)
-                            failed -> cs.error.copy(alpha = 0.40f)
-                            running -> cs.primary.copy(alpha = 0.45f)
-                            else -> mc.cardBorder
-                        },
-                        CircleShape,
-                    ),
-                contentAlignment = Alignment.Center,
-            ) {
-                when {
-                    done -> Icon(Icons.Rounded.CheckCircle, null, Modifier.size(18.dp), tint = mc.success)
-                    failed -> Icon(MsIcons.Error, null, Modifier.size(18.dp), tint = cs.error)
-                    running -> CircularProgressIndicator(Modifier.size(16.dp), strokeWidth = 2.dp, color = cs.primary)
-                    else -> Box(Modifier.size(8.dp).clip(CircleShape).background(cs.outline))
+fun StepperRow(title: String, state: String, subtitle: String?, percent: Int?, modifier: Modifier = Modifier, error: Boolean = false, sub: @Composable (ColumnScope.() -> Unit)? = null) {
+    var open by remember { mutableStateOf(false) }
+    val container = if (error) MaterialTheme.colorScheme.errorContainer else MaterialTheme.colorScheme.surfaceContainer
+    val onC = if (error) MaterialTheme.colorScheme.onErrorContainer else MaterialTheme.colorScheme.onSurface
+    Surface(onClick = { if (sub != null) open = !open }, modifier = modifier.fillMaxWidth().animateContentSize(), enabled = sub != null, shape = MaterialTheme.shapes.large, color = container, contentColor = onC) {
+        Column(Modifier.padding(horizontal = 16.dp, vertical = 14.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
+            Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(12.dp)) {
+                Box(Modifier.size(28.dp), contentAlignment = Alignment.Center) {
+                    when (state) {
+                        "done", "skipped" -> Icon(Icons.Rounded.CheckCircle, stringResource(R.string.sub_done), tint = Ms.colors.success)
+                        "failed" -> Icon(MsIcons.Error, stringResource(R.string.sub_failed), tint = MaterialTheme.colorScheme.error)
+                        "running" -> CircularProgressIndicator(Modifier.size(22.dp), strokeWidth = 3.dp)
+                        else -> Box(Modifier.size(18.dp).border(2.dp, MaterialTheme.colorScheme.outline, CircleShape))
+                    }
                 }
-            }
-            Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(2.dp)) {
-                Text(title, style = MaterialTheme.typography.titleSmall, color = cs.onSurface)
-                if (!subtitle.isNullOrBlank()) {
-                    Text(
-                        subtitle,
-                        style = MaterialTheme.typography.bodySmall,
-                        color = if (failed) cs.onErrorContainer else cs.onSurfaceVariant,
-                    )
+                Column(Modifier.weight(1f)) {
+                    Text(title, style = MaterialTheme.typography.titleSmall, maxLines = 1, overflow = TextOverflow.Ellipsis)
+                    if (!subtitle.isNullOrBlank()) Text(subtitle, style = MaterialTheme.typography.bodySmall, color = if (error) onC else MaterialTheme.colorScheme.onSurfaceVariant, maxLines = 2, overflow = TextOverflow.Ellipsis)
                 }
+                if (percent != null && state == "running") Text("$percent%", style = MaterialTheme.typography.labelLarge)
+                if (sub != null) Icon(Icons.Rounded.KeyboardArrowDown, stringResource(if (open) R.string.a11y_collapse else R.string.a11y_expand), Modifier.rotate(if (open) 180f else 0f))
             }
-            if (percent != null && (running || done)) {
-                Text(
-                    "$percent%",
-                    style = MaterialTheme.typography.labelLarge.copy(fontFeatureSettings = "tnum"),
-                    color = if (done) mc.success else cs.primary,
-                )
-            }
+            if (state == "running" && percent != null) MsProgress(percent / 100f)
+            AnimatedVisibility(open && sub != null) { Column(verticalArrangement = Arrangement.spacedBy(6.dp)) { sub?.invoke(this) } }
         }
-        if (running) MsProgress(percent?.let { it / 100f }, Modifier.padding(top = 2.dp))
-        sub?.let { it() }
     }
 }
 
-/** Machined metric tile with micro-caps label and bold tabular value. */
 @Composable
-fun StatTile(
-    icon: ImageVector,
-    value: String,
-    label: String,
-    modifier: Modifier = Modifier,
-    container: Color = MaterialTheme.colorScheme.surfaceContainer,
-) {
-    val cs = MaterialTheme.colorScheme
-    val mc = Ms.colors
-    Column(
-        modifier
-            .clip(RoundedCornerShape(16.dp))
-            .background(container)
-            .border(1.dp, mc.cardBorder, RoundedCornerShape(16.dp))
-            .topSpecularEdge(mc.cardHighlight, 16.dp)
-            .padding(horizontal = 11.dp, vertical = 10.dp),
-        verticalArrangement = Arrangement.spacedBy(4.dp),
-    ) {
-        Row(
-            verticalAlignment = Alignment.CenterVertically,
-            horizontalArrangement = Arrangement.spacedBy(4.dp),
-        ) {
-            Icon(icon, null, Modifier.size(13.dp), tint = cs.primary)
-            Text(
-                label.uppercase(),
-                style = MsEyebrow,
-                color = cs.onSurfaceVariant,
-                maxLines = 1,
-                overflow = TextOverflow.Ellipsis,
-            )
+fun StatTile(icon: ImageVector, value: String, label: String, modifier: Modifier = Modifier) {
+    Surface(modifier.semantics(mergeDescendants = true) {}, shape = MaterialTheme.shapes.medium, color = MaterialTheme.colorScheme.surfaceContainerHigh) {
+        Column(Modifier.padding(14.dp), verticalArrangement = Arrangement.spacedBy(4.dp)) {
+            Icon(icon, null, Modifier.size(20.dp), tint = MaterialTheme.colorScheme.primary)
+            Text(value, style = MaterialTheme.typography.titleMedium, maxLines = 1)
+            Text(label, style = MaterialTheme.typography.labelMedium, color = MaterialTheme.colorScheme.onSurfaceVariant, maxLines = 1)
         }
-        Text(
-            value,
-            style = MaterialTheme.typography.titleMedium.copy(
-                fontFeatureSettings = "tnum",
-                textDirection = TextDirection.Ltr,
-            ),
-            color = cs.onSurface,
-            maxLines = 1,
-            overflow = TextOverflow.Ellipsis,
-        )
     }
 }
 
 @Composable
 fun FieldCard(
-    value: String,
-    onValueChange: (String) -> Unit,
-    label: String,
-    modifier: Modifier = Modifier,
-    placeholder: String? = null,
-    leading: ImageVector? = null,
-    error: String? = null,
-    singleLine: Boolean = true,
-    enabled: Boolean = true,
-    mono: Boolean = false,
-    keyboard: KeyboardType = KeyboardType.Uri,
-    trailing: (@Composable () -> Unit)? = null,
+    value: String, onValueChange: (String) -> Unit, label: String, modifier: Modifier = Modifier, placeholder: String? = null, leading: ImageVector? = null,
+    trailing: @Composable (() -> Unit)? = null, error: String? = null, singleLine: Boolean = true, enabled: Boolean = true, mono: Boolean = false, keyboard: KeyboardType = KeyboardType.Uri,
 ) {
-    val cs = MaterialTheme.colorScheme
     Column(modifier.fillMaxWidth(), verticalArrangement = Arrangement.spacedBy(6.dp)) {
         OutlinedTextField(
-            value = value,
-            onValueChange = onValueChange,
-            modifier = Modifier.fillMaxWidth(),
-            enabled = enabled,
-            label = { Text(label) },
-            placeholder = placeholder?.let { { Text(it, color = cs.onSurfaceVariant.copy(alpha = 0.7f)) } },
-            leadingIcon = leading?.let { { Icon(it, null, Modifier.size(20.dp)) } },
-            trailingIcon = trailing ?: if (value.isNotEmpty() && enabled) {
-                { MsIconButton(Icons.Rounded.Close, "Clear", { onValueChange("") }) }
-            } else null,
-            isError = error != null,
-            singleLine = singleLine,
-            shape = RoundedCornerShape(16.dp),
-            textStyle = if (mono) MsMono else MaterialTheme.typography.bodyLarge,
+            value, onValueChange, Modifier.fillMaxWidth(), enabled = enabled, singleLine = singleLine, isError = error != null,
+            label = { Text(label) }, placeholder = placeholder?.let { { Text(it) } }, shape = MaterialTheme.shapes.medium,
+            leadingIcon = leading?.let { { Icon(it, null) } }, trailingIcon = trailing, textStyle = if (mono) MsMono else MaterialTheme.typography.bodyLarge,
             keyboardOptions = KeyboardOptions(keyboardType = keyboard),
-            colors = OutlinedTextFieldDefaults.colors(
-                focusedContainerColor = cs.surfaceContainerLow,
-                unfocusedContainerColor = cs.surfaceContainerLow,
-                focusedBorderColor = cs.primary,
-                unfocusedBorderColor = Ms.colors.cardBorder,
-                errorBorderColor = cs.error,
-            ),
         )
-        if (error != null) {
-            Text(
-                error,
-                Modifier.padding(start = 12.dp).semantics { liveRegion = LiveRegionMode.Polite },
-                style = MaterialTheme.typography.bodySmall,
-                color = cs.error,
-            )
+        if (error != null) Row(Modifier.semantics { liveRegion = LiveRegionMode.Polite }, horizontalArrangement = Arrangement.spacedBy(6.dp), verticalAlignment = Alignment.CenterVertically) {
+            Icon(MsIcons.Error, null, Modifier.size(16.dp), tint = MaterialTheme.colorScheme.error)
+            Text(error, style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.error)
         }
     }
 }
 
-/** Monospace code/URL chip on console-ink surface with subtle border & copy button. */
+/** Middle-ellipsised monospace text with a copy button (connection code, temp link). */
 @Composable
 fun CodeChip(text: String, onCopy: () -> Unit, modifier: Modifier = Modifier) {
-    val cs = MaterialTheme.colorScheme
-    val mc = Ms.colors
-    val shown = if (text.length > 26) "${text.take(12)}…${text.takeLast(8)}" else text
-    Row(
-        modifier
-            .fillMaxWidth()
-            .clip(RoundedCornerShape(14.dp))
-            .background(mc.consoleBg)
-            .border(1.dp, mc.heroBorder, RoundedCornerShape(14.dp))
-            .padding(start = 14.dp, end = 4.dp, top = 4.dp, bottom = 4.dp),
-        verticalAlignment = Alignment.CenterVertically,
-    ) {
-        Text(shown, Modifier.weight(1f), style = MsMono, color = cs.onSurface, maxLines = 1, overflow = TextOverflow.Ellipsis)
-        MsIconButton(MsIcons.ContentCopy, stringResource(R.string.a11y_copy), onCopy, tint = cs.primary)
+    val shown = if (text.length > 36) text.take(18) + "…" + text.takeLast(12) else text
+    Row(modifier.fillMaxWidth().clip(MaterialTheme.shapes.medium).background(MaterialTheme.colorScheme.surfaceContainerHigh).padding(start = 16.dp),
+        verticalAlignment = Alignment.CenterVertically) {
+        Text(shown, Modifier.weight(1f), style = MsMono, maxLines = 1)
+        MsIconButton(MsIcons.ContentCopy, stringResource(R.string.a11y_copy), onCopy)
     }
 }
 
 @Composable
-fun SettingGroup(
-    title: String,
-    modifier: Modifier = Modifier,
-    initiallyOpen: Boolean = false,
-    content: @Composable ColumnScope.() -> Unit,
-) {
+fun SettingGroup(title: String, modifier: Modifier = Modifier, initiallyOpen: Boolean = false, content: @Composable ColumnScope.() -> Unit) {
     var open by remember { mutableStateOf(initiallyOpen) }
-    val h = rememberHaptics()
-    val rot by animateFloatAsState(
-        targetValue = if (open) 180f else 0f,
-        animationSpec = if (Ms.reducedMotion) tween(0) else spring(stiffness = Spring.StiffnessMediumLow),
-        label = "chev",
-    )
-    MsCard(modifier, padding = 0.dp) {
-        Row(
-            Modifier
-                .fillMaxWidth()
-                .heightIn(min = 56.dp)
-                .clickable { h(HapticFeedbackType.ContextClick); open = !open }
-                .padding(horizontal = 20.dp, vertical = 14.dp),
-            verticalAlignment = Alignment.CenterVertically,
-        ) {
-            Text(title, Modifier.weight(1f).semantics { heading() }, style = MaterialTheme.typography.titleMedium)
-            Icon(
-                Icons.Rounded.KeyboardArrowDown,
-                stringResource(if (open) R.string.a11y_collapse else R.string.a11y_expand),
-                Modifier.rotate(rot),
-                tint = MaterialTheme.colorScheme.onSurfaceVariant,
-            )
-        }
-        AnimatedVisibility(open) {
-            Column {
-                HorizontalDivider(color = MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.55f))
-                Column(
-                    Modifier.padding(start = 20.dp, end = 20.dp, bottom = 18.dp, top = 14.dp),
-                    verticalArrangement = Arrangement.spacedBy(12.dp),
-                    content = content,
-                )
+    Surface(modifier.fillMaxWidth().animateContentSize(), shape = MaterialTheme.shapes.large, color = MaterialTheme.colorScheme.surfaceContainer) {
+        Column {
+            Row(Modifier.fillMaxWidth().heightIn(min = 56.dp).clickable { open = !open }.padding(horizontal = 20.dp), verticalAlignment = Alignment.CenterVertically) {
+                Text(title, Modifier.weight(1f).semantics { heading() }, style = MaterialTheme.typography.titleMedium)
+                Icon(Icons.Rounded.KeyboardArrowDown, stringResource(if (open) R.string.a11y_collapse_item else R.string.a11y_expand_item, title), Modifier.rotate(if (open) 180f else 0f))
             }
+            if (open) Column(Modifier.padding(start = 20.dp, end = 20.dp, bottom = 20.dp), verticalArrangement = Arrangement.spacedBy(16.dp), content = content)
         }
     }
 }
 
 @Composable
-fun InfoRow(
-    text: String,
-    modifier: Modifier = Modifier,
-    icon: ImageVector = Icons.Rounded.Info,
-    tone: Tone = Tone.Info,
-) {
-    val (bg, fg) = toneColors(tone)
-    val accent = toneAccent(tone)
-    Row(
-        modifier
-            .fillMaxWidth()
-            .clip(RoundedCornerShape(14.dp))
-            .background(bg.copy(alpha = if (Ms.colors.isDark) 0.72f else 0.90f))
-            .border(1.dp, accent.copy(alpha = 0.28f), RoundedCornerShape(14.dp))
-            .padding(horizontal = 14.dp, vertical = 12.dp),
-        horizontalArrangement = Arrangement.spacedBy(10.dp),
-        verticalAlignment = Alignment.CenterVertically,
-    ) {
-        Icon(icon, null, Modifier.size(18.dp), tint = accent)
-        Text(text, style = MaterialTheme.typography.bodySmall, color = fg, modifier = Modifier.weight(1f))
+fun InfoRow(text: String, modifier: Modifier = Modifier, icon: ImageVector = Icons.Rounded.Info, tone: Tone = Tone.Info) {
+    val (bg, fg) = when (tone) {
+        Tone.Warning -> Ms.colors.warningContainer to Ms.colors.onWarningContainer
+        Tone.Error -> MaterialTheme.colorScheme.errorContainer to MaterialTheme.colorScheme.onErrorContainer
+        else -> MaterialTheme.colorScheme.secondaryContainer to MaterialTheme.colorScheme.onSecondaryContainer
+    }
+    Row(modifier.fillMaxWidth().clip(MaterialTheme.shapes.medium).background(bg).padding(14.dp).semantics { liveRegion = LiveRegionMode.Polite },
+        horizontalArrangement = Arrangement.spacedBy(10.dp), verticalAlignment = Alignment.Top) {
+        Icon(icon, null, Modifier.size(20.dp), tint = fg)
+        Text(text, color = fg, style = MaterialTheme.typography.bodyMedium)
     }
 }
 
-/** UI state for the persistent top-right network health indicator. */
-@Immutable
 data class ConnectionHealthUi(
     val state: LinkState,
     val sinceUpdateS: Long,
@@ -898,75 +290,67 @@ data class ConnectionHealthUi(
 val LocalConnectionHealth = compositionLocalOf<ConnectionHealthUi?> { null }
 
 @Composable
-fun ConnectionHealthBadge(
-    health: ConnectionHealthUi,
-    onClick: () -> Unit,
-    modifier: Modifier = Modifier,
-) {
-    val mc = Ms.colors; val cs = MaterialTheme.colorScheme
-    val (labelRes, dotColor, containerBg) = when (health.state) {
-        LinkState.Live -> Triple(R.string.link_live, mc.success, mc.successContainer.copy(alpha = if (mc.isDark) 0.65f else 0.90f))
-        LinkState.Slow -> Triple(R.string.link_slow, mc.warning, mc.warningContainer.copy(alpha = if (mc.isDark) 0.65f else 0.90f))
-        LinkState.NoSignal -> Triple(R.string.link_no_signal, cs.error, cs.errorContainer.copy(alpha = if (mc.isDark) 0.65f else 0.90f))
+fun ConnectionHealthBadge(health: ConnectionHealthUi, onClick: () -> Unit, modifier: Modifier = Modifier) {
+    val (bg, fg, glyph, label) = when (health.state) {
+        LinkState.Live -> listOf(Ms.colors.successContainer, Ms.colors.onSuccessContainer, MsIcons.Wifi, stringResource(R.string.link_live))
+        LinkState.Slow -> listOf(Ms.colors.warningContainer, Ms.colors.onWarningContainer, Icons.Rounded.Warning, stringResource(R.string.link_slow))
+        LinkState.NoSignal -> listOf(MaterialTheme.colorScheme.errorContainer, MaterialTheme.colorScheme.onErrorContainer, MsIcons.CloudOff, stringResource(R.string.link_no_signal))
     }
-    val label = stringResource(labelRes)
-    val spoken = stringResource(R.string.link_a11y, label)
-    Row(
-        modifier = modifier
-            .padding(end = 8.dp)
-            .sizeIn(minHeight = 40.dp)
+    @Suppress("UNCHECKED_CAST")
+    val bgColor = bg as Color
+    val fgColor = fg as Color
+    val icon = glyph as ImageVector
+    val text = label as String
+    val desc = stringResource(R.string.link_a11y, text)
+    Box(
+        modifier
+            .defaultMinSize(minHeight = 48.dp)
             .clip(CircleShape)
-            .background(containerBg)
-            .border(1.dp, dotColor.copy(alpha = 0.30f), CircleShape)
             .clickable(role = Role.Button, onClick = onClick)
-            .semantics {
-                contentDescription = spoken
-                liveRegion = LiveRegionMode.Polite
-            }
+            .padding(horizontal = 4.dp)
             .testTag("conn_health_badge")
-            .padding(horizontal = 10.dp, vertical = 6.dp),
-        verticalAlignment = Alignment.CenterVertically,
-        horizontalArrangement = Arrangement.spacedBy(5.dp),
+            .semantics(mergeDescendants = true) { contentDescription = desc },
+        contentAlignment = Alignment.Center,
     ) {
-        LivePulseDot(color = dotColor, active = health.state == LinkState.Live, size = 6.dp)
-        Text(label, style = MaterialTheme.typography.labelSmall, color = cs.onSurface, maxLines = 1)
+        Row(
+            Modifier.clip(CircleShape).background(bgColor).padding(horizontal = 8.dp, vertical = 4.dp),
+            verticalAlignment = Alignment.CenterVertically,
+            horizontalArrangement = Arrangement.spacedBy(4.dp),
+        ) {
+            Icon(icon, null, Modifier.size(14.dp), tint = fgColor)
+            Text(text, color = fgColor, style = MaterialTheme.typography.labelSmall, maxLines = 1, softWrap = false)
+        }
     }
 }
 
 @Composable
 fun ConnectionHealthSheet(health: ConnectionHealthUi, onDismiss: () -> Unit) {
-    val statusText = when (health.state) {
-        LinkState.Live -> stringResource(R.string.link_live)
-        LinkState.Slow -> stringResource(R.string.link_slow)
-        LinkState.NoSignal -> stringResource(R.string.link_no_signal)
+    val (label, tone, icon) = when (health.state) {
+        LinkState.Live -> Triple(stringResource(R.string.link_live), Tone.Success, MsIcons.Wifi)
+        LinkState.Slow -> Triple(stringResource(R.string.link_slow), Tone.Warning, Icons.Rounded.Warning)
+        LinkState.NoSignal -> Triple(stringResource(R.string.link_no_signal), Tone.Error, MsIcons.CloudOff)
     }
-    val tone = when (health.state) {
-        LinkState.Live -> Tone.Success
-        LinkState.Slow -> Tone.Warning
-        LinkState.NoSignal -> Tone.Error
-    }
-    val lastUpdated = if (health.sinceUpdateS <= 1L) stringResource(R.string.link_just_now)
-        else stringResource(R.string.link_seconds_ago, health.sinceUpdateS)
     MsSheet(onDismiss, stringResource(R.string.link_panel_title)) {
-        Column(Modifier.fillMaxWidth().testTag("conn_health_sheet"), verticalArrangement = Arrangement.spacedBy(12.dp)) {
+        Column(Modifier.fillMaxWidth().testTag("conn_health_sheet"), verticalArrangement = Arrangement.spacedBy(10.dp)) {
             HealthDetailRow(stringResource(R.string.link_status_label)) {
-                StatusPill(statusText, tone, live = health.state == LinkState.Live)
+                StatusPill(label, tone, icon)
             }
-            HorizontalDivider(color = MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.4f))
             HealthDetailRow(stringResource(R.string.link_last_update)) {
-                Text(lastUpdated, style = MsMono)
+                val msg = if (health.sinceUpdateS <= 1L) stringResource(R.string.link_just_now)
+                else stringResource(R.string.link_seconds_ago, health.sinceUpdateS)
+                Text(msg, style = MaterialTheme.typography.bodyMedium)
             }
             HealthDetailRow(stringResource(R.string.link_rtt)) {
                 Text(
                     health.rttMs?.let { stringResource(R.string.link_rtt_ms, it) } ?: stringResource(R.string.link_rtt_na),
-                    style = MsMono,
+                    style = MaterialTheme.typography.bodyMedium,
                 )
             }
             HealthDetailRow(stringResource(R.string.link_provider)) {
-                Text(health.provider, style = MaterialTheme.typography.bodyMedium, fontWeight = FontWeight.Medium)
+                Text(health.provider, style = MaterialTheme.typography.bodyMedium)
             }
             HealthDetailRow(stringResource(R.string.link_uptime)) {
-                Text(health.uptimeS?.let(::formatDurationShort) ?: "–", style = MsMono)
+                Text(health.uptimeS?.let(::formatDurationShort) ?: "–", style = MaterialTheme.typography.bodyMedium)
             }
             if (health.state == LinkState.NoSignal) {
                 Spacer(Modifier.height(4.dp))
@@ -985,96 +369,34 @@ fun ConnectionHealthSheet(health: ConnectionHealthUi, onDismiss: () -> Unit) {
 
 @Composable
 private fun HealthDetailRow(label: String, value: @Composable () -> Unit) {
-    Row(
-        Modifier.fillMaxWidth(),
-        horizontalArrangement = Arrangement.SpaceBetween,
-        verticalAlignment = Alignment.CenterVertically,
-    ) {
+    Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween, verticalAlignment = Alignment.CenterVertically) {
         Text(label, style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
         value()
     }
 }
 
 @Composable
-fun AppTopBar(
-    title: String,
-    modifier: Modifier = Modifier,
-    subtitle: String? = null,
-    onBack: (() -> Unit)? = null,
-    actions: @Composable RowScope.() -> Unit = {},
-) {
+fun AppTopBar(title: String, modifier: Modifier = Modifier, subtitle: String? = null, onBack: (() -> Unit)? = null, actions: @Composable RowScope.() -> Unit = {}) {
     val link = LocalConnectionHealth.current
     var showLinkSheet by remember { mutableStateOf(false) }
-    Column(modifier) {
-        TopAppBar(
-            title = {
-                Column {
-                    Text(
-                        title,
-                        style = MaterialTheme.typography.titleLarge,
-                        maxLines = 1,
-                        overflow = TextOverflow.Ellipsis,
-                    )
-                    if (subtitle != null) {
-                        Text(
-                            subtitle,
-                            style = MaterialTheme.typography.bodySmall,
-                            color = MaterialTheme.colorScheme.onSurfaceVariant,
-                            maxLines = 1,
-                            overflow = TextOverflow.Ellipsis,
-                        )
-                    }
-                }
-            },
-            navigationIcon = {
-                if (onBack != null) MsIconButton(Icons.AutoMirrored.Rounded.ArrowBack, stringResource(R.string.a11y_back), onBack)
-            },
-            actions = {
-                actions()
-                if (link != null) ConnectionHealthBadge(link, { showLinkSheet = true })
-            },
-            colors = TopAppBarDefaults.topAppBarColors(
-                containerColor = MaterialTheme.colorScheme.surface,
-                titleContentColor = MaterialTheme.colorScheme.onSurface,
-            ),
-        )
-        HorizontalDivider(color = MaterialTheme.colorScheme.outlineVariant.copy(alpha = if (Ms.colors.isDark) 0.45f else 0.55f))
-    }
+    TopAppBar(
+        title = { Column { Text(title, style = MaterialTheme.typography.titleLarge, maxLines = 1, overflow = TextOverflow.Ellipsis); if (subtitle != null) Text(subtitle, style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant, maxLines = 1) } },
+        modifier = modifier, navigationIcon = { if (onBack != null) MsIconButton(Icons.AutoMirrored.Rounded.ArrowBack, stringResource(R.string.a11y_back), onBack) },
+        actions = {
+            actions()
+            if (link != null) ConnectionHealthBadge(link, { showLinkSheet = true })
+        },
+        colors = TopAppBarDefaults.topAppBarColors(containerColor = MaterialTheme.colorScheme.surface),
+    )
     if (showLinkSheet && link != null) {
         ConnectionHealthSheet(link) { showLinkSheet = false }
     }
 }
 
 @Composable
-fun MsSheet(
-    onDismiss: () -> Unit,
-    title: String,
-    body: String? = null,
-    content: @Composable ColumnScope.() -> Unit,
-) {
-    val mc = Ms.colors
-    ModalBottomSheet(
-        onDismiss,
-        shape = RoundedCornerShape(topStart = 28.dp, topEnd = 28.dp),
-        containerColor = MaterialTheme.colorScheme.surfaceContainerLow,
-        dragHandle = {
-            Box(
-                Modifier
-                    .padding(top = 12.dp, bottom = 8.dp)
-                    .width(38.dp)
-                    .height(4.dp)
-                    .clip(CircleShape)
-                    .background(MaterialTheme.colorScheme.outline.copy(alpha = 0.45f)),
-            )
-        },
-    ) {
-        Column(
-            Modifier
-                .fillMaxWidth()
-                .topSpecularEdge(mc.cardHighlight, 28.dp)
-                .padding(start = 24.dp, end = 24.dp, bottom = 32.dp),
-            verticalArrangement = Arrangement.spacedBy(16.dp),
-        ) {
+fun MsSheet(onDismiss: () -> Unit, title: String, body: String? = null, content: @Composable ColumnScope.() -> Unit) {
+    ModalBottomSheet(onDismiss, shape = RoundedCornerShape(topStart = 32.dp, topEnd = 32.dp), containerColor = MaterialTheme.colorScheme.surfaceContainerLow) {
+        Column(Modifier.fillMaxWidth().padding(start = 24.dp, end = 24.dp, bottom = 32.dp), verticalArrangement = Arrangement.spacedBy(16.dp)) {
             Text(title, Modifier.semantics { heading() }, style = MaterialTheme.typography.titleLarge)
             if (body != null) Text(body, style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
             content()
@@ -1083,124 +405,28 @@ fun MsSheet(
 }
 
 @Composable
-fun MsDialog(
-    onDismiss: () -> Unit,
-    title: String,
-    body: String,
-    confirmText: String,
-    onConfirm: () -> Unit,
-    dismissText: String = stringResource(R.string.preset_cancel),
-    danger: Boolean = false,
-) {
-    AlertDialog(
-        onDismissRequest = onDismiss,
-        shape = RoundedCornerShape(24.dp),
-        containerColor = MaterialTheme.colorScheme.surfaceContainerHigh,
-        title = { Text(title, style = MaterialTheme.typography.titleLarge) },
-        text = { Text(body, style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant) },
-        confirmButton = {
-            MsButton(confirmText, { onDismiss(); onConfirm() }, danger = danger)
-        },
-        dismissButton = {
-            MsButton(dismissText, onDismiss, style = BtnStyle.Text)
-        },
-    )
-}
-
-@Composable
-fun NumberedStep(n: Int, text: String, compact: Boolean = false) {
-    val cs = MaterialTheme.colorScheme
-    val circle = if (compact) 22.dp else 28.dp
-    Row(
-        horizontalArrangement = Arrangement.spacedBy(if (compact) 8.dp else 12.dp),
-        verticalAlignment = Alignment.CenterVertically,
-    ) {
-        Box(
-            Modifier
-                .size(circle)
-                .clip(CircleShape)
-                .background(cs.primaryContainer)
-                .border(1.dp, cs.primary.copy(alpha = 0.42f), CircleShape),
-            contentAlignment = Alignment.Center,
-        ) {
-            Text("$n", color = cs.onPrimaryContainer, style = MaterialTheme.typography.labelSmall)
+fun NumberedStep(n: Int, text: String) {
+    Row(horizontalArrangement = Arrangement.spacedBy(12.dp), verticalAlignment = Alignment.CenterVertically) {
+        Box(Modifier.size(28.dp).clip(CircleShape).background(MaterialTheme.colorScheme.primary), contentAlignment = Alignment.Center) {
+            Text("$n", color = MaterialTheme.colorScheme.onPrimary, style = MaterialTheme.typography.labelLarge)
         }
-        Text(
-            text,
-            style = if (compact) MaterialTheme.typography.bodySmall else MaterialTheme.typography.bodyMedium,
-            color = cs.onSurface,
-        )
+        Text(text, style = MaterialTheme.typography.bodyMedium)
     }
 }
 
-/** Connected segmented choice (Dark / Light / System, Docked / Floating). */
+/** Connected segmented choice (Dark / Light / System). */
 @Composable
-fun MsSegmented(
-    options: List<String>,
-    selected: String,
-    onSelect: (String) -> Unit,
-    modifier: Modifier = Modifier,
-) {
-    val cs = MaterialTheme.colorScheme
-    val mc = Ms.colors
+fun MsSegmented(options: List<String>, selected: String, onSelect: (String) -> Unit, modifier: Modifier = Modifier) {
     SingleChoiceSegmentedButtonRow(modifier.fillMaxWidth()) {
         options.forEachIndexed { i, o ->
-            SegmentedButton(
-                selected = selected == o,
-                onClick = { onSelect(o) },
-                shape = SegmentedButtonDefaults.itemShape(i, options.size),
-                modifier = Modifier.heightIn(min = 48.dp),
-                colors = SegmentedButtonDefaults.colors(
-                    activeContainerColor = cs.primaryContainer,
-                    activeContentColor = cs.onPrimaryContainer,
-                    activeBorderColor = cs.primary.copy(alpha = 0.45f),
-                    inactiveContainerColor = cs.surfaceContainerLow,
-                    inactiveContentColor = cs.onSurfaceVariant,
-                    inactiveBorderColor = mc.cardBorder,
-                ),
-            ) {
-                Text(o, maxLines = 1, overflow = TextOverflow.Ellipsis)
-            }
+            SegmentedButton(selected == o, { onSelect(o) }, SegmentedButtonDefaults.itemShape(i, options.size), Modifier.heightIn(min = 48.dp)) { Text(o) }
         }
     }
 }
 
-/** Brand mark inspired directly by branding/icon-main.png: deep ink obsidian plate + sapphire glow + silver M. */
 @Composable
-fun BrandMark(size: Int = 44, modifier: Modifier = Modifier) {
-    val mc = Ms.colors
-    val radius = (size * 0.28f).dp
-    val shape = RoundedCornerShape(radius)
-    Box(
-        modifier
-            .size(size.dp)
-            .clip(shape)
-            .drawBehind {
-                drawRect(
-                    brush = Brush.linearGradient(
-                        colors = listOf(mc.brandPlateStart, mc.brandPlateEnd),
-                        start = Offset(0f, 0f),
-                        end = Offset(this.size.width, this.size.height),
-                    ),
-                )
-                drawCircle(
-                    brush = Brush.radialGradient(
-                        colors = listOf(Color(0xFF2B7BFF).copy(alpha = 0.42f), Color.Transparent),
-                        center = Offset(this.size.width * 0.72f, this.size.height * 0.28f),
-                        radius = this.size.maxDimension * 0.68f,
-                    ),
-                    radius = this.size.maxDimension * 0.68f,
-                    center = Offset(this.size.width * 0.72f, this.size.height * 0.28f),
-                )
-            }
-            .border(1.dp, mc.heroBorder, shape),
-        contentAlignment = Alignment.Center,
-    ) {
-        Icon(
-            MsIcons.Brand,
-            contentDescription = null,
-            modifier = Modifier.size((size * 0.66f).dp),
-            tint = mc.brandSilver,
-        )
+fun BrandMark(size: Int = 40, modifier: Modifier = Modifier) {
+    Box(modifier.size(size.dp).clip(RoundedCornerShape((size * 0.3f).dp)).background(MaterialTheme.colorScheme.primaryContainer), contentAlignment = Alignment.Center) {
+        Icon(MsIcons.Brand, null, Modifier.size((size * 0.62f).dp), tint = MaterialTheme.colorScheme.onPrimaryContainer)
     }
 }
