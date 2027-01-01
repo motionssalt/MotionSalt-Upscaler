@@ -990,13 +990,13 @@
       {
         "id": "U5",
         "title": "Job detail, Logs, Result, Settings, About and Credits",
-        "status": "in_progress",
-        "notes": ""
+        "status": "done",
+        "notes": "Restyled JobScreen (MsRingProgress 104dp + AnimatedNumber hero, live telemetry StatTile strip, console latest line, stage stepper), SpeedCard/BenchmarkCard (console-ink stage timing box), LogsScreen (console-ink viewport, 4-char source badge pills, level rails, left-accented StageHeader, custom Console empty state, zero-jank pagination preserved), SettingsScreen (instant search filter, grouped eyebrow headers, version-badged AboutCard), CreditsScreen (centered KZM.FX sapphire hero tribute with SparkleCrest illustration and 3 clickable link cards preserving credit_$url testTags), and ResultScreen canvas/illustration polish."
       },
       {
         "id": "U6",
         "title": "Colab Host screens, notifications, icons and tablet layouts",
-        "status": "pending",
+        "status": "in_progress",
         "notes": ""
       },
       {
@@ -1020,7 +1020,7 @@
       "Implement U2: Theme.kt, themes.xml, BrandVisuals.kt (custom Canvas illustrations + glow/shimmer helpers), and upgraded Components.kt.",
       "Add/extend @Preview and screenshot tests in FoundationScreenshotTest.kt, then commit and push."
     ],
-    "last_updated": "2027-01-01T21:15:39Z",
-    "last_session_note": "U4 complete and pushed; starting U5 (Job detail, Logs, Result, Settings, About, Credits)."
+    "last_updated": "2027-01-01T21:16:45Z",
+    "last_session_note": "U5 complete and pushed; starting U6 (Colab Host screens, notifications, Shell nav & tablet layouts)."
   }
 }

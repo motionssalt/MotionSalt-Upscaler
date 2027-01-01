@@ -846,3 +846,11 @@ fix/tunnel-survival merged to main (8bd6aaa). Main: backend-tests 48491036600, w
 - Refreshed `JobsScreen.kt` with custom `FilmStrip` illustration empty state, state-tinted leading icon badges, wide-tracked section headers with counts, live running pill, and inline percentage readout next to progress bar.
 - Refreshed `CompareView.kt` chrome (hairline viewport frame, high-contrast dual-stroke divider, metallic cobalt-rimmed handle, `BEFORE`/`AFTER` glass micro-caps pills) with **zero changes** to `ZoomPan`, `applyZoomPan`, `clipRect`, `graphicsLayer`, or fixed-divider drag math.
 - Applied surgical canvas + illustration polish to `NewJobScreen.kt`.
+
+## 2027-01-01 — U5 complete: Job detail, Speed, Logs, Settings, Result & Credits
+- Refreshed `JobScreen.kt` with `MsRingProgress(104.dp)` + `AnimatedNumber` hero, semantic completion/error rings, live telemetry `StatTile` strip, and console-ink `latestLine` card. All `testTag`s preserved.
+- Refreshed `Speed.kt` with `SectionHeader` + console-ink stage/engine timing box; exact `"%.2f fps over %d frames"` preserved.
+- Refreshed `LogsScreen.kt` as a pro studio console (`mc.consoleBg` viewport, `3.dp` level rails, compact 4-char mono source pill, cobalt-accented `StageHeader`, `Console` empty illustration). Zero-jank `LazyColumn(key = it.key)` pagination untouched.
+- Refreshed `SettingsScreen.kt` with instant live search bar filtering grouped sections + version-badged `AboutCard`. Empty query displays all groups so `AllScreensCoverageTest` remains green.
+- Refreshed `CreditsScreen.kt` with centered sapphire-glow KZM.FX tribute hero (`SparkleCrest` Canvas illustration, zero emoji), model pill `Proteus V3 · Kroteus V15.5`, exact `R.string.credits_body`, and three sleek tappable link cards (`credit_$url` testTags preserved).
+- Polished `ResultScreen.kt` background canvas and missing-state `FilmStrip` illustration.
