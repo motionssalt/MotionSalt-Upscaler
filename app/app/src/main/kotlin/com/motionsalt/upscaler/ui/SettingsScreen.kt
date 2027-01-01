@@ -8,6 +8,7 @@ import androidx.compose.material3.*
 import androidx.compose.runtime.*
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
 import com.motionsalt.core.s
@@ -25,7 +26,7 @@ import com.motionsalt.upscaler.ui.theme.ThemeChoice
 import kotlinx.coroutines.launch
 
 @Composable
-fun SettingsScreen(vm: AppViewModel, s: SessionState, onSelfTest: () -> Unit, onDisconnect: () -> Unit) {
+fun SettingsScreen(vm: AppViewModel, s: SessionState, onSelfTest: () -> Unit, onDisconnect: () -> Unit, onCredits: () -> Unit = {}) {
     val bg = rememberBackgroundControls()
     val haptic = rememberHaptics()
     val scope = rememberCoroutineScope()
@@ -95,6 +96,7 @@ fun SettingsScreen(vm: AppViewModel, s: SessionState, onSelfTest: () -> Unit, on
                         MsButton(stringResource(R.string.disconnect), onDisconnect, Modifier.weight(1f), BtnStyle.Tonal, danger = true)
                     }
                 }
+                BenchmarkCard(pair)
                 MsCard {
                     CardTitle(stringResource(R.string.set_storage))
                     Text(storage?.let { stringResource(R.string.storage_free, it) } ?: stringResource(R.string.storage_unknown), style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
@@ -107,7 +109,8 @@ fun SettingsScreen(vm: AppViewModel, s: SessionState, onSelfTest: () -> Unit, on
                         }
                     }, style = BtnStyle.Tonal, loading = cleaning, loadingText = stringResource(R.string.storage_cleaning))
                 }
-                AboutCard()
+                MsButton(stringResource(R.string.credits_title), onCredits, Modifier.fillMaxWidth().testTag("open_credits"), BtnStyle.Tonal)
+                AboutCard(onCredits)
                 Spacer(Modifier.height(16.dp))
             }
         }
@@ -124,7 +127,7 @@ private fun BgRow(title: String, ok: Boolean, okLabel: String, needLabel: String
 }
 
 @Composable
-fun AboutCard() {
+fun AboutCard(onCredits: () -> Unit = {}) {
     MsCard {
         CardTitle(stringResource(R.string.set_about))
         Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(12.dp)) {
@@ -137,5 +140,6 @@ fun AboutCard() {
         Text(stringResource(R.string.about_project), style = MaterialTheme.typography.bodyMedium)
         Text(stringResource(R.string.about_model), style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
         Text(stringResource(R.string.about_license), style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
+        MsButton(stringResource(R.string.about_credits_link), onCredits, style = BtnStyle.Text)
     }
 }

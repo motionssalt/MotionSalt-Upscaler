@@ -92,6 +92,7 @@ private fun JobBody(s: SessionState, job: Job, u: JobActionsUi) {
                 }
             }
         }
+        job.speed?.let { SpeedCard(it) }
         if (job.stages.isNotEmpty()) Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
             job.stages.forEach { st -> StepperRow(st.title, st.state, st.tookS?.let { Fmt.duration(it) }, st.pct.toInt()) }
         }

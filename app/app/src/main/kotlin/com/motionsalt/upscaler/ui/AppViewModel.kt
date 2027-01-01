@@ -19,6 +19,7 @@ enum class Dest { Home, NewJob, Jobs, Logs, Settings }
 sealed interface Push {
     data object Setup : Push
     data object SelfTest : Push
+    data object Credits : Push
     data class JobDetail(val id: String) : Push
     data class Result(val id: String) : Push
 }
@@ -65,6 +66,7 @@ class AppViewModel(app: Application, private val savedState: SavedStateHandle) :
             when (route) {
                 Push.Setup -> "setup"
                 Push.SelfTest -> "selftest"
+                Push.Credits -> "credits"
                 is Push.JobDetail -> "job:${route.id}"
                 is Push.Result -> "result:${route.id}"
             }
@@ -74,6 +76,7 @@ class AppViewModel(app: Application, private val savedState: SavedStateHandle) :
     private fun decodeRoute(value: String): Push? = when {
         value == "setup" -> Push.Setup
         value == "selftest" -> Push.SelfTest
+        value == "credits" -> Push.Credits
         value.startsWith("job:") -> Push.JobDetail(value.removePrefix("job:"))
         value.startsWith("result:") -> Push.Result(value.removePrefix("result:"))
         else -> null

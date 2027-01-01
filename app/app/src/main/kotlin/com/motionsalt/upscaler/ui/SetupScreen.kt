@@ -91,6 +91,7 @@ fun SetupScreen(s: SessionState, onBack: () -> Unit, onOpenLogs: () -> Unit, onN
                     peek.forEach { Text(it, style = MsMono, maxLines = 2, color = MaterialTheme.colorScheme.onSurfaceVariant) }
                     MsButton(stringResource(R.string.open_full_log), onOpenLogs, style = BtnStyle.Text)
                 }
+                Text(stringResource(R.string.setup_model_credit), style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
                 problem?.let { InfoRow(it, tone = Tone.Error) }
                 if (idle) MsButton(stringResource(R.string.setup_start), { haptic(HapticFeedbackType.ContextClick); act("start", "/setup/start") }, Modifier.fillMaxWidth(), large = true, loading = busy == "start", loadingText = stringResource(R.string.setup_starting))
                 if (hero.failed) MsButton(stringResource(R.string.setup_retry_all), { act("all", "/setup/retry") }, Modifier.fillMaxWidth(), BtnStyle.Text, loading = busy == "all", loadingText = stringResource(R.string.setup_starting))

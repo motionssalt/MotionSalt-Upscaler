@@ -389,7 +389,8 @@ private fun FloatingNavRail(current: Dest, onSelect: (Dest) -> Unit) {
 private fun Screens(vm: AppViewModel, s: SessionState, target: Any, askDisconnect: () -> Unit) {
     when (target) {
         Dest.Home -> HomeScreen(s, { vm.push(Push.Setup) }, { vm.go(Dest.NewJob) }, { vm.go(Dest.Logs) }, { vm.push(Push.SelfTest) }, { vm.push(Push.JobDetail(it)) }, askDisconnect)
-        Dest.Settings -> SettingsScreen(vm, s, { vm.push(Push.SelfTest) }, askDisconnect)
+        Dest.Settings -> SettingsScreen(vm, s, { vm.push(Push.SelfTest) }, askDisconnect) { vm.push(Push.Credits) }
+        Push.Credits -> CreditsScreen { vm.back() }
         Push.Setup -> SetupScreen(s, { vm.back() }, { vm.go(Dest.Logs) }, { vm.go(Dest.NewJob) })
         Dest.NewJob -> NewJobHost(vm, s)
         Dest.Logs -> LogsHost()

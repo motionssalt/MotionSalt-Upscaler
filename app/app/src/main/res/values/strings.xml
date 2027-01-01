@@ -168,7 +168,7 @@
     <string name="set_about">About</string>
     <string name="about_version">Version %1$s</string>
     <string name="about_project">A MOTIONSALT project by Victor.</string>
-    <string name="about_model">Upscaling model: a rebuild of Proteus V3 (V15.5) by legend2008 on Hugging Face. All credit for the model design goes to the original author.</string>
+    <string name="about_model">Upscaling model: Proteus V3 (Kroteus V15.5), created by KZM.FX. All credit for the model goes to her and her team.</string>
     <string name="about_license">Free and open source. See the LICENSE file in the repository.</string>
     <!-- Setup -->
     <string name="setup_title">Setup</string>
@@ -216,4 +216,19 @@
     <string name="link_provider">Tunnel</string>
     <string name="link_uptime">Session uptime</string>
     <string name="link_reconnecting">Reconnecting…</string>
+    <string name="credits_title">Credits</string>
+    <string name="credits_body">The upscaling model, Proteus V3 (Kroteus V15.5), was created by KZM.FX. All credit for the model goes to her and her team. MotionSalt Upscaler is an independent app built by MOTIONSALT around it.</string>
+    <string name="credits_telegram">Telegram: KZM.FX | Anime Upscaler</string>
+    <string name="credits_tiktok">TikTok: @kzm.fx</string>
+    <string name="credits_links">Links page</string>
+    <string name="about_credits_link">See credits</string>
+    <string name="setup_model_credit">Model: Proteus V3 (Kroteus V15.5) by KZM.FX.</string>
+    <string name="speed_title">Speed</string>
+    <string name="speed_fps">%1$s fps over %2$s frames</string>
+    <string name="speed_bottleneck">Slowest stage: %1$s</string>
+    <string name="speed_test_title">Speed test</string>
+    <string name="speed_test_hint">Runs 200 synthetic frames on Colab and reports fps and time per stage. Needs Setup to be finished.</string>
+    <string name="speed_test_run">Run speed test</string>
+    <string name="speed_test_running">Running: %1$s frames</string>
+    <string name="speed_test_busy">Testing…</string>
 </resources>
