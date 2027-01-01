@@ -2,6 +2,10 @@
 
 # MotionSalt Upscaler
 
+## Credits
+
+The upscaling model, Proteus V3 (Kroteus V15.5), was created by KZM.FX. All credit for the model goes to her and her team. MotionSalt Upscaler is an independent app built by MOTIONSALT around it. [Telegram](https://t.me/kzm_fx_upscaler) · [TikTok](https://www.tiktok.com/@kzm.fx) · [Links](https://guns.lol/kzm.fx) · [docs/CREDITS.md](docs/CREDITS.md)
+
 ## How to use the Android app
 
 [![Open the app notebook in Colab](https://colab.research.google.com/assets/colab-badge.svg)](https://colab.research.google.com/github/motionssalt/MotionSalt-Upscaler/blob/main/notebooks/MotionSalt_Upscaler_App.ipynb)
@@ -74,7 +78,7 @@ Anime / video upscaling in Google Colab with a one-click Gradio UI — **2× sup
 
 ## Credit & origin
 
-**This project is a rebuild/fork of "Proteus V3" (V15.5), an open-source Google Colab upscaler released publicly by its original creator.** All credit for the underlying model, inference pipeline, tiling strategy, temporal processing, and encoder recipes goes to the original Proteus V3 author (identifiable from the released files as Hugging Face user [`legend2008`](https://huggingface.co/legend2008), whose public model bucket hosts the original TensorRT engines).
+**This project is built around "Proteus V3" (Kroteus V15.5), created by KZM.FX** (see [Credits](#credits)). All credit for the model and the original inference method goes to KZM.FX and her team. The released files are hosted under the Hugging Face user [`legend2008`](https://huggingface.co/legend2008).
 
 MotionSalt's contribution is limited to:
 
@@ -83,7 +87,7 @@ MotionSalt's contribution is limited to:
 - **self-hosted startup pip cache**: the original's speed trick (a pip wheel cache hosted as a Hugging Face dataset) is preserved but now points at MotionSalt's **own** dataset [`motionssalt/proteus-v3-pip-cache`](https://huggingface.co/datasets/motionssalt/proteus-v3-pip-cache) with MotionSalt's **own read-only** token — zero dependency on the original creator's HF account,
 - this documentation and packaging.
 
-> ⚖️ **License note:** the original released files contain **no explicit license**. They were published publicly as "OpenSource Codes" with public, tokenless weight links, so this fork proceeds in good faith under the **MIT License**, which covers MotionSalt's added code. Rights to the original Proteus V3 model and method remain with the original creator; if you are the creator and want anything changed or removed, open an issue and it will be addressed promptly.
+> ⚖️ **License note:** the original released files contain **no explicit license**. They were published publicly as "OpenSource Codes" with public, tokenless weight links, so this fork proceeds in good faith under the **MIT License**, which covers MotionSalt's added code. Rights to the Proteus V3 model and method remain with KZM.FX; if you are the creator and want anything changed or removed, open an issue and it will be addressed promptly.
 
 ## Usage
 

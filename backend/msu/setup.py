@@ -1,6 +1,7 @@
 """Ordered, retryable Colab dependency setup, isolated from the API process."""
 import concurrent.futures
 import copy
+import hashlib
 import os
 import queue
 import shutil
@@ -14,23 +15,46 @@ from pathlib import Path
 
 import requests
 
-from . import priority
+from . import priority, weights as models
 from .errors import ApiError, busy
 
 STEPS = {'gpu_check': 'Detect GPU', 'pip_cache': 'Warm pip cache', 'dependencies': 'Install dependencies',
          'ffmpeg': 'Verify ffmpeg', 'weights': 'Download weights', 'engine_load': 'Check engine',
          'warmup': 'Warm up model'}
+TRT_VERSION = '10.16.1.11'
 GROUPS = {
     'numpy': (['numpy>=2,<3'], 'import numpy; assert numpy.__version__.split(".")[0] == "2"'),
     'opencv': (['opencv-python-headless'], 'import cv2'),
-    'tensorrt_cu12': (['tensorrt-cu12>=10,<11'], 'from importlib.metadata import version; assert version("tensorrt-cu12").startswith("10.")'),
-    'tensorrt': (['tensorrt>=10,<11'], 'import tensorrt; assert tensorrt.__version__.startswith("10.")'),
+    # the engines are serialised by exactly this TensorRT build
+    'tensorrt_cu12': ([f'tensorrt-cu12=={TRT_VERSION}'], f'from importlib.metadata import version; assert version("tensorrt-cu12") == "{TRT_VERSION}"'),
+    'tensorrt': ([f'tensorrt=={TRT_VERSION}'], f'import tensorrt; assert tensorrt.__version__ == "{TRT_VERSION}"'),
     'onnxruntime_gpu': (['onnxruntime-gpu'], 'import onnxruntime as o; assert "CUDAExecutionProvider" in o.get_available_providers()'),
     'utilities': (['tqdm', 'yt-dlp'], 'import tqdm, yt_dlp'),
-    'pycuda': (['pycuda'], 'import pycuda.driver'),
+    'torch': (['torch'], 'import torch'),
 }
-WEIGHTS = [f'prob-v3-fgnet-{precision}-576x672-{scale}x.trt' for precision in ('fp16', 'fp32') for scale in (1, 2)] + ['prob-v3-fgnet-fp32-576x672-2x.onnx']
-WEIGHTS_ROOT = 'https://github.com/motionssalt/MotionSalt-Upscaler/releases/download/v15.5-weights/'
+WEIGHTS = [*models.ENGINES, *models.ONNX]
+
+
+def file_sha256(path):
+    digest = hashlib.sha256()
+    with open(path, 'rb') as f:
+        for block in iter(lambda: f.read(4 * 1024 * 1024), b''):
+            digest.update(block)
+    return digest.hexdigest()
+
+
+def download_plan(names):
+    """[(file name, bytes, sha256, [urls in the order tried])]"""
+    plan = []
+    for name in names:
+        if name in models.ENGINES:
+            size, sha = models.ENGINES[name]
+            urls = [models.CURRENT_URL + name, models.HF_URL + name]
+        else:
+            size, sha = models.ONNX[name]
+            urls = [models.PREVIOUS_URL + name]
+        plan.append((name, size, sha, urls))
+    return plan
 
 
 def row(key, title):
@@ -237,7 +261,7 @@ class LocalSetup:
                 child.update(state='running', started_at=start)
             self.m.progress('Checking ' + key, 100*i/len(groups))
             try:
-                if not self.gpu and key in {'tensorrt', 'tensorrt_cu12', 'pycuda'}:
+                if not self.gpu and key in {'tensorrt', 'tensorrt_cu12'}:
                     state = 'skipped'
                 else:
                     if not self.gpu and key == 'onnxruntime_gpu':
@@ -264,51 +288,98 @@ class LocalSetup:
             self.m.command([program, '-version'])
 
     def weights(self):
+        names = WEIGHTS if self.gpu else list(models.ONNX)
+        self.fetch_files(download_plan(names))
+
+    def fetch_files(self, plan):
         self.models.mkdir(parents=True, exist_ok=True)
-        names = WEIGHTS if self.gpu else WEIGHTS[-1:]
+        plan = {name: (size, sha, urls) for name, size, sha, urls in plan}
+        names = list(plan)
         start = time.monotonic()
         lock = threading.Lock()
         counts, totals = {}, {}
         last = 0
         def fetch(name):
             nonlocal last
+            size, sha, urls = plan[name]
             path = self.models / name
-            if path.is_file() and path.stat().st_size > 1_000_000:
-                self.m.log(f'Already present: {name}', 'download')
-                with lock:
-                    counts[name] = totals[name] = path.stat().st_size
-                return
-            temp = path.with_suffix(path.suffix + '.part')
-            try:
-                with requests.get(WEIGHTS_ROOT + name, stream=True, timeout=(15,30), headers={'Accept-Encoding':'identity'}) as response, temp.open('wb') as out:
-                    response.raise_for_status()
+            if path.is_file():
+                if path.stat().st_size == size and file_sha256(path) == sha:
+                    self.m.log(f'Already present and verified: {name}', 'download')
                     with lock:
-                        totals[name] = int(response.headers.get('Content-Length') or 0)
-                        counts[name] = 0
-                    for block in response.iter_content(1024*1024):
-                        if self.m.closed.is_set():
-                            raise RuntimeError('Session closed')
-                        out.write(block)
+                        counts[name] = totals[name] = size
+                    return
+                self.m.log(f'{name} is corrupted or outdated; downloading it again', 'download', 'warn')
+                path.unlink()
+            temp = path.with_suffix(path.suffix + '.part')
+            problems = []
+            for url in urls:
+                digest = hashlib.sha256()
+                try:
+                    with requests.get(url, stream=True, timeout=(15,30), headers={'Accept-Encoding':'identity'}) as response, temp.open('wb') as out:
+                        response.raise_for_status()
                         with lock:
-                            counts[name] += len(block)
-                            now = time.monotonic()
-                            if now-last >= 1:
-                                last = now
-                                n, total = sum(counts.values()), sum(totals.values())
-                                complete_total = len(totals) == len(names) and all(totals.values())
-                                self.m.progress(f'Downloading {name}', 100*n/total if complete_total else None,
-                                                bytes=n, total_bytes=total if complete_total else None, speed_bps=int(n/max(.1,now-start)))
-                if counts[name] <= 1_000_000 or (totals[name] and counts[name] != totals[name]):
-                    raise RuntimeError(f'Incomplete model download: {name}')
-                temp.replace(path)
-            finally:
-                temp.unlink(missing_ok=True)
+                            totals[name], counts[name] = size, 0
+                        for block in response.iter_content(1024*1024):
+                            if self.m.closed.is_set():
+                                raise RuntimeError('Session closed')
+                            out.write(block)
+                            digest.update(block)
+                            with lock:
+                                counts[name] += len(block)
+                                now = time.monotonic()
+                                if now-last >= 1:
+                                    last = now
+                                    n, total = sum(counts.values()), sum(totals.values())
+                                    complete_total = len(totals) == len(names)
+                                    self.m.progress(f'Downloading {name}', min(100, 100*n/total) if complete_total else None,
+                                                    bytes=n, total_bytes=total if complete_total else None, speed_bps=int(n/max(.1,now-start)))
+                    if digest.hexdigest() != sha:
+                        raise RuntimeError(f'SHA-256 mismatch ({counts[name]} of {size} bytes)')
+                    temp.replace(path)
+                    self.m.log(f'Verified {name} (sha256 {sha[:12]})', 'download')
+                    return
+                except Exception as exc:
+                    if self.m.closed.is_set():
+                        raise
+                    problems.append(f'{url.split("/")[2]}: {exc}')
+                    self.m.log(f'Download of {name} failed from {url.split("/")[2]}: {exc}', 'download', 'warn')
+                finally:
+                    temp.unlink(missing_ok=True)
+            raise RuntimeError(f'Could not download a valid copy of {name}. Retry the weights step. ' + '; '.join(problems))
         with concurrent.futures.ThreadPoolExecutor(max_workers=5) as ex:
             list(ex.map(fetch, names))
 
     def engine_load(self):
-        self.m.command([sys.executable, '-c', 'from engine.proteus_core import MotionSaltUpscaler, release_cuda_context'],
-                       env=self.engine_env())
+        """Load the default engine and run a real inference, so a bad engine fails here with its reason."""
+        probe = [sys.executable, '-c', 'from engine.proteus_core import MotionSaltUpscaler']
+        if not self.gpu:
+            self.m.command(probe, env=self.engine_env())
+            return
+        code = 'from engine.proteus_core import MotionSaltUpscaler; m=MotionSaltUpscaler("warmup.png"); '
+        any_backend = [sys.executable, '-c', code + 'm.cleanup()']
+        # The engine class falls back to ONNX by itself, so success alone does not prove TensorRT loaded.
+        tensorrt_only = [sys.executable, '-c', code + 'slow=m._USE_ORT; m.cleanup(); '
+                         'raise SystemExit("TensorRT engine did not load" if slow else 0)']
+        try:
+            self.m.command(tensorrt_only, timeout=600, env=self.engine_env())
+            return
+        except RuntimeError as first:
+            reason = next((line for line in reversed(self.m.excerpt) if 'cannot run' in line or 'Error' in line), str(first))
+        self.m.log(f'The current engine build did not load; trying the previous build. Reason: {reason}', level='warn')
+        for name in models.PREVIOUS:
+            (self.models / name).unlink(missing_ok=True)
+        self.fetch_files([(n, size, sha, [models.PREVIOUS_URL + n]) for n, (size, sha) in models.PREVIOUS.items()])
+        try:
+            self.m.command(tensorrt_only, timeout=600, env=self.engine_env())
+            return
+        except RuntimeError:
+            self.m.log(f'WARNING: no TensorRT engine loads on this runtime; only the slow ONNX fallback is left. '
+                       f'Reason: {reason}', level='warn')
+        try:
+            self.m.command(any_backend, timeout=600, env=self.engine_env())
+        except RuntimeError as last:
+            raise RuntimeError(f'No engine loads on this runtime. Use a T4 runtime and retry. {reason}') from last
 
     def engine_env(self):
         return dict(os.environ, PYTHONPATH=str(Path(__file__).resolve().parents[1]), PYTHONUNBUFFERED='1')

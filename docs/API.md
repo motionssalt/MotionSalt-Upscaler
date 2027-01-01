@@ -58,13 +58,13 @@ One event bus carries everything. Event object:
 
 ### Health and capabilities
 - `GET /health` -> `{api_version, min_app_version, session_id, uptime_s, server_time, gpu:{available,name,mem_total_mb,mem_used_mb,util,temp_c}|null, setup:{state,percent,current_step}, engine:{state:"unloaded|loading|ready|failed", mode:"tensorrt|onnx|fake|null", message}, active_job:<job id|null>, queue_length:int, disk_free_gb, watchdog:"idle|working|quiet|stalled|dead", last_seq}`
-- `GET /capabilities` -> schema driven settings (see section 6) + `{api_version,min_app_version,features:{pause:bool,temp_link:true,upload:true,local_files:true,preview:true,selftest:true,stop:true}, limits:{max_queue:int,upload_max_bytes:int,local_folder:"MotionSalt_Input"}}`
+- `GET /capabilities` -> schema driven settings (see section 6) + `{api_version,min_app_version,features:{pause:bool,temp_link:true,upload:true,local_files:true,preview:true,selftest:true,benchmark:true,stop:true}, limits:{max_queue:int,upload_max_bytes:int,local_folder:"MotionSalt_Input"}}`
 
 ### Setup
 - `POST /setup/start` `{"warmup": true}` -> 202 + setup status. 409 `busy` if already running; no-op returning status when already done.
 - `GET /setup/status` -> `{state:"idle|running|done|failed", percent, current_step, started_at, finished_at, steps:[Step]}`;
   `Step = {id,title,state:"pending|running|done|failed|skipped", percent, message, bytes, total_bytes, speed_bps, started_at, took_s, sub:[{id,title,state,percent,message,took_s}], error:{message,log_excerpt:[...]}|null}`.
-  Step ids in order: `gpu_check`, `pip_cache`, `dependencies` (sub: `numpy`,`opencv`,`tensorrt_cu12`,`tensorrt`,`onnxruntime_gpu`,`utilities`,`pycuda`), `ffmpeg`, `weights`, `engine_load`, `warmup`.
+  Step ids in order: `gpu_check`, `pip_cache`, `dependencies` (sub: `numpy`,`opencv`,`tensorrt_cu12`,`tensorrt`,`onnxruntime_gpu`,`utilities`,`torch`), `ffmpeg`, `weights`, `engine_load`, `warmup`.
 - `POST /setup/retry` `{"step":"<optional step id>"}` -> 202. Resumes from the failed step (or the named one).
 
 ### Sources (public links, direct app upload, and Colab folder)
@@ -99,6 +99,13 @@ One event bus carries everything. Event object:
 ### Logs
 - `GET /logs`, `WS /stream`: see section 4.
 
+### Speed report and speed test (added in the engine update; all additive)
+- `Job.speed` is `null` or a `SpeedReport`. It updates about every 10 s while a job runs and is final when the job completes. For a 2-pass job it describes the last pass run.
+- `SpeedReport = {frames, fps, recent_fps, stages:{<stage>:{ms, recent_ms}}, bottleneck:<stage>, bottleneck_label, engine:{backend:"TensorRT|ONNX", precision:"fp16|fp32", cuda_graph:bool, scale, load_s}}`. `ms` is the average per frame; `recent_ms` covers the last 60 frames. Stages: `decode_wait, upload, inference, blend, detail, pack, download, encode`. Stages overlap (decode, GPU and encode run at the same time), so their sum can exceed the frame time.
+- `POST /benchmark` -> 202 starts a speed test on 200 synthetic 640x360 frames. 409 `busy` while a job or test is active, `not_ready` before setup. `GET /benchmark` -> `{state:"idle|running|done|failed", started_at, finished_at, frames, done, speed:SpeedReport|null, error:string|null, summary}`. Advertised by `features.benchmark`.
+- Param `speed_report` (toggle, default true): false records no timing and leaves `Job.speed` null.
+- The job log carries a `Speed: ...` line about every 10 s and a `Final Speed: ...` line.
+
 ### Maintenance
 - `DELETE /storage` `{"sources":true,"outputs":false}` clean old sources/outputs; `GET /storage` -> `{disk_free_gb, sources_mb, outputs_mb, low_disk:bool}`.
 - `POST /shutdown` `{"release_runtime": true}` (optional body; empty body also defaults `release_runtime=true` for older apps) -> 202 `{"state":"stopping","jobs_cancelled":int,"release_runtime":bool}`. Cancels running/queued jobs, waits ~0.6 s so the reply reaches the phone, flushes final diagnostics, stops server/tunnel, and calls `google.colab.runtime.unassign()` when `release_runtime=true` (returns 501 outside `colab.run`).
@@ -111,7 +118,7 @@ One event bus carries everything. Event object:
 `Cond = {"key":"quality_preset","equals":"Custom"}` or `{"all":[Cond,...]}`.
 `Preset = {name, passes, scale, pass1:{7 keys}, pass2:{7 keys}|null}` (built-in presets override the sliders).
 `Params` is a flat object with exactly the control keys (missing keys take defaults; unknown keys -> 422):
-`scale, quality_preset, speed_up, anti_alias_deblur, reduce_noise, recover_details, dehalo, sharpen, revert_compression, recover_original, multipass, p2_anti_alias_deblur, p2_reduce_noise, p2_recover_details, p2_dehalo, p2_sharpen, p2_revert_compression, p2_recover_original, input_video_resolution, input_image_resolution, output_video_resize, image_format, encoder, save_frames, quality`.
+`scale, quality_preset, speed_up, anti_alias_deblur, reduce_noise, recover_details, dehalo, sharpen, revert_compression, recover_original, multipass, p2_anti_alias_deblur, p2_reduce_noise, p2_recover_details, p2_dehalo, p2_sharpen, p2_revert_compression, p2_recover_original, input_video_resolution, input_image_resolution, output_video_resize, image_format, encoder, save_frames, quality, speed_report`.
 All settings are defined once in `backend/engine/schema.py`. Pass 2 sliders are visible only when `quality_preset == "Custom"` and `multipass == true`.
 
 ## 7. Compatibility

@@ -93,6 +93,7 @@ private fun ResultBody(job: Job, pair: Pairing) {
         TempLinkCard(temp[job.id] ?: TempLink.idle, { confirmShare = it }, { url ->
             copyToClipboard(ctx, "link", url); scope.launch { snack.showSnackbar(ctx.getString(R.string.res_temp_copied)) }
         }, { url -> shareText(ctx, job.outputName ?: "MotionSalt", url) })
+        job.speed?.let { SpeedCard(it) }
         Spacer(Modifier.height(16.dp))
     }
     confirmShare?.let { force ->

@@ -4,11 +4,25 @@ proteus_core.py — MotionSalt Upscaler inference core.
 Adapted from the open-source "Proteus V3" V15.5 Cell 2 by its original
 creator (HF user: legend2008). Same model, tiling, temporal-state and
 encoder recipes; refactored into a class so a UI can call it
-programmatically. All credit for the method belongs to the original author.
+programmatically. The Proteus V3 (Kroteus V15.5) model was created by KZM.FX
+(https://t.me/kzm_fx_upscaler); see docs/CREDITS.md. Frames stay on the GPU
+(engine/tensor_core.py); this module wires model loading and video I/O.
 """
-import os, time, math, subprocess, shutil, json, threading, sys, atexit
+import os, time, math, subprocess, shutil, json, threading
+import functools
 import numpy as np
 import cv2
+
+try:
+    import torch
+    torch.backends.cudnn.allow_tf32 = False
+    torch.backends.cuda.matmul.allow_tf32 = False
+except ImportError:  # the module must stay importable (schema tests, CPU tooling)
+    torch = None
+
+from engine.timing import StageTimer, format_report
+from engine.bufpool import BufferPool
+from engine.pipeline import run_pipeline
 
 try:
     import tensorrt as trt
@@ -17,91 +31,42 @@ except ImportError:
     trt = None
     _HAS_TRT = False
 
-try:
-    import pycuda.driver as cuda
-    _HAS_PYCUDA = True
-except ImportError:
-    cuda = None
-    _HAS_PYCUDA = False
-
-
-# ── CUDA context management ──────────────────────────────────────────────────
-# Root cause of "explicit_context_dependent failed: invalid device context - no
-# currently active context?": this module previously imported pycuda.autoinit,
-# which binds the CUDA context to the IMPORTING thread. Gradio runs inference on
-# a worker thread, so every TensorRT call there executed with NO current context.
-# Fix: lazily create + push the device primary context on whichever thread
-# actually runs TensorRT (never autoinit at import time).
-_CUDA_CTX_HOLDER = {}
-_CUDA_CTX_LOCK = threading.Lock()
-
-
-def ensure_cuda_context(thread_key=None):
-    """Initialise CUDA and make a context current on the CALLING thread.
-    Returns True on success, False if CUDA/pycuda is unavailable."""
-    if not _HAS_PYCUDA or cuda is None:
-        return False
-    key = thread_key if thread_key is not None else threading.get_ident()
-    with _CUDA_CTX_LOCK:
-        if key in _CUDA_CTX_HOLDER:
-            return True
-    try:
-        cuda.init()
-        try:
-            if cuda.Context.get_current() is not None:
-                with _CUDA_CTX_LOCK:
-                    _CUDA_CTX_HOLDER[key] = None  # context owned elsewhere; still fine
-                return True
-        except Exception:
-            pass
-        ctx = cuda.Device(0).retain_primary_context()
-        ctx.push()
-        with _CUDA_CTX_LOCK:
-            _CUDA_CTX_HOLDER[key] = ctx
-        return True
-    except Exception:
-        return False
-
-
-def release_cuda_context(thread_key=None):
-    """Safely pops any CUDA context made current on the calling thread.
-    Ensures the PyCUDA thread-local context stack is completely empty so that
-    thread termination or module shutdown never aborts with
-    'PyCUDA ERROR: The context stack was not empty upon module cleanup'."""
-    if not _HAS_PYCUDA or cuda is None:
-        return
-    key = thread_key if thread_key is not None else threading.get_ident()
-    with _CUDA_CTX_LOCK:
-        _CUDA_CTX_HOLDER.pop(key, None)
-    try:
-        while True:
-            cur = cuda.Context.get_current()
-            if cur is None:
-                break
-            cuda.Context.pop()
-    except Exception:
-        pass
-    try:
-        from pycuda.tools import clear_context_caches
-        clear_context_caches()
-    except Exception:
-        pass
-
-
-atexit.register(release_cuda_context)
-
-
 def gpu_summary():
     """Human-readable identity of the CURRENT GPU (for logs/diagnostics)."""
-    if not _HAS_PYCUDA:
-        return "unknown (pycuda missing)"
     try:
-        cuda.init()
-        dev = cuda.Device(0)
-        cc = dev.compute_capability()
-        return f"{dev.name()} (CC {cc[0]}.{cc[1]})"
+        if torch is None or not torch.cuda.is_available():
+            return "no CUDA GPU"
+        major, minor = torch.cuda.get_device_capability(0)
+        return f"{torch.cuda.get_device_name(0)} (CC {major}.{minor})"
     except Exception as e:
         return f"unknown ({e})"
+
+
+@functools.lru_cache(maxsize=64)
+def _probe(path, mtime_ns, size):
+    """ffprobe once per file version."""
+    return subprocess.run(['ffprobe', '-v', 'error', '-select_streams', 'v:0', '-show_entries',
+                           'stream=width,height,r_frame_rate,nb_frames,duration:stream_tags=rotate:'
+                           'stream_side_data=rotation:format=duration', '-of', 'json', path],
+                          capture_output=True, text=True, timeout=30)
+
+
+def probe_file(path):
+    st = os.stat(path)
+    return _probe(path, st.st_mtime_ns, st.st_size)
+
+
+def rotation_of(info):
+    """Degrees from display-matrix side data (newer files) or the legacy rotate tag."""
+    values = [d.get('rotation') for d in info.get('side_data_list') or []]
+    values.append((info.get('tags') or {}).get('rotate'))
+    for v in values:
+        try:
+            if v is not None:
+                return int(round(float(v)))
+        except (TypeError, ValueError):
+            pass
+    return 0
 
 
 class MotionSaltUpscaler:
@@ -147,9 +112,14 @@ class MotionSaltUpscaler:
                  input_video_resolution="1080p", input_image_resolution="1440p",
                  output_video_resize="1440p 2K", image_format="PNG 8bit",
                  encoder="x265 8bit", save_frames="OFF", quality=16,
-                 multipass="OFF", custom_pass2=None,
-                 verbose=True, log=print):
+                 multipass="OFF", custom_pass2=None, speed_report=True,
+                 verbose=True, log=print, on_speed=None):
         self.log = log
+        self.on_speed = on_speed
+        self.timer = StageTimer(enabled=bool(speed_report))
+        self.core = None
+        self.runner = None
+        self.engine_info = {}
         self.verbose = verbose
         self.INPUT_PATH = input_path
         self.SCALE = int(str(scale).replace("x", ""))
@@ -231,12 +201,32 @@ class MotionSaltUpscaler:
         self._USE_FP16 = (speed_up == "ON")
         self._PRECISION_TAG = "fp16" if self._USE_FP16 else "fp32"
         self._NP_IO_DTYPE = np.float32
-        self.prev_lr = None
-        self.prev_hr = None
+        self.GPU_DETAIL_RECOVERY = os.environ.get('MSU_GPU_DETAIL_RECOVERY', '1') != '0'
+        started = time.monotonic()
         self._load_model()
+        self.engine_info['load_s'] = round(time.monotonic() - started, 2)
+        self.log(f"Engine ready in {self.engine_info['load_s']}s: {self.engine_info['backend']}, "
+                 f"{self.engine_info['precision']}, {self.SCALE}x, CUDA graph "
+                 f"{'ON' if self.engine_info['cuda_graph'] else 'OFF'}")
+        self._build_core()
 
-        self.FULL_FEATHER_MASK = self.make_feather_mask(
-            self.TILE_H * self.SCALE, self.TILE_W * self.SCALE, self.OVERLAP * self.SCALE)
+    @property
+    def prev_lr(self):
+        return self.core.prev_lr if self.core else None
+
+    @prev_lr.setter
+    def prev_lr(self, value):
+        if self.core:
+            self.core.prev_lr = value
+
+    @property
+    def prev_hr(self):
+        return self.core.prev_hr if self.core else None
+
+    @prev_hr.setter
+    def prev_hr(self, value):
+        if self.core:
+            self.core.prev_hr = value
 
     # ------------------------------------------------------------------ model
     def _load_model(self):
@@ -260,32 +250,30 @@ class MotionSaltUpscaler:
         if self.MODEL_PATH is None:
             raise FileNotFoundError(f"Model file not found for SCALE={SCALE}x under /content/models")
 
-        try:
-            import torch as _torch_check
-            _HAS_CUDA = _torch_check.cuda.is_available()
-        except Exception:
-            _HAS_CUDA = False
+        _HAS_CUDA = torch is not None and torch.cuda.is_available()
+        if torch is None:
+            raise RuntimeError("PyTorch is not installed; run the Setup step 'Install dependencies' again")
         if not _HAS_CUDA and not self.MODEL_IS_ONNX:
             for _p in _CANDIDATE_PATHS:
                 if _p.endswith('.onnx') and os.path.exists(_p):
                     self.MODEL_PATH = _p
                     self.MODEL_IS_ONNX = True
                     break
+        self.device = torch.device('cuda' if _HAS_CUDA else 'cpu')
+        self.stream = torch.cuda.Stream() if _HAS_CUDA else None
+        if _HAS_CUDA:
+            self.timer.event_factory = lambda: torch.cuda.Event(enable_timing=True)
 
         self.log("Stage: Loading model")
         self.log(f"Loading model: {os.path.basename(self.MODEL_PATH)}")
         self.log(f"Runtime GPU: {gpu_summary()}")
 
         if self.MODEL_IS_ONNX:
-            self._init_onnx(_HAS_CUDA)
+            self._init_onnx(_HAS_CUDA, "no TensorRT engine or no GPU")
             return
 
-        # ── TensorRT path (fast, but NOT portable) ───────────────────────────
-        # A .trt engine is compiled for ONE GPU architecture / driver / TRT
-        # version. Colab assigns different GPUs per session (T4, L4, A100…), so
-        # the engine must be validated against the CURRENT GPU. Strategy: make a
-        # CUDA context current on THIS thread, deserialize, then run a real
-        # smoke inference on zeros. ANY failure -> automatic ONNX fallback.
+        # A .trt engine is built for one GPU architecture and TensorRT version, so it is
+        # validated here with a real smoke inference before any job starts.
         _onnx_path = next((_p for _p in _CANDIDATE_PATHS
                            if _p.endswith('.onnx') and os.path.exists(_p)), None)
         try:
@@ -293,67 +281,36 @@ class MotionSaltUpscaler:
                 raise RuntimeError("tensorrt python package not importable")
             if not _HAS_CUDA:
                 raise RuntimeError("no CUDA GPU available in this session")
-            if not ensure_cuda_context():
-                raise RuntimeError("could not create a current CUDA context on this thread")
             self._init_trt_engine()
             self.log(f"TRT engine loaded + smoke-tested on {gpu_summary()}. "
                      f"Tile {self.TILE_H}x{self.TILE_W}, scale {self.SCALE}x, "
                      f"{os.path.getsize(self.MODEL_PATH)/1048576:.1f} MB")
-            return
         except Exception as _trt_err:
-            self.log(f"WARNING: TensorRT path unusable on this GPU/session: {_trt_err}")
-            # Immediately clean up TRT buffers and pop CUDA context before falling back to ONNX
+            version = getattr(trt, '__version__', 'missing')
+            reason = (f"TensorRT engine {os.path.basename(self.MODEL_PATH)} cannot run on {gpu_summary()} "
+                      f"with TensorRT {version}: {_trt_err}. The engine may be built for a different "
+                      f"TensorRT or GPU; use a T4 runtime and retry Setup.")
             self._cleanup_trt()
-            release_cuda_context()
             if _onnx_path is None:
-                raise
-            self.log(f"-> Auto-fallback to portable ONNX model: {os.path.basename(_onnx_path)}")
+                raise RuntimeError(reason) from _trt_err
+            self.log(f"WARNING: {reason}")
             self.MODEL_PATH = _onnx_path
             self.MODEL_IS_ONNX = True
-            self._init_onnx(_HAS_CUDA)
+            self._init_onnx(_HAS_CUDA, str(_trt_err))
 
     def _cleanup_trt(self):
-        """Free TensorRT execution context, engine, stream, and GPU buffers."""
+        """Drop the TensorRT context, engine and tensors (torch owns the CUDA context)."""
         try:
-            if hasattr(self, 'stream') and self.stream is not None:
-                try:
-                    self.stream.synchronize()
-                except Exception:
-                    pass
-                del self.stream
-                self.stream = None
+            if getattr(self, 'stream', None) is not None and getattr(self, 'runner', None) is not None:
+                self.stream.synchronize()
         except Exception:
             pass
-        try:
-            if hasattr(self, 'context') and self.context is not None:
-                del self.context
-                self.context = None
-        except Exception:
-            pass
-        try:
-            if hasattr(self, 'engine') and self.engine is not None:
-                del self.engine
-                self.engine = None
-        except Exception:
-            pass
-        try:
-            if hasattr(self, 'd_input') and self.d_input is not None:
-                del self.d_input
-                self.d_input = None
-        except Exception:
-            pass
-        try:
-            if hasattr(self, 'd_output') and self.d_output is not None:
-                del self.d_output
-                self.d_output = None
-        except Exception:
-            pass
+        self.runner = self.context = self.engine = None
 
     def cleanup(self):
-        """Release allocated GPU resources and pop CUDA context on this thread."""
+        """Release GPU resources."""
+        self.core = None
         self._cleanup_trt()
-        if not getattr(self, 'MODEL_IS_ONNX', True):
-            release_cuda_context()
 
     def __enter__(self):
         return self
@@ -368,66 +325,86 @@ class MotionSaltUpscaler:
         except Exception:
             pass
 
-    def _init_onnx(self, has_cuda):
+    def _init_onnx(self, has_cuda, reason):
         import onnxruntime as _ort
         _providers = (['CUDAExecutionProvider', 'CPUExecutionProvider']
                       if has_cuda else ['CPUExecutionProvider'])
-        self.ort_sess = _ort.InferenceSession(self.MODEL_PATH, providers=_providers)
-        _active = self.ort_sess.get_providers()
-        _input_meta = self.ort_sess.get_inputs()[0]
-        self.input_name = _input_meta.name
-        self.output_name = self.ort_sess.get_outputs()[0].name
+        session = _ort.InferenceSession(self.MODEL_PATH, providers=_providers)
+        _input_meta = session.get_inputs()[0]
         input_shape = tuple(_input_meta.shape)
-        self.output_shape = tuple(self.ort_sess.get_outputs()[0].shape)
         self.TILE_H, self.TILE_W = input_shape[1], input_shape[2]
+        self.SCALE = {15: 1, 24: 2}.get(input_shape[-1], self.SCALE)
+        from engine.runners import OrtRunner
+        host = torch.zeros((1, *input_shape[1:]), dtype=torch.float32)
+        if has_cuda:
+            host = host.to(self.device)
+        self.runner = OrtRunner(session, _input_meta.name, host,
+                                lambda a: torch.from_numpy(np.ascontiguousarray(a)).to(self.device))
         self._USE_ORT = True
-        self.d_input = self.d_output = self.stream = self.context = self.engine = None
-        self.log(f"ONNX session ready (providers: {', '.join(_active)}). "
-                 f"Tile {self.TILE_H}x{self.TILE_W}")
+        self.context = self.engine = None
+        self.engine_info.update(backend='ONNX', precision='fp32', cuda_graph=False, scale=self.SCALE)
+        self.log(f"WARNING: using the slow ONNX fallback ({reason}). Providers: "
+                 f"{', '.join(session.get_providers())}. Tile {self.TILE_H}x{self.TILE_W}")
 
     def _init_trt_engine(self):
-        TRT_LOGGER = trt.Logger(trt.Logger.WARNING)
-        runtime = trt.Runtime(TRT_LOGGER)
+        from engine.runners import TrtRunner
+        torch.cuda.init()
+        runtime = trt.Runtime(trt.Logger(trt.Logger.WARNING))
         with open(self.MODEL_PATH, 'rb') as f:
             self.engine = runtime.deserialize_cuda_engine(f.read())
         if self.engine is None:
             raise RuntimeError("engine failed to deserialize (built for a different GPU/TRT version)")
         self.context = self.engine.create_execution_context()
-        input_shape = output_shape = None
-        _io_dtype = None
+        input_name = output_name = input_shape = output_shape = dtype = None
         for i in range(self.engine.num_io_tensors):
             name = self.engine.get_tensor_name(i)
-            mode = self.engine.get_tensor_mode(name)
-            shape = self.engine.get_tensor_shape(name)
-            dtype = self.engine.get_tensor_dtype(name)
-            if mode == trt.TensorIOMode.INPUT:
-                self.input_name, input_shape, _io_dtype = name, tuple(shape), dtype
+            shape = tuple(self.engine.get_tensor_shape(name))
+            if self.engine.get_tensor_mode(name) == trt.TensorIOMode.INPUT:
+                input_name, input_shape, dtype = name, shape, self.engine.get_tensor_dtype(name)
             else:
-                self.output_name, output_shape = name, tuple(shape)
+                output_name, output_shape = name, shape
         self.output_shape = output_shape
         self.TILE_H, self.TILE_W = input_shape[1], input_shape[2]
-        _actual_ch = input_shape[-1]
-        _detected_scale = {15: 1, 24: 2}.get(_actual_ch, self.SCALE)
+        _detected_scale = {15: 1, 24: 2}.get(input_shape[-1], self.SCALE)
         if _detected_scale != self.SCALE:
             self.log(f"Engine is {_detected_scale}x but SCALE={self.SCALE}x — auto-correcting.")
         self.SCALE = _detected_scale
-        self._NP_IO_DTYPE = np.float16 if _io_dtype == trt.DataType.HALF else np.float32
-        _IO_ITEMSIZE = np.dtype(self._NP_IO_DTYPE).itemsize
-        self.d_input = cuda.mem_alloc(trt.volume(input_shape) * _IO_ITEMSIZE)
-        self.d_output = cuda.mem_alloc(trt.volume(output_shape) * _IO_ITEMSIZE)
-        self.stream = cuda.Stream()
-        self.context.set_tensor_address(self.input_name, int(self.d_input))
-        self.context.set_tensor_address(self.output_name, int(self.d_output))
-        # Smoke-run one real inference on zeros: proves context+engine+GPU work
-        # together NOW (at load time) instead of failing mid-video.
-        _smoke_in = np.zeros(tuple(input_shape), dtype=self._NP_IO_DTYPE)
-        cuda.memcpy_htod_async(self.d_input, _smoke_in, self.stream)
-        self.context.execute_async_v3(self.stream.handle)
-        _smoke_out = np.empty(self.output_shape, dtype=self._NP_IO_DTYPE)
-        cuda.memcpy_dtoh_async(_smoke_out, self.d_output, self.stream)
+        torch_type = torch.float16 if dtype == trt.DataType.HALF else torch.float32
+        with torch.cuda.stream(self.stream):
+            tensor_in = torch.zeros(input_shape, dtype=torch_type, device=self.device)
+            tensor_out = torch.zeros(output_shape, dtype=torch_type, device=self.device)
+        self.runner = TrtRunner(self.context, input_name, output_name, tensor_in, tensor_out, self.stream,
+                                torch.cuda.stream, getattr(torch.cuda, 'CUDAGraph', None), self.log)
+        # one real inference on zeros: fail now instead of mid-video
+        with torch.cuda.stream(self.stream):
+            self.runner.execute()
         self.stream.synchronize()
-        if not np.isfinite(_smoke_out).all():
+        if not bool(torch.isfinite(tensor_out).all()):
             raise RuntimeError("smoke inference produced non-finite output")
+        graph = self.runner.capture_graph()
+        self.engine_info.update(backend='TensorRT', cuda_graph=graph, scale=self.SCALE,
+                                precision='fp16' if 'fp16' in os.path.basename(self.MODEL_PATH) else 'fp32')
+
+    def _build_core(self):
+        from engine.tensor_core import TensorCore
+        n_first = self.IMAGE_PASSES if self.IS_IMAGE_INPUT else self.VIDEO_FIRST_PASSES
+        with self._on_stream():
+            self.core = TensorCore(self.runner, self.SCALE, self.OVERLAP, self.make_feather_mask,
+                                   self.compute_tile_positions, detail_fn=None, timer=self.timer, use_temporal=self.USE_TEMPORAL, first_passes=n_first,
+                                   gpu_detail=self.GPU_DETAIL_RECOVERY, log=self.log)
+        self._slider_key = None
+
+    def _on_stream(self):
+        import contextlib
+        return torch.cuda.stream(self.stream) if self.stream is not None else contextlib.nullcontext()
+
+    def _apply_sliders(self):
+        """Write the current pass's sliders into the persistent tensor, only when they changed."""
+        key = (tuple(self.INJECT_OVERLAY[i] for i in range(3, 9)), self.CURRENT_RECOVER_ORIGINAL)
+        if key != self._slider_key:
+            with self._on_stream():
+                self.core.set_sliders(*key)
+            self._slider_key = key
 
     # ------------------------------------------------------------------ params
     def set_pass_params(self, slider_dict):
@@ -519,22 +496,15 @@ class MotionSaltUpscaler:
                     return w, h, 1.0, 1
                 raise RuntimeError(f"Failed to read image dimensions for {path}: {e}")
         self.log("Probing video dimensions and duration")
-        r = subprocess.run(['ffprobe', '-v', 'error', '-select_streams', 'v:0',
-                            '-show_entries', 'stream=width,height,r_frame_rate,nb_frames,duration:stream_tags=rotate:format=duration',
-                            '-of', 'json', path], capture_output=True, text=True, timeout=30)
+        r = probe_file(path)
         try:
             data = json.loads(r.stdout)
             if 'streams' not in data or len(data['streams']) == 0:
                 raise RuntimeError(f"ffprobe: no video streams found in {path}")
             info = data['streams'][0]
             w, h = int(info['width']), int(info['height'])
-            rotate = 0
-            if 'tags' in info and 'rotate' in info['tags']:
-                try:
-                    rotate = int(float(info['tags']['rotate']))
-                except ValueError:
-                    rotate = 0
-            if rotate in (90, 270, -90, -270):
+            rotate = rotation_of(info)
+            if abs(rotate) % 180 == 90:
                 w, h = h, w
                 self.log(f"Detected {rotate} deg rotation. Display: {w}x{h}")
             num, den = info['r_frame_rate'].split('/')
@@ -647,91 +617,19 @@ class MotionSaltUpscaler:
         return np.clip(model_hr + alpha * detail, 0.0, 1.0)
 
     # ------------------------------------------------------------------ inference
-    def run_model_tiles(self, lr_curr, params, lr_prev, packed_hr, tile_h, tile_w, overlap):
-        SCALE = self.SCALE
-        in_h, in_w = lr_curr.shape[:2]
-        out_h, out_w = in_h * SCALE, in_w * SCALE
-        yp, nh, ph = self.compute_tile_positions(in_h, tile_h, overlap)
-        xp, nw, pw = self.compute_tile_positions(in_w, tile_w, overlap)
-        lr_curr_p = self.reflect_pad(lr_curr, ph, pw)
-        params_p = self.reflect_pad(params, ph, pw)
-        lr_prev_p = self.reflect_pad(lr_prev, ph, pw)
-        packed_hr_p = self.reflect_pad(packed_hr, ph, pw)
-        poh, pow_ = ph * SCALE, pw * SCALE
-        obuf = np.zeros((poh, pow_, 3), dtype=np.float32)
-        wbuf = np.zeros((poh, pow_), dtype=np.float32)
-        last_tile_log = time.monotonic()
-        for ty in range(nh):
-            for tx in range(nw):
-                if time.monotonic() - last_tile_log >= 2:
-                    self.log(f"Inference tiles: {ty*nw+tx+1}/{nh*nw}")
-                    last_tile_log = time.monotonic()
-                y0, x0 = yp[ty], xp[tx]
-                t_curr = lr_curr_p[y0:y0 + tile_h, x0:x0 + tile_w]
-                t_params = params_p[y0:y0 + tile_h, x0:x0 + tile_w]
-                t_prev = lr_prev_p[y0:y0 + tile_h, x0:x0 + tile_w]
-                t_hr = packed_hr_p[y0:y0 + tile_h, x0:x0 + tile_w]
-                inp = self.build_input(t_curr, t_params, t_prev, t_hr)
-                if self._USE_ORT:
-                    out_tile = self.ort_sess.run(None, {self.input_name: inp})[0][0]
-                else:
-                    cuda.memcpy_htod_async(self.d_input, inp, self.stream)
-                    self.context.execute_async_v3(self.stream.handle)
-                    out_tile = np.empty(self.output_shape, dtype=self._NP_IO_DTYPE)
-                    cuda.memcpy_dtoh_async(out_tile, self.d_output, self.stream)
-                    self.stream.synchronize()
-                    out_tile = out_tile[0].astype(np.float32)
-                out_tile = np.clip(out_tile, 0, 1)
-                oy0, ox0 = y0 * SCALE, x0 * SCALE
-                oe, xe = oy0 + tile_h * SCALE, ox0 + tile_w * SCALE
-                for c in range(3):
-                    obuf[oy0:oe, ox0:xe, c] += out_tile[:, :, c] * self.FULL_FEATHER_MASK
-                wbuf[oy0:oe, ox0:xe] += self.FULL_FEATHER_MASK
-        wbuf = np.maximum(wbuf, 1e-6)
-        return np.clip(obuf / wbuf[:, :, np.newaxis], 0, 1)[:out_h, :out_w]
+    def process_tensor(self, frame16, is_warmup=False):
+        """frame16: HxWx3 int16 tensor (uint16 bit patterns) on the device -> float HR on the device."""
+        from engine.tensor_core import frame_to_float
+        self._apply_sliders()
+        return self.core.process(frame_to_float(frame16), is_warmup=is_warmup)
 
     def process_frame(self, input_rgb48, is_warmup=False):
-        in_h, in_w = input_rgb48.shape[:2]
-        rgb_f32 = input_rgb48.astype(np.float32) / 65535.0
-        lr_curr = self.preprocess_frame(rgb_f32, self.preBlur_val)
-        H, W, _ = lr_curr.shape
-        params = np.concatenate([
-            np.full((H, W, 1), self.preBlur_val, dtype=np.float32),
-            np.full((H, W, 1), self.noise_val, dtype=np.float32),
-            np.full((H, W, 1), self.details_val, dtype=np.float32),
-            np.full((H, W, 1), self.halo_val, dtype=np.float32),
-            np.full((H, W, 1), self.sharpen_val, dtype=np.float32),
-            np.full((H, W, 1), self.compression_val, dtype=np.float32),
-        ], axis=-1)
-        if self.prev_lr is None:
-            lr_prev = lr_curr.copy() if self.USE_TEMPORAL else np.zeros_like(lr_curr)
-            hr_simple = cv2.resize(lr_curr, (in_w * self.SCALE, in_h * self.SCALE),
-                                   interpolation=cv2.INTER_CUBIC)
-            packed_hr = self.pixel_shuffle_down(hr_simple, self.SCALE)
-            n_passes = self.IMAGE_PASSES if self.IS_IMAGE_INPUT else self.VIDEO_FIRST_PASSES
-            for p in range(n_passes):
-                self.log(f"First-frame refinement {p+1}/{n_passes}")
-                hr_pass = self.run_model_tiles(lr_curr, params, lr_prev, packed_hr,
-                                               self.TILE_H, self.TILE_W, self.OVERLAP)
-                hr_pass = np.clip(hr_pass, 0, 1)
-                if p < n_passes - 1:
-                    packed_hr = self.pixel_shuffle_down(hr_pass, self.SCALE)
-        else:
-            lr_prev = self.prev_lr if self.USE_TEMPORAL else np.zeros_like(lr_curr)
-            packed_hr = self.pixel_shuffle_down(self.prev_hr, self.SCALE) if self.USE_TEMPORAL else \
-                self.pixel_shuffle_down(cv2.resize(lr_curr, (in_w * self.SCALE, in_h * self.SCALE),
-                                                   interpolation=cv2.INTER_CUBIC), self.SCALE)
-        hr_output = self.run_model_tiles(lr_curr, params, lr_prev, packed_hr,
-                                         self.TILE_H, self.TILE_W, self.OVERLAP)
-        hr_output = np.clip(hr_output, 0, 1)
-        if self.CURRENT_RECOVER_ORIGINAL > 0:
-            hr_output = self.apply_recover_original_detail(hr_output, lr_curr, self.SCALE,
-                                                           self.CURRENT_RECOVER_ORIGINAL)
-            hr_output = np.clip(hr_output, 0, 1)
-        if not is_warmup:
-            self.prev_lr = lr_curr.copy()
-            self.prev_hr = hr_output.copy()
-        return np.ascontiguousarray((hr_output * 65535).astype(np.uint16))
+        """Synchronous numpy in/out, used for images, previews and warm-up."""
+        from engine.tensor_core import float_to_int16
+        with torch.inference_mode(), self._on_stream():
+            host = torch.from_numpy(np.ascontiguousarray(input_rgb48).view(np.int16))
+            out = float_to_int16(self.process_tensor(host.to(self.device), is_warmup))
+            return np.ascontiguousarray(out.cpu().numpy().view(np.uint16))
 
     # ------------------------------------------------------------------ ffmpeg I/O
     class FFmpegRGB48Reader:
@@ -739,7 +637,7 @@ class MotionSaltUpscaler:
             log(f"FFmpeg reader starting at frame {seek_frame}")
             self.w, self.h = out_w, out_h
             self.frame_bytes = out_w * out_h * 6
-            cmd = ['ffmpeg', '-v', 'error']
+            cmd = ['ffmpeg', '-v', 'error', '-threads', '4']
             if seek_frame > 0:
                 cmd.extend(['-ss', f'{seek_frame / fps:.6f}'])
             cmd.extend(['-i', path])
@@ -755,16 +653,31 @@ class MotionSaltUpscaler:
                     log("ffmpeg: " + line.decode("utf-8", "replace").strip())
             threading.Thread(target=_drain, daemon=True).start()
 
-        def read(self):
-            data = b''
-            while len(data) < self.frame_bytes:
-                chunk = self.proc.stdout.read(self.frame_bytes - len(data))
-                if not chunk:
+        def read_into(self, view):
+            """Fill a writable byte view with one frame. False at a clean end of stream."""
+            got = 0
+            while got < self.frame_bytes:
+                n = self.proc.stdout.readinto(view[got:])
+                if not n:
                     break
-                data += chunk
-            if len(data) < self.frame_bytes:
-                return None
-            return np.frombuffer(data, dtype=np.uint16).reshape((self.h, self.w, 3)).copy()
+                got += n
+            if got == self.frame_bytes:
+                return True
+            code = self.proc.wait(timeout=30)
+            if code != 0:
+                tail = b''.join(self._stderr_lines[-8:]).decode('utf-8', 'replace')
+                raise RuntimeError(f"Video decoder failed (ffmpeg exit {code}): {tail}")
+            return False
+
+        def read(self):
+            frame = np.empty((self.h, self.w, 3), dtype=np.uint16)
+            return frame if self.read_into(memoryview(frame).cast('B')) else None
+
+        def kill(self):
+            try:
+                self.proc.kill()
+            except Exception:
+                pass
 
         def close(self):
             try:
@@ -855,7 +768,7 @@ class MotionSaltUpscaler:
                 self.log('ffmpeg: ' + enc_errors[-1].strip())
                 del enc_errors[:-50]
         threading.Thread(target=_read_enc_stderr, daemon=True).start()
-        time.sleep(2)
+        time.sleep(0.5)
         if enc_proc.poll() is not None:
             raise RuntimeError(f"Encoder failed to start!\nFFmpeg stderr:\n{''.join(enc_errors[-20:])}")
         enc_info = {'is_x264_8bit': is_x264_8bit, 'is_x265_8bit': is_x265_8bit,
@@ -866,14 +779,14 @@ class MotionSaltUpscaler:
     @staticmethod
     def write_frame_to_encoder(enc_proc, enc_info, result_uint16_rgb):
         if enc_info['is_x264_8bit'] or enc_info['is_x265_8bit']:
-            result_8bit = cv2.cvtColor((result_uint16_rgb >> 8).astype(np.uint8), cv2.COLOR_RGB2BGR)
-            enc_proc.stdin.write(result_8bit.tobytes())
+            data = cv2.cvtColor((result_uint16_rgb >> 8).astype(np.uint8), cv2.COLOR_RGB2BGR)
         elif enc_info['is_x265_10bit']:
-            enc_proc.stdin.write(np.ascontiguousarray(
-                cv2.cvtColor(result_uint16_rgb, cv2.COLOR_RGB2BGR), dtype=np.uint16).tobytes())
+            data = cv2.cvtColor(result_uint16_rgb, cv2.COLOR_RGB2BGR)
         else:
-            enc_proc.stdin.write(np.ascontiguousarray(result_uint16_rgb, dtype=np.uint16).tobytes())
-        enc_proc.stdin.flush()
+            data = np.ascontiguousarray(result_uint16_rgb, dtype=np.uint16)
+        view = memoryview(data).cast('B')  # no extra copy
+        while view:  # unbuffered pipe: a single write may be partial
+            view = view[enc_proc.stdin.write(view):]
 
     @staticmethod
     def has_audio(path):
@@ -947,60 +860,44 @@ class MotionSaltUpscaler:
             self.prev_hr = None
 
         reader = self.FFmpegRGB48Reader(input_path, iw, ih, pw, ph, fps, seek_frame=0, log=self.log)
-        fi = 0
-        last_progress = 0.0
-        st0 = time.time()
         stopped = False
-        _pbar = None
+        progress = dict(n=0, tf=tf, shown=0.0, reported=time.monotonic(), start=time.monotonic())
+
+        def sink(result_uint16_rgb):
+            if (out_w, out_h) != (ai_out_w, ai_out_h):
+                result_uint16_rgb = np.ascontiguousarray(
+                    self.resize_frame_16bit(result_uint16_rgb, out_w, out_h), dtype=np.uint16)
+            n = progress['n'] + 1
+            if use_save_frames:
+                if not cv2.imwrite(os.path.join(FD, f'f{n:06d}.png'),
+                                   cv2.cvtColor(result_uint16_rgb, cv2.COLOR_RGB2BGR)):
+                    raise RuntimeError(f"Could not save frame {n}")
+            else:
+                try:
+                    self.write_frame_to_encoder(enc_proc, enc_info, result_uint16_rgb)
+                except BrokenPipeError:
+                    raise RuntimeError(f"Pipe broken frame {n}!\n{''.join(enc_errors[-30:])}")
+            progress['n'] = n
+
+        def report(n):
+            total = progress['tf'] = n if progress['tf'] is None or n > progress['tf'] else progress['tf']
+            now = time.monotonic()
+            rate = n / max(1e-6, now - progress['start'])
+            if progress_cb and (now - progress['shown'] >= 0.5 or n == total):
+                progress_cb(f"{pass_name} frame {n}/{total} ({n/total*100:.1f}%) "
+                            f"{rate:.2f} fps ETA {(total-n)/max(rate,1e-6)/60:.1f}m")
+                progress['shown'] = now
+            if now - progress['reported'] >= 10:
+                self.publish_speed()
+                progress['reported'] = now
+
         try:
-            from tqdm.auto import tqdm as _tqdm_cls
-            _pbar = _tqdm_cls(total=tf, desc=pass_name, unit="frame", ncols=100,
-                              mininterval=0.5)
-        except Exception:
-            _pbar = None
-        try:
-            while True:
-                frame = reader.read()
-                if frame is None:
-                    break
-                fi += 1
-                t0 = time.time()
-                result_uint16_rgb = np.ascontiguousarray(self.process_frame(frame), dtype=np.uint16)
-                if (out_w, out_h) != (ai_out_w, ai_out_h):
-                    result_uint16_rgb = np.ascontiguousarray(
-                        self.resize_frame_16bit(result_uint16_rgb, out_w, out_h), dtype=np.uint16)
-                if use_save_frames:
-                    cv2.imwrite(os.path.join(FD, f'f{fi:06d}.png'),
-                                np.ascontiguousarray(cv2.cvtColor(result_uint16_rgb, cv2.COLOR_RGB2BGR),
-                                                     dtype=np.uint16))
-                else:
-                    try:
-                        self.write_frame_to_encoder(enc_proc, enc_info, result_uint16_rgb)
-                    except BrokenPipeError:
-                        raise RuntimeError(f"Pipe broken frame {fi}!\n{''.join(enc_errors[-30:])}")
-                if tf is None or fi > tf:
-                    tf = fi
-                el = time.time() - st0
-                fps2 = fi / el if el > 0 else 0
-                eta = (tf - fi) / fps2 if tf and fps2 > 0 else 0
-                msg = (f"{pass_name} frame {fi}/{tf} ({fi/tf*100:.1f}%) "
-                       f"{time.time()-t0:.2f}s/f ETA {eta/60:.1f}m") if tf else \
-                      f"{pass_name} frame {fi} {time.time()-t0:.2f}s/f"
-                if progress_cb and (time.monotonic()-last_progress >= 1.8 or fi == tf):
-                    progress_cb(msg)
-                    last_progress = time.monotonic()
-                if _pbar is not None:
-                    # _pbar.total is None when the bar was created with tf=None
-                    # (container without a stored frame count). tf gets backfilled
-                    # to an int above, so guard on _pbar.total itself — never
-                    # compare fi > None.
-                    if _pbar.total is None or (tf and fi > _pbar.total):
-                        _pbar.total = tf if tf else fi
-                    _pbar.update(1)
-                    _pbar.set_postfix_str(f"{time.time()-t0:.2f}s/f" + (f" ETA {eta/60:.1f}m" if tf else ""))
+            self.timer.reset()
+            self.timer.start()
+            self.run_frames(reader, ph, pw, sink, report,
+                            abort=lambda: (reader.kill(), enc_proc and enc_proc.kill()))
+            self.publish_speed(final=True)
         finally:
-            if _pbar is not None:
-                _pbar.close()
             try:
                 reader.close()
             except Exception:
@@ -1020,8 +917,83 @@ class MotionSaltUpscaler:
                 except subprocess.TimeoutExpired:
                     enc_proc.kill()
                     enc_proc.wait()
+        fi, tf = progress['n'], progress['tf']
+        if enc_proc and enc_proc.returncode:
+            raise RuntimeError(f"Encoder failed (exit {enc_proc.returncode}): {''.join(enc_errors[-10:])[-400:]}")
         self.log(f"{pass_name} complete in {time.monotonic()-pass_started:.1f}s")
         return fi, fps, tf, stopped, out_w, out_h
+
+    def run_frames(self, reader, height, width, sink, on_frame=None, abort=None, cancel=None):
+        """Overlapped decode -> GPU -> encode. reader.read_into(byte view) fills frames; sink gets uint16."""
+        from engine.tensor_core import float_to_int16
+        pin = self.device.type == 'cuda'
+        new = lambda h, w: torch.empty((h, w, 3), dtype=torch.int16, pin_memory=pin)
+        in_pool = BufferPool(lambda: new(height, width), 6)
+        out_pool = BufferPool(lambda: new(height * self.SCALE, width * self.SCALE), 5)
+        timer, count = self.timer, [0]
+
+        def read():
+            buf = in_pool.acquire(timeout=600)
+            if reader.read_into(memoryview(buf.numpy()).cast('B')):
+                return buf
+            in_pool.release(buf)
+            return None
+
+        def process(buf):
+            with torch.inference_mode(), self._on_stream():
+                with timer.gpu('upload'):
+                    frame = buf.to(self.device, non_blocking=True) if pin else buf.clone()
+                event = None
+                if pin:
+                    event = torch.cuda.Event()
+                    event.record()
+                in_pool.release(buf, event)  # the decoder waits on the event before reusing it
+                hr = self.process_tensor(frame)
+                with timer.gpu('pack'):
+                    packed = float_to_int16(hr)
+                slot = out_pool.acquire(timeout=600)
+                with timer.gpu('download'):
+                    slot.copy_(packed, non_blocking=pin)
+                ready = None
+                if pin:
+                    ready = torch.cuda.Event()
+                    ready.record()
+                return slot, ready
+
+        def write(item):
+            slot, ready = item
+            if ready is not None:
+                ready.synchronize()
+            with timer.cpu('encode'):
+                sink(slot.numpy().view(np.uint16))
+            out_pool.release(slot)
+            count[0] += 1
+            if on_frame:
+                on_frame(count[0])
+
+        def stop_all():
+            in_pool.close()
+            out_pool.close()
+            if abort:
+                abort()
+
+        written = run_pipeline(read, process, write, cancel=cancel, timer=timer, abort=stop_all)
+        timer.collect(wait=True)
+        return written
+
+    def speed_report(self):
+        report = self.timer.snapshot()
+        if report:
+            report['engine'] = dict(self.engine_info)
+        return report
+
+    def publish_speed(self, final=False):
+        self.timer.collect(wait=final)
+        report = self.speed_report()
+        if report:
+            self.log(('Final ' if final else '') + format_report(report))
+            if self.on_speed:
+                self.on_speed(report)
 
     def lossless_resize_video(self, input_path, output_path, target_resolution):
         self.log("Stage: Between-pass lossless resize")
@@ -1106,8 +1078,6 @@ class MotionSaltUpscaler:
 
     # ------------------------------------------------------------------ entry point
     def run(self, output_dir="/content/outputs", progress_cb=None):
-        if not self.MODEL_IS_ONNX:
-            ensure_cuda_context()
         try:
             return self._run_impl(output_dir=output_dir, progress_cb=progress_cb)
         finally:
@@ -1270,6 +1240,56 @@ class MotionSaltUpscaler:
                 for t in threads:
                     t.join(2)
             return subprocess.CompletedProcess(args, proc.returncode, '', ''.join(tail))
+
+    def benchmark(self, frames=200, width=640, height=360, progress_cb=None):
+        """Synthetic frames through the real pipeline, encoder included (output discarded)."""
+        samples = []
+        ramp = np.linspace(0, 65535, width, dtype=np.float32)
+        for k in range(8):
+            f = np.empty((height, width, 3), dtype=np.uint16)
+            f[..., 0] = np.roll(ramp, k * 40).astype(np.uint16)
+            f[..., 1] = (np.linspace(0, 65535, height, dtype=np.float32)[:, None]).astype(np.uint16)
+            f[..., 2] = (((np.arange(width)[None, :] // 16 + np.arange(height)[:, None] // 16 + k) % 2) * 65535).astype(np.uint16)
+            samples.append(f)
+        left = [frames]
+
+        class Synthetic:
+            def read_into(self, view):
+                if left[0] <= 0:
+                    return False
+                view[:] = memoryview(samples[left[0] % len(samples)]).cast('B')
+                left[0] -= 1
+                return True
+
+        out_w, out_h = width * self.SCALE, height * self.SCALE
+        codec = ['-c:v', 'hevc_nvenc', '-preset', 'p7', '-tune', 'hq'] if self.device.type == 'cuda' else ['-c:v', 'rawvideo']
+        enc = subprocess.Popen(['ffmpeg', '-v', 'error', '-y', '-f', 'rawvideo', '-pix_fmt', 'bgr24', '-s',
+                                f'{out_w}x{out_h}', '-r', '24', '-i', '-', *codec, '-pix_fmt', 'yuv420p',
+                                '-f', 'null', '-'], stdin=subprocess.PIPE, stdout=subprocess.DEVNULL, bufsize=0)
+        info = {'is_x264_8bit': False, 'is_x265_8bit': True}
+
+        def report(n):
+            if progress_cb and (n == frames or n % 10 == 0):
+                progress_cb(f'Benchmark frame {n}/{frames}')
+
+        try:
+            self.log('Stage: Benchmark')
+            # warm up outside the measured window (first frame runs the refinement passes)
+            self.process_frame(samples[0], is_warmup=True)
+            self.prev_lr = self.prev_hr = None
+            self.timer.reset()
+            self.timer.start()
+            done = self.run_frames(Synthetic(), height, width,
+                                   lambda r: self.write_frame_to_encoder(enc, info, r), report,
+                                   abort=enc.kill)
+            enc.stdin.close()
+            if enc.wait(timeout=120) != 0:
+                raise RuntimeError('Benchmark encoder failed')
+        finally:
+            if enc.poll() is None:
+                enc.kill()
+        self.publish_speed(final=True)
+        return dict(frames=done, width=width, height=height, speed=self.speed_report(), engine=self.engine_info)
 
     def preview_frame(self, timestamp, before_path, after_path):
         iw, ih, _, _ = self.get_media_info(self.INPUT_PATH)

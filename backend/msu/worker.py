@@ -198,6 +198,8 @@ class EngineWorker:
                     data['progress'] = p
                     if noisy.ok('frame') or i >= n:
                         self.ctx.bus.emit('info','engine',stage,message,kind='progress',progress=p)
+                elif message.startswith('WARNING:'):
+                    self.ctx.bus.warn('engine', stage, message)
                 elif message:
                     self.ctx.bus.info('ffmpeg' if message.startswith('ffmpeg:') else 'engine', stage, message)
                 if on_event:

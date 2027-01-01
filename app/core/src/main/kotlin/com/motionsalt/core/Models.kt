@@ -93,12 +93,37 @@ data class Preview(val id: String, val state: String, val error: String?, val to
     }
 }
 
+/** Stage timing reported by the engine (additive `speed` field; absent on older backends). */
+data class SpeedReport(val fps: Double, val frames: Long, val stages: List<Pair<String, Double>>, val bottleneck: String?, val engine: String?) {
+    val stageLine get() = stages.joinToString(" · ") { "${it.first} ${"%.1f".format(java.util.Locale.US, it.second)} ms" }
+
+    companion object {
+        private val NAMES = listOf(
+            "decode_wait" to "decode wait", "upload" to "to GPU", "inference" to "model", "blend" to "blend",
+            "detail" to "detail", "pack" to "pack", "download" to "from GPU", "encode" to "encode",
+        )
+
+        fun parse(r: JSONObject?): SpeedReport? {
+            if (r == null) return null
+            val fps = r.d("fps") ?: return null
+            val st = r.o("stages")
+            val engine = r.o("engine")?.let { e ->
+                listOfNotNull(e.s("backend"), e.s("precision"), e.i("scale")?.let { "${it}x" }, if (e.optBoolean("cuda_graph")) "CUDA graph" else null)
+                    .joinToString(" ").takeIf { it.isNotBlank() }
+            }
+            val stages = NAMES.mapNotNull { (key, name) -> st?.o(key)?.d("ms")?.takeIf { it >= 0.05 }?.let { name to it } }
+            return SpeedReport(fps, r.l("frames") ?: 0, stages, r.s("bottleneck_label"), engine)
+        }
+    }
+}
+
 data class JobStage(val id: String, val title: String, val state: String, val pct: Double, val tookS: Double?)
 data class Job(
     val id: String, val sourceId: String, val state: String, val createdAt: Double?, val finishedAt: Double?, val queuePosition: Int?,
     val stageId: String?, val stageTitle: String?, val stageIndex: Int?, val stageTotal: Int?, val stages: List<JobStage>,
     val pct: Double?, val frame: Long?, val frames: Long?, val fps: Double?, val etaS: Double?, val elapsedS: Double?,
     val watchdog: String?, val sinceOutputS: Double?, val error: String?, val outputName: String?, val outputBytes: Long?, val outputKind: String?, val outputMime: String?, val outputSha256: String? = null,
+    val speed: SpeedReport? = null,
 ) {
     val active get() = state == "running" || state == "queued" || state == "paused"
     companion object {
@@ -111,6 +136,7 @@ data class Job(
                 p?.d("pct"), p?.l("frame"), p?.l("frames"), p?.d("fps"), p?.d("eta_s"), p?.d("elapsed_s"),
                 w?.s("state"), w?.d("since_output_s"), r.o("error")?.s("message"),
                 out?.s("filename"), out?.l("size_bytes"), out?.s("kind"), out?.s("mime"), out?.s("sha256"),
+                SpeedReport.parse(r.o("speed")),
             )
         }
     }

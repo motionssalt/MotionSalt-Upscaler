@@ -22,11 +22,16 @@ def main():
                 clean, errors = validate_params(req.get('params', {}))
                 if errors:
                     raise ValueError("Invalid worker model parameters")
-                with MotionSaltUpscaler(req['source'], **to_engine_kwargs(clean), log=lambda msg: send('log', message=str(msg))) as engine:
+                with MotionSaltUpscaler(req['source'], **to_engine_kwargs(clean), log=lambda msg: send('log', message=str(msg)),
+                                        on_speed=lambda rep: send('speed', speed=rep)) as engine:
                     if req['op'] == 'preview':
                         result = engine.preview_frame(req['t'], req['before'], req['after'])
                     elif req['op'] == 'run':
-                        result = {'path': engine.run(output_dir=req['output_dir'], progress_cb=lambda msg: send('progress', message=msg))}
+                        path = engine.run(output_dir=req['output_dir'], progress_cb=lambda msg: send('progress', message=msg))
+                        result = {'path': path, 'speed': engine.speed_report()}
+                    elif req['op'] == 'benchmark':
+                        result = engine.benchmark(frames=int(req.get('frames', 200)),
+                                                  progress_cb=lambda msg: send('progress', message=msg))
                     elif req['op'] == 'probe':
                         result = {'mode': 'ONNX' if engine._USE_ORT else 'TensorRT'}
                     else:

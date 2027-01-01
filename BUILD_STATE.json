@@ -291,7 +291,7 @@
       {
         "date": "2026-12-04T02:58:35Z",
         "decision": "Added Settings -> Appearance -> Navigation bar (Docked vs Floating) with spring-animated floating pill bar/rail",
-        "reason": "Fulfilled Victor's request; persisted via AppPrefs.navStyle, implemented in Shell.kt (FloatingNavBar & FloatingNavRail), documented in UI_DESIGN.md \u00a73.1 and README.md, verified in AllScreensCoverageTest & TabletLayoutTest."
+        "reason": "Fulfilled Victor's request; persisted via AppPrefs.navStyle, implemented in Shell.kt (FloatingNavBar & FloatingNavRail), documented in UI_DESIGN.md §3.1 and README.md, verified in AllScreensCoverageTest & TabletLayoutTest."
       }
     ],
     "known_issues": [
@@ -893,31 +893,31 @@
         "id": "E1",
         "title": "Stage timing and speed report",
         "status": "in_progress",
-        "notes": ""
+        "notes": "engine timing + benchmark method done; job/app wiring next"
       },
       {
         "id": "E2",
         "title": "GPU-resident tile pipeline",
-        "status": "pending",
-        "notes": ""
+        "status": "in_progress",
+        "notes": "engine/tensor_core.py; CPU equivalence tests pass"
       },
       {
         "id": "E3",
         "title": "Async copies, pinned buffers, CUDA graphs",
-        "status": "pending",
-        "notes": ""
+        "status": "in_progress",
+        "notes": "bufpool + CUDA graph fallback done and tested"
       },
       {
         "id": "E4",
         "title": "Pipelined decode, GPU, encode",
-        "status": "pending",
-        "notes": ""
+        "status": "in_progress",
+        "notes": "engine/pipeline.py + e2e tests"
       },
       {
         "id": "E5",
         "title": "GPU detail recovery and smaller speed wins",
-        "status": "pending",
-        "notes": ""
+        "status": "in_progress",
+        "notes": "GPU detail recovery, side-data rotation, probe cache done"
       },
       {
         "id": "E6",
@@ -939,11 +939,15 @@
       }
     ],
     "decisions": [
-      "Work on branch engine-update and merge to main only when CI is green, because the Colab notebook serves users from main."
+      "Work on branch engine-update and merge to main only when CI is green, because the Colab notebook serves users from main.",
+      "torch owns the CUDA context; pycuda removed from setup (it compiled from source and is unused).",
+      "tqdm bar replaced by 0.5s progress callbacks."
     ],
-    "known_issues": [],
+    "known_issues": [
+      "The reference blend gives a 1px black frame border (feather weight is 0 at frame edges). Kept for numeric equivalence."
+    ],
     "next_steps": [],
-    "last_session_note": "Starting E1.",
-    "last_updated": "2027-01-01T18:32:44Z"
+    "last_session_note": "engine core pushed; wiring msu/app next",
+    "last_updated": "2027-01-01T19:17:10Z"
   }
 }

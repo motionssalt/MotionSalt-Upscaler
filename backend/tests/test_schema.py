@@ -14,9 +14,9 @@ def test_capabilities_endpoint_matches_schema(client):
 def test_all_controls_from_spec_present():
     keys = {c["key"] for c in S.CONTROLS}
     need = {"scale", "quality_preset", "speed_up", "multipass", "input_video_resolution",
-            "input_image_resolution", "output_video_resize", "image_format", "encoder", "save_frames", "quality"}
+            "input_image_resolution", "output_video_resize", "image_format", "encoder", "save_frames", "quality", "speed_report"}
     need |= set(S.SLIDER_KEYS) | {"p2_" + k for k in S.SLIDER_KEYS}
-    assert need == keys and len(keys) == 25
+    assert need == keys and len(keys) == 26
 
 
 def test_defaults_match_spec():

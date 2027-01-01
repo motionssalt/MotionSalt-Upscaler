@@ -16,6 +16,7 @@ import requests
 from requests_toolbelt.multipart.encoder import MultipartEncoder, MultipartEncoderMonitor
 
 from engine.schema import effective_pass_count, validate_params
+from engine.timing import format_report
 from .errors import ApiError, busy, not_found, not_ready
 from .media import IMAGES, extract_jpeg
 from .worker import WorkerCancelled
@@ -117,7 +118,7 @@ class Jobs:
                      started_at=None,finished_at=None,queue_position=None,stage=None,
                      stages=[dict(id=k,title=v,state='pending',pct=0,took_s=None) for k,v in stages],
                      progress=dict(pct=0,frame=None,frames=None,fps=None,eta_s=None,elapsed_s=0),
-                     watchdog=dict(state='idle',since_output_s=0),error=None,output=None,
+                     watchdog=dict(state='idle',since_output_s=0),error=None,output=None,speed=None,
                      _temp=temp_state(),_source=path,_path=None,_cancel=threading.Event(),_stage_started=None)
             self.rows[ident]=row
             self.pending.append(ident)
@@ -143,6 +144,9 @@ class Jobs:
 
     def _event(self,row,event):
         with self.lock:
+            if event.get('kind')=='speed':
+                row['speed']=event['speed']
+                return
             stage=event.get('stage','').lower()
             if stage.startswith('pass 1') or stage=='pass of 1 started':
                 self._stage(row,'pass1')
@@ -216,6 +220,9 @@ class Jobs:
                 row.update(state='completed',_path=path,output=dict(filename=path.name,size_bytes=size,sha256=digest,kind=kind,
                     mime=mimetypes.guess_type(path.name)[0] or 'application/octet-stream'))
                 row['progress'].update(pct=100,eta_s=0)
+                if result.get('speed'):
+                    row['speed']=result['speed']
+                    self.ctx.bus.success('engine','final',format_report(result['speed']))
                 for stage in row['stages']:
                     stage.update(state='done',pct=100)
         except Exception as exc:
