@@ -984,13 +984,13 @@
       {
         "id": "U4",
         "title": "Setup, New job, Preview and Jobs",
-        "status": "in_progress",
-        "notes": ""
+        "status": "done",
+        "notes": "Restyled SetupScreen (MsRingProgress + AnimatedNumber hero, pipeline stage count, console-ink live log teaser, error log box), JobsScreen (custom FilmStrip empty state, state-tinted icon badges, count section headers, live progress %, tabular mono timestamps), CompareView (fixed divider untouched, obsidian-cobalt metallic handle, hairline viewport frame, glass BEFORE/AFTER micro-caps badges), and surgical visual polish on NewJobScreen (background canvas, custom illustrations)."
       },
       {
         "id": "U5",
         "title": "Job detail, Logs, Result, Settings, About and Credits",
-        "status": "pending",
+        "status": "in_progress",
         "notes": ""
       },
       {
@@ -1020,7 +1020,7 @@
       "Implement U2: Theme.kt, themes.xml, BrandVisuals.kt (custom Canvas illustrations + glow/shimmer helpers), and upgraded Components.kt.",
       "Add/extend @Preview and screenshot tests in FoundationScreenshotTest.kt, then commit and push."
     ],
-    "last_updated": "2027-01-01T21:14:38Z",
-    "last_session_note": "U3 complete and pushed; starting U4 (Setup, NewJob, Preview, Jobs)."
+    "last_updated": "2027-01-01T21:15:39Z",
+    "last_session_note": "U4 complete and pushed; starting U5 (Job detail, Logs, Result, Settings, About, Credits)."
   }
 }

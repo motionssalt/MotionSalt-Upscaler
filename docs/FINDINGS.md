@@ -840,3 +840,9 @@ fix/tunnel-survival merged to main (8bd6aaa). Main: backend-tests 48491036600, w
 - Refreshed `OnboardingScreen.kt` with `MOTIONSALT` header, top radial glow wash, 3 custom Canvas illustrations (`UpscaleFrame`, `ConnectionNode`, `CheckShield`), and spring-width pill pager indicator.
 - Refreshed `ConnectScreen.kt` preserving every `testTag` (`connect_top_accounts_btn`, `connect_account_picker`, `connect_add_account_btn`, `connect_manage_accounts_btn`, `connect_account_chip_*`, `open_colab_in_app_btn`, `chrome_fallback_btn`, `copy_connection_code_btn`), wrapping account picker in a sleek recessed tray and keeping copy-code fallback prominent.
 - Refreshed `HomeScreen.kt` with `MsRingProgress` + `AnimatedNumber` hero, machined `StatTile` telemetry row, `Engine` card with live pill, active job spotlight, and responsive two-pane layout on `isWide()` tablets.
+
+## 2027-01-01 — U4 complete: Setup, Jobs, Preview CompareView & NewJob polish
+- Refreshed `SetupScreen.kt` with `MsRingProgress` + `AnimatedNumber` hero (semantic ring/glow colours for idle/running/done/failed), stage counter header, console-ink mini log teaser, and framed failed-step excerpt box.
+- Refreshed `JobsScreen.kt` with custom `FilmStrip` illustration empty state, state-tinted leading icon badges, wide-tracked section headers with counts, live running pill, and inline percentage readout next to progress bar.
+- Refreshed `CompareView.kt` chrome (hairline viewport frame, high-contrast dual-stroke divider, metallic cobalt-rimmed handle, `BEFORE`/`AFTER` glass micro-caps pills) with **zero changes** to `ZoomPan`, `applyZoomPan`, `clipRect`, `graphicsLayer`, or fixed-divider drag math.
+- Applied surgical canvas + illustration polish to `NewJobScreen.kt`.
