@@ -1,0 +1,146 @@
+To honour the JVM settings for this build a single-use Daemon process will be forked. For more on this, please refer to https://docs.gradle.org/9.7.1/userguide/gradle_daemon.html#sec:disabling_the_daemon in the Gradle documentation.
+Daemon will be stopped at the end of the build 
+> Task :core:checkKotlinGradlePluginConfigurationErrors SKIPPED
+> Task :core:processResources NO-SOURCE
+> Task :core:processTestResources
+> Task :colabhost:preBuild UP-TO-DATE
+> Task :colabhost:preDebugBuild UP-TO-DATE
+> Task :colabhost:generateDebugResources
+> Task :colabhost:packageDebugResources
+> Task :colabhost:processDebugNavigationResources
+> Task :colabhost:preDebugUnitTestBuild UP-TO-DATE
+> Task :colabhost:javaPreCompileDebug
+> Task :colabhost:writeDebugAarMetadata
+> Task :colabhost:mapDebugSourceSetPaths
+> Task :colabhost:parseDebugLocalResources
+> Task :colabhost:checkDebugUnitTestAarMetadata
+> Task :colabhost:mapDebugUnitTestSourceSetPaths
+> Task :colabhost:compileDebugLibraryResources
+> Task :colabhost:generateDebugRFile
+> Task :colabhost:generateDebugUnitTestResources
+> Task :colabhost:extractDeepLinksDebug
+> Task :colabhost:javaPreCompileDebugUnitTest
+> Task :colabhost:generateDebugUnitTestAssets UP-TO-DATE
+> Task :colabhost:generateDebugAssets UP-TO-DATE
+> Task :colabhost:mergeDebugAssets
+> Task :colabhost:mergeDebugUnitTestResources
+> Task :colabhost:mergeDebugUnitTestAssets
+> Task :app:preBuild UP-TO-DATE
+> Task :app:preDebugBuild UP-TO-DATE
+> Task :app:generateDebugBuildConfig
+> Task :colabhost:processDebugManifest
+> Task :app:generateDebugResources
+> Task :colabhost:mergeDebugUnitTestManifest
+> Task :colabhost:processDebugUnitTestManifest
+> Task :app:packageDebugResources
+> Task :colabhost:processDebugUnitTestResources
+> Task :app:processDebugNavigationResources
+> Task :colabhost:packageDebugUnitTestForUnitTest
+> Task :colabhost:generateDebugUnitTestConfig
+> Task :app:javaPreCompileDebug
+> Task :app:parseDebugLocalResources
+> Task :app:checkDebugAarMetadata
+> Task :app:mapDebugSourceSetPaths
+> Task :app:compileDebugNavigationResources
+> Task :app:generateDebugRFile
+> Task :app:createDebugCompatibleScreenManifests
+> Task :app:extractDeepLinksDebug
+> Task :app:processDebugMainManifest
+> Task :app:processDebugManifest
+> Task :app:preDebugUnitTestBuild UP-TO-DATE
+> Task :app:javaPreCompileDebugUnitTest
+> Task :app:generateDebugAssets UP-TO-DATE
+> Task :app:mergeDebugResources
+> Task :app:mergeDebugAssets
+
+> Task :app:mergeDebugUnitTestManifest
+/home/runner/work/MotionSalt-Upscaler/MotionSalt-Upscaler/app/app/build/intermediates/tmp/manifest/test/debug/tempFile2ProcessTestManifest11937759794718432719.xml:27:5-120:19 Warning:
+	application@android:usesCleartextTraffic was tagged at tempFile2ProcessTestManifest11937759794718432719.xml:27 to replace other declarations but no other declaration present
+
+> Task :app:processDebugManifestForPackage
+> Task :app:processDebugUnitTestManifest
+> Task :app:processDebugResources
+> Task :app:packageDebugUnitTestForUnitTest
+> Task :app:generateDebugUnitTestConfig
+> Task :core:compileKotlin
+> Task :core:compileJava NO-SOURCE
+> Task :core:classes UP-TO-DATE
+> Task :core:jar
+> Task :core:compileTestKotlin
+> Task :core:compileTestJava NO-SOURCE
+> Task :core:testClasses
+> Task :colabhost:compileDebugKotlin
+> Task :core:test
+> Task :colabhost:compileDebugJavaWithJavac NO-SOURCE
+> Task :colabhost:processDebugJavaRes
+> Task :colabhost:bundleLibRuntimeToJarDebug
+> Task :colabhost:bundleLibCompileToJarDebug
+> Task :colabhost:compileDebugUnitTestKotlin
+> Task :colabhost:compileDebugUnitTestJavaWithJavac NO-SOURCE
+> Task :colabhost:processDebugUnitTestJavaRes
+
+> Task :colabhost:testDebugUnitTest
+
+ColabAccountStoreTest > purgeUnownedProfilesRemovesOrphansAndKeepsActiveAccounts STARTED
+
+> Task :app:compileDebugKotlin FAILED
+e: file:///home/runner/work/MotionSalt-Upscaler/MotionSalt-Upscaler/app/app/src/main/kotlin/com/motionsalt/upscaler/ui/Shell.kt:95:24 Argument type mismatch: actual type is 'Long', but 'Int?' was expected.
+e: file:///home/runner/work/MotionSalt-Upscaler/MotionSalt-Upscaler/app/app/src/main/kotlin/com/motionsalt/upscaler/ui/Shell.kt:96:17 Argument type mismatch: actual type is 'Long?', but 'Int?' was expected.
+e: file:///home/runner/work/MotionSalt-Upscaler/MotionSalt-Upscaler/app/app/src/main/kotlin/com/motionsalt/upscaler/ui/components/Components.kt:411:30 'when' expression must be exhaustive. Add the 'Idle' branch or an 'else' branch.
+e: file:///home/runner/work/MotionSalt-Upscaler/MotionSalt-Upscaler/app/app/src/main/kotlin/com/motionsalt/upscaler/ui/components/Components.kt:412:57 Unresolved reference 'live_ok'.
+e: file:///home/runner/work/MotionSalt-Upscaler/MotionSalt-Upscaler/app/app/src/main/kotlin/com/motionsalt/upscaler/ui/components/Components.kt:413:58 Unresolved reference 'live_quiet'.
+e: file:///home/runner/work/MotionSalt-Upscaler/MotionSalt-Upscaler/app/app/src/main/kotlin/com/motionsalt/upscaler/ui/components/Components.kt:414:60 Unresolved reference 'live_stalled'.
+e: file:///home/runner/work/MotionSalt-Upscaler/MotionSalt-Upscaler/app/app/src/main/kotlin/com/motionsalt/upscaler/ui/components/Components.kt:415:60 Unresolved reference 'live_offline'.
+e: file:///home/runner/work/MotionSalt-Upscaler/MotionSalt-Upscaler/app/app/src/main/kotlin/com/motionsalt/upscaler/ui/components/Components.kt:431:62 Unresolved reference 'a11y_progress'.
+e: file:///home/runner/work/MotionSalt-Upscaler/MotionSalt-Upscaler/app/app/src/main/kotlin/com/motionsalt/upscaler/ui/components/Components.kt:431:132 Unresolved reference 'a11y_busy'.
+e: file:///home/runner/work/MotionSalt-Upscaler/MotionSalt-Upscaler/app/app/src/main/kotlin/com/motionsalt/upscaler/ui/components/Components.kt:443:47 Unresolved reference 'SolidColor'.
+e: file:///home/runner/work/MotionSalt-Upscaler/MotionSalt-Upscaler/app/app/src/main/kotlin/com/motionsalt/upscaler/ui/components/Components.kt:752:77 Unresolved reference 'a11y_clear'.
+e: file:///home/runner/work/MotionSalt-Upscaler/MotionSalt-Upscaler/app/app/src/main/kotlin/com/motionsalt/upscaler/ui/components/Components.kt:892:42 Unresolved reference 'a11y_conn_health'.
+e: file:///home/runner/work/MotionSalt-Upscaler/MotionSalt-Upscaler/app/app/src/main/kotlin/com/motionsalt/upscaler/ui/components/Components.kt:930:41 Unresolved reference 'link_s_ago'.
+e: file:///home/runner/work/MotionSalt-Upscaler/MotionSalt-Upscaler/app/app/src/main/kotlin/com/motionsalt/upscaler/ui/components/Components.kt:932:48 Unresolved reference 'link_sheet_title'.
+e: file:///home/runner/work/MotionSalt-Upscaler/MotionSalt-Upscaler/app/app/src/main/kotlin/com/motionsalt/upscaler/ui/components/Components.kt:934:53 Unresolved reference 'link_status'.
+e: file:///home/runner/work/MotionSalt-Upscaler/MotionSalt-Upscaler/app/app/src/main/kotlin/com/motionsalt/upscaler/ui/components/Components.kt:938:53 Unresolved reference 'link_last_updated'.
+e: file:///home/runner/work/MotionSalt-Upscaler/MotionSalt-Upscaler/app/app/src/main/kotlin/com/motionsalt/upscaler/ui/components/Components.kt:941:53 Unresolved reference 'link_latency'.
+
+> Task :colabhost:testDebugUnitTest
+
+ColabAccountStoreTest > purgeUnownedProfilesRemovesOrphansAndKeepsActiveAccounts PASSED
+
+ColabAccountStoreTest > addRenameUseRemoveAndWipeAll STARTED
+
+ColabAccountStoreTest > addRenameUseRemoveAndWipeAll PASSED
+
+ColabHostControllerTest > allowListExternalAndPairingInterception STARTED
+
+ColabHostControllerTest > allowListExternalAndPairingInterception PASSED
+
+ColabHostControllerTest > restrictedWebViewPreservesGenuineSettingsAndVisibilityGuard STARTED
+
+ColabHostControllerTest > restrictedWebViewPreservesGenuineSettingsAndVisibilityGuard PASSED
+
+ColabHostControllerTest > signInFlowAllowsCountryRedirectsAndFiresCompletionOnce STARTED
+
+ColabHostControllerTest > signInFlowAllowsCountryRedirectsAndFiresCompletionOnce PASSED
+
+ColabHostControllerTest > profileIsolationAndKeepAliveLocksLifecycle STARTED
+
+ColabHostControllerTest > profileIsolationAndKeepAliveLocksLifecycle PASSED
+gradle/actions: Writing build results to /home/runner/work/_temp/.gradle-actions/build-results/__run_2-1798838324734.json
+
+[Incubating] Problems report is available at: file:///home/runner/work/MotionSalt-Upscaler/MotionSalt-Upscaler/app/build/reports/problems/problems-report.html
+
+FAILURE: Build failed with an exception.
+
+* What went wrong:
+Execution failed for task ':app:compileDebugKotlin' (registered by plugin 'com.android.internal.application').
+> A failure occurred while executing org.jetbrains.kotlin.compilerRunner.btapi.BuildToolsApiCompilationWork
+   > Compilation error. See log for more details
+
+* Try:
+> Run with --stacktrace option to get the stack trace.
+> Run with --info or --debug option to get more log output.
+> Run with --scan to get full insights from a Build Scan (powered by Develocity).
+> Get more help at https://help.gradle.org.
+
+BUILD FAILED in 45s
+59 actionable tasks: 59 executed
