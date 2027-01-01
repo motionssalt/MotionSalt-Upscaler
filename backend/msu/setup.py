@@ -27,7 +27,7 @@ GROUPS = {
     'tensorrt': (['tensorrt>=10,<11'], 'import tensorrt; assert tensorrt.__version__.startswith("10.")'),
     'onnxruntime_gpu': (['onnxruntime-gpu'], 'import onnxruntime as o; assert "CUDAExecutionProvider" in o.get_available_providers()'),
     'utilities': (['tqdm', 'yt-dlp'], 'import tqdm, yt_dlp'),
-    'pycuda': (['pycuda'], 'import pycuda.driver'),
+    'torch': (['torch'], 'import torch'),
 }
 WEIGHTS = [f'prob-v3-fgnet-{precision}-576x672-{scale}x.trt' for precision in ('fp16', 'fp32') for scale in (1, 2)] + ['prob-v3-fgnet-fp32-576x672-2x.onnx']
 WEIGHTS_ROOT = 'https://github.com/motionssalt/MotionSalt-Upscaler/releases/download/v15.5-weights/'
@@ -237,7 +237,7 @@ class LocalSetup:
                 child.update(state='running', started_at=start)
             self.m.progress('Checking ' + key, 100*i/len(groups))
             try:
-                if not self.gpu and key in {'tensorrt', 'tensorrt_cu12', 'pycuda'}:
+                if not self.gpu and key in {'tensorrt', 'tensorrt_cu12'}:
                     state = 'skipped'
                 else:
                     if not self.gpu and key == 'onnxruntime_gpu':
@@ -307,7 +307,7 @@ class LocalSetup:
             list(ex.map(fetch, names))
 
     def engine_load(self):
-        self.m.command([sys.executable, '-c', 'from engine.proteus_core import MotionSaltUpscaler, release_cuda_context'],
+        self.m.command([sys.executable, '-c', 'from engine.proteus_core import MotionSaltUpscaler'],
                        env=self.engine_env())
 
     def engine_env(self):

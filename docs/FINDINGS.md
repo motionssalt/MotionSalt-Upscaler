@@ -795,3 +795,10 @@ fix/tunnel-survival merged to main (8bd6aaa). Main: backend-tests 48491036600, w
 - Decision: code work on branch `engine-update`, merged to `main` only when green (the notebook serves users from `main`).
 - Engine today: `backend/engine/proteus_core.py` (numpy + pycuda, per-tile `synchronize()`). Root `proteus_core.py` is the frozen legacy copy (CI checks its hash).
 - Local sandbox: 1 CPU, ffmpeg and java present, no GPU, torch not preinstalled.
+
+## 2027-01-01 Engine rewrite (E1-E5 core)
+- New: engine/{timing,bufpool,pipeline,tensor_core,runners}.py. proteus_core.py wires them; numpy reference methods kept (AST guard test).
+- Design (E3): reader thread -> pinned int16 pool (6, free-list + CUDA event) -> GPU thread owning one torch stream -> pinned output pool (5) + ready event -> writer thread (only place that synchronizes per frame). Graph captured once at load, verified against a direct execute, otherwise execute_async_v3.
+- CPU torch for local tests: micromamba from conda.anaconda.org (`pytorch=*=cpu*`); pip torch pulls CUDA and fills the disk.
+- Equivalence with the frozen numpy engine: <=2 LSB of 16 bit; <=16 LSB with detail recovery (float resampling).
+- Found: the feather mask is 0 on the outermost frame pixels and nothing else covers them, so the old engine writes a 1px black border. Preserved (equivalence requirement).

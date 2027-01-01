@@ -66,6 +66,8 @@ def _controls():
         c.append({"key": key, "type": "slider", "label": label, "group": "pass1", "default": dflt,
                   "min": lo, "max": hi, "step": 1, "applies_to": "both", "preview": "yes",
                   "enabled_when": _CUSTOM})
+        if key == "recover_original":
+            c[-1]["help"] = "0 is fastest. Higher values restore more source detail but cost speed."
     c.append({"key": "multipass", "type": "toggle", "label": "Multipass (2 passes)", "group": "pass1",
               "default": False, "applies_to": "both", "preview": "yes", "visible_when": _CUSTOM,
               "help": "Pass 1 writes an FFV1 16-bit lossless intermediate, pass 2 encodes the final output. "
@@ -96,6 +98,9 @@ def _controls():
         {"key": "quality", "type": "slider", "label": "Quality (lower = better; 13 = lossless)",
          "group": "output", "default": 16, "min": 0, "max": 51, "step": 1, "applies_to": "video",
          "preview": "encoder_only"},
+        {"key": "speed_report", "type": "toggle", "label": "Measure speed (stage timing report)",
+         "group": "output", "default": True, "applies_to": "video", "preview": "encoder_only",
+         "help": "Shows fps and time per stage for each job. Turn off to skip all timing."},
     ]
     return c
 
@@ -189,6 +194,7 @@ def to_engine_kwargs(clean):
         "input_image_resolution": clean["input_image_resolution"],
         "output_video_resize": clean["output_video_resize"], "image_format": clean["image_format"],
         "encoder": clean["encoder"], "save_frames": clean["save_frames"], "quality": clean["quality"],
+        "speed_report": clean["speed_report"],
     }
 
 

@@ -64,7 +64,7 @@ One event bus carries everything. Event object:
 - `POST /setup/start` `{"warmup": true}` -> 202 + setup status. 409 `busy` if already running; no-op returning status when already done.
 - `GET /setup/status` -> `{state:"idle|running|done|failed", percent, current_step, started_at, finished_at, steps:[Step]}`;
   `Step = {id,title,state:"pending|running|done|failed|skipped", percent, message, bytes, total_bytes, speed_bps, started_at, took_s, sub:[{id,title,state,percent,message,took_s}], error:{message,log_excerpt:[...]}|null}`.
-  Step ids in order: `gpu_check`, `pip_cache`, `dependencies` (sub: `numpy`,`opencv`,`tensorrt_cu12`,`tensorrt`,`onnxruntime_gpu`,`utilities`,`pycuda`), `ffmpeg`, `weights`, `engine_load`, `warmup`.
+  Step ids in order: `gpu_check`, `pip_cache`, `dependencies` (sub: `numpy`,`opencv`,`tensorrt_cu12`,`tensorrt`,`onnxruntime_gpu`,`utilities`,`torch`), `ffmpeg`, `weights`, `engine_load`, `warmup`.
 - `POST /setup/retry` `{"step":"<optional step id>"}` -> 202. Resumes from the failed step (or the named one).
 
 ### Sources (public links, direct app upload, and Colab folder)
