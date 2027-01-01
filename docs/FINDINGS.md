@@ -789,3 +789,9 @@ fix/tunnel-survival merged to main (8bd6aaa). Main: backend-tests 48491036600, w
 
 ### 2026-12-11 — Colab guide (follow-up to Round 6)
 - Victor: the notebook showed only a short 3-step list and no real guide. Added (1) a "How to add your video" section to the notebook's form header and (2) an open-by-default "How to use the app" guide in the connected card (`_GUIDE` in `backend/msu/pairing_card.py`): connect, add video (under 200 MB -> Upload from phone; larger or failed -> Colab Files panel -> MotionSalt_Input -> Upload, move from content if needed, then Pick from Colab files + Refresh), settings/start, download to DCIM/MotionSalt Upscaler, Stop to release GPU. Text only, no layout change; `backend/tests/test_guide.py` ties it to `UPLOAD_MAX_BYTES`. Branch `fix/colab-guide`, rollback tag `notebook-stable-2026-12-11-7`.
+
+## 2027-01-01 Engine update round: start
+- Prompt saved as `docs/ENGINE_UPDATE_PROMPT.md` (token redacted). Access: `git` over HTTPS with `GIT_ASKPASS`; `GET /repos/motionssalt/MotionSalt-Upscaler` returned 200.
+- Decision: code work on branch `engine-update`, merged to `main` only when green (the notebook serves users from `main`).
+- Engine today: `backend/engine/proteus_core.py` (numpy + pycuda, per-tile `synchronize()`). Root `proteus_core.py` is the frozen legacy copy (CI checks its hash).
+- Local sandbox: 1 CPU, ffmpeg and java present, no GPU, torch not preinstalled.
