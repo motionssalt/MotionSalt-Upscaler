@@ -86,12 +86,12 @@ fun HomeScreen(
                 when (kind) {
                     HeroKind.Connecting -> MsLoading(size = 48.dp)
                     HeroKind.SettingUp -> MsRingProgress(
-                        (s.setup.percent.coerceIn(0, 100) / 100f),
+                        ((s.setup?.percent ?: s.health?.setupPercent ?: 0).coerceIn(0, 100) / 100f),
                         size = 76.dp,
                         strokeWidth = 6.dp,
                     ) {
                         AnimatedNumber(
-                            s.setup.percent.coerceIn(0, 100).toFloat(),
+                            (s.setup?.percent ?: s.health?.setupPercent ?: 0).coerceIn(0, 100).toFloat(),
                             style = MaterialTheme.typography.titleMedium,
                             color = cs.onSurface,
                             formatter = { "${it.toInt()}%" },

@@ -8,7 +8,6 @@ import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.platform.LocalLayoutDirection
-import androidx.compose.ui.test.assertExists
 import androidx.compose.ui.test.junit4.createComposeRule
 import androidx.compose.ui.test.onNodeWithTag
 import androidx.compose.ui.test.onNodeWithText
@@ -17,7 +16,6 @@ import androidx.compose.ui.unit.Density
 import androidx.compose.ui.unit.LayoutDirection
 import androidx.test.core.app.ApplicationProvider
 import com.github.takahirom.roborazzi.captureRoboImage
-import com.motionsalt.core.Gpu
 import com.motionsalt.core.Health
 import com.motionsalt.core.Job
 import com.motionsalt.upscaler.R
@@ -49,18 +47,7 @@ class UiV2CoverageTest {
 
     private fun readyState() = SessionState(
         phase = Phase.Connected,
-        health = Health(
-            protocol = 1,
-            sessionId = "s1",
-            serverVersion = "2.0",
-            setupState = "done",
-            engineState = "ready",
-            engineMode = "tensorrt",
-            engineMessage = "fp16 2x CUDA graph",
-            watchdog = "ok",
-            gpu = Gpu("Tesla T4", 15360, 4096, 38),
-            diskFreeGb = 64.0,
-        ),
+        health = Health.parse(JSONObject("""{"session_id":"s1","setup":{"state":"done","percent":100},"engine":{"state":"ready","mode":"tensorrt","message":"fp16 2x CUDA graph"},"gpu":{"name":"Tesla T4","mem_total_mb":15360,"mem_used_mb":4096,"util":38,"temp_c":62},"disk_free_gb":64.0,"watchdog":"ok","active_job":"j1"}""")),
         jobs = listOf(
             Job.parse(JSONObject("""{"id":"j1","state":"running","progress":62.5,"fps":12.4,"eta_s":120,"stage_title":"Upscaling","output_name":"clip_4k.mkv"}""")),
         ),
