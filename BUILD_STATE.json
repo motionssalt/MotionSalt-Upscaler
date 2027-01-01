@@ -972,13 +972,13 @@
       {
         "id": "U2",
         "title": "Theme and shared foundation components",
-        "status": "in_progress",
-        "notes": ""
+        "status": "done",
+        "notes": "Implemented v2 cobalt-sapphire-silver Theme.kt (MsDark/MsLight/MsColors/MsTypography/MsShapes/LocalReducedMotion), BrandVisuals.kt (custom Canvas illustrations, topSpecularEdge, msHeroBackdrop, rememberShimmerBrush, LivePulseDot, AnimatedNumber), upgraded Components.kt (gradient MsButton, machined MsCard, glow HeroCard, MsRingProgress, SectionHeader, MsDialog, refined StatusPill/ConnectionHealthBadge/CodeChip/BrandMark/AppTopBar/MsSheet/MsSegmented), ComponentPreviews.kt, splash themes.xml/ic_splash.xml, and extended FoundationScreenshotTest.kt."
       },
       {
         "id": "U3",
         "title": "Splash, onboarding, Connect and Home",
-        "status": "pending",
+        "status": "in_progress",
         "notes": ""
       },
       {
@@ -1020,7 +1020,7 @@
       "Implement U2: Theme.kt, themes.xml, BrandVisuals.kt (custom Canvas illustrations + glow/shimmer helpers), and upgraded Components.kt.",
       "Add/extend @Preview and screenshot tests in FoundationScreenshotTest.kt, then commit and push."
     ],
-    "last_updated": "2027-01-01T21:12:08Z",
-    "last_session_note": "U1 complete (docs/UI_DESIGN_V2.md pushed). Starting U2 theme and shared foundation components."
+    "last_updated": "2027-01-01T21:13:51Z",
+    "last_session_note": "U2 complete and pushed; starting U3 (Splash, Onboarding, Connect, Home)."
   }
 }

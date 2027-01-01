@@ -827,3 +827,10 @@ fix/tunnel-survival merged to main (8bd6aaa). Main: backend-tests 48491036600, w
 - Completed full v2 design direction grounded in `branding/icon-main.png` RGB extraction, existing v1 UI Kotlin files (4,820 lines), `themes.xml`, `SessionService.kt` (`ACCENT = #1FA39A` legacy bug noted for U6), and 65 baseline PNGs in `docs/ui/screens/`.
 - Computed WCAG contrast for 38 dark pairs and 37 light pairs via Python script: **75/75 pass AA** (most exceed 7:1 AAA), including primary CTA gradient endpoints (`#5EA4FF`–`#8ECAFF` with `#051A36` = 6.82–9.97:1 dark; `#124CA3`–`#1D68D6` with `#FFFFFF` = 8.11–5.25:1 light).
 - Committed `docs/UI_DESIGN_V2.md` and advancing to U2 (Theme + Foundation Components).
+
+## 2027-01-01 — U2 complete: Theme v2 & shared foundation components
+- Upgraded `Theme.kt` to unified metallic cobalt/sapphire/silver palette (75/75 AA verified), tighter machined `MsShapes` (8/12/16/22/28 dp), `displayLarge` hero KPI typography, `MsEyebrow`, and `LocalReducedMotion` reading `ANIMATOR_DURATION_SCALE`.
+- Added `BrandVisuals.kt` with 8 custom Compose `Canvas` geometric illustrations (no stock art, no emoji), cheap single-pass radial glow hero backdrop (`msHeroBackdrop`), subtle `topSpecularEdge`, `LivePulseDot`, `AnimatedNumber`, and reduce-motion-safe `rememberShimmerBrush`.
+- Upgraded every shared component in `Components.kt` while keeping 100% of public APIs, `testTag`s, and TalkBack semantics intact; added `MsRingProgress`, `SectionHeader`, `MsDialog`, and `ComponentPreviews.kt`.
+- Synced `values/themes.xml` (`#F4F6FA`), `values-night/themes.xml` (`#05070B`), and `drawable-night/ic_splash.xml` (`#E6ECF5`) to eliminate v1 mint/green-black splash tones.
+- Extended `FoundationScreenshotTest.kt` to cover `MsRingProgress`, `AnimatedNumber`, `SectionHeader`, live `StatusPill`, and `IllustrationKind.FilmStrip`.
