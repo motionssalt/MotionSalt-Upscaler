@@ -30,12 +30,13 @@ import com.motionsalt.upscaler.ui.components.*
 @Composable
 fun SessionEndedScreen(s: SessionState, onReconnect: () -> Unit, onPairNew: () -> Unit) {
     val ctx = LocalContext.current
-    Scaffold(containerColor = MaterialTheme.colorScheme.surface, contentWindowInsets = WindowInsets.safeDrawing) { pad ->
+    Scaffold(containerColor = MaterialTheme.colorScheme.background, contentWindowInsets = WindowInsets.safeDrawing) { pad ->
         CenteredColumn(Modifier.padding(pad)) {
             Column(Modifier.fillMaxSize().padding(16.dp), horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.Center) {
                 StateBlock(
                     Icons.Rounded.Warning, stringResource(R.string.ended_title),
                     endedBody(s, stringResource(if (s.reconnectFailed) R.string.ended_still_cant else R.string.ended_body)), tone = Tone.Warning,
+                    illustration = IllustrationKind.ConnectionNode,
                     primary = stringResource(R.string.try_reconnect) to onReconnect, loadingPrimary = s.reconnecting,
                 )
                 Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
@@ -77,7 +78,7 @@ fun DisconnectedScreen(
         canReconnect -> R.string.disc_body_left_running
         else -> R.string.disc_body
     }
-    Scaffold(containerColor = MaterialTheme.colorScheme.surface, contentWindowInsets = WindowInsets.safeDrawing) { pad ->
+    Scaffold(containerColor = MaterialTheme.colorScheme.background, contentWindowInsets = WindowInsets.safeDrawing) { pad ->
         CenteredColumn(Modifier.padding(pad)) {
             Column(Modifier.fillMaxSize().padding(16.dp), horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.spacedBy(8.dp, Alignment.CenterVertically)) {
                 StateBlock(
@@ -85,6 +86,7 @@ fun DisconnectedScreen(
                     stringResource(R.string.disc_title),
                     stringResource(bodyRes),
                     tone = if (unreachableColab) Tone.Warning else Tone.Success,
+                    illustration = if (unreachableColab) IllustrationKind.AlertCrest else IllustrationKind.CheckShield,
                     primary = stringResource(R.string.pair_new_session) to onPairNew,
                 )
                 if (unreachableColab || noPairing) {

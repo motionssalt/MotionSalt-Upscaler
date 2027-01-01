@@ -547,6 +547,7 @@ fun StateBlock(
     illustration: IllustrationKind? = null,
     primary: Pair<String, () -> Unit>? = null,
     secondary: Pair<String, () -> Unit>? = null,
+    loadingPrimary: Boolean = false,
 ) {
     val cs = MaterialTheme.colorScheme
     val accent = when (tone) {
@@ -586,7 +587,7 @@ fun StateBlock(
         )
         Spacer(Modifier.height(4.dp))
         primary?.let { (label, go) ->
-            MsButton(label, go, Modifier.fillMaxWidth(), large = true)
+            MsButton(label, go, Modifier.fillMaxWidth(), large = true, loading = loadingPrimary)
         }
         secondary?.let { (label, go) ->
             MsButton(label, go, Modifier.fillMaxWidth(), style = BtnStyle.Tonal)

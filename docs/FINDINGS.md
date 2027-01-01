@@ -854,3 +854,10 @@ fix/tunnel-survival merged to main (8bd6aaa). Main: backend-tests 48491036600, w
 - Refreshed `SettingsScreen.kt` with instant live search bar filtering grouped sections + version-badged `AboutCard`. Empty query displays all groups so `AllScreensCoverageTest` remains green.
 - Refreshed `CreditsScreen.kt` with centered sapphire-glow KZM.FX tribute hero (`SparkleCrest` Canvas illustration, zero emoji), model pill `Proteus V3 · Kroteus V15.5`, exact `R.string.credits_body`, and three sleek tappable link cards (`credit_$url` testTags preserved).
 - Polished `ResultScreen.kt` background canvas and missing-state `FilmStrip` illustration.
+
+## 2027-01-01 — U6 complete: Shell nav, Colab Host, SessionScreens, SelfTest & Notifications
+- Restored `loadingPrimary: Boolean = false` parameter on `StateBlock` (caught reading `SessionScreens.kt`).
+- Updated `SessionService.kt` notification accent from `#1FA39A` → brand cobalt `#1E6FFF`; grep confirmed **zero** legacy teal/mint colour constants remain anywhere in `app/`.
+- Upgraded `Shell.kt` docked & floating bar/rail to obsidian-glass hairline styling with cobalt `primaryContainer` gliding indicator (matched `28.dp` bar / `24.dp` rail radius).
+- Refreshed `SessionScreens.kt` with custom Canvas illustrations, `SelfTestScreen.kt` with `HeroCard` + `MsRingProgress` summary, and `ColabHostScreens.kt` hairline border parity (zero logic changes).
+- Advancing to U7: dispatching GitHub Actions JVM tests + Roborazzi screenshot capture on `ui-premium-v2`.

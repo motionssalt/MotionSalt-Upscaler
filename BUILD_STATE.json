@@ -996,13 +996,13 @@
       {
         "id": "U6",
         "title": "Colab Host screens, notifications, icons and tablet layouts",
-        "status": "in_progress",
-        "notes": ""
+        "status": "done",
+        "notes": "Updated SessionService notification ACCENT (#1FA39A -> #1E6FFF), restored loadingPrimary on StateBlock, upgraded Shell docked/floating bar & rail (hairline heroBorder, 12dp shadow, cobalt primaryContainer gliding pill with matched 28dp/24dp border), refreshed SessionScreens (ConnectionNode/CheckShield/AlertCrest illustrations), SelfTestScreen (HeroCard + MsRingProgress summary), and subtle ColabHost hairline border polish. Zero legacy teal/mint colors remain in app/."
       },
       {
         "id": "U7",
         "title": "Verification, polish pass, CI green and signed release",
-        "status": "pending",
+        "status": "in_progress",
         "notes": ""
       }
     ],
@@ -1020,7 +1020,7 @@
       "Implement U2: Theme.kt, themes.xml, BrandVisuals.kt (custom Canvas illustrations + glow/shimmer helpers), and upgraded Components.kt.",
       "Add/extend @Preview and screenshot tests in FoundationScreenshotTest.kt, then commit and push."
     ],
-    "last_updated": "2027-01-01T21:16:45Z",
-    "last_session_note": "U5 complete and pushed; starting U6 (Colab Host screens, notifications, Shell nav & tablet layouts)."
+    "last_updated": "2027-01-01T21:17:19Z",
+    "last_session_note": "U6 complete and pushed; starting U7 verification (dispatching GitHub Actions JVM tests + Roborazzi screenshots, extending RTL/130%/narrow/wide coverage, polish pass, and final signed release)."
   }
 }
