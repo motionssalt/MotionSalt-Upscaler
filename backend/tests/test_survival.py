@@ -153,4 +153,6 @@ def test_blackbox_kv_budget_and_job_poke(ctx):
     deadline = time.monotonic() + 5.0
     while ctx.jobs.get(ident)["state"] in ("queued", "running") and time.monotonic() < deadline:
         time.sleep(0.05)
+    while len(pokes) < 2 and time.monotonic() < deadline:  # the finish poke follows the state change
+        time.sleep(0.01)
     assert len(pokes) >= 2  # once on start, once on finish

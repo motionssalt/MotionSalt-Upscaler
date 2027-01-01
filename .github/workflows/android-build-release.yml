@@ -103,6 +103,9 @@ jobs:
             flag="--prerelease"
             notes="Pre-release build from $GITHUB_REF_NAME. Universal plus arm64-v8a, armeabi-v7a, and x86_64 APKs. Installs over earlier builds. See BUILD_STATE.json and docs/DEVICE_ACCEPTANCE.md."
           fi
+          notes="$notes
+
+          Credit: the upscaling model, Proteus V3 (Kroteus V15.5), was created by KZM.FX (https://t.me/kzm_fx_upscaler, https://www.tiktok.com/@kzm.fx, https://guns.lol/kzm.fx)."
           test "$GITHUB_RUN_NUMBER" -gt 113
           if gh release view "$tag" >/dev/null 2>&1; then
             echo "Release $tag already exists; not modifying it."

@@ -22,6 +22,10 @@ def build_router(ctx,require_auth):
     def report(): return ctx.selftest.status()
     @r.post('/selftest',status_code=202)
     def test(): return ctx.selftest.start()
+    @r.get('/benchmark')
+    def speed(): return ctx.benchmark.status()
+    @r.post('/benchmark',status_code=202)
+    def speed_test(): return ctx.benchmark.start()
     @r.post('/shutdown',status_code=202)
     def shutdown(body: StopInput | None = None):
         """The one Stop. Cancels the running job and the queue, refuses new work, then ends the session in order:

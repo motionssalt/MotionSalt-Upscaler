@@ -2,6 +2,10 @@
 
 # MotionSalt Upscaler
 
+## Credits
+
+The upscaling model, Proteus V3 (Kroteus V15.5), was created by KZM.FX. All credit for the model goes to her and her team. MotionSalt Upscaler is an independent app built by MOTIONSALT around it. [Telegram](https://t.me/kzm_fx_upscaler) · [TikTok](https://www.tiktok.com/@kzm.fx) · [Links](https://guns.lol/kzm.fx) · [docs/CREDITS.md](docs/CREDITS.md)
+
 ## How to use the Android app
 
 [![Open the app notebook in Colab](https://colab.research.google.com/assets/colab-badge.svg)](https://colab.research.google.com/github/motionssalt/MotionSalt-Upscaler/blob/main/notebooks/MotionSalt_Upscaler_App.ipynb)

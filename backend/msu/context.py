@@ -34,12 +34,14 @@ class Context:
         self.engine = EngineWorker(self)
         from .selftest import SelfTest
         self.selftest = SelfTest(self)
+        from .benchmark import Benchmark
+        self.benchmark = Benchmark(self)
         self.shutdown_cb = None
         self.stopping = False          # set by POST /shutdown: no new jobs, the session is ending
         self.release_runtime = False   # the user asked for the Colab runtime to be released after cleanup
         self.on_job_change = None
         self.features = {"pause": False, "temp_link": True, "upload": True,
-                         "local_files": True, "preview": True, "selftest": True, "stop": True}
+                         "local_files": True, "preview": True, "selftest": True, "benchmark": True, "stop": True}
         from . import inputs
         inputs.ensure_input_dir(content_dir)
         self.limits = {"max_queue": 3, "upload_max_bytes": inputs.UPLOAD_MAX_BYTES,

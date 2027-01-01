@@ -42,5 +42,6 @@ def start_server(ctx, host="127.0.0.1", port=None):
         time.sleep(0.1)
     else:
         raise RuntimeError("server did not start in 10 seconds")
+    ctx.bus.info("system", "credits", "Upscaling model Proteus V3 (Kroteus V15.5) by KZM.FX: https://t.me/kzm_fx_upscaler")
     ctx.bus.info("system", "server", f"API server listening on 127.0.0.1:{port}")
     return ServerHandle(server, th, port)
