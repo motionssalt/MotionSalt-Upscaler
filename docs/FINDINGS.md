@@ -871,3 +871,9 @@ fix/tunnel-survival merged to main (8bd6aaa). Main: backend-tests 48491036600, w
   4. `SettingsScreen` reused `R.string.logs_search` (`"Search logs"`) placeholder; added `R.string.settings_search` (`"Search settings"`).
   5. Preserved all baseline PNGs in `docs/ui/screens/` and saved 72 green v2 PNGs to `docs/ui/screens/v2/`.
 - CI run `53202948737` passed 100% (all unit, UI, pairing integration, 50k logs, tablet, Credits, CompareView, and UiV2Coverage tests).
+
+## 2027-01-01 — Release published: `app-v1.2.131` (CI run `53203348009`)
+- Merged `ui-premium-v2` into `main` (`6344d74`).
+- First attempt of `53203348009` hit a single loopback timing flake in `PairingIntegrationTest:122` (`server=idle` after `Start setup` click on a busy runner); logged in `BUILD_STATE.json` `known_issues`. Rerun of failed job passed 100% (`tests` green, `apk` green).
+- Published signed immutable release **`app-v1.2.131`** with universal, `arm64-v8a`, `armeabi-v7a`, and `x86_64` APKs (`https://github.com/motionssalt/MotionSalt-Upscaler/releases/tag/app-v1.2.131`).
+- Before/after screenshots: `docs/ui/screens/` (65 baseline PNGs) vs `docs/ui/screens/v2/` (72 v2 PNGs).

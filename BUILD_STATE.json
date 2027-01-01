@@ -959,7 +959,7 @@
     "last_updated": "2027-01-01T19:55:00Z"
   },
   "ui_premium_round": {
-    "status": "in_progress",
+    "status": "complete",
     "branch": "ui-premium-v2",
     "base_commit": "0d35395",
     "queue": [
@@ -1015,13 +1015,25 @@
       "Kept physical-device checks marked awaiting_device in docs/UI_VERIFICATION.md rather than claiming unverified hardware tests."
     ],
     "known_issues": [
-      "AI Studio view_file tool cannot read /tmp paths outside workspace; screenshot inspection will verify programmatically and via GitHub Actions artifacts/reports."
+      "AI Studio view_file tool cannot read /tmp paths outside workspace; screenshot inspection will verify programmatically and via GitHub Actions artifacts/reports.",
+      "Intermittent PairingIntegrationTest:122 loopback timing flake (server=idle before POST settled on busy CI runner; passed on rerun of 53203348009 and on 53202948737)."
     ],
     "next_steps": [
-      "Implement U2: Theme.kt, themes.xml, BrandVisuals.kt (custom Canvas illustrations + glow/shimmer helpers), and upgraded Components.kt.",
-      "Add/extend @Preview and screenshot tests in FoundationScreenshotTest.kt, then commit and push."
+      "Physical device acceptance checks (awaiting_device) tracked in docs/UI_VERIFICATION.md and docs/DEVICE_ACCEPTANCE.md."
     ],
-    "last_updated": "2027-01-01T21:36:30Z",
-    "last_session_note": "U7 polish complete and CI green (run 53202948737, 72 v2 PNGs in docs/ui/screens/v2/). Merging ui-premium-v2 into main to trigger signed release."
+    "last_updated": "2027-01-01T21:46:00Z",
+    "last_session_note": "COMPLETE: Premium UI refresh merged to main (6344d74), green CI (53203348009), signed release app-v1.2.131 published with universal + 3 ABI APKs, 72 v2 screenshots archived in docs/ui/screens/v2/.",
+    "release_tag": "app-v1.2.131",
+    "release_version": "1.2.131",
+    "release_url": "https://github.com/motionssalt/MotionSalt-Upscaler/releases/tag/app-v1.2.131",
+    "ci_run_id": "53203348009",
+    "ci_screenshots_run_id": "53202948737",
+    "merge_commit": "6344d74",
+    "assets": [
+      "MotionSalt-Upscaler-1.2.131-universal.apk",
+      "MotionSalt-Upscaler-1.2.131-arm64-v8a.apk",
+      "MotionSalt-Upscaler-1.2.131-armeabi-v7a.apk",
+      "MotionSalt-Upscaler-1.2.131-x86_64.apk"
+    ]
   }
 }
