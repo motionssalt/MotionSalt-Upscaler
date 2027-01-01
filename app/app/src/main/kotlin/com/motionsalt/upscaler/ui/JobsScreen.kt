@@ -65,6 +65,7 @@ fun JobsScreen(
                                 stringResource(R.string.jobs_active),
                                 Modifier.testTag("active_jobs_heading").padding(top = 4.dp),
                                 trailing = "${active.size}",
+                                uppercase = false,
                             )
                         }
                         items(active, key = { it.id }) { JobRow(it, onOpen, null) }
@@ -75,6 +76,7 @@ fun JobsScreen(
                                 stringResource(R.string.jobs_finished),
                                 Modifier.testTag("finished_jobs_heading").padding(top = if (active.isNotEmpty()) 12.dp else 4.dp),
                                 trailing = "${done.size}",
+                                uppercase = false,
                             )
                         }
                         items(done, key = { it.id }) { JobRow(it, onOpen) { deleting = it } }

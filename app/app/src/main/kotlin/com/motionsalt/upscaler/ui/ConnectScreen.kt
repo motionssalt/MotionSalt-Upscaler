@@ -125,8 +125,8 @@ fun ConnectScreen(
             Column(
                 Modifier
                     .verticalScroll(rememberScrollState())
-                    .padding(horizontal = 16.dp, vertical = 14.dp),
-                verticalArrangement = Arrangement.spacedBy(14.dp),
+                    .padding(horizontal = 16.dp, vertical = 10.dp),
+                verticalArrangement = Arrangement.spacedBy(10.dp),
             ) {
                 if (issueMsg != null) {
                     InfoRow(issueMsg, icon = MsIcons.Error, tone = Tone.Error)
@@ -179,7 +179,7 @@ fun ConnectScreen(
                             .clip(RoundedCornerShape(16.dp))
                             .background(cs.surfaceContainerLow.copy(alpha = if (mc.isDark) 0.72f else 0.90f))
                             .border(1.dp, mc.cardBorder, RoundedCornerShape(16.dp))
-                            .padding(horizontal = 14.dp, vertical = 10.dp)
+                            .padding(horizontal = 12.dp, vertical = 6.dp)
                             .testTag("connect_account_picker"),
                         verticalArrangement = Arrangement.spacedBy(6.dp),
                     ) {
@@ -255,7 +255,7 @@ fun ConnectScreen(
                         enabled = !connecting,
                     )
 
-                    Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
+                    Column(verticalArrangement = Arrangement.spacedBy(6.dp)) {
                         NumberedStep(1, stringResource(R.string.step_open))
                         NumberedStep(2, stringResource(R.string.step_run))
                         NumberedStep(3, stringResource(R.string.step_tap))

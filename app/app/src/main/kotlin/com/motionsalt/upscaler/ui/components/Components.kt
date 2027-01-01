@@ -306,8 +306,8 @@ fun HeroCard(
     }
     Box(mod) {
         Column(
-            Modifier.fillMaxWidth().padding(22.dp),
-            verticalArrangement = Arrangement.spacedBy(14.dp),
+            Modifier.fillMaxWidth().padding(18.dp),
+            verticalArrangement = Arrangement.spacedBy(11.dp),
             content = content,
         )
     }
@@ -323,14 +323,14 @@ fun CardTitle(text: String, modifier: Modifier = Modifier, color: Color = Color.
 
 /** Wide-tracked uppercase micro-header used above card groups and stat labels. */
 @Composable
-fun SectionHeader(text: String, modifier: Modifier = Modifier, trailing: String? = null) {
+fun SectionHeader(text: String, modifier: Modifier = Modifier, trailing: String? = null, uppercase: Boolean = true) {
     Row(
         modifier.fillMaxWidth().padding(horizontal = 4.dp, vertical = 2.dp),
         horizontalArrangement = Arrangement.SpaceBetween,
         verticalAlignment = Alignment.CenterVertically,
     ) {
         Text(
-            text.uppercase(),
+            if (uppercase) text.uppercase() else text,
             modifier = Modifier.semantics { heading() },
             style = MsEyebrow,
             color = MaterialTheme.colorScheme.onSurfaceVariant,
