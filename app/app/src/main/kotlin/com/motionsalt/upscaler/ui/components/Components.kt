@@ -733,7 +733,8 @@ fun FieldCard(
     leading: ImageVector? = null,
     error: String? = null,
     singleLine: Boolean = true,
-    monospace: Boolean = false,
+    enabled: Boolean = true,
+    mono: Boolean = false,
     trailing: (@Composable () -> Unit)? = null,
 ) {
     val cs = MaterialTheme.colorScheme
@@ -742,16 +743,17 @@ fun FieldCard(
             value = value,
             onValueChange = onValueChange,
             modifier = Modifier.fillMaxWidth(),
+            enabled = enabled,
             label = { Text(label) },
             placeholder = placeholder?.let { { Text(it, color = cs.onSurfaceVariant.copy(alpha = 0.7f)) } },
             leadingIcon = leading?.let { { Icon(it, null, Modifier.size(20.dp)) } },
-            trailingIcon = trailing ?: if (value.isNotEmpty()) {
+            trailingIcon = trailing ?: if (value.isNotEmpty() && enabled) {
                 { MsIconButton(Icons.Rounded.Close, stringResource(R.string.a11y_clear), { onValueChange("") }) }
             } else null,
             isError = error != null,
             singleLine = singleLine,
             shape = RoundedCornerShape(16.dp),
-            textStyle = if (monospace) MsMono else MaterialTheme.typography.bodyLarge,
+            textStyle = if (mono) MsMono else MaterialTheme.typography.bodyLarge,
             colors = OutlinedTextFieldDefaults.colors(
                 focusedContainerColor = cs.surfaceContainerLow,
                 unfocusedContainerColor = cs.surfaceContainerLow,

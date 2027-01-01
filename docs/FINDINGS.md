@@ -834,3 +834,9 @@ fix/tunnel-survival merged to main (8bd6aaa). Main: backend-tests 48491036600, w
 - Upgraded every shared component in `Components.kt` while keeping 100% of public APIs, `testTag`s, and TalkBack semantics intact; added `MsRingProgress`, `SectionHeader`, `MsDialog`, and `ComponentPreviews.kt`.
 - Synced `values/themes.xml` (`#F4F6FA`), `values-night/themes.xml` (`#05070B`), and `drawable-night/ic_splash.xml` (`#E6ECF5`) to eliminate v1 mint/green-black splash tones.
 - Extended `FoundationScreenshotTest.kt` to cover `MsRingProgress`, `AnimatedNumber`, `SectionHeader`, live `StatusPill`, and `IllustrationKind.FilmStrip`.
+
+## 2027-01-01 — U3 complete: Splash, Onboarding, Connect & Home
+- Caught and fixed `FieldCard` parameter compatibility (`enabled`, `mono`) used by `ConnectScreen.kt`.
+- Refreshed `OnboardingScreen.kt` with `MOTIONSALT` header, top radial glow wash, 3 custom Canvas illustrations (`UpscaleFrame`, `ConnectionNode`, `CheckShield`), and spring-width pill pager indicator.
+- Refreshed `ConnectScreen.kt` preserving every `testTag` (`connect_top_accounts_btn`, `connect_account_picker`, `connect_add_account_btn`, `connect_manage_accounts_btn`, `connect_account_chip_*`, `open_colab_in_app_btn`, `chrome_fallback_btn`, `copy_connection_code_btn`), wrapping account picker in a sleek recessed tray and keeping copy-code fallback prominent.
+- Refreshed `HomeScreen.kt` with `MsRingProgress` + `AnimatedNumber` hero, machined `StatTile` telemetry row, `Engine` card with live pill, active job spotlight, and responsive two-pane layout on `isWide()` tablets.
