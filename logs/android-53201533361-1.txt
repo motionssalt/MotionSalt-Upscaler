@@ -1,0 +1,762 @@
+To honour the JVM settings for this build a single-use Daemon process will be forked. For more on this, please refer to https://docs.gradle.org/9.7.1/userguide/gradle_daemon.html#sec:disabling_the_daemon in the Gradle documentation.
+Daemon will be stopped at the end of the build 
+> Task :core:checkKotlinGradlePluginConfigurationErrors SKIPPED
+> Task :core:processResources NO-SOURCE
+> Task :core:processTestResources
+> Task :colabhost:preBuild UP-TO-DATE
+> Task :colabhost:preDebugBuild UP-TO-DATE
+> Task :colabhost:generateDebugResources
+> Task :colabhost:packageDebugResources
+> Task :colabhost:processDebugNavigationResources
+> Task :colabhost:preDebugUnitTestBuild UP-TO-DATE
+> Task :colabhost:javaPreCompileDebug
+> Task :colabhost:writeDebugAarMetadata
+> Task :colabhost:mapDebugSourceSetPaths
+> Task :colabhost:parseDebugLocalResources
+> Task :colabhost:checkDebugUnitTestAarMetadata
+> Task :colabhost:mapDebugUnitTestSourceSetPaths
+> Task :colabhost:compileDebugLibraryResources
+> Task :colabhost:generateDebugUnitTestResources
+> Task :colabhost:generateDebugRFile
+> Task :colabhost:extractDeepLinksDebug
+> Task :colabhost:javaPreCompileDebugUnitTest
+> Task :colabhost:generateDebugUnitTestAssets UP-TO-DATE
+> Task :colabhost:generateDebugAssets UP-TO-DATE
+> Task :colabhost:mergeDebugAssets
+> Task :colabhost:mergeDebugUnitTestAssets
+> Task :app:preBuild UP-TO-DATE
+> Task :app:preDebugBuild UP-TO-DATE
+> Task :app:generateDebugBuildConfig
+> Task :colabhost:mergeDebugUnitTestResources
+> Task :colabhost:processDebugManifest
+> Task :app:generateDebugResources
+> Task :colabhost:mergeDebugUnitTestManifest
+> Task :colabhost:processDebugUnitTestManifest
+> Task :app:packageDebugResources
+> Task :colabhost:processDebugUnitTestResources
+> Task :app:processDebugNavigationResources
+> Task :colabhost:packageDebugUnitTestForUnitTest
+> Task :colabhost:generateDebugUnitTestConfig
+> Task :app:javaPreCompileDebug
+> Task :app:parseDebugLocalResources
+> Task :app:checkDebugAarMetadata
+> Task :app:mapDebugSourceSetPaths
+> Task :app:generateDebugRFile
+> Task :app:compileDebugNavigationResources
+> Task :app:createDebugCompatibleScreenManifests
+> Task :app:extractDeepLinksDebug
+> Task :app:processDebugMainManifest
+> Task :app:processDebugManifest
+> Task :app:processDebugManifestForPackage
+> Task :app:preDebugUnitTestBuild UP-TO-DATE
+> Task :app:generateDebugAssets UP-TO-DATE
+> Task :app:javaPreCompileDebugUnitTest
+> Task :app:mergeDebugAssets
+> Task :app:mergeDebugResources
+
+> Task :app:mergeDebugUnitTestManifest
+/home/runner/work/MotionSalt-Upscaler/MotionSalt-Upscaler/app/app/build/intermediates/tmp/manifest/test/debug/tempFile2ProcessTestManifest625061730976415634.xml:27:5-120:19 Warning:
+	application@android:usesCleartextTraffic was tagged at tempFile2ProcessTestManifest625061730976415634.xml:27 to replace other declarations but no other declaration present
+
+> Task :app:processDebugUnitTestManifest
+> Task :app:processDebugResources
+> Task :app:packageDebugUnitTestForUnitTest
+> Task :app:generateDebugUnitTestConfig
+> Task :core:compileKotlin
+> Task :core:compileJava NO-SOURCE
+> Task :core:classes UP-TO-DATE
+> Task :core:jar
+> Task :core:compileTestKotlin
+> Task :core:compileTestJava NO-SOURCE
+> Task :core:testClasses
+> Task :colabhost:compileDebugKotlin
+> Task :core:test
+> Task :colabhost:compileDebugJavaWithJavac NO-SOURCE
+> Task :colabhost:processDebugJavaRes
+> Task :colabhost:bundleLibRuntimeToJarDebug
+> Task :colabhost:bundleLibCompileToJarDebug
+> Task :colabhost:compileDebugUnitTestKotlin
+> Task :colabhost:compileDebugUnitTestJavaWithJavac NO-SOURCE
+> Task :colabhost:processDebugUnitTestJavaRes
+
+> Task :colabhost:testDebugUnitTest
+
+ColabAccountStoreTest > purgeUnownedProfilesRemovesOrphansAndKeepsActiveAccounts STARTED
+
+ColabAccountStoreTest > purgeUnownedProfilesRemovesOrphansAndKeepsActiveAccounts PASSED
+
+ColabAccountStoreTest > addRenameUseRemoveAndWipeAll STARTED
+
+ColabAccountStoreTest > addRenameUseRemoveAndWipeAll PASSED
+
+ColabHostControllerTest > allowListExternalAndPairingInterception STARTED
+
+ColabHostControllerTest > allowListExternalAndPairingInterception PASSED
+
+ColabHostControllerTest > restrictedWebViewPreservesGenuineSettingsAndVisibilityGuard STARTED
+
+ColabHostControllerTest > restrictedWebViewPreservesGenuineSettingsAndVisibilityGuard PASSED
+
+ColabHostControllerTest > signInFlowAllowsCountryRedirectsAndFiresCompletionOnce STARTED
+
+ColabHostControllerTest > signInFlowAllowsCountryRedirectsAndFiresCompletionOnce PASSED
+
+ColabHostControllerTest > profileIsolationAndKeepAliveLocksLifecycle STARTED
+
+ColabHostControllerTest > profileIsolationAndKeepAliveLocksLifecycle PASSED
+
+> Task :app:compileDebugKotlin
+w: file:///home/runner/work/MotionSalt-Upscaler/MotionSalt-Upscaler/app/app/src/main/kotlin/com/motionsalt/upscaler/ui/NewJobScreen.kt:148:82 Unnecessary non-null assertion (!!) on a non-null receiver of type 'Capabilities'.
+w: file:///home/runner/work/MotionSalt-Upscaler/MotionSalt-Upscaler/app/app/src/main/kotlin/com/motionsalt/upscaler/ui/NewJobScreen.kt:658:17 'fun Slider(value: Float, onValueChange: (Float) -> Unit, modifier: Modifier = ..., enabled: Boolean = ..., valueRange: ClosedFloatingPointRange<Float> = ..., steps: Int = ..., onValueChangeFinished: (() -> Unit)? = ..., colors: SliderColors = ..., interactionSource: MutableInteractionSource = ...): Unit' is deprecated. Use the Slider overload that accepts SliderState, onValueChange, and onValueChangeFinished instead.
+w: file:///home/runner/work/MotionSalt-Upscaler/MotionSalt-Upscaler/app/app/src/main/kotlin/com/motionsalt/upscaler/ui/SessionScreens.kt:46:33 'val LocalClipboardManager: ProvidableCompositionLocal<ClipboardManager>' is deprecated. Use LocalClipboard instead which supports suspend functions.
+
+> Task :app:compileDebugJavaWithJavac
+> Task :app:processDebugJavaRes
+> Task :app:bundleDebugClassesToRuntimeJar
+> Task :app:bundleDebugClassesToCompileJar
+
+> Task :app:compileDebugUnitTestKotlin
+w: file:///home/runner/work/MotionSalt-Upscaler/MotionSalt-Upscaler/app/app/src/test/kotlin/com/motionsalt/upscaler/ColabHostManagerTest.kt:49:29 'fun createComposeRule(effectContext: CoroutineContext = ...): ComposeContentTestRule' is deprecated. Use `androidx.compose.ui.test.junit4.v2.createComposeRule` instead. The v2 APIs use StandardTestDispatcher instead of UnconfinedTestDispatcher, which aligns with standard coroutine behavior by queuing tasks rather than executing them immediately. Tests relying on immediate execution may require explicit synchronization. Please refer to the migration guide for more details.
+w: file:///home/runner/work/MotionSalt-Upscaler/MotionSalt-Upscaler/app/app/src/test/kotlin/com/motionsalt/upscaler/DownloadsAndPermissionsTest.kt:43:29 'fun createComposeRule(effectContext: CoroutineContext = ...): ComposeContentTestRule' is deprecated. Use `androidx.compose.ui.test.junit4.v2.createComposeRule` instead. The v2 APIs use StandardTestDispatcher instead of UnconfinedTestDispatcher, which aligns with standard coroutine behavior by queuing tasks rather than executing them immediately. Tests relying on immediate execution may require explicit synchronization. Please refer to the migration guide for more details.
+w: file:///home/runner/work/MotionSalt-Upscaler/MotionSalt-Upscaler/app/app/src/test/kotlin/com/motionsalt/upscaler/PresetExportImportF6Test.kt:42:29 'fun createComposeRule(effectContext: CoroutineContext = ...): ComposeContentTestRule' is deprecated. Use `androidx.compose.ui.test.junit4.v2.createComposeRule` instead. The v2 APIs use StandardTestDispatcher instead of UnconfinedTestDispatcher, which aligns with standard coroutine behavior by queuing tasks rather than executing them immediately. Tests relying on immediate execution may require explicit synchronization. Please refer to the migration guide for more details.
+w: file:///home/runner/work/MotionSalt-Upscaler/MotionSalt-Upscaler/app/app/src/test/kotlin/com/motionsalt/upscaler/StopEverythingF5Test.kt:55:29 'fun createComposeRule(effectContext: CoroutineContext = ...): ComposeContentTestRule' is deprecated. Use `androidx.compose.ui.test.junit4.v2.createComposeRule` instead. The v2 APIs use StandardTestDispatcher instead of UnconfinedTestDispatcher, which aligns with standard coroutine behavior by queuing tasks rather than executing them immediately. Tests relying on immediate execution may require explicit synchronization. Please refer to the migration guide for more details.
+w: file:///home/runner/work/MotionSalt-Upscaler/MotionSalt-Upscaler/app/app/src/test/kotlin/com/motionsalt/upscaler/ui/AllScreensCoverageTest.kt:48:29 'fun createComposeRule(effectContext: CoroutineContext = ...): ComposeContentTestRule' is deprecated. Use `androidx.compose.ui.test.junit4.v2.createComposeRule` instead. The v2 APIs use StandardTestDispatcher instead of UnconfinedTestDispatcher, which aligns with standard coroutine behavior by queuing tasks rather than executing them immediately. Tests relying on immediate execution may require explicit synchronization. Please refer to the migration guide for more details.
+w: file:///home/runner/work/MotionSalt-Upscaler/MotionSalt-Upscaler/app/app/src/test/kotlin/com/motionsalt/upscaler/ui/CompareViewTest.kt:30:29 'fun createComposeRule(effectContext: CoroutineContext = ...): ComposeContentTestRule' is deprecated. Use `androidx.compose.ui.test.junit4.v2.createComposeRule` instead. The v2 APIs use StandardTestDispatcher instead of UnconfinedTestDispatcher, which aligns with standard coroutine behavior by queuing tasks rather than executing them immediately. Tests relying on immediate execution may require explicit synchronization. Please refer to the migration guide for more details.
+w: file:///home/runner/work/MotionSalt-Upscaler/MotionSalt-Upscaler/app/app/src/test/kotlin/com/motionsalt/upscaler/ui/ConnectScreenF3Test.kt:49:29 'fun createComposeRule(effectContext: CoroutineContext = ...): ComposeContentTestRule' is deprecated. Use `androidx.compose.ui.test.junit4.v2.createComposeRule` instead. The v2 APIs use StandardTestDispatcher instead of UnconfinedTestDispatcher, which aligns with standard coroutine behavior by queuing tasks rather than executing them immediately. Tests relying on immediate execution may require explicit synchronization. Please refer to the migration guide for more details.
+w: file:///home/runner/work/MotionSalt-Upscaler/MotionSalt-Upscaler/app/app/src/test/kotlin/com/motionsalt/upscaler/ui/ConnectionHealthUiTest.kt:32:29 'fun createComposeRule(effectContext: CoroutineContext = ...): ComposeContentTestRule' is deprecated. Use `androidx.compose.ui.test.junit4.v2.createComposeRule` instead. The v2 APIs use StandardTestDispatcher instead of UnconfinedTestDispatcher, which aligns with standard coroutine behavior by queuing tasks rather than executing them immediately. Tests relying on immediate execution may require explicit synchronization. Please refer to the migration guide for more details.
+w: file:///home/runner/work/MotionSalt-Upscaler/MotionSalt-Upscaler/app/app/src/test/kotlin/com/motionsalt/upscaler/ui/CreditsAndSpeedTest.kt:19:29 'fun createComposeRule(effectContext: CoroutineContext = ...): ComposeContentTestRule' is deprecated. Use `androidx.compose.ui.test.junit4.v2.createComposeRule` instead. The v2 APIs use StandardTestDispatcher instead of UnconfinedTestDispatcher, which aligns with standard coroutine behavior by queuing tasks rather than executing them immediately. Tests relying on immediate execution may require explicit synchronization. Please refer to the migration guide for more details.
+w: file:///home/runner/work/MotionSalt-Upscaler/MotionSalt-Upscaler/app/app/src/test/kotlin/com/motionsalt/upscaler/ui/FoundationScreenshotTest.kt:33:29 'fun createComposeRule(effectContext: CoroutineContext = ...): ComposeContentTestRule' is deprecated. Use `androidx.compose.ui.test.junit4.v2.createComposeRule` instead. The v2 APIs use StandardTestDispatcher instead of UnconfinedTestDispatcher, which aligns with standard coroutine behavior by queuing tasks rather than executing them immediately. Tests relying on immediate execution may require explicit synchronization. Please refer to the migration guide for more details.
+w: file:///home/runner/work/MotionSalt-Upscaler/MotionSalt-Upscaler/app/app/src/test/kotlin/com/motionsalt/upscaler/ui/LaunchTest.kt:20:29 'fun <reified A : ComponentActivity> createAndroidComposeRule(effectContext: CoroutineContext = ...): AndroidComposeTestRule<ActivityScenarioRule<A>, A>' is deprecated. Use `androidx.compose.ui.test.junit4.v2.createAndroidComposeRule` instead. The v2 APIs use StandardTestDispatcher instead of UnconfinedTestDispatcher, which aligns with standard coroutine behavior by queuing tasks rather than executing them immediately. Tests relying on immediate execution may require explicit synchronization. Please refer to the migration guide for more details.
+w: file:///home/runner/work/MotionSalt-Upscaler/MotionSalt-Upscaler/app/app/src/test/kotlin/com/motionsalt/upscaler/ui/NewJobF4Test.kt:52:29 'fun createComposeRule(effectContext: CoroutineContext = ...): ComposeContentTestRule' is deprecated. Use `androidx.compose.ui.test.junit4.v2.createComposeRule` instead. The v2 APIs use StandardTestDispatcher instead of UnconfinedTestDispatcher, which aligns with standard coroutine behavior by queuing tasks rather than executing them immediately. Tests relying on immediate execution may require explicit synchronization. Please refer to the migration guide for more details.
+w: file:///home/runner/work/MotionSalt-Upscaler/MotionSalt-Upscaler/app/app/src/test/kotlin/com/motionsalt/upscaler/ui/PairingIntegrationTest.kt:40:29 'fun createComposeRule(effectContext: CoroutineContext = ...): ComposeContentTestRule' is deprecated. Use `androidx.compose.ui.test.junit4.v2.createComposeRule` instead. The v2 APIs use StandardTestDispatcher instead of UnconfinedTestDispatcher, which aligns with standard coroutine behavior by queuing tasks rather than executing them immediately. Tests relying on immediate execution may require explicit synchronization. Please refer to the migration guide for more details.
+w: file:///home/runner/work/MotionSalt-Upscaler/MotionSalt-Upscaler/app/app/src/test/kotlin/com/motionsalt/upscaler/ui/ScreensTest.kt:69:29 'fun createComposeRule(effectContext: CoroutineContext = ...): ComposeContentTestRule' is deprecated. Use `androidx.compose.ui.test.junit4.v2.createComposeRule` instead. The v2 APIs use StandardTestDispatcher instead of UnconfinedTestDispatcher, which aligns with standard coroutine behavior by queuing tasks rather than executing them immediately. Tests relying on immediate execution may require explicit synchronization. Please refer to the migration guide for more details.
+w: file:///home/runner/work/MotionSalt-Upscaler/MotionSalt-Upscaler/app/app/src/test/kotlin/com/motionsalt/upscaler/ui/TabletLayoutTest.kt:35:29 'fun createComposeRule(effectContext: CoroutineContext = ...): ComposeContentTestRule' is deprecated. Use `androidx.compose.ui.test.junit4.v2.createComposeRule` instead. The v2 APIs use StandardTestDispatcher instead of UnconfinedTestDispatcher, which aligns with standard coroutine behavior by queuing tasks rather than executing them immediately. Tests relying on immediate execution may require explicit synchronization. Please refer to the migration guide for more details.
+w: file:///home/runner/work/MotionSalt-Upscaler/MotionSalt-Upscaler/app/app/src/test/kotlin/com/motionsalt/upscaler/ui/UiV2CoverageTest.kt:43:29 'fun createComposeRule(effectContext: CoroutineContext = ...): ComposeContentTestRule' is deprecated. Use `androidx.compose.ui.test.junit4.v2.createComposeRule` instead. The v2 APIs use StandardTestDispatcher instead of UnconfinedTestDispatcher, which aligns with standard coroutine behavior by queuing tasks rather than executing them immediately. Tests relying on immediate execution may require explicit synchronization. Please refer to the migration guide for more details.
+
+> Task :app:compileDebugUnitTestJavaWithJavac NO-SOURCE
+> Task :app:processDebugUnitTestJavaRes
+
+> Task :app:testDebugUnitTest
+
+ColabHostManagerTest > gpuLimitAndDisconnectFixturesTriggerHelperAndNotification STARTED
+
+ColabHostManagerTest > gpuLimitAndDisconnectFixturesTriggerHelperAndNotification PASSED
+
+ColabHostManagerTest > backupRulesExcludeAccountsAndWebViewProfiles STARTED
+
+ColabHostManagerTest > backupRulesExcludeAccountsAndWebViewProfiles PASSED
+
+ColabHostManagerTest > googleSignInMultiStepCountryFlowAutoCompletesAndSavesAccount STARTED
+
+ColabHostManagerTest > googleSignInMultiStepCountryFlowAutoCompletesAndSavesAccount PASSED
+
+ColabHostManagerTest > accountStoreWipeRemovesActiveSessionAndAllAccounts STARTED
+
+ColabHostManagerTest > accountStoreWipeRemovesActiveSessionAndAllAccounts PASSED
+
+ColabHostManagerTest > flagSecureAppliedOnlyWhileBrowserOverlayIsVisible STARTED
+
+ColabHostManagerTest > flagSecureAppliedOnlyWhileBrowserOverlayIsVisible PASSED
+
+ColabHostManagerTest > connectScreenHasPrimaryInAppEntryAndChromeFallback STARTED
+
+ColabHostManagerTest > connectScreenHasPrimaryInAppEntryAndChromeFallback PASSED
+
+ColabHostManagerTest > autoConnectPairsFromCardAndMinimizesWhileKeepingSessionActive STARTED
+
+ColabHostManagerTest > autoConnectPairsFromCardAndMinimizesWhileKeepingSessionActive PASSED
+
+ColabHostManagerTest > manualDoneFallbackSavesAccountAndUnknownHostOffersChoiceUi STARTED
+
+ColabHostManagerTest > manualDoneFallbackSavesAccountAndUnknownHostOffersChoiceUi PASSED
+
+DownloadsAndPermissionsTest > api28RequiresWritePermissionAndTransitionsToReadyWhenGranted STARTED
+
+DownloadsAndPermissionsTest > api28RequiresWritePermissionAndTransitionsToReadyWhenGranted PASSED
+
+DownloadsAndPermissionsTest > api35MediaAccessReportsRealGrantedLimitedDeniedWithoutFakingGranted STARTED
+
+DownloadsAndPermissionsTest > api35MediaAccessReportsRealGrantedLimitedDeniedWithoutFakingGranted PASSED
+
+DownloadsAndPermissionsTest > openSavedIntentAvoidsFileUriExposureAndUsesViewForContentUri STARTED
+
+DownloadsAndPermissionsTest > openSavedIntentAvoidsFileUriExposureAndUsesViewForContentUri PASSED
+
+DownloadsAndPermissionsTest > downloadCardShowsFixCtaWhenStorageDeniedAndTriggersCallback STARTED
+
+DownloadsAndPermissionsTest > downloadCardShowsFixCtaWhenStorageDeniedAndTriggersCallback PASSED
+
+DownloadsAndPermissionsTest > settingsShowsRealDeniedStateNeverGrantedAndFixedFolderWithoutPicker STARTED
+
+DownloadsAndPermissionsTest > settingsShowsRealDeniedStateNeverGrantedAndFixedFolderWithoutPicker PASSED
+
+MainActivityIntentTest > openPresetViewIntentStagesPreviewWithoutTriggeringConnect STARTED
+
+MainActivityIntentTest > openPresetViewIntentStagesPreviewWithoutTriggeringConnect PASSED
+
+MainActivityIntentTest > notificationIntentsNavigateToMatchingScreens STARTED
+
+MainActivityIntentTest > notificationIntentsNavigateToMatchingScreens PASSED
+
+MainActivityIntentTest > onNewIntentDeepLinkResetsNavStackAndStartsConnecting STARTED
+
+MainActivityIntentTest > onNewIntentDeepLinkResetsNavStackAndStartsConnecting PASSED
+
+PresetExportImportF6Test > invalidPresetShowsHelpfulErrorDialogAndDoesNotModifyState STARTED
+
+PresetExportImportF6Test > invalidPresetShowsHelpfulErrorDialogAndDoesNotModifyState PASSED
+
+PresetExportImportF6Test > savedPresetsCanBeNamedListedRenamedAndDeleted STARTED
+
+PresetExportImportF6Test > savedPresetsCanBeNamedListedRenamedAndDeleted PASSED
+
+PresetExportImportF6Test > importPreviewRequiresConfirmationBeforeApplyingAndExportRoundTripWorks STARTED
+
+PresetExportImportF6Test > importPreviewRequiresConfirmationBeforeApplyingAndExportRoundTripWorks PASSED
+
+PresetExportImportF6Test > shareIntentUsesCustomExtensionMimeAndFileProvider STARTED
+
+PresetExportImportF6Test > shareIntentUsesCustomExtensionMimeAndFileProvider PASSED
+
+ReattachTest > switchesAddressThenShowsVerdict STARTED
+
+ReattachTest > switchesAddressThenShowsVerdict PASSED
+
+SessionServiceTest > alertChannelIsHighImportanceAndEventsNotifyOnceWithDeepLinks STARTED
+
+SessionServiceTest > alertChannelIsHighImportanceAndEventsNotifyOnceWithDeepLinks PASSED
+
+SessionServiceTest > android14SwipeRepostsOnlyWhileSessionIsLive STARTED
+
+SessionServiceTest > android14SwipeRepostsOnlyWhileSessionIsLive PASSED
+
+SessionServiceTest > foregroundServiceStaysAliveForColabHostAndStopsOnStopColabAction STARTED
+
+SessionServiceTest > foregroundServiceStaysAliveForColabHostAndStopsOnStopColabAction PASSED
+
+StopEverythingF5Test > stopEverythingCleansUpPhoneAndShowsGuidanceWhenBackendUnreachable STARTED
+
+StopEverythingF5Test > stopEverythingCleansUpPhoneAndShowsGuidanceWhenBackendUnreachable PASSED
+
+StopEverythingF5Test > notificationStopActionsOpenConfirmationTarget STARTED
+
+StopEverythingF5Test > notificationStopActionsOpenConfirmationTarget PASSED
+
+StopEverythingF5Test > stopEverythingSendsReleaseShutdownAndClearsEverything STARTED
+
+StopEverythingF5Test > stopEverythingSendsReleaseShutdownAndClearsEverything PASSED
+
+StopEverythingF5Test > confirmationWarnsAboutRunningJobAndCancelKeepsSession STARTED
+
+StopEverythingF5Test > confirmationWarnsAboutRunningJobAndCancelKeepsSession PASSED
+
+StopEverythingF5Test > browserStopButtonOpensConfirmationWithoutKillingSession STARTED
+
+StopEverythingF5Test > browserStopButtonOpensConfirmationWithoutKillingSession PASSED
+
+VitalsFlowTest > restoreWhenColabDiedShowsPersistedVitalsVerdict STARTED
+
+VitalsFlowTest > restoreWhenColabDiedShowsPersistedVitalsVerdict PASSED
+
+VitalsFlowTest > vitalsAreStoredPersistedAndExplainTheLoss STARTED
+
+VitalsFlowTest > vitalsAreStoredPersistedAndExplainTheLoss PASSED
+
+SessionLogsTest > fiftyThousandLinesPageQuicklyAndInOrder STARTED
+
+SessionLogsTest > fiftyThousandLinesPageQuicklyAndInOrder PASSED
+
+SessionLogsTest > filtersSearchAndResumeFromSeq STARTED
+
+SessionLogsTest > filtersSearchAndResumeFromSeq PASSED
+
+AllScreensCoverageTest > onboardingDark STARTED
+
+AllScreensCoverageTest > onboardingDark PASSED
+
+AllScreensCoverageTest > setupFailed STARTED
+
+AllScreensCoverageTest > setupFailed PASSED
+
+AllScreensCoverageTest > setupRunningDark STARTED
+
+AllScreensCoverageTest > setupRunningDark PASSED
+
+AllScreensCoverageTest > setupRunningLight STARTED
+
+AllScreensCoverageTest > setupRunningLight PASSED
+
+AllScreensCoverageTest > shellFloatingDark STARTED
+
+AllScreensCoverageTest > shellFloatingDark PASSED
+
+AllScreensCoverageTest > homeReadyLight STARTED
+
+AllScreensCoverageTest > homeReadyLight PASSED
+
+AllScreensCoverageTest > settingsSwitchesToFloatingBar STARTED
+
+AllScreensCoverageTest > settingsSwitchesToFloatingBar PASSED
+
+AllScreensCoverageTest > onboardingLight STARTED
+
+AllScreensCoverageTest > onboardingLight PASSED
+
+AllScreensCoverageTest > settingsLight STARTED
+
+AllScreensCoverageTest > settingsLight PASSED
+
+AllScreensCoverageTest > connectIdleDark STARTED
+
+AllScreensCoverageTest > connectIdleDark PASSED
+
+AllScreensCoverageTest > connectIdleLight STARTED
+
+AllScreensCoverageTest > connectIdleLight PASSED
+
+AllScreensCoverageTest > shellFloating200Pct STARTED
+
+AllScreensCoverageTest > shellFloating200Pct PASSED
+
+AllScreensCoverageTest > newJobPreviewError STARTED
+
+AllScreensCoverageTest > newJobPreviewError PASSED
+
+AllScreensCoverageTest > shellFloatingLight STARTED
+
+AllScreensCoverageTest > shellFloatingLight PASSED
+
+AllScreensCoverageTest > selfTestDone STARTED
+
+AllScreensCoverageTest > selfTestDone PASSED
+
+AllScreensCoverageTest > settingsDark STARTED
+
+AllScreensCoverageTest > settingsDark PASSED
+
+AllScreensCoverageTest > homeReady200Pct STARTED
+
+AllScreensCoverageTest > homeReady200Pct PASSED
+
+AllScreensCoverageTest > homeUnstable STARTED
+
+AllScreensCoverageTest > homeUnstable PASSED
+
+AllScreensCoverageTest > homeReadyDark STARTED
+
+AllScreensCoverageTest > homeReadyDark PASSED
+
+AllScreensCoverageTest > disconnectedScreen STARTED
+
+AllScreensCoverageTest > disconnectedScreen PASSED
+
+AllScreensCoverageTest > settings200Pct STARTED
+
+AllScreensCoverageTest > settings200Pct PASSED
+
+AllScreensCoverageTest > newJobSourceLoading STARTED
+
+AllScreensCoverageTest > newJobSourceLoading PASSED
+
+AllScreensCoverageTest > sessionEndedScreen STARTED
+
+AllScreensCoverageTest > sessionEndedScreen PASSED
+
+AllScreensCoverageTest > connectError STARTED
+
+AllScreensCoverageTest > connectError PASSED
+
+AllScreensCoverageTest > connectConnecting STARTED
+
+AllScreensCoverageTest > connectConnecting PASSED
+
+AllScreensCoverageTest > connect200Pct STARTED
+
+AllScreensCoverageTest > connect200Pct PASSED
+
+CompareViewTest > zoomAndPanKeepDividerAndClipFixedOnScreen STARTED
+
+CompareViewTest > zoomAndPanKeepDividerAndClipFixedOnScreen PASSED
+
+CompareViewTest > zoomClampingAndPanBoundsAreBounded STARTED
+
+CompareViewTest > zoomClampingAndPanBoundsAreBounded PASSED
+
+ConnectScreenF3Test > stringsContainNoKeepBrowserTabOpenInstructions STARTED
+
+ConnectScreenF3Test > stringsContainNoKeepBrowserTabOpenInstructions PASSED
+
+ConnectScreenF3Test > noAccountStateLeadsWithColabHostAndKeepsChromeSecondaryFallback STARTED
+
+ConnectScreenF3Test > noAccountStateLeadsWithColabHostAndKeepsChromeSecondaryFallback PASSED
+
+ConnectScreenF3Test > autoSwitchFailedCopyFallbackCopiesCodePrefillsFieldAndConnects STARTED
+
+ConnectScreenF3Test > autoSwitchFailedCopyFallbackCopiesCodePrefillsFieldAndConnects PASSED
+
+ConnectScreenF3Test > codeDetectedAutoPairsAndRecordsLastDetectedCode STARTED
+
+ConnectScreenF3Test > codeDetectedAutoPairsAndRecordsLastDetectedCode PASSED
+
+ConnectScreenF3Test > accountChosenStateSelectsAccountAndLaunchesSelectedAccountDirectly STARTED
+
+ConnectScreenF3Test > accountChosenStateSelectsAccountAndLaunchesSelectedAccountDirectly PASSED
+
+ConnectScreenF3Test > waitingForCodeStateShowsActiveSessionAndWaitingMessage STARTED
+
+ConnectScreenF3Test > waitingForCodeStateShowsActiveSessionAndWaitingMessage PASSED
+
+ConnectionHealthUiTest > slowStateShowsSlowLabelAndSecondsAgo STARTED
+
+ConnectionHealthUiTest > slowStateShowsSlowLabelAndSecondsAgo PASSED
+
+ConnectionHealthUiTest > noSignalStateShowsReconnectActionInPanel STARTED
+
+ConnectionHealthUiTest > noSignalStateShowsReconnectActionInPanel PASSED
+
+ConnectionHealthUiTest > liveStateShowsBadgeAndOpensPanelWithoutReconnect STARTED
+
+ConnectionHealthUiTest > liveStateShowsBadgeAndOpensPanelWithoutReconnect PASSED
+
+CreditsAndSpeedTest > jobSpeedIsParsedAndOptional STARTED
+
+CreditsAndSpeedTest > jobSpeedIsParsedAndOptional PASSED
+
+CreditsAndSpeedTest > creditsShowTheNameAndTheThreeLinks STARTED
+
+CreditsAndSpeedTest > creditsShowTheNameAndTheThreeLinks PASSED
+
+FoundationScreenshotTest > dark STARTED
+
+FoundationScreenshotTest > dark PASSED
+
+FoundationScreenshotTest > light STARTED
+
+FoundationScreenshotTest > light PASSED
+
+FoundationScreenshotTest > largeText STARTED
+
+FoundationScreenshotTest > largeText PASSED
+
+LaunchTest > cleanLaunchShowsOnboarding STARTED
+
+LaunchTest > cleanLaunchShowsOnboarding PASSED
+
+NewJobF4Test > workspaceUploadRefusesOverCapWithoutNetworkAndStreamsValidUpload STARTED
+
+NewJobF4Test > workspaceUploadRefusesOverCapWithoutNetworkAndStreamsValidUpload PASSED
+
+NewJobF4Test > hidesDirectInputWhenOldNotebookDoesNotAdvertiseThem STARTED
+
+NewJobF4Test > hidesDirectInputWhenOldNotebookDoesNotAdvertiseThem PASSED
+
+NewJobF4Test > oversizedGuidanceAndColabFolderSheetRenderAndPick STARTED
+
+NewJobF4Test > oversizedGuidanceAndColabFolderSheetRenderAndPick PASSED
+
+PairingIntegrationTest > pairsByCodeAndDeepLinkRunsSetupAndRecoversFromLoss STARTED
+
+PairingIntegrationTest > pairsByCodeAndDeepLinkRunsSetupAndRecoversFromLoss FAILED
+    java.lang.AssertionError: Action performScrollTo() cannot scroll the node into view because mainClock.autoAdvance is set to false. Compose scroll actions rely on clock frames to execute animations. Enable autoAdvance to use performScrollTo().
+        at androidx.compose.ui.test.ActionsKt.performScrollTo(Actions.kt:87)
+        at com.motionsalt.upscaler.ui.PairingIntegrationTest.pairsByCodeAndDeepLinkRunsSetupAndRecoversFromLoss(PairingIntegrationTest.kt:111)
+
+ScreensTest > cancelAsksForConfirmationFirst STARTED
+
+ScreensTest > cancelAsksForConfirmationFirst PASSED
+
+ScreensTest > everySettingControlTypeRendersAndReportsTypedValues STARTED
+
+ScreensTest > everySettingControlTypeRendersAndReportsTypedValues PASSED
+
+ScreensTest > jobFailedShowsTheReason STARTED
+
+ScreensTest > jobFailedShowsTheReason PASSED
+
+ScreensTest > downloadUiStates STARTED
+
+ScreensTest > downloadUiStates PASSED
+
+ScreensTest > logsHandleFiftyThousandLinesWithoutRenderingThemAll STARTED
+
+ScreensTest > logsHandleFiftyThousandLinesWithoutRenderingThemAll PASSED
+
+ScreensTest > jobRunningLight STARTED
+
+ScreensTest > jobRunningLight PASSED
+
+ScreensTest > previewErrorShowsMessageAndRetry STARTED
+
+ScreensTest > previewErrorShowsMessageAndRetry PASSED
+
+ScreensTest > sourceErrorIsShownOnTheField STARTED
+
+ScreensTest > sourceErrorIsShownOnTheField PASSED
+
+ScreensTest > previewWithoutBeforeStillShowsTheUpscaledFrame STARTED
+
+ScreensTest > previewWithoutBeforeStillShowsTheUpscaledFrame PASSED
+
+ScreensTest > jobRunning STARTED
+
+ScreensTest > jobRunning PASSED
+
+ScreensTest > jobsListGroupsActiveAndFinished STARTED
+
+ScreensTest > jobsListGroupsActiveAndFinished FAILED
+    java.lang.AssertionError: Failed: assertExists.
+    Reason: Expected exactly '1' node but could not find any node that satisfies: (Text + InputText + EditableText contains 'In progress' (ignoreCase: false))
+        at androidx.compose.ui.test.SemanticsNodeInteraction.fetchOneOrThrow(SemanticsNodeInteraction.kt:178)
+        at androidx.compose.ui.test.SemanticsNodeInteraction.fetchOneOrThrow$default(SemanticsNodeInteraction.kt:150)
+        at androidx.compose.ui.test.SemanticsNodeInteraction.assertExists(SemanticsNodeInteraction.kt:125)
+        at androidx.compose.ui.test.SemanticsNodeInteraction.assertExists$default(SemanticsNodeInteraction.kt:124)
+        at com.motionsalt.upscaler.ui.ScreensTest.jobsListGroupsActiveAndFinished(ScreensTest.kt:223)
+
+ScreensTest > startWorksWhenReady STARTED
+
+ScreensTest > startWorksWhenReady PASSED
+
+ScreensTest > jobsEmptyAndLoading STARTED
+
+ScreensTest > jobsEmptyAndLoading PASSED
+
+ScreensTest > startIsBlockedUntilSetupIsDoneAndASourceIsReady STARTED
+
+ScreensTest > startIsBlockedUntilSetupIsDoneAndASourceIsReady PASSED
+
+ScreensTest > failedActionShowsAnError STARTED
+
+ScreensTest > failedActionShowsAnError PASSED
+
+ScreensTest > jobCompletedOffersTheResult STARTED
+
+ScreensTest > jobCompletedOffersTheResult PASSED
+
+ScreensTest > logsShowLatestLinesAndFilterByLevel STARTED
+
+ScreensTest > logsShowLatestLinesAndFilterByLevel PASSED
+
+ScreensTest > previewLoadingStateIsVisibleAndDisablesTheButton STARTED
+
+ScreensTest > previewLoadingStateIsVisibleAndDisablesTheButton PASSED
+
+ScreensTest > sourceLoadingShowsProgressAndSkeleton STARTED
+
+ScreensTest > sourceLoadingShowsProgressAndSkeleton PASSED
+
+ScreensTest > jobRunningLargeText STARTED
+
+ScreensTest > jobRunningLargeText PASSED
+
+ScreensTest > tempLinkFailedCanRetryWithForce STARTED
+
+ScreensTest > tempLinkFailedCanRetryWithForce PASSED
+
+ScreensTest > jobPaused STARTED
+
+ScreensTest > jobPaused PASSED
+
+ScreensTest > jobQueued STARTED
+
+ScreensTest > jobQueued PASSED
+
+ScreensTest > typedOptionValuesKeepTheirBackendType STARTED
+
+ScreensTest > typedOptionValuesKeepTheirBackendType PASSED
+
+ScreensTest > undecodablePreviewShowsAnErrorNotAnEmptyBox STARTED
+
+ScreensTest > undecodablePreviewShowsAnErrorNotAnEmptyBox PASSED
+
+ScreensTest > previewImageReachesTheScreenAndIsVisible STARTED
+
+ScreensTest > previewImageReachesTheScreenAndIsVisible PASSED
+
+ScreensTest > dependentControlAppearsWhenItsConditionHolds STARTED
+
+ScreensTest > dependentControlAppearsWhenItsConditionHolds PASSED
+
+ScreensTest > jobMissingHasARecoveryAction STARTED
+
+ScreensTest > jobMissingHasARecoveryAction PASSED
+
+ScreensTest > jobsLoadingShowsSkeletons STARTED
+
+ScreensTest > jobsLoadingShowsSkeletons PASSED
+
+ScreensTest > tempLinkIdle STARTED
+
+ScreensTest > tempLinkIdle PASSED
+
+ScreensTest > logsEmptyAndNoMatchStates STARTED
+
+ScreensTest > logsEmptyAndNoMatchStates PASSED
+
+ScreensTest > capsFailureOffersRetry STARTED
+
+ScreensTest > capsFailureOffersRetry PASSED
+
+ScreensTest > tempLinkUploading STARTED
+
+ScreensTest > tempLinkUploading PASSED
+
+ScreensTest > tempLinkReady STARTED
+
+ScreensTest > tempLinkReady PASSED
+
+TabletLayoutTest > landscapeTabletUsesNavigationRail STARTED
+
+TabletLayoutTest > landscapeTabletUsesNavigationRail PASSED
+
+TabletLayoutTest > landscapeTabletUsesFloatingNavigationRail STARTED
+
+TabletLayoutTest > landscapeTabletUsesFloatingNavigationRail PASSED
+
+UiV2CoverageTest > connectReducedMotion STARTED
+
+UiV2CoverageTest > connectReducedMotion PASSED
+
+UiV2CoverageTest > homeWide1024dp STARTED
+
+UiV2CoverageTest > homeWide1024dp FAILED
+    java.lang.AssertionError: Failed: assertExists.
+    Reason: Expected exactly '1' node but found '2' nodes that satisfy: (Text + InputText + EditableText contains 'Upscaling' (ignoreCase: false))
+    Nodes found:
+    1) Node #9087 at (l=46.0, t=128.0, r=152.0, b=156.0)px
+    Text = '[Upscaling]'
+    Actions = [ClearTextSubstitution, GetTextLayoutResult, SetTextSubstitution, ShowTextSubstitution]
+    Has 4 siblings
+    2) Node #9122 at (l=532.0, t=255.0, r=1000.0, b=384.0)px
+    BackgroundColor = 'Color(0.0627451, 0.08627451, 0.13333334, 1.0, sRGB IEC61966-2.1)'
+    Focused = 'false'
+    Shape = 'RoundedCornerShape(topStart = CornerSize(size = 22.0.dp), topEnd = CornerSize(size = 22.0.dp), bottomEnd = CornerSize(size = 22.0.dp), bottomStart = CornerSize(size = 22.0.dp))'
+    Text = '[RUNNING JOB, Upscaling, ]'
+    [Heading]
+    Actions = [ClearTextSubstitution, GetTextLayoutResult, OnClick, RequestFocus, SetTextSubstitution, ShowTextSubstitution]
+    MergeDescendants = 'true'
+    Has 1 child, 6 siblings
+        at androidx.compose.ui.test.SemanticsNodeInteraction.fetchOneOrThrow(SemanticsNodeInteraction.kt:178)
+        at androidx.compose.ui.test.SemanticsNodeInteraction.fetchOneOrThrow$default(SemanticsNodeInteraction.kt:150)
+        at androidx.compose.ui.test.SemanticsNodeInteraction.assertExists(SemanticsNodeInteraction.kt:125)
+        at androidx.compose.ui.test.SemanticsNodeInteraction.assertExists$default(SemanticsNodeInteraction.kt:124)
+        at com.motionsalt.upscaler.ui.UiV2CoverageTest.homeWide1024dp$lambda$0(UiV2CoverageTest.kt:114)
+        at com.motionsalt.upscaler.ui.UiV2CoverageTest.capture(UiV2CoverageTest.kt:80)
+        at com.motionsalt.upscaler.ui.UiV2CoverageTest.capture$default(UiV2CoverageTest.kt:57)
+        at com.motionsalt.upscaler.ui.UiV2CoverageTest.homeWide1024dp(UiV2CoverageTest.kt:113)
+
+UiV2CoverageTest > creditsDark STARTED
+
+UiV2CoverageTest > creditsDark PASSED
+
+UiV2CoverageTest > creditsLight STARTED
+
+UiV2CoverageTest > creditsLight PASSED
+
+UiV2CoverageTest > homeNarrow320dp STARTED
+
+UiV2CoverageTest > homeNarrow320dp FAILED
+    java.lang.AssertionError: Failed: assertExists.
+    Reason: Expected exactly '1' node but found '2' nodes that satisfy: (Text + InputText + EditableText contains 'Upscaling' (ignoreCase: false))
+    Nodes found:
+    1) Node #9294 at (l=38.0, t=126.0, r=144.0, b=154.0)px
+    Text = '[Upscaling]'
+    Actions = [ClearTextSubstitution, GetTextLayoutResult, SetTextSubstitution, ShowTextSubstitution]
+    Has 4 siblings
+    2) Node #9328 at (l=16.0, t=455.0, r=304.0, b=584.0)px
+    BackgroundColor = 'Color(0.0627451, 0.08627451, 0.13333334, 1.0, sRGB IEC61966-2.1)'
+    Focused = 'false'
+    Shape = 'RoundedCornerShape(topStart = CornerSize(size = 22.0.dp), topEnd = CornerSize(size = 22.0.dp), bottomEnd = CornerSize(size = 22.0.dp), bottomStart = CornerSize(size = 22.0.dp))'
+    Text = '[RUNNING JOB, Upscaling, ]'
+    [Heading]
+    Actions = [ClearTextSubstitution, GetTextLayoutResult, OnClick, RequestFocus, SetTextSubstitution, ShowTextSubstitution]
+    MergeDescendants = 'true'
+    Has 1 child, 6 siblings
+        at androidx.compose.ui.test.SemanticsNodeInteraction.fetchOneOrThrow(SemanticsNodeInteraction.kt:178)
+        at androidx.compose.ui.test.SemanticsNodeInteraction.fetchOneOrThrow$default(SemanticsNodeInteraction.kt:150)
+        at androidx.compose.ui.test.SemanticsNodeInteraction.assertExists(SemanticsNodeInteraction.kt:125)
+        at androidx.compose.ui.test.SemanticsNodeInteraction.assertExists$default(SemanticsNodeInteraction.kt:124)
+        at com.motionsalt.upscaler.ui.UiV2CoverageTest.homeNarrow320dp$lambda$0(UiV2CoverageTest.kt:109)
+        at com.motionsalt.upscaler.ui.UiV2CoverageTest.capture(UiV2CoverageTest.kt:80)
+        at com.motionsalt.upscaler.ui.UiV2CoverageTest.capture$default(UiV2CoverageTest.kt:57)
+        at com.motionsalt.upscaler.ui.UiV2CoverageTest.homeNarrow320dp(UiV2CoverageTest.kt:108)
+
+UiV2CoverageTest > home130PctFont STARTED
+
+UiV2CoverageTest > home130PctFont FAILED
+    java.lang.AssertionError: Failed: assertExists.
+    Reason: Expected exactly '1' node but found '2' nodes that satisfy: (Text + InputText + EditableText contains 'Upscaling' (ignoreCase: false))
+    Nodes found:
+    1) Node #9375 at (l=38.0, t=127.0, r=152.0, b=157.0)px
+    Text = '[Upscaling]'
+    Actions = [ClearTextSubstitution, GetTextLayoutResult, SetTextSubstitution, ShowTextSubstitution]
+    Has 4 siblings
+    2) Node #9409 at (l=16.0, t=475.0, r=374.0, b=615.0)px
+    BackgroundColor = 'Color(0.0627451, 0.08627451, 0.13333334, 1.0, sRGB IEC61966-2.1)'
+    Focused = 'false'
+    Shape = 'RoundedCornerShape(topStart = CornerSize(size = 22.0.dp), topEnd = CornerSize(size = 22.0.dp), bottomEnd = CornerSize(size = 22.0.dp), bottomStart = CornerSize(size = 22.0.dp))'
+    Text = '[RUNNING JOB, Upscaling, ]'
+    [Heading]
+    Actions = [ClearTextSubstitution, GetTextLayoutResult, OnClick, RequestFocus, SetTextSubstitution, ShowTextSubstitution]
+    MergeDescendants = 'true'
+    Has 1 child, 6 siblings
+        at androidx.compose.ui.test.SemanticsNodeInteraction.fetchOneOrThrow(SemanticsNodeInteraction.kt:178)
+        at androidx.compose.ui.test.SemanticsNodeInteraction.fetchOneOrThrow$default(SemanticsNodeInteraction.kt:150)
+        at androidx.compose.ui.test.SemanticsNodeInteraction.assertExists(SemanticsNodeInteraction.kt:125)
+        at androidx.compose.ui.test.SemanticsNodeInteraction.assertExists$default(SemanticsNodeInteraction.kt:124)
+        at com.motionsalt.upscaler.ui.UiV2CoverageTest.home130PctFont$lambda$0(UiV2CoverageTest.kt:96)
+        at com.motionsalt.upscaler.ui.UiV2CoverageTest.capture(UiV2CoverageTest.kt:80)
+        at com.motionsalt.upscaler.ui.UiV2CoverageTest.capture$default(UiV2CoverageTest.kt:57)
+        at com.motionsalt.upscaler.ui.UiV2CoverageTest.home130PctFont(UiV2CoverageTest.kt:95)
+
+UiV2CoverageTest > homeRtl STARTED
+
+UiV2CoverageTest > homeRtl FAILED
+    java.lang.AssertionError: Failed: assertExists.
+    Reason: Expected exactly '1' node but found '2' nodes that satisfy: (Text + InputText + EditableText contains 'Upscaling' (ignoreCase: false))
+    Nodes found:
+    1) Node #9456 at (l=246.0, t=126.0, r=352.0, b=154.0)px
+    Text = '[Upscaling]'
+    Actions = [ClearTextSubstitution, GetTextLayoutResult, SetTextSubstitution, ShowTextSubstitution]
+    Has 4 siblings
+    2) Node #9490 at (l=16.0, t=455.0, r=374.0, b=584.0)px
+    BackgroundColor = 'Color(0.0627451, 0.08627451, 0.13333334, 1.0, sRGB IEC61966-2.1)'
+    Focused = 'false'
+    Shape = 'RoundedCornerShape(topStart = CornerSize(size = 22.0.dp), topEnd = CornerSize(size = 22.0.dp), bottomEnd = CornerSize(size = 22.0.dp), bottomStart = CornerSize(size = 22.0.dp))'
+    Text = '[RUNNING JOB, Upscaling, ]'
+    [Heading]
+    Actions = [ClearTextSubstitution, GetTextLayoutResult, OnClick, RequestFocus, SetTextSubstitution, ShowTextSubstitution]
+    MergeDescendants = 'true'
+    Has 1 child, 6 siblings
+        at androidx.compose.ui.test.SemanticsNodeInteraction.fetchOneOrThrow(SemanticsNodeInteraction.kt:178)
+        at androidx.compose.ui.test.SemanticsNodeInteraction.fetchOneOrThrow$default(SemanticsNodeInteraction.kt:150)
+        at androidx.compose.ui.test.SemanticsNodeInteraction.assertExists(SemanticsNodeInteraction.kt:125)
+        at androidx.compose.ui.test.SemanticsNodeInteraction.assertExists$default(SemanticsNodeInteraction.kt:124)
+        at com.motionsalt.upscaler.ui.UiV2CoverageTest.homeRtl$lambda$0(UiV2CoverageTest.kt:100)
+        at com.motionsalt.upscaler.ui.UiV2CoverageTest.capture(UiV2CoverageTest.kt:80)
+        at com.motionsalt.upscaler.ui.UiV2CoverageTest.capture$default(UiV2CoverageTest.kt:57)
+        at com.motionsalt.upscaler.ui.UiV2CoverageTest.homeRtl(UiV2CoverageTest.kt:99)
+
+123 tests completed, 6 failed
+
+> Task :app:testDebugUnitTest FAILED
+gradle/actions: Writing build results to /home/runner/work/_temp/.gradle-actions/build-results/__run_2-1798838528011.json
+
+[Incubating] Problems report is available at: file:///home/runner/work/MotionSalt-Upscaler/MotionSalt-Upscaler/app/build/reports/problems/problems-report.html
+
+FAILURE: Build failed with an exception.
+
+* What went wrong:
+Execution failed for task ':app:testDebugUnitTest'.
+> There were failing tests. See the report at: file:///home/runner/work/MotionSalt-Upscaler/MotionSalt-Upscaler/app/app/build/reports/tests/testDebugUnitTest/index.html
+
+* Try:
+> Run with --scan to get full insights from a Build Scan (powered by Develocity).
+
+BUILD FAILED in 1m 47s
+66 actionable tasks: 66 executed
+626882 shot onboarding-entry
+626912 waitFor Open Colab in Chrome
+626966 found Open Colab in Chrome
+626966 shot connect-entry
+627011 input code
+627074 finally cleanup
