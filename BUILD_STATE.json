@@ -887,67 +887,75 @@
     "status": "complete"
   },
   "engine_update_round": {
-    "status": "in_progress",
+    "status": "complete",
     "queue": [
       {
         "id": "E1",
         "title": "Stage timing and speed report",
-        "status": "in_progress",
-        "notes": "engine timing + benchmark method done; job/app wiring next"
+        "status": "done",
+        "notes": "engine/timing.py, Job.speed, /benchmark, app Speed card and speed test, speed_report toggle; docs/API.md. Aggregator, off-switch and API tests pass (run 53190255165); app parsing test in Android CI. Overhead not measured on a T4."
       },
       {
         "id": "E2",
         "title": "GPU-resident tile pipeline",
-        "status": "in_progress",
-        "notes": "engine/tensor_core.py; CPU equivalence tests pass"
+        "status": "done",
+        "notes": "engine/tensor_core.py and runners.py; CPU tests match the numpy reference (<=2 LSB of 16 bit) at 1x/2x and several sizes; engine/precision/backend log line, ONNX logged as warn."
       },
       {
         "id": "E3",
         "title": "Async copies, pinned buffers, CUDA graphs",
-        "status": "in_progress",
-        "notes": "bufpool + CUDA graph fallback done and tested"
+        "status": "done",
+        "notes": "engine/bufpool.py pinned pools with CUDA events; CUDA graph with verified fallback; TF32 off. Concurrency, shutdown and capture-failure tests pass. Real capture needs a T4."
       },
       {
         "id": "E4",
         "title": "Pipelined decode, GPU, encode",
-        "status": "in_progress",
-        "notes": "engine/pipeline.py + e2e tests"
+        "status": "done",
+        "notes": "engine/pipeline.py; tests for order, back-pressure, cancel, stage failures, stuck writer; real-ffmpeg end-to-end tests keep frame count and order."
       },
       {
         "id": "E5",
         "title": "GPU detail recovery and smaller speed wins",
-        "status": "in_progress",
-        "notes": "GPU detail recovery, side-data rotation, probe cache done"
+        "status": "done",
+        "notes": "GPU detail recovery with CPU fallback (<=16 LSB), default 0 with hint, side-data and tag rotation tests, probe cache."
       },
       {
         "id": "E6",
         "title": "Model wiring and loading",
-        "status": "pending",
-        "notes": ""
+        "status": "done",
+        "notes": "msu/weights.py hashes checked against release asset digests; setup-plan, corrupt-file and load-fallback tests. Fixed ONNX masking the previous-build fallback. priority.py unchanged (no evidence)."
       },
       {
         "id": "E7",
         "title": "Credit KZM.FX everywhere",
-        "status": "pending",
-        "notes": ""
+        "status": "done",
+        "notes": "Credits screen with JVM UI test, About, Setup, notebook header, README, docs/CREDITS.md, release notes, session log. Legacy notebook untouched."
       },
       {
         "id": "E8",
         "title": "Release, docs and report",
-        "status": "pending",
-        "notes": ""
+        "status": "done",
+        "notes": "Merged to main (3246945). Release app-v1.2.125 by run 53190613733: universal + 3 ABI APKs. backend-tests 53190613702 green. Docs updated."
       }
     ],
     "decisions": [
       "Work on branch engine-update and merge to main only when CI is green, because the Colab notebook serves users from main.",
       "torch owns the CUDA context; pycuda removed from setup (it compiled from source and is unused).",
-      "tqdm bar replaced by 0.5s progress callbacks."
+      "tqdm bar replaced by 0.5s progress callbacks.",
+      "Notebook defaults for colour tags and quality were not adopted; existing output settings kept.",
+      "Engine load order: current TensorRT build, previous build, ONNX with a warning."
     ],
     "known_issues": [
-      "The reference blend gives a 1px black frame border (feather weight is 0 at frame edges). Kept for numeric equivalence."
+      "The reference blend gives a 1px black frame border (feather weight is 0 at frame edges). Kept for numeric equivalence.",
+      "TensorRT loading, CUDA graph capture and real fps are unverified until run on a T4.",
+      "Output resize and encoder colour conversion still run on the CPU.",
+      "For 2-pass jobs the final speed report covers pass 2 only."
     ],
-    "next_steps": [],
-    "last_session_note": "engine core pushed; wiring msu/app next",
-    "last_updated": "2027-01-01T19:17:10Z"
+    "next_steps": [
+      "Victor: on a Colab T4 run Settings > Run speed test, then one real video, and send back the speed report.",
+      "If \"encode write\" is the bottleneck, move output resize and colour conversion to the GPU."
+    ],
+    "last_session_note": "Round finished; release app-v1.2.125 published.",
+    "last_updated": "2027-01-01T19:55:00Z"
   }
 }

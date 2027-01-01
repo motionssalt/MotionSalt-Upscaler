@@ -810,3 +810,7 @@ fix/tunnel-survival merged to main (8bd6aaa). Main: backend-tests 48491036600, w
 - Verified: all sizes and SHA-256 in `msu/weights.py` equal the GitHub release asset digests (current: release kroteus-v15.5-backup-2026-12-17; previous and ONNX: v15.5-weights).
 - Verified: TensorRT pin 10.16.1.11 equals the reference notebook's TRT_VERSION.
 - Unconfirmed (needs a real T4): CUDA graph capture, TensorRT loading, actual fps.
+
+## 2027-01-01 Engine round complete
+- Merged to main as 3246945. Release app-v1.2.125 (run 53190613733) has universal, arm64-v8a, armeabi-v7a and x86_64 APKs. Backend tests green (53190613702, and 325 passed in 53190255165).
+- Still needs a real T4: speed test plus one real video.
