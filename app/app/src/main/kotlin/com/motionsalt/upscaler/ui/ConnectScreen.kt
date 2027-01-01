@@ -147,7 +147,7 @@ fun ConnectScreen(
                     InfoRow(stringResource(R.string.connect_code_ready_hint), tone = Tone.Success)
                 }
 
-                HeroCard {
+                HeroCard(padding = 16.dp) {
                     Row(verticalAlignment = Alignment.CenterVertically) {
                         Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(6.dp)) {
                             SectionHeader(if (connecting) "PAIRING" else "GPU WORKSPACE")
@@ -251,7 +251,6 @@ fun ConnectScreen(
                         onOpenColabInApp,
                         Modifier.fillMaxWidth().testTag("open_colab_in_app_btn"),
                         icon = Icons.Rounded.Lock,
-                        large = true,
                         enabled = !connecting,
                     )
 
@@ -272,7 +271,7 @@ fun ConnectScreen(
                     }
                 }
 
-                MsCard {
+                MsCard(padding = 16.dp) {
                     SectionHeader("MANUAL PAIRING")
                     CardTitle(stringResource(R.string.paste_title))
                     MsButton(
@@ -328,7 +327,6 @@ fun ConnectScreen(
                         loading = connecting,
                         loadingText = stringResource(R.string.connecting),
                         enabled = code.isNotBlank(),
-                        large = true,
                     )
                 }
 

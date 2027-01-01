@@ -286,6 +286,7 @@ fun HeroCard(
     modifier: Modifier = Modifier,
     container: Color = Color.Unspecified,
     glowColor: Color = Ms.colors.heroGlow,
+    padding: Dp = 18.dp,
     content: @Composable ColumnScope.() -> Unit,
 ) {
     val mc = Ms.colors
@@ -306,8 +307,8 @@ fun HeroCard(
     }
     Box(mod) {
         Column(
-            Modifier.fillMaxWidth().padding(18.dp),
-            verticalArrangement = Arrangement.spacedBy(11.dp),
+            Modifier.fillMaxWidth().padding(padding),
+            verticalArrangement = Arrangement.spacedBy(10.dp),
             content = content,
         )
     }

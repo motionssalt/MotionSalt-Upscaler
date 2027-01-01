@@ -49,7 +49,7 @@ class UiV2CoverageTest {
         phase = Phase.Connected,
         health = Health.parse(JSONObject("""{"session_id":"s1","setup":{"state":"done","percent":100},"engine":{"state":"ready","mode":"tensorrt","message":"fp16 2x CUDA graph"},"gpu":{"name":"Tesla T4","mem_total_mb":15360,"mem_used_mb":4096,"util":38,"temp_c":62},"disk_free_gb":64.0,"watchdog":"ok","active_job":"j1"}""")),
         jobs = listOf(
-            Job.parse(JSONObject("""{"id":"j1","state":"running","progress":62.5,"fps":12.4,"eta_s":120,"stage_title":"Pass 1 of 2","output_name":"clip_4k.mkv"}""")),
+            Job.parse(JSONObject("""{"id":"j1","state":"running","stage":{"id":"upscale","title":"Pass 1 of 2","index":1,"total":2},"progress":{"pct":62.5,"frame":150,"frames":240,"fps":12.4,"eta_s":120,"elapsed_s":48},"output":{"filename":"clip_4k.mkv"}}""")),
         ),
         reachable = true,
     )
