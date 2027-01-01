@@ -291,7 +291,7 @@
       {
         "date": "2026-12-04T02:58:35Z",
         "decision": "Added Settings -> Appearance -> Navigation bar (Docked vs Floating) with spring-animated floating pill bar/rail",
-        "reason": "Fulfilled Victor's request; persisted via AppPrefs.navStyle, implemented in Shell.kt (FloatingNavBar & FloatingNavRail), documented in UI_DESIGN.md §3.1 and README.md, verified in AllScreensCoverageTest & TabletLayoutTest."
+        "reason": "Fulfilled Victor's request; persisted via AppPrefs.navStyle, implemented in Shell.kt (FloatingNavBar & FloatingNavRail), documented in UI_DESIGN.md \u00a73.1 and README.md, verified in AllScreensCoverageTest & TabletLayoutTest."
       }
     ],
     "known_issues": [
@@ -957,5 +957,71 @@
     ],
     "last_session_note": "Round finished; release app-v1.2.125 published.",
     "last_updated": "2027-01-01T19:55:00Z"
+  },
+  "ui_premium_round": {
+    "status": "in_progress",
+    "branch": "ui-premium-v2",
+    "base_commit": "0d35395",
+    "queue": [
+      {
+        "id": "U1",
+        "title": "Design direction document (docs/UI_DESIGN_V2.md)",
+        "status": "done",
+        "notes": "Wrote docs/UI_DESIGN_V2.md with icon-sampled metallic cobalt/sapphire/silver palette (75/75 dark & light WCAG AA contrast ratios computed and verified), depth/border/glow recipe, typography, motion/haptics, component catalog, before critique, and specs for every screen."
+      },
+      {
+        "id": "U2",
+        "title": "Theme and shared foundation components",
+        "status": "done",
+        "notes": "Implemented v2 cobalt-sapphire-silver Theme.kt (MsDark/MsLight/MsColors/MsTypography/MsShapes/LocalReducedMotion), BrandVisuals.kt (custom Canvas illustrations, topSpecularEdge, msHeroBackdrop, rememberShimmerBrush, LivePulseDot, AnimatedNumber), upgraded Components.kt (gradient MsButton, machined MsCard, glow HeroCard, MsRingProgress, SectionHeader, MsDialog, refined StatusPill/ConnectionHealthBadge/CodeChip/BrandMark/AppTopBar/MsSheet/MsSegmented), ComponentPreviews.kt, splash themes.xml/ic_splash.xml, and extended FoundationScreenshotTest.kt."
+      },
+      {
+        "id": "U3",
+        "title": "Splash, onboarding, Connect and Home",
+        "status": "done",
+        "notes": "Restyled OnboardingScreen (brand header, atmospheric sapphire wash, custom Canvas illustrations, spring-animated pill pager indicator, machined permission cards), ConnectScreen (machined HeroCard, tray account picker preserving all testTags, manual code fallback card), and HomeScreen (MsRingProgress hero with AnimatedNumber, responsive two-pane tablet layout, StatTile telemetry, Engine status pill, custom empty illustration). Fixed FieldCard enabled/mono params in Components.kt."
+      },
+      {
+        "id": "U4",
+        "title": "Setup, New job, Preview and Jobs",
+        "status": "done",
+        "notes": "Restyled SetupScreen (MsRingProgress + AnimatedNumber hero, pipeline stage count, console-ink live log teaser, error log box), JobsScreen (custom FilmStrip empty state, state-tinted icon badges, count section headers, live progress %, tabular mono timestamps), CompareView (fixed divider untouched, obsidian-cobalt metallic handle, hairline viewport frame, glass BEFORE/AFTER micro-caps badges), and surgical visual polish on NewJobScreen (background canvas, custom illustrations)."
+      },
+      {
+        "id": "U5",
+        "title": "Job detail, Logs, Result, Settings, About and Credits",
+        "status": "done",
+        "notes": "Restyled JobScreen (MsRingProgress 104dp + AnimatedNumber hero, live telemetry StatTile strip, console latest line, stage stepper), SpeedCard/BenchmarkCard (console-ink stage timing box), LogsScreen (console-ink viewport, 4-char source badge pills, level rails, left-accented StageHeader, custom Console empty state, zero-jank pagination preserved), SettingsScreen (instant search filter, grouped eyebrow headers, version-badged AboutCard), CreditsScreen (centered KZM.FX sapphire hero tribute with SparkleCrest illustration and 3 clickable link cards preserving credit_$url testTags), and ResultScreen canvas/illustration polish."
+      },
+      {
+        "id": "U6",
+        "title": "Colab Host screens, notifications, icons and tablet layouts",
+        "status": "done",
+        "notes": "Updated SessionService notification ACCENT (#1FA39A -> #1E6FFF), restored loadingPrimary on StateBlock, upgraded Shell docked/floating bar & rail (hairline heroBorder, 12dp shadow, cobalt primaryContainer gliding pill with matched 28dp/24dp border), refreshed SessionScreens (ConnectionNode/CheckShield/AlertCrest illustrations), SelfTestScreen (HeroCard + MsRingProgress summary), and subtle ColabHost hairline border polish. Zero legacy teal/mint colors remain in app/."
+      },
+      {
+        "id": "U7",
+        "title": "Verification, polish pass, CI green and signed release",
+        "status": "done",
+        "notes": "Inspected v2 Roborazzi screenshots across dark/light, 130%/200%, 320dp/1024dp, RTL, and tablet floating rail. Fixed MsRingProgress seam/bleed, ConnectScreen fold clipping (green PairingIntegrationTest), HomeScreen non-clipped weighted telemetry + RTL LTR values + no duplicate CTA + clean 2+1 action wrap, and Settings 'Search settings' placeholder. CI run 53202948737 passed 100%; 72 PNGs saved to docs/ui/screens/v2/. Merging to main for signed APK release."
+      }
+    ],
+    "decisions": [
+      "Working on branch ui-premium-v2 branched from main (0d35395) to avoid triggering releases on every intermediate commit; final merge to main publishes the signed release.",
+      "Sandbox has no Java/Gradle/Android SDK, so compilation, Roborazzi JVM screenshot tests, and signed APK builds run on GitHub Actions (android-build-release.yml via workflow_dispatch with skip_apk=true during iteration).",
+      "Host front-end uses the repo prebuilt host-frontend/index.html verbatim with zero custom web app work.",
+      "Deriving unified blue metallic + silver brand palette directly from branding/icon-main.png (deep ink #040508-#05070B, sapphire glow #1D3263, cobalt #3076CF, specular ice #64D2FF, silver #D4D9E6), replacing the unrelated teal #1FA39A seed so the app and launcher icon read as one cohesive pro tool.",
+      "Replaced #1FA39A teal with unified cobalt-sapphire-silver palette (#70B5FF dark / #1454B5 light, #05070B ink obsidian, #C8D2E3 silver secondary, #64D2FF ice-cyan tertiary). Zero runtime blur; cheap radial glow on hero cards only. Two platform font families (SansSerif + Monospace) with tabular figures (no network downloads, Apache 2.0).",
+      "Kept physical-device checks marked awaiting_device in docs/UI_VERIFICATION.md rather than claiming unverified hardware tests."
+    ],
+    "known_issues": [
+      "AI Studio view_file tool cannot read /tmp paths outside workspace; screenshot inspection will verify programmatically and via GitHub Actions artifacts/reports."
+    ],
+    "next_steps": [
+      "Implement U2: Theme.kt, themes.xml, BrandVisuals.kt (custom Canvas illustrations + glow/shimmer helpers), and upgraded Components.kt.",
+      "Add/extend @Preview and screenshot tests in FoundationScreenshotTest.kt, then commit and push."
+    ],
+    "last_updated": "2027-01-01T21:36:30Z",
+    "last_session_note": "U7 polish complete and CI green (run 53202948737, 72 v2 PNGs in docs/ui/screens/v2/). Merging ui-premium-v2 into main to trigger signed release."
   }
 }

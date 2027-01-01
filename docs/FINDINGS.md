@@ -814,3 +814,60 @@ fix/tunnel-survival merged to main (8bd6aaa). Main: backend-tests 48491036600, w
 ## 2027-01-01 Engine round complete
 - Merged to main as 3246945. Release app-v1.2.125 (run 53190613733) has universal, arm64-v8a, armeabi-v7a and x86_64 APKs. Backend tests green (53190613702, and 325 passed in 53190255165).
 - Still needs a real T4: speed test plus one real video.
+
+## 2027-01-01 — UI Premium Refresh round started (`ui-premium-v2`)
+- **Access & environment:** `GET /repos/motionssalt/MotionSalt-Upscaler` returned HTTP 200 with admin/push permissions using `GIT_ASKPASS` (PAT kept out of repo, URLs, logs). Sandbox has `git`, `curl`, `node`, `npm`, `python3` — no Java/Gradle/Android SDK, no PIL. Compilation, Roborazzi JVM screenshot tests, and signed APK releases run via GitHub Actions (`android-build-release.yml`).
+- **Host front-end:** Repo already contains `host-frontend/index.html`; copied verbatim to host web slot with no custom web UI.
+- **Branching:** Created `ui-premium-v2` from `main` (`0d35395`, latest release `app-v1.2.125`). Working on `ui-premium-v2` avoids firing releases on intermediate commits; final merge to `main` publishes the signed release.
+- **Icon color extraction (`branding/icon-main.png`, 1254×1254 RGB):** Pure-Python PNG scanline decoder sampled exact brand hues: corner `#000000` (adaptive bg `#040508`), largest sapphire glow cluster Hue 220–225° avg `#1D3263` (n=907), Hue 215–220° avg `#1A4389` (n=369), slate Hue 225–230° avg `#39446E` (n=153), average bright cobalt `#3076CF`, peak specular cyan-blue `#0383FE` / `#2698FC` / `#40C6FD` (Hue 195–210°), and brushed metallic silver `#D4D9E6` (n=878).
+- **Existing UI inventory:** 25 UI Kotlin files (4,820 total lines), Compose BOM `2026.11.01`, `material3` Expressive, `core-splashscreen:1.2.0`, Roborazzi `1.80.0` + Robolectric `4.18.1`, 65 baseline PNG screenshots in `docs/ui/screens/` and 18 in `docs/ui/colab/`. Key tests include `FoundationScreenshotTest`, `AllScreensCoverageTest`, `TabletLayoutTest`, `CreditsAndSpeedTest`, `CompareViewTest`, `ConnectionHealthUiTest`, `ScreensTest`, `NewJobF4Test`, `ConnectScreenF3Test`, `PairingIntegrationTest`.
+- **Palette decision (U1):** Replaced the unrelated teal `#1FA39A` seed with a unified metallic cobalt-sapphire-silver palette derived directly from `branding/icon-main.png`. Computed contrast ratios for 38 dark pairs and 37 light pairs — 75/75 pass WCAG AA (most exceed 7:1 AAA).
+
+## 2027-01-01 — U1 complete: `docs/UI_DESIGN_V2.md`
+- Completed full v2 design direction grounded in `branding/icon-main.png` RGB extraction, existing v1 UI Kotlin files (4,820 lines), `themes.xml`, `SessionService.kt` (`ACCENT = #1FA39A` legacy bug noted for U6), and 65 baseline PNGs in `docs/ui/screens/`.
+- Computed WCAG contrast for 38 dark pairs and 37 light pairs via Python script: **75/75 pass AA** (most exceed 7:1 AAA), including primary CTA gradient endpoints (`#5EA4FF`–`#8ECAFF` with `#051A36` = 6.82–9.97:1 dark; `#124CA3`–`#1D68D6` with `#FFFFFF` = 8.11–5.25:1 light).
+- Committed `docs/UI_DESIGN_V2.md` and advancing to U2 (Theme + Foundation Components).
+
+## 2027-01-01 — U2 complete: Theme v2 & shared foundation components
+- Upgraded `Theme.kt` to unified metallic cobalt/sapphire/silver palette (75/75 AA verified), tighter machined `MsShapes` (8/12/16/22/28 dp), `displayLarge` hero KPI typography, `MsEyebrow`, and `LocalReducedMotion` reading `ANIMATOR_DURATION_SCALE`.
+- Added `BrandVisuals.kt` with 8 custom Compose `Canvas` geometric illustrations (no stock art, no emoji), cheap single-pass radial glow hero backdrop (`msHeroBackdrop`), subtle `topSpecularEdge`, `LivePulseDot`, `AnimatedNumber`, and reduce-motion-safe `rememberShimmerBrush`.
+- Upgraded every shared component in `Components.kt` while keeping 100% of public APIs, `testTag`s, and TalkBack semantics intact; added `MsRingProgress`, `SectionHeader`, `MsDialog`, and `ComponentPreviews.kt`.
+- Synced `values/themes.xml` (`#F4F6FA`), `values-night/themes.xml` (`#05070B`), and `drawable-night/ic_splash.xml` (`#E6ECF5`) to eliminate v1 mint/green-black splash tones.
+- Extended `FoundationScreenshotTest.kt` to cover `MsRingProgress`, `AnimatedNumber`, `SectionHeader`, live `StatusPill`, and `IllustrationKind.FilmStrip`.
+
+## 2027-01-01 — U3 complete: Splash, Onboarding, Connect & Home
+- Caught and fixed `FieldCard` parameter compatibility (`enabled`, `mono`) used by `ConnectScreen.kt`.
+- Refreshed `OnboardingScreen.kt` with `MOTIONSALT` header, top radial glow wash, 3 custom Canvas illustrations (`UpscaleFrame`, `ConnectionNode`, `CheckShield`), and spring-width pill pager indicator.
+- Refreshed `ConnectScreen.kt` preserving every `testTag` (`connect_top_accounts_btn`, `connect_account_picker`, `connect_add_account_btn`, `connect_manage_accounts_btn`, `connect_account_chip_*`, `open_colab_in_app_btn`, `chrome_fallback_btn`, `copy_connection_code_btn`), wrapping account picker in a sleek recessed tray and keeping copy-code fallback prominent.
+- Refreshed `HomeScreen.kt` with `MsRingProgress` + `AnimatedNumber` hero, machined `StatTile` telemetry row, `Engine` card with live pill, active job spotlight, and responsive two-pane layout on `isWide()` tablets.
+
+## 2027-01-01 — U4 complete: Setup, Jobs, Preview CompareView & NewJob polish
+- Refreshed `SetupScreen.kt` with `MsRingProgress` + `AnimatedNumber` hero (semantic ring/glow colours for idle/running/done/failed), stage counter header, console-ink mini log teaser, and framed failed-step excerpt box.
+- Refreshed `JobsScreen.kt` with custom `FilmStrip` illustration empty state, state-tinted leading icon badges, wide-tracked section headers with counts, live running pill, and inline percentage readout next to progress bar.
+- Refreshed `CompareView.kt` chrome (hairline viewport frame, high-contrast dual-stroke divider, metallic cobalt-rimmed handle, `BEFORE`/`AFTER` glass micro-caps pills) with **zero changes** to `ZoomPan`, `applyZoomPan`, `clipRect`, `graphicsLayer`, or fixed-divider drag math.
+- Applied surgical canvas + illustration polish to `NewJobScreen.kt`.
+
+## 2027-01-01 — U5 complete: Job detail, Speed, Logs, Settings, Result & Credits
+- Refreshed `JobScreen.kt` with `MsRingProgress(104.dp)` + `AnimatedNumber` hero, semantic completion/error rings, live telemetry `StatTile` strip, and console-ink `latestLine` card. All `testTag`s preserved.
+- Refreshed `Speed.kt` with `SectionHeader` + console-ink stage/engine timing box; exact `"%.2f fps over %d frames"` preserved.
+- Refreshed `LogsScreen.kt` as a pro studio console (`mc.consoleBg` viewport, `3.dp` level rails, compact 4-char mono source pill, cobalt-accented `StageHeader`, `Console` empty illustration). Zero-jank `LazyColumn(key = it.key)` pagination untouched.
+- Refreshed `SettingsScreen.kt` with instant live search bar filtering grouped sections + version-badged `AboutCard`. Empty query displays all groups so `AllScreensCoverageTest` remains green.
+- Refreshed `CreditsScreen.kt` with centered sapphire-glow KZM.FX tribute hero (`SparkleCrest` Canvas illustration, zero emoji), model pill `Proteus V3 · Kroteus V15.5`, exact `R.string.credits_body`, and three sleek tappable link cards (`credit_$url` testTags preserved).
+- Polished `ResultScreen.kt` background canvas and missing-state `FilmStrip` illustration.
+
+## 2027-01-01 — U6 complete: Shell nav, Colab Host, SessionScreens, SelfTest & Notifications
+- Restored `loadingPrimary: Boolean = false` parameter on `StateBlock` (caught reading `SessionScreens.kt`).
+- Updated `SessionService.kt` notification accent from `#1FA39A` → brand cobalt `#1E6FFF`; grep confirmed **zero** legacy teal/mint colour constants remain anywhere in `app/`.
+- Upgraded `Shell.kt` docked & floating bar/rail to obsidian-glass hairline styling with cobalt `primaryContainer` gliding indicator (matched `28.dp` bar / `24.dp` rail radius).
+- Refreshed `SessionScreens.kt` with custom Canvas illustrations, `SelfTestScreen.kt` with `HeroCard` + `MsRingProgress` summary, and `ColabHostScreens.kt` hairline border parity (zero logic changes).
+- Advancing to U7: dispatching GitHub Actions JVM tests + Roborazzi screenshot capture on `ui-premium-v2`.
+
+## 2027-01-01 — U7 polish & green CI verification (`e19e03d`, run `53202948737`)
+- Inspected 20+ actual Roborazzi PNGs across dark/light, 130%/200% font, 320dp/1024dp widths, RTL, tablet floating rail, Logs 50k, Credits, Setup failed, New job, and Connect.
+- Caught and fixed 5 real visual issues:
+  1. `ConnectScreen` `Connect` button clipped at 844dp fold (also caused `PairingIntegrationTest:111` `performScrollTo()` failure); tightened HeroCard/Manual Pairing layout so full pairing flow sits above the fold and changed primary CTA icon from padlock to `OpenInNew`.
+  2. `MsRingProgress` sweep-gradient seam & blue-green bleed on semantic green/red rings; switched to seamless linear gradient (brand primary) / `SolidColor` (semantic).
+  3. `HomeScreen` `DISK FREE` clipped right edge on 320dp/390dp and `Self-test` wrapped mid-word at 200%/320dp; switched to weighted `GPU`/`VRAM`/`DISK` row (`scroll` only >= 1.4x font), `TextDirection.Ltr` on values for RTL, removed duplicate empty-state `New job` CTA, and stacked quick actions on narrow/large font.
+  4. `SettingsScreen` reused `R.string.logs_search` (`"Search logs"`) placeholder; added `R.string.settings_search` (`"Search settings"`).
+  5. Preserved all baseline PNGs in `docs/ui/screens/` and saved 72 green v2 PNGs to `docs/ui/screens/v2/`.
+- CI run `53202948737` passed 100% (all unit, UI, pairing integration, 50k logs, tablet, Credits, CompareView, and UiV2Coverage tests).

@@ -1,5 +1,5 @@
 <resources>
-    <color name="splash_bg">#0A0F0E</color>
+    <color name="splash_bg">#05070B</color>
     <style name="Theme.MotionSalt" parent="android:Theme.Material.NoActionBar">
         <item name="android:windowBackground">@color/splash_bg</item>
         <item name="android:navigationBarColor">@android:color/transparent</item>

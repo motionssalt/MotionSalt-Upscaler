@@ -64,7 +64,7 @@ class NewJobActions(
 
 @Composable
 fun NewJobScreen(w: WorkState, setupDone: Boolean, a: NewJobActions) {
-    Column(Modifier.fillMaxSize()) {
+    Column(Modifier.fillMaxSize().background(MaterialTheme.colorScheme.background)) {
         AppTopBar(stringResource(R.string.job_title))
         CenteredColumn {
             Column(Modifier.verticalScroll(rememberScrollState()).padding(horizontal = 16.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {
@@ -316,7 +316,7 @@ private fun FrameCard(w: WorkState, a: NewJobActions) {
             val img = frame?.getOrNull()
             when {
                 img != null -> Image(img, null, Modifier.fillMaxSize().testTag("frame_image"), contentScale = ContentScale.Fit)
-                w.frameError != null || frame != null -> StateBlock(MsIcons.Image, stringResource(R.string.frame_error), w.frameError ?: stringResource(R.string.frame_decode_error), tone = Tone.Warning)
+                w.frameError != null || frame != null -> StateBlock(MsIcons.Image, stringResource(R.string.frame_error), w.frameError ?: stringResource(R.string.frame_decode_error), tone = Tone.Warning, illustration = IllustrationKind.UpscaleFrame)
                 else -> Skeleton(Modifier.fillMaxSize())
             }
             if (w.frameLoading && img != null) Box(Modifier.fillMaxSize(), contentAlignment = Alignment.TopEnd) { MsLoading(Modifier.padding(8.dp), 32.dp) }
@@ -376,7 +376,7 @@ private fun PreviewSection(w: WorkState, a: NewJobActions) {
                     PreviewPlaceholder(R.string.preview_fetching, w.source)
                 } else StateBlock(MsIcons.Image, stringResource(R.string.preview_failed_title), stringResource(R.string.frame_decode_error), Modifier.testTag("preview_error"), tone = Tone.Error, primary = stringResource(R.string.preview_retry) to a.onPreview)
             }
-            is PreviewState.Failed -> StateBlock(MsIcons.Error, stringResource(R.string.preview_failed_title), p.message, Modifier.testTag("preview_error"), Tone.Error, primary = if (p.retryable) stringResource(R.string.preview_retry) to a.onPreview else null)
+            is PreviewState.Failed -> StateBlock(MsIcons.Error, stringResource(R.string.preview_failed_title), p.message, Modifier.testTag("preview_error"), Tone.Error, illustration = IllustrationKind.AlertCrest, primary = if (p.retryable) stringResource(R.string.preview_retry) to a.onPreview else null)
             is PreviewState.Working -> {
                 PreviewPlaceholder(when (p.step) { "running" -> R.string.preview_running; "fetching" -> R.string.preview_fetching; else -> R.string.preview_queued }, w.source)
             }

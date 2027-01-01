@@ -2,6 +2,7 @@ package com.motionsalt.upscaler.ui
 
 import android.net.Uri
 import androidx.annotation.OptIn
+import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
@@ -49,12 +50,12 @@ fun downloadUi(state: DownloadState?, savedUri: Uri?): DownloadUi = when {
 fun ResultScreen(s: SessionState, id: String, onBack: () -> Unit, onNewJob: () -> Unit) {
     val job = s.jobs?.firstOrNull { it.id == id }
     val pair = s.pairing
-    Column(Modifier.fillMaxSize()) {
+    Column(Modifier.fillMaxSize().background(MaterialTheme.colorScheme.background)) {
         AppTopBar(stringResource(R.string.res_title), onBack = onBack)
         CenteredColumn {
             when {
                 s.jobs == null -> Column(Modifier.padding(horizontal = 16.dp)) { SkeletonCard(lines = 4) }
-                job == null || job.state != "completed" || pair == null -> StateBlock(MsIcons.Movie, stringResource(R.string.jd_missing_title), stringResource(R.string.jd_missing_body), primary = stringResource(R.string.jd_new_job) to onNewJob)
+                job == null || job.state != "completed" || pair == null -> StateBlock(MsIcons.Movie, stringResource(R.string.jd_missing_title), stringResource(R.string.jd_missing_body), illustration = IllustrationKind.FilmStrip, primary = stringResource(R.string.jd_new_job) to onNewJob)
                 else -> ResultBody(job, pair)
             }
         }
