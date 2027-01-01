@@ -352,3 +352,10 @@ Every component respects Dark & Light, 200% font scale, TalkBack semantics, and 
   - `SessionServiceTest`, `ScreensTest`, `NewJobF4Test`, `ConnectScreenF3Test`, `PairingIntegrationTest`, `SessionLogsTest` (50k-line pipeline)
 - **Additional checks in U7:** 130% and 200% font scales, narrow phone width (`320 dp`) + large tablet width (`1024 dp`), RTL layout mirror (`layoutDirection = LayoutDirection.Rtl`), reduce motion, and updated `docs/UI_VERIFICATION.md`.
 - **Screenshots directory:** `docs/ui/screens/v2/` (before baselines remain intact under `docs/ui/screens/`).
+
+## 10. Shipped U7 Polish Refinements (`e19e03d`)
+
+- **`MsRingProgress` arc brush:** Replaced unrotated `Brush.sweepGradient` with seamless `Brush.linearGradient(ctaGradientStart → ctaGradientEnd)` for brand-primary progress rings and `SolidColor(color)` for semantic rings (`success`, `warning`, `error`), eliminating the 3 o'clock seam and blue-green bleed.
+- **`ConnectScreen` vertical density:** Tightened HeroCard/Manual Pairing padding, compact `22 dp` `NumberedStep` variant, and switched the primary `"Open Colab in the app"` icon from padlock to `MsIcons.OpenInNew` so the entire pairing form and `Connect` button sit above the `844 dp` fold (also resolved `PairingIntegrationTest`).
+- **`HomeScreen` telemetry & actions:** Switched the 3 telemetry tiles (`GPU`, `VRAM`, `DISK`) to weighted full-width rows (`1f / 1.35f / 1f`) so all 3 fit cleanly at `320 dp`, `390 dp`, and `130%` font scale (horizontal scroll engages only at `fontScale >= 1.4f`). Added `TextDirection.Ltr` on numeric `StatTile` values for proper RTL reading. Removed duplicate empty-state `New job` button when `HeroCard` already presents it. Stacked quick actions into 2+1 rows on narrow (`< 350 dp`) or large font (`>= 1.4f`) screens to prevent mid-word wrapping.
+- **Copy fixes:** Shortened `tile_disk` to `"Disk"` and added dedicated `settings_search` (`"Search settings"`) replacing reused `R.string.logs_search` on `SettingsScreen`.

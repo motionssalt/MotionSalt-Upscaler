@@ -28,3 +28,18 @@ This is an evidence log separating automated JVM / headless-Chromium verificatio
 - [x] **9. Edge-to-edge with insets** — `WindowInsets.safeDrawing` on all Scaffolds + `navigationBars` insets on `FloatingNavBar`; `Bottom` padding on lists.
 - [x] **10. Every state exists** — First-run, loading/skeleton, empty, populated, error, unstable/offline, session-ended, in-progress, done all implemented and captured in `docs/ui/screens/` (65 PNGs) and `docs/ui/colab/` (10 PNGs).
 - [ ] **Hardware acceptance (`awaiting_device`)** — Physical Android 14+/HiOS + Brave + live Colab T4 verification tracked in [docs/DEVICE_ACCEPTANCE.md](DEVICE_ACCEPTANCE.md).
+
+## Premium UI Refresh (v2) — Verification (`ui-premium-v2`)
+
+CI run: [53202948737](https://github.com/motionssalt/MotionSalt-Upscaler/actions/runs/53202948737) (`e19e03d`, **completed / success**). Before baselines remain intact in `docs/ui/screens/` (65 PNGs); after renders live in `docs/ui/screens/v2/` (72 PNGs).
+
+### Additional v2 checks verified visually & via Roborazzi
+- [x] **Icon-derived cobalt-sapphire-silver palette & contrast** — 75/75 dark & light pairs computed >= WCAG AA (`docs/UI_DESIGN_V2.md`). Zero legacy teal `#1FA39A` left in `app/`.
+- [x] **MsRingProgress seam-free arcs** — Verified visually: pure emerald ring on `home-ready-dark.png` / `home-ready-light.png`, pure crimson ring on `setup-failed-screen.png`, seamless cobalt linear gradient on active/working rings (`v2-home-narrow-320dp.png`, `v2-home-wide-1024dp.png`).
+- [x] **Above-the-fold Connect layout** — Verified visually (`connect-idle-dark.png`, `connect-idle-light.png`) and end-to-end (`PairingIntegrationTest > pairsByCodeAndDeepLinkRunsSetupAndRecoversFromLoss` green). HeroCard, account picker, Open Colab CTA (clean open-in-new icon), and full Manual Pairing card incl. `Connect` button fit inside `390×844dp`.
+- [x] **Font scale 130% & 200%** — `v2-home-130pct.png`, `home-ready-200pct.png`, `connect-200pct.png`, `job-running-200pct.png`, `settings-200pct.png`, `shell-floating-200pct.png`, `foundation-dark-font-2.0.png`, `foundation-controls-dark-font-2.0.png`. Quick-action buttons stack cleanly with zero mid-word wrapping; telemetry tiles scroll horizontally only at >= 1.4x font scale.
+- [x] **Narrow (320dp) & large tablet (1024dp) widths** — `v2-home-narrow-320dp.png` (all 3 telemetry tiles fit without clipping) and `v2-home-wide-1024dp.png` (balanced two-pane hero + telemetry/engine/job/actions).
+- [x] **RTL mirroring** — `v2-home-rtl.png` mirrors layout cleanly; `StatTile` enforces `TextDirection.Ltr` so `4.0 / 15 GB` / `64 GB` / `38%` read correctly.
+- [x] **Reduced motion** — `v2-connect-reduced-motion.png` honors `LocalReducedMotion`.
+- [x] **Settings search & Credits** — Fixed Settings search placeholder (`"Search settings"`, verified in `home-tablet-floating-landscape.png`); `v2-credits-dark.png` & `v2-credits-light.png` verified visually with KZM.FX attribution and all 3 official link cards.
+- [ ] **Physical device checks (`awaiting_device`)** — Still pending physical Android 14+/HiOS phone: live Colab T4 startup & preview playback, Media3 playback & SAF download, SystemUI swipe-repost notification survival, TalkBack walkthrough, QR camera hardware scan, and animation frame pacing at 60/120Hz.

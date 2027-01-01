@@ -861,3 +861,13 @@ fix/tunnel-survival merged to main (8bd6aaa). Main: backend-tests 48491036600, w
 - Upgraded `Shell.kt` docked & floating bar/rail to obsidian-glass hairline styling with cobalt `primaryContainer` gliding indicator (matched `28.dp` bar / `24.dp` rail radius).
 - Refreshed `SessionScreens.kt` with custom Canvas illustrations, `SelfTestScreen.kt` with `HeroCard` + `MsRingProgress` summary, and `ColabHostScreens.kt` hairline border parity (zero logic changes).
 - Advancing to U7: dispatching GitHub Actions JVM tests + Roborazzi screenshot capture on `ui-premium-v2`.
+
+## 2027-01-01 — U7 polish & green CI verification (`e19e03d`, run `53202948737`)
+- Inspected 20+ actual Roborazzi PNGs across dark/light, 130%/200% font, 320dp/1024dp widths, RTL, tablet floating rail, Logs 50k, Credits, Setup failed, New job, and Connect.
+- Caught and fixed 5 real visual issues:
+  1. `ConnectScreen` `Connect` button clipped at 844dp fold (also caused `PairingIntegrationTest:111` `performScrollTo()` failure); tightened HeroCard/Manual Pairing layout so full pairing flow sits above the fold and changed primary CTA icon from padlock to `OpenInNew`.
+  2. `MsRingProgress` sweep-gradient seam & blue-green bleed on semantic green/red rings; switched to seamless linear gradient (brand primary) / `SolidColor` (semantic).
+  3. `HomeScreen` `DISK FREE` clipped right edge on 320dp/390dp and `Self-test` wrapped mid-word at 200%/320dp; switched to weighted `GPU`/`VRAM`/`DISK` row (`scroll` only >= 1.4x font), `TextDirection.Ltr` on values for RTL, removed duplicate empty-state `New job` CTA, and stacked quick actions on narrow/large font.
+  4. `SettingsScreen` reused `R.string.logs_search` (`"Search logs"`) placeholder; added `R.string.settings_search` (`"Search settings"`).
+  5. Preserved all baseline PNGs in `docs/ui/screens/` and saved 72 green v2 PNGs to `docs/ui/screens/v2/`.
+- CI run `53202948737` passed 100% (all unit, UI, pairing integration, 50k logs, tablet, Credits, CompareView, and UiV2Coverage tests).
