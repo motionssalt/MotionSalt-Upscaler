@@ -957,5 +957,69 @@
     ],
     "last_session_note": "Round finished; release app-v1.2.125 published.",
     "last_updated": "2027-01-01T19:55:00Z"
+  },
+  "ui_premium_round": {
+    "status": "in_progress",
+    "branch": "ui-premium-v2",
+    "base_commit": "0d35395",
+    "queue": [
+      {
+        "id": "U1",
+        "title": "Design direction document (docs/UI_DESIGN_V2.md)",
+        "status": "in_progress",
+        "notes": "Sampling icon-main.png colors, computing WCAG AA contrast ratios for dark & light, documenting before state and every screen spec."
+      },
+      {
+        "id": "U2",
+        "title": "Theme and shared foundation components",
+        "status": "pending",
+        "notes": ""
+      },
+      {
+        "id": "U3",
+        "title": "Splash, onboarding, Connect and Home",
+        "status": "pending",
+        "notes": ""
+      },
+      {
+        "id": "U4",
+        "title": "Setup, New job, Preview and Jobs",
+        "status": "pending",
+        "notes": ""
+      },
+      {
+        "id": "U5",
+        "title": "Job detail, Logs, Result, Settings, About and Credits",
+        "status": "pending",
+        "notes": ""
+      },
+      {
+        "id": "U6",
+        "title": "Colab Host screens, notifications, icons and tablet layouts",
+        "status": "pending",
+        "notes": ""
+      },
+      {
+        "id": "U7",
+        "title": "Verification, polish pass, CI green and signed release",
+        "status": "pending",
+        "notes": ""
+      }
+    ],
+    "decisions": [
+      "Working on branch ui-premium-v2 branched from main (0d35395) to avoid triggering releases on every intermediate commit; final merge to main publishes the signed release.",
+      "Sandbox has no Java/Gradle/Android SDK, so compilation, Roborazzi JVM screenshot tests, and signed APK builds run on GitHub Actions (android-build-release.yml via workflow_dispatch with skip_apk=true during iteration).",
+      "Host front-end uses the repo prebuilt host-frontend/index.html verbatim with zero custom web app work.",
+      "Deriving unified blue metallic + silver brand palette directly from branding/icon-main.png (deep ink #040508-#05070B, sapphire glow #1D3263, cobalt #3076CF, specular ice #64D2FF, silver #D4D9E6), replacing the unrelated teal #1FA39A seed so the app and launcher icon read as one cohesive pro tool."
+    ],
+    "known_issues": [
+      "AI Studio view_file tool cannot read /tmp paths outside workspace; screenshot inspection will verify programmatically and via GitHub Actions artifacts/reports."
+    ],
+    "next_steps": [
+      "Finish docs/UI_DESIGN_V2.md with complete contrast tables, typography, depth/motion/haptic specs, and every screen layout.",
+      "Push U1 and proceed straight to U2 theme and shared components."
+    ],
+    "last_updated": "2027-01-01T21:11:08Z",
+    "last_session_note": "Started UI premium refresh round on branch ui-premium-v2; sampled branding/icon-main.png palette and verified 75/75 dark & light WCAG AA contrast pairs."
   }
 }
