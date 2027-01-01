@@ -99,3 +99,21 @@ These are heuristics. **Copy diagnostics** on that screen copies the redacted sn
 3. If tapping Upload still does nothing, try the Files panel rather than a notebook widget, update Android System WebView (or Chrome when it provides WebView), and reopen the Colab tab. If necessary use **Open Colab in Chrome** with the same Google account and runtime, then refresh the app list. If a provider revoked access or removed the file, select it again from a provider that can still open it.
 
 Use the Files panel for multi-GB videos. Python `google.colab.files.upload()` collects the file in kernel memory and is better suited to small uploads; it can target the folder via `files.upload(target_dir='/content/MotionSalt_Input')`.
+
+## Speed
+
+**Get a report.** In the app open Settings and tap **Run speed test** (no video needed, Setup must be finished). Every job also shows a **Speed** card on its job and result screens.
+
+**Read it.** `fps` is the real throughput. Each stage is the average milliseconds per frame. Stages run at the same time, so they do not add up to the frame time. The slowest stage is the one to look at:
+
+| Stage | If it is the slowest |
+| --- | --- |
+| model | Normal. The GPU is doing the upscaling. Keep Speed Up on (fp16) and use 1 pass for more speed. |
+| decode wait | The GPU is waiting for ffmpeg to decode (large or heavy source). |
+| encode | Writing the output is the limit: output resize and colour conversion run on the CPU. ProRes and FFV1 are much slower than x264/x265. |
+| detail | Set **Recover Original Details** to 0. |
+| to GPU, from GPU, blend, pack | Should be small. Send the report if one of these is large. |
+
+**The engine line** should read `TensorRT fp16 2x CUDA graph`. Without `CUDA graph` the app still works, only a little slower. `ONNX` means TensorRT could not load: the log has a **WARNING** with the exact reason and the job will be very slow. Use a T4 runtime and run Setup again.
+
+**Detail recovery** is off by default (0). If GPU detail recovery misbehaves, set the environment variable `MSU_GPU_DETAIL_RECOVERY=0` in Colab before starting the server to use the CPU path.

@@ -802,3 +802,11 @@ fix/tunnel-survival merged to main (8bd6aaa). Main: backend-tests 48491036600, w
 - CPU torch for local tests: micromamba from conda.anaconda.org (`pytorch=*=cpu*`); pip torch pulls CUDA and fills the disk.
 - Equivalence with the frozen numpy engine: <=2 LSB of 16 bit; <=16 LSB with detail recovery (float resampling).
 - Found: the feather mask is 0 on the outermost frame pixels and nothing else covers them, so the old engine writes a 1px black border. Preserved (equivalence requirement).
+
+## 2027-01-01 Engine round: review by the resuming session
+- Found E1-E7 code already pushed (state file lagged). Reviewed the diff instead of redoing it. backend-tests 53187085250: 320 passed, including the torch tensor and e2e tests.
+- Bug fixed: the engine class falls back to ONNX by itself, so setup's "previous build" fallback could never run. Setup now requires TensorRT for each build and uses ONNX only as a last resort.
+- Bug fixed: engine `WARNING:` lines were logged at info level.
+- Verified: all sizes and SHA-256 in `msu/weights.py` equal the GitHub release asset digests (current: release kroteus-v15.5-backup-2026-12-17; previous and ONNX: v15.5-weights).
+- Verified: TensorRT pin 10.16.1.11 equals the reference notebook's TRT_VERSION.
+- Unconfirmed (needs a real T4): CUDA graph capture, TensorRT loading, actual fps.

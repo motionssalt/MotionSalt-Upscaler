@@ -356,20 +356,30 @@ class LocalSetup:
         if not self.gpu:
             self.m.command(probe, env=self.engine_env())
             return
-        load = [sys.executable, '-c', 'from engine.proteus_core import MotionSaltUpscaler; '
-                'MotionSaltUpscaler("warmup.png").cleanup()']
+        code = 'from engine.proteus_core import MotionSaltUpscaler; m=MotionSaltUpscaler("warmup.png"); '
+        any_backend = [sys.executable, '-c', code + 'm.cleanup()']
+        # The engine class falls back to ONNX by itself, so success alone does not prove TensorRT loaded.
+        tensorrt_only = [sys.executable, '-c', code + 'slow=m._USE_ORT; m.cleanup(); '
+                         'raise SystemExit("TensorRT engine did not load" if slow else 0)']
         try:
-            self.m.command(load, timeout=600, env=self.engine_env())
+            self.m.command(tensorrt_only, timeout=600, env=self.engine_env())
+            return
         except RuntimeError as first:
-            reason = next((line for line in reversed(self.m.excerpt) if 'Error' in line or 'TensorRT' in line), str(first))
-            self.m.log(f'The current engine build did not load; trying the previous build. Reason: {reason}', level='warn')
-            for name in models.PREVIOUS:
-                (self.models / name).unlink(missing_ok=True)
-            self.fetch_files([(n, size, sha, [models.PREVIOUS_URL + n]) for n, (size, sha) in models.PREVIOUS.items()])
-            try:
-                self.m.command(load, timeout=600, env=self.engine_env())
-            except RuntimeError as second:
-                raise RuntimeError(f'No engine build loads on this runtime. {reason}') from second
+            reason = next((line for line in reversed(self.m.excerpt) if 'cannot run' in line or 'Error' in line), str(first))
+        self.m.log(f'The current engine build did not load; trying the previous build. Reason: {reason}', level='warn')
+        for name in models.PREVIOUS:
+            (self.models / name).unlink(missing_ok=True)
+        self.fetch_files([(n, size, sha, [models.PREVIOUS_URL + n]) for n, (size, sha) in models.PREVIOUS.items()])
+        try:
+            self.m.command(tensorrt_only, timeout=600, env=self.engine_env())
+            return
+        except RuntimeError:
+            self.m.log(f'WARNING: no TensorRT engine loads on this runtime; only the slow ONNX fallback is left. '
+                       f'Reason: {reason}', level='warn')
+        try:
+            self.m.command(any_backend, timeout=600, env=self.engine_env())
+        except RuntimeError as last:
+            raise RuntimeError(f'No engine loads on this runtime. Use a T4 runtime and retry. {reason}') from last
 
     def engine_env(self):
         return dict(os.environ, PYTHONPATH=str(Path(__file__).resolve().parents[1]), PYTHONUNBUFFERED='1')
